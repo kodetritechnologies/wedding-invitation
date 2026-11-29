@@ -20,12 +20,7 @@ export interface IAdmin extends Document {
   businessName?: string;
   businessTypes: BusinessType[];
   status: "active" | "inactive" | "suspended";
-  subscription: {
-    plan: "free" | "starter" | "professional" | "agency";
-    status: "none" | "active" | "past_due" | "cancelled";
-    expiresAt?: Date;
-    activeWeddingLimit: number;
-  };
+  isAutoCreated?: boolean;
   lastLogin?: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -75,24 +70,9 @@ const AdminSchema = new Schema<IAdmin>(
       default: "active",
       index: true,
     },
-    subscription: {
-      plan: {
-        type: String,
-        enum: ["free", "starter", "professional", "agency"],
-        default: "free",
-      },
-      status: {
-        type: String,
-        enum: ["none", "active", "past_due", "cancelled"],
-        default: "none",
-      },
-      expiresAt: {
-        type: Date,
-      },
-      activeWeddingLimit: {
-        type: Number,
-        default: 1,
-      },
+    isAutoCreated: {
+      type: Boolean,
+      default: false,
     },
     lastLogin: {
       type: Date,

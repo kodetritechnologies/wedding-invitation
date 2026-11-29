@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Admin, { BusinessType } from "@/models/Admin";
+import Order from "@/models/Order";
 import { hashPassword, signToken } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest) {
     const normalizedEmail = email.toLowerCase().trim();
     const existing = await Admin.findOne({ email: normalizedEmail });
 
-    if (existing) {
+    if (existing && !existing.isAutoCreated) {
       return NextResponse.json(
         { success: false, error: "An Admin account with this email already exists" },
         { status: 409 }
@@ -59,21 +60,44 @@ export async function POST(req: NextRequest) {
         ) as BusinessType[])
       : [];
 
-    const newAdmin = await Admin.create({
-      name: name.trim(),
-      email: normalizedEmail,
-      password: hashedPassword,
-      phone: phone?.trim() || undefined,
-      role: "admin",
-      businessName: businessName?.trim() || undefined,
-      businessTypes: validBusinessTypes,
-      status: "active",
-      subscription: {
-        plan: "free",
+    let newAdmin;
+    if (existing && existing.isAutoCreated) {
+      // Claim silently auto-created checkout account
+      existing.name = name.trim();
+      existing.password = hashedPassword;
+      if (phone?.trim()) existing.phone = phone.trim();
+      if (businessName?.trim()) existing.businessName = businessName.trim();
+      if (validBusinessTypes.length > 0) existing.businessTypes = validBusinessTypes;
+      existing.isAutoCreated = false;
+      existing.status = "active";
+      newAdmin = await existing.save();
+    } else {
+      newAdmin = await Admin.create({
+        name: name.trim(),
+        email: normalizedEmail,
+        password: hashedPassword,
+        phone: phone?.trim() || undefined,
+        role: "admin",
+        businessName: businessName?.trim() || undefined,
+        businessTypes: validBusinessTypes,
         status: "active",
-        activeWeddingLimit: 1,
+        isAutoCreated: false,
+      });
+    }
+
+    // Link any unlinked paid orders matching email or phone
+    const orderMatch: Record<string, unknown>[] = [{ customerEmail: normalizedEmail }];
+    if (phone?.trim()) {
+      orderMatch.push({ customerPhone: phone.trim() });
+    }
+    await Order.updateMany(
+      {
+        status: "paid",
+        $or: [{ userId: { $exists: false } }, { userId: null }],
+        $and: [{ $or: orderMatch }],
       },
-    });
+      { $set: { userId: newAdmin._id } }
+    );
 
     const token = signToken({
       userId: newAdmin._id.toString(),
@@ -93,7 +117,6 @@ export async function POST(req: NextRequest) {
           role: "admin",
           businessName: newAdmin.businessName,
           businessTypes: newAdmin.businessTypes,
-          subscription: newAdmin.subscription,
         },
         token,
       },

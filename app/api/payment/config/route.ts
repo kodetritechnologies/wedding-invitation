@@ -14,6 +14,7 @@ export async function GET() {
         mode: "test",
         keyId: "",
         currency: "INR",
+        demoAvailable: true,
       });
     }
 
@@ -26,6 +27,7 @@ export async function GET() {
       mode: settings.mode,
       keyId: keyId || "",
       currency: settings.currency || "INR",
+      demoAvailable: !isLive && !keyId,
     });
   } catch (error: unknown) {
     const message =

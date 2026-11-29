@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
-  Check,
   Sparkles,
   ShieldCheck,
   Zap,
@@ -24,80 +23,6 @@ import PublicHeader from "@/components/public/Header";
 import PublicFooter from "@/components/public/Footer";
 
 export default function PricingPage() {
-  // Pay-Per-Template format categories (Not package bundles!)
-  const templateFormats = [
-    {
-      id: "pdf",
-      name: "Digital PDF Patrika",
-      formatBadge: "WhatsApp PDF Card",
-      price: "₹199",
-      priceSubtitle: "Starting from ₹199 • One-Time Pay",
-      desc: "Chhoti sagai, griha pravesh ya WhatsApp forward ke liye simple, fast, lightweight printable digital patrika.",
-      badge: "Quick & Simple",
-      badgeColor: "bg-stone-100 text-stone-700 border-stone-200",
-      features: [
-        "High-Resolution Print-Ready PDF File",
-        "Up to 3 Ceremonies (Sangeet, Vivah, Reception)",
-        "Traditional Shlok, Ganesh Vandana & Family Names",
-        "Lightweight (<2MB) — WhatsApp Forward Friendly",
-        "Download & Share Instantly with All Contacts",
-        "Zero Renewal • Lifetime Usable File",
-      ],
-      cta: "PDF Templates Dekhein",
-      ctaHref: "/templates?format=pdf",
-      ctaClass: "bg-stone-900 hover:bg-stone-800 text-white shadow-xs",
-      highlight: false,
-    },
-    {
-      id: "royal-website",
-      name: "Royal Interactive Website",
-      formatBadge: "Mobile-First Web Invite",
-      price: "₹399 - ₹599",
-      priceSubtitle: "One-Time Payment • 1 Year Live Hosting",
-      desc: "Sabse lokpriya interactive wedding website — multi-screen ceremonies, background shehnai player aur live RSVP headcount tracker.",
-      badge: "⭐ 92% Parivar Isko Chunte Hain",
-      badgeColor: "bg-amber-100 text-amber-900 border-amber-300 font-bold",
-      features: [
-        "Royal Card Slider (Multi-screen interactive swipe ceremonies)",
-        "1-Click Direct Google Maps GPS Navigation for Guests",
-        "Background Shehnai / Traditional Music Player Included",
-        "Live RSVP Guest Headcount Tracker (Plate count bachegi)",
-        "Couple Pre-Wedding Photo Gallery & Love Story Timeline",
-        "VIP Personalized Guest Names ('Honoured: Sharma Ji')",
-        "Unlimited Free Live Edits (Date, Muhurat ya Venue)",
-        "1 Full Year Active Cloud Hosting (No Recurring Bills)",
-      ],
-      cta: "Interactive Templates Dekhein",
-      ctaHref: "/templates?format=website",
-      ctaClass:
-        "bg-gradient-to-r from-rose-700 via-rose-800 to-amber-900 hover:from-rose-800 hover:to-amber-950 text-amber-100 shadow-md border border-amber-400/40",
-      highlight: true,
-    },
-    {
-      id: "bespoke-vip",
-      name: "Maharaja Bespoke / Assisted Setup",
-      formatBadge: "VIP Done-For-You",
-      price: "₹999",
-      priceSubtitle: "VIP Concierge • 2 Years Live Hosting",
-      desc: "Aapke physical printed card ka exact digital clone + hamare dedicated designer ka same-day VIP setup support.",
-      badge: "Includes Dedicated Designer",
-      badgeColor: "bg-purple-100 text-purple-900 border-purple-300",
-      features: [
-        "Sabhi Royal Interactive Website Features Included",
-        "Dedicated Designer Assistance (Same-day setup)",
-        "Physical Printed Card ka Exact Digital Clone / Replica",
-        "Custom Audio/Video Integration & Family Tree",
-        "Customized WhatsApp Invite Text & Direct Link Formatting",
-        "Priority WhatsApp VIP Concierge Support",
-        "2 Full Years Active Cloud Hosting Validity",
-      ],
-      cta: "Bespoke Themes Dekhein",
-      ctaHref: "/templates?category=wedding",
-      ctaClass: "bg-stone-900 hover:bg-stone-800 text-white shadow-xs",
-      highlight: false,
-    },
-  ];
-
   // How Pay-Per-Template Works
   const steps = [
     {
@@ -327,98 +252,12 @@ export default function PricingPage() {
               );
             })}
           </div>
-        </section>
-
-        {/* TEMPLATE FORMATS & PRICE BREAKDOWN */}
-        <section className="max-w-7xl mx-auto px-6 py-10">
-          <div className="text-center space-y-2 mb-10">
-            <span className="text-xs uppercase  tracking-widest text-amber-800 font-bold">
-              ✦ Format Ke Hisaab Se Transparent Pricing ✦
-            </span>
-            <h2 className="text-2xl sm:text-3xl  font-bold text-stone-900">
-              Pick Your Template Format
-            </h2>
-            <p className="text-xs sm:text-sm text-stone-600 max-w-xl mx-auto">
-              Aapko jo design pasand aaye sirf usi ka one-time rate dena hai. Koi package ya credit system nahi hai.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {templateFormats.map((plan) => (
-              <div
-                key={plan.id}
-                className={`bg-white rounded-3xl p-7 sm:p-8 border transition-all duration-300 flex flex-col justify-between ${
-                  plan.highlight
-                    ? "border-amber-400 ring-2 ring-amber-400/30 shadow-xl relative scale-102"
-                    : "border-stone-200/90 shadow-xs hover:shadow-md"
-                }`}
-              >
-                <div className="space-y-5">
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`text-[11px] font-bold px-3 py-1 rounded-full border ${plan.badgeColor}`}
-                    >
-                      {plan.badge}
-                    </span>
-                    <span className="text-[10px]  font-bold text-stone-500 uppercase tracking-wider">
-                      {plan.formatBadge}
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3 className="text-2xl  font-bold text-stone-900">
-                      {plan.name}
-                    </h3>
-                    <p className="text-xs text-stone-600 mt-1 leading-relaxed">
-                      {plan.desc}
-                    </p>
-                  </div>
-
-                  <div className="pt-2 border-t border-stone-100">
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-3xl sm:text-4xl  font-bold text-stone-900 tracking-tight">
-                        {plan.price}
-                      </span>
-                      <span className="text-xs text-stone-500">/ per template</span>
-                    </div>
-                    <span className="text-[11px] text-emerald-700 font-semibold block mt-1">
-                      {plan.priceSubtitle}
-                    </span>
-                  </div>
-
-                  {/* Features List */}
-                  <div className="space-y-2.5 pt-3 border-t border-stone-100 text-xs text-stone-700">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block mb-1">
-                      Is Template Me Shamil:
-                    </span>
-                    {plan.features.map((feat, i) => (
-                      <div key={i} className="flex items-start gap-2">
-                        <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                        <span className="leading-snug">{feat}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="pt-6">
-                  <Link
-                    href={plan.ctaHref}
-                    className={`w-full py-3.5 px-4 rounded-xl font-bold text-xs sm:text-sm text-center block transition ${plan.ctaClass}`}
-                  >
-                    {plan.cta}
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* CATALOG EXPLORER STRIP */}
-          <div className="mt-8 text-center">
+          <div className="mt-10 text-center">
             <Link
               href="/templates"
               className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-amber-900 hover:text-amber-950 bg-amber-50 hover:bg-amber-100/80 px-6 py-3 rounded-full border border-amber-200 transition"
             >
-              <span>Sabhi 50+ Live Templates &amp; Unke Rates Gallery Me Dekhein</span>
+              <span>Sabhi Live Templates &amp; Unke Individual Rates Gallery Me Dekhein</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

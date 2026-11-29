@@ -139,6 +139,10 @@ function CustomizeContent({ slug }: { slug: string }) {
   });
 
   const [showBuyModal, setShowBuyModal] = useState(false);
+  const [hasPurchased, setHasPurchased] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [publishError, setPublishError] = useState<string | null>(null);
+  const [publishedUrl, setPublishedUrl] = useState<string | null>(null);
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [previewHtml, setPreviewHtml] = useState("");
   const [previewLoading, setPreviewLoading] = useState(false);
@@ -163,6 +167,26 @@ function CustomizeContent({ slug }: { slug: string }) {
       }
     }
     load();
+
+    // Check if logged-in user already purchased this template
+    const token =
+      typeof window !== "undefined"
+        ? localStorage.getItem("shaadi_auth_token") || localStorage.getItem("token")
+        : null;
+    const authHeaders: Record<string, string> = {};
+    if (token) authHeaders["Authorization"] = `Bearer ${token}`;
+
+    fetch(`/api/orders/check-access?slug=${encodeURIComponent(slug)}`, {
+      headers: authHeaders,
+      credentials: "include",
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.success && data.hasPurchased) {
+          setHasPurchased(true);
+        }
+      })
+      .catch(() => {});
 
     try {
       const raw = localStorage.getItem(`shaadi_draft_${slug}`);
@@ -437,6 +461,54 @@ function CustomizeContent({ slug }: { slug: string }) {
       setPreviewHtml("");
     } finally {
       setPreviewLoading(false);
+    }
+  };
+
+  const handlePublishCard = async () => {
+    setPublishError(null);
+    setPublishing(true);
+    try {
+      const token =
+        typeof window !== "undefined"
+          ? localStorage.getItem("shaadi_auth_token") || localStorage.getItem("token")
+          : null;
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      const res = await fetch("/api/orders/publish-card", {
+        method: "POST",
+        headers,
+        credentials: "include",
+        body: JSON.stringify({
+          templateSlug: slug,
+          customerData: {
+            ...basicInfo,
+            ...parentsInfo,
+            couplePhotos,
+            galleryPhotos,
+            events: eventsList,
+            backgroundMusic,
+            rsvp: rsvpInfo,
+            groom_name: basicInfo.groomName,
+            bride_name: basicInfo.brideName,
+            hashtag: basicInfo.weddingHashtag,
+          },
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setPublishError(data.error || "Publish karne me dikkat aayi.");
+        return;
+      }
+
+      setPublishedUrl(data.liveUrl);
+    } catch {
+      setPublishError("Network error while publishing card.");
+    } finally {
+      setPublishing(false);
     }
   };
 
@@ -1158,14 +1230,66 @@ function CustomizeContent({ slug }: { slug: string }) {
                 Preview
               </button>
 
-              <button
-                type="button"
-                onClick={() => setShowBuyModal(true)}
-                className="px-6 py-2.5 rounded-full bg-[#720E16] hover:bg-[#5A0910] text-white text-sm font-bold shadow-sm hover:shadow-md transition cursor-pointer"
-              >
-                Publish
-              </button>
+              {hasPurchased ? (
+                <button
+                  type="button"
+                  onClick={handlePublishCard}
+                  disabled={publishing}
+                  className="px-6 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow-sm hover:shadow-md transition cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-60"
+                >
+                  {publishing ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Publishing...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Check className="w-4 h-4" />
+                      <span>Save &amp; Publish Live Card</span>
+                    </>
+                  )}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowBuyModal(true)}
+                  className="px-6 py-2.5 rounded-full bg-[#720E16] hover:bg-[#5A0910] text-white text-sm font-bold shadow-sm hover:shadow-md transition cursor-pointer"
+                >
+                  Buy &amp; Publish (₹{template?.price || 399})
+                </button>
+              )}
             </div>
+
+            {publishError && (
+              <div className="mt-4 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium text-center">
+                {publishError}
+              </div>
+            )}
+
+            {publishedUrl && (
+              <div className="mt-5 p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-3">
+                <p className="text-sm font-bold text-emerald-900">
+                  🎉 Aapka Wedding Card Live Publish Ho Gaya Hai!
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  <a
+                    href={publishedUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-5 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>View Live Card</span>
+                  </a>
+                  <Link
+                    href="/dashboard"
+                    className="px-5 py-2.5 rounded-full bg-white border border-emerald-300 hover:bg-emerald-100/50 text-emerald-800 text-xs font-bold transition"
+                  >
+                    Go to Dashboard
+                  </Link>
+                </div>
+              </div>
+            )}
           </>
         )}
       </main>
@@ -1244,6 +1368,7 @@ function CustomizeContent({ slug }: { slug: string }) {
       <RazorpayCheckoutModal
         isOpen={showBuyModal}
         onClose={() => setShowBuyModal(false)}
+        onSuccess={() => setHasPurchased(true)}
         template={{
           title: template?.name || slug,
           slug: template?.slug || slug,

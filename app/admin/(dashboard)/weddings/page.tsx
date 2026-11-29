@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
-import { Search, ExternalLink, Loader2, ChevronLeft, ChevronRight, Filter } from "lucide-react";
+import { Search, ExternalLink, Loader2, ChevronLeft, ChevronRight, Filter, Trash2 } from "lucide-react";
 
 interface WeddingRecord {
   _id: string;
@@ -14,7 +14,6 @@ interface WeddingRecord {
   city?: string;
   slug: string;
   status: "draft" | "published" | "archived";
-  packageTier: string;
   createdAt: string;
 }
 
@@ -26,6 +25,7 @@ export default function WeddingsPage() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalRecords, setTotalRecords] = useState(0);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const fetchWeddings = useCallback(async (targetPage = page) => {
     try {
@@ -80,6 +80,48 @@ export default function WeddingsPage() {
     if (newPage >= 1 && newPage <= totalPages && newPage !== page) {
       setPage(newPage);
       fetchWeddings(newPage);
+    }
+  };
+
+  const handleDelete = async (id: string, title: string) => {
+    if (
+      !confirm(
+        `Are you sure you want to permanently delete "${title}"? This will also remove its events and guest RSVPs.`
+      )
+    ) {
+      return;
+    }
+
+    try {
+      setDeletingId(id);
+      const token =
+        typeof window !== "undefined"
+          ? localStorage.getItem("shaadi_super_admin_token")
+          : null;
+
+      const headers: Record<string, string> = {};
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      const res = await fetch(`/api/super-admin/weddings/${id}`, {
+        method: "DELETE",
+        headers,
+        credentials: "include",
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data.error || "Failed to delete wedding");
+        return;
+      }
+
+      const nextPage = weddings.length === 1 && page > 1 ? page - 1 : page;
+      setPage(nextPage);
+      await fetchWeddings(nextPage);
+    } catch (err) {
+      console.error("Failed to delete wedding", err);
+      alert("Failed to delete wedding");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -140,7 +182,6 @@ export default function WeddingsPage() {
                     <th className="py-3 px-4">Title &amp; Couple</th>
                     <th className="py-3 px-4">City</th>
                     <th className="py-3 px-4">Date</th>
-                    <th className="py-3 px-4">Tier</th>
                     <th className="py-3 px-4">Status</th>
                     <th className="py-3 px-4 text-right">Action</th>
                   </tr>
@@ -164,9 +205,6 @@ export default function WeddingsPage() {
                             })
                           : "—"}
                       </td>
-                      <td className="py-3 px-4 uppercase text-[10px] font-bold text-amber-400">
-                        {w.packageTier || "royal"}
-                      </td>
                       <td className="py-3 px-4">
                         <span
                           className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase border ${
@@ -179,14 +217,30 @@ export default function WeddingsPage() {
                         </span>
                       </td>
                       <td className="py-3 px-4 text-right">
-                        <Link
-                          href={`/w/${w.slug}`}
-                          target="_blank"
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs transition cursor-pointer"
-                        >
-                          <span>Preview</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </Link>
+                        <div className="inline-flex items-center justify-end gap-2">
+                          <Link
+                            href={`/w/${w.slug}`}
+                            target="_blank"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs transition cursor-pointer"
+                          >
+                            <span>Preview</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(w._id, w.title)}
+                            disabled={deletingId === w._id}
+                            title="Delete wedding"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-800/70 text-xs transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {deletingId === w._id ? (
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                            ) : (
+                              <Trash2 className="w-3 h-3" />
+                            )}
+                            <span>Delete</span>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
