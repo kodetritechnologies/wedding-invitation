@@ -24,7 +24,6 @@ interface WeddingItem {
   city: string;
   slug: string;
   status: string;
-  packageTier: string;
   clientId?: {
     name: string;
   };
@@ -54,7 +53,6 @@ export default function WeddingsPage() {
   const [city, setCity] = useState("Indore");
   const [slug, setSlug] = useState("");
   const [clientId, setClientId] = useState("");
-  const [packageTier, setPackageTier] = useState("basic");
   const [templateId, setTemplateId] = useState("");
   const [templatesList, setTemplatesList] = useState<{ _id: string; name: string; slug: string; category?: string }[]>([]);
 
@@ -119,7 +117,6 @@ export default function WeddingsPage() {
           city,
           slug,
           clientId: clientId || undefined,
-          packageTier,
           templateId: templateId || undefined,
         }),
       });
@@ -379,39 +376,22 @@ export default function WeddingsPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
-                    Assign Client (Optional)
-                  </label>
-                  <select
-                    value={clientId}
-                    onChange={(e) => setClientId(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
-                  >
-                    <option value="">No client assigned</option>
-                    {clients.map((c) => (
-                      <option key={c._id} value={c._id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
-                    Package Tier
-                  </label>
-                  <select
-                    value={packageTier}
-                    onChange={(e) => setPackageTier(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
-                  >
-                    <option value="basic">Classic Patrika (₹299)</option>
-                    <option value="premium">Rajwada Royal (₹599)</option>
-                    <option value="royal">Maharaja Bespoke (₹999)</option>
-                  </select>
-                </div>
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                  Assign Client (Optional)
+                </label>
+                <select
+                  value={clientId}
+                  onChange={(e) => setClientId(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+                >
+                  <option value="">No client assigned</option>
+                  {clients.map((c) => (
+                    <option key={c._id} value={c._id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>

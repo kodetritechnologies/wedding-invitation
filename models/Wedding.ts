@@ -20,7 +20,6 @@ export interface IWedding extends Document {
   templateId?: Types.ObjectId;
   templateContent?: Record<string, any>;
   status: "draft" | "published" | "archived";
-  packageTier: "basic" | "premium" | "royal" | "subscription";
   hostingExpiresAt?: Date;
   story?: string;
   familyMessage?: string;
@@ -113,11 +112,6 @@ const WeddingSchema = new Schema<IWedding>(
       enum: ["draft", "published", "archived"],
       default: "draft",
       index: true,
-    },
-    packageTier: {
-      type: String,
-      enum: ["basic", "premium", "royal", "subscription"],
-      default: "basic",
     },
     hostingExpiresAt: {
       type: Date,

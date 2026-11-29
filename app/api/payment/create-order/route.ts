@@ -3,6 +3,8 @@ import Razorpay from "razorpay";
 import { dbConnect } from "@/lib/dbConnect";
 import Payment from "@/models/Payment";
 import Order from "@/models/Order";
+import InvitationTemplate from "@/models/InvitationTemplate";
+import { getAuthAdmin } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
   try {
@@ -16,40 +18,91 @@ export async function POST(req: NextRequest) {
       customerPhone,
     } = body;
 
-    if (!templateSlug || !amount || !customerName) {
+    if (!templateSlug || !customerName) {
       return NextResponse.json(
-        { success: false, error: "Template slug, amount, and customer name are required" },
+        { success: false, error: "Template slug and customer name are required" },
         { status: 400 }
       );
     }
 
-    const numericAmount = Number(amount);
-    if (isNaN(numericAmount) || numericAmount <= 0) {
+    await dbConnect();
+
+    // Verify authoritative price & templateId from DB when available
+    const templateDoc = await InvitationTemplate.findOne({
+      slug: String(templateSlug).trim(),
+    })
+      .select("_id name price")
+      .lean();
+
+    const authoritativeAmount =
+      templateDoc && typeof templateDoc.price === "number" && templateDoc.price > 0
+        ? templateDoc.price
+        : Number(amount);
+
+    if (isNaN(authoritativeAmount) || authoritativeAmount <= 0) {
       return NextResponse.json(
         { success: false, error: "Invalid amount specified" },
         { status: 400 }
       );
     }
 
-    await dbConnect();
+    const resolvedTitle = templateDoc?.name || templateTitle || templateSlug;
     const settings = await Payment.findOne().lean();
 
-    if (!settings || !settings.isActive) {
-      return NextResponse.json(
-        { success: false, error: "Payment gateway is currently disabled by administrator" },
-        { status: 400 }
-      );
+    const isLive = settings?.mode === "live";
+    const keyId = isLive ? settings?.liveKeyId : settings?.testKeyId;
+    const keySecret = isLive ? settings?.liveKeySecret : settings?.testKeySecret;
+    const currency = settings?.currency || "INR";
+
+    const receiptId = `rcpt_${Date.now()}`.slice(0, 40);
+    const amountInPaise = Math.round(authoritativeAmount * 100);
+    const internalOrderId = `ORD-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const auth = getAuthAdmin(req);
+
+    // Demo fallback when in test mode (or gateway inactive/unconfigured in non-live mode)
+    const shouldUseDemoMode =
+      !isLive && (!settings || !settings.isActive || !keyId || !keySecret);
+
+    if (shouldUseDemoMode) {
+      const demoOrderId = `demo_order_${Date.now()}`;
+      const paymentOrder = await Order.create({
+        orderId: internalOrderId,
+        ...(auth?.userId ? { userId: auth.userId } : {}),
+        ...(templateDoc?._id ? { templateId: templateDoc._id } : {}),
+        razorpayOrderId: demoOrderId,
+        templateSlug,
+        templateTitle: resolvedTitle,
+        amount: authoritativeAmount,
+        currency,
+        status: "created",
+        customerName,
+        customerEmail: customerEmail || "",
+        customerPhone: customerPhone || "",
+        mode: "test",
+        notes: {
+          receiptId,
+          isDemo: true,
+        },
+      });
+
+      return NextResponse.json({
+        success: true,
+        isDemo: true,
+        orderId: demoOrderId,
+        amount: amountInPaise,
+        currency,
+        keyId: "demo_test_key",
+        dbOrderId: paymentOrder._id,
+        internalOrderId,
+        mode: "test",
+      });
     }
 
-    const isLive = settings.mode === "live";
-    const keyId = isLive ? settings.liveKeyId : settings.testKeyId;
-    const keySecret = isLive ? settings.liveKeySecret : settings.testKeySecret;
-
-    if (!keyId || !keySecret) {
+    if (!settings || !settings.isActive || !keyId || !keySecret) {
       return NextResponse.json(
         {
           success: false,
-          error: `Razorpay ${settings.mode.toUpperCase()} credentials (Key ID and Secret) are not configured in Super Admin.`,
+          error: "Razorpay LIVE credentials are not configured or gateway is disabled.",
         },
         { status: 400 }
       );
@@ -61,31 +114,28 @@ export async function POST(req: NextRequest) {
       key_secret: keySecret.trim(),
     });
 
-    const receiptId = `rcpt_${Date.now()}`.slice(0, 40);
-    const amountInPaise = Math.round(numericAmount * 100);
-
     const rzpOrder = await razorpay.orders.create({
       amount: amountInPaise,
-      currency: settings.currency || "INR",
+      currency,
       receipt: receiptId,
       notes: {
         templateSlug: String(templateSlug),
-        templateTitle: String(templateTitle || templateSlug),
+        templateTitle: String(resolvedTitle),
         customerName: String(customerName),
         customerPhone: String(customerPhone || ""),
         mode: settings.mode,
       },
     });
 
-    const internalOrderId = `ORD-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
-
     const paymentOrder = await Order.create({
       orderId: internalOrderId,
+      ...(auth?.userId ? { userId: auth.userId } : {}),
+      ...(templateDoc?._id ? { templateId: templateDoc._id } : {}),
       razorpayOrderId: rzpOrder.id,
       templateSlug,
-      templateTitle: templateTitle || templateSlug,
-      amount: numericAmount,
-      currency: settings.currency || "INR",
+      templateTitle: resolvedTitle,
+      amount: authoritativeAmount,
+      currency,
       status: "created",
       customerName,
       customerEmail: customerEmail || "",
@@ -98,6 +148,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
+      isDemo: false,
       orderId: rzpOrder.id,
       amount: rzpOrder.amount,
       currency: rzpOrder.currency,

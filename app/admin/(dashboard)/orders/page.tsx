@@ -12,6 +12,7 @@ import {
   Clock,
   XCircle,
   ExternalLink,
+  Trash2,
 } from "lucide-react";
 
 interface OrderItem {
@@ -46,6 +47,7 @@ export default function AdminOrdersPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [modeFilter, setModeFilter] = useState("all");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const getAuthHeaders = () => {
     const token =
@@ -97,6 +99,34 @@ export default function AdminOrdersPage() {
 
     return () => clearTimeout(debounceTimer);
   }, [search, statusFilter, modeFilter]);
+
+  const handleDelete = async (id: string, orderId: string) => {
+    if (!confirm(`Are you sure you want to delete order "${orderId}"?`)) {
+      return;
+    }
+
+    try {
+      setDeletingId(id);
+      const res = await fetch(`/api/super-admin/orders/${id}`, {
+        method: "DELETE",
+        headers: getAuthHeaders(),
+        credentials: "include",
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data.error || "Failed to delete order");
+        return;
+      }
+
+      await loadOrders(true);
+    } catch (err) {
+      console.error("Failed to delete order", err);
+      alert("Failed to delete order");
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6 font-sans">
@@ -260,6 +290,7 @@ export default function AdminOrdersPage() {
                   <th className="py-3.5 px-4 font-semibold">Status</th>
                   <th className="py-3.5 px-4 font-semibold">Razorpay Payment ID</th>
                   <th className="py-3.5 px-4 text-right font-semibold">Date &amp; Time</th>
+                  <th className="py-3.5 px-4 text-right font-semibold">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-800/60">
@@ -344,6 +375,24 @@ export default function AdminOrdersPage() {
                         hour: "2-digit",
                         minute: "2-digit",
                       })}
+                    </td>
+
+                    {/* Action */}
+                    <td className="py-3.5 px-4 text-right">
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(ord._id, ord.orderId)}
+                        disabled={deletingId === ord._id}
+                        title="Delete order"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-800/70 text-xs transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {deletingId === ord._id ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Trash2 className="w-3 h-3" />
+                        )}
+                        <span>Delete</span>
+                      </button>
                     </td>
                   </tr>
                 ))}

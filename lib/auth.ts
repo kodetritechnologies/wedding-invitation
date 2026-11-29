@@ -4,6 +4,13 @@ import { NextRequest } from "next/server";
 
 export type UserRole = "super_admin" | "admin";
 
+export const ALLOWED_ADMIN_EMAIL = "againnn94@gmail.com";
+export const TEST_OTP = "1234";
+
+export function isOtpTestMode(): boolean {
+  return process.env.OTP_TEST_MODE !== "false";
+}
+
 const JWT_SECRET = process.env.JWT_SECRET || "vivahvaani_jwt_secret_dev_key";
 
 export interface AuthTokenPayload {

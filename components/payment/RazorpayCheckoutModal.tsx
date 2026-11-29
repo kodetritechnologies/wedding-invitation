@@ -66,6 +66,7 @@ export default function RazorpayCheckoutModal({
     mode: "test" | "live";
     keyId: string;
     currency: string;
+    demoAvailable?: boolean;
   } | null>(null);
 
   const [processing, setProcessing] = useState(false);
@@ -87,6 +88,7 @@ export default function RazorpayCheckoutModal({
               mode: data.mode,
               keyId: data.keyId,
               currency: data.currency || "INR",
+              demoAvailable: Boolean(data.demoAvailable),
             });
           }
         })
@@ -99,6 +101,28 @@ export default function RazorpayCheckoutModal({
 
       // Pre-load Razorpay script
       loadRazorpayScript();
+
+      // Prefill customer details if already logged in
+      const token =
+        typeof window !== "undefined"
+          ? localStorage.getItem("shaadi_auth_token") || localStorage.getItem("token")
+          : null;
+      const authHeaders: Record<string, string> = {};
+      if (token) authHeaders["Authorization"] = `Bearer ${token}`;
+
+      fetch("/api/auth/me", { headers: authHeaders, credentials: "include" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          const u = data?.user || data?.admin;
+          if (u) {
+            if (u.name) setCustomerName((prev) => prev || u.name);
+            if (u.phone) setCustomerPhone((prev) => prev || u.phone);
+            if (u.email && !String(u.email).endsWith("@guest.vivahvaani.in")) {
+              setCustomerEmail((prev) => prev || u.email);
+            }
+          }
+        })
+        .catch(() => {});
     }
   }, [isOpen]);
 
@@ -122,20 +146,22 @@ export default function RazorpayCheckoutModal({
     try {
       setProcessing(true);
 
-      // 1. Ensure Razorpay script is loaded
-      const isScriptLoaded = await loadRazorpayScript();
-      if (!isScriptLoaded || !(window as any).Razorpay) {
-        setErrorMessage(
-          "Could not load Razorpay checkout script. Please check your internet connection."
-        );
-        setProcessing(false);
-        return;
+      const existingToken =
+        typeof window !== "undefined"
+          ? localStorage.getItem("shaadi_auth_token") || localStorage.getItem("token")
+          : null;
+      const requestHeaders: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
+      if (existingToken) {
+        requestHeaders["Authorization"] = `Bearer ${existingToken}`;
       }
 
-      // 2. Create Order on Backend
+      // 1. Create Order on Backend
       const orderRes = await fetch("/api/payment/create-order", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: requestHeaders,
+        credentials: "include",
         body: JSON.stringify({
           templateSlug: template.slug,
           templateTitle: template.title,
@@ -151,6 +177,49 @@ export default function RazorpayCheckoutModal({
       if (!orderData.success) {
         setErrorMessage(
           orderData.error || "Failed to initiate payment. Please contact support."
+        );
+        setProcessing(false);
+        return;
+      }
+
+      // 2. Demo Test Mode fallback when Razorpay keys are not configured
+      if (orderData.isDemo) {
+        const verifyRes = await fetch("/api/payment/verify", {
+          method: "POST",
+          headers: requestHeaders,
+          credentials: "include",
+          body: JSON.stringify({
+            isDemo: true,
+            dbOrderId: orderData.dbOrderId,
+            razorpay_order_id: orderData.orderId,
+          }),
+        });
+
+        const verifyData = await verifyRes.json();
+        if (verifyData.success) {
+          if (verifyData.token && typeof window !== "undefined") {
+            localStorage.setItem("shaadi_auth_token", verifyData.token);
+            localStorage.setItem("token", verifyData.token);
+          }
+          setCompletedOrder({
+            ...verifyData.order,
+            razorpayPaymentId: verifyData.order?.razorpayPaymentId || "demo_verified",
+          });
+          if (onSuccess) {
+            onSuccess(verifyData.order);
+          }
+        } else {
+          setErrorMessage(verifyData.error || "Demo payment verification failed.");
+        }
+        setProcessing(false);
+        return;
+      }
+
+      // 3. Ensure Razorpay script is loaded for real gateway checkout
+      const isScriptLoaded = await loadRazorpayScript();
+      if (!isScriptLoaded || !(window as any).Razorpay) {
+        setErrorMessage(
+          "Could not load Razorpay checkout script. Please check your internet connection."
         );
         setProcessing(false);
         return;
@@ -190,7 +259,8 @@ export default function RazorpayCheckoutModal({
             // 4. Verify payment on Backend
             const verifyRes = await fetch("/api/payment/verify", {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: requestHeaders,
+              credentials: "include",
               body: JSON.stringify({
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_payment_id: response.razorpay_payment_id,
@@ -202,6 +272,10 @@ export default function RazorpayCheckoutModal({
             const verifyData = await verifyRes.json();
 
             if (verifyData.success) {
+              if (verifyData.token && typeof window !== "undefined") {
+                localStorage.setItem("shaadi_auth_token", verifyData.token);
+                localStorage.setItem("token", verifyData.token);
+              }
               setCompletedOrder({
                 ...verifyData.order,
                 razorpayPaymentId: response.razorpay_payment_id,
@@ -226,9 +300,19 @@ export default function RazorpayCheckoutModal({
 
       razorpayInstance.on("payment.failed", function (response: any) {
         console.error("Razorpay Payment Failed:", response.error);
-        setErrorMessage(
-          response.error?.description || "Payment failed or was declined by bank."
-        );
+        const reason =
+          response.error?.description || "Payment failed or was declined by bank.";
+        fetch("/api/payment/fail", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            dbOrderId: orderData.dbOrderId,
+            razorpayOrderId: orderData.orderId,
+            razorpayPaymentId: response.error?.metadata?.payment_id,
+            reason,
+          }),
+        }).catch(() => {});
+        setErrorMessage(reason);
         setProcessing(false);
       });
 
@@ -308,6 +392,13 @@ export default function RazorpayCheckoutModal({
               >
                 <span>Customize Wedding Details Now</span>
                 <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/dashboard"
+                className="w-full py-2.5 rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-700 font-semibold text-xs text-center transition flex items-center justify-center gap-2"
+                onClick={onClose}
+              >
+                <span>View My Orders in Dashboard</span>
               </Link>
               <button
                 type="button"
@@ -424,12 +515,14 @@ export default function RazorpayCheckoutModal({
               </div>
             </div>
 
-            {/* Gateway Inactive Alert */}
+            {/* Gateway Inactive / Demo Mode Alert */}
             {paymentConfig && !paymentConfig.isActive && (
               <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
                 <span>
-                  Razorpay credentials are being configured by admin. You can test in demo mode once credentials are saved.
+                  {paymentConfig.demoAvailable
+                    ? "Razorpay Test Keys abhi configured nahi hain — Demo Test Mode active hai (instant test checkout)."
+                    : "Razorpay gateway is currently disabled by admin."}
                 </span>
               </div>
             )}

@@ -15,7 +15,7 @@ async function seedSuperAdmin() {
     // Explicit separate collection `superadmins`
     const SuperAdminCollection = mongoose.connection.collection("superadmins");
 
-    const superAdminEmail = "admin@vivahvaani.kodetri.com";
+    const superAdminEmail = "againnn94@gmail.com";
     const existing = await SuperAdminCollection.findOne({ email: superAdminEmail });
 
     if (existing) {

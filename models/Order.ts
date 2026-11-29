@@ -2,6 +2,7 @@ import mongoose, { Schema, Document, Model } from "mongoose";
 
 export interface IOrder extends Document {
   orderId: string; // Internal unique order identifier e.g. ORD-1732300000000
+  userId?: mongoose.Types.ObjectId;
   razorpayOrderId?: string;
   razorpayPaymentId?: string;
   razorpaySignature?: string;
@@ -26,6 +27,11 @@ const OrderSchema = new Schema<IOrder>(
       type: String,
       required: true,
       unique: true,
+      index: true,
+    },
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: "Admin",
       index: true,
     },
     razorpayOrderId: {

@@ -17,6 +17,7 @@ import {
   Globe,
   MessageSquareQuote,
   LayoutTemplate,
+  Wand2,
   HelpCircle,
   FolderTree,
   Compass,
@@ -117,6 +118,7 @@ function SuperAdminLayoutInner({
   const isWeddingsActive = pathname.startsWith("/admin/weddings");
   const isOrdersActive = pathname.startsWith("/admin/orders");
   const isTemplatesActive = pathname.startsWith("/admin/templates");
+  const isThemeConverterActive = pathname.startsWith("/admin/theme-converter");
   const isCategoriesActive = pathname.startsWith("/admin/categories");
   const isNavigationActive = pathname.startsWith("/admin/navigation");
   const isTestimonialsActive = pathname.startsWith("/admin/testimonials");
@@ -238,6 +240,20 @@ function SuperAdminLayoutInner({
           >
             <LayoutTemplate className="w-4 h-4" />
             <span>Templates</span>
+          </Link>
+
+          {/* 4b. Theme Converter */}
+          <Link
+            href="/admin/theme-converter"
+            onClick={() => setSidebarOpen(false)}
+            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition ${
+              isThemeConverterActive
+                ? "bg-zinc-800 text-amber-400 font-semibold border-l-2 border-amber-500"
+                : "text-zinc-400 hover:text-white hover:bg-zinc-800/50"
+            }`}
+          >
+            <Wand2 className="w-4 h-4" />
+            <span>Theme Converter</span>
           </Link>
 
           {/* 5. Categories */}

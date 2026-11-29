@@ -10,15 +10,10 @@ export async function GET(req: NextRequest) {
 
       const { searchParams } = new URL(req.url);
       const search = searchParams.get("search")?.trim() || "";
-      const plan = searchParams.get("plan") || "all";
       const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
       const limit = Math.max(1, Math.min(100, parseInt(searchParams.get("limit") || "10", 10)));
 
       const query: Record<string, any> = {};
-
-      if (plan && plan !== "all") {
-        query["subscription.plan"] = { $regex: new RegExp(`^${plan}$`, "i") };
-      }
 
       if (search) {
         query.$or = [

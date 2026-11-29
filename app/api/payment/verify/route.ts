@@ -3,6 +3,8 @@ import crypto from "crypto";
 import { dbConnect } from "@/lib/dbConnect";
 import Payment from "@/models/Payment";
 import Order from "@/models/Order";
+import { getAuthAdmin, signToken } from "@/lib/auth";
+import { linkOrCreateCustomerAccount } from "@/lib/order-account";
 
 export async function POST(req: NextRequest) {
   try {
@@ -12,9 +14,10 @@ export async function POST(req: NextRequest) {
       razorpay_payment_id,
       razorpay_signature,
       dbOrderId,
+      isDemo,
     } = body;
 
-    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+    if (!isDemo && (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature)) {
       return NextResponse.json(
         { success: false, error: "Missing required Razorpay verification parameters" },
         { status: 400 }
@@ -23,6 +26,77 @@ export async function POST(req: NextRequest) {
 
     await dbConnect();
     const settings = await Payment.findOne().lean();
+
+    if (isDemo) {
+      if (settings?.mode === "live") {
+        return NextResponse.json(
+          { success: false, error: "Demo payment is disabled in LIVE mode." },
+          { status: 403 }
+        );
+      }
+
+      const demoOrder = dbOrderId
+        ? await Order.findById(dbOrderId)
+        : await Order.findOne({ razorpayOrderId: razorpay_order_id });
+
+      if (!demoOrder || !demoOrder.notes?.isDemo) {
+        return NextResponse.json(
+          { success: false, error: "Demo order not found" },
+          { status: 404 }
+        );
+      }
+
+      demoOrder.status = "paid";
+      demoOrder.razorpayPaymentId = razorpay_payment_id || `demo_pay_${Date.now()}`;
+      demoOrder.razorpaySignature = "demo_verified";
+      await demoOrder.save();
+
+      let issuedToken: string | null = null;
+      let linkedUser: { id: string; name: string; email: string } | null = null;
+      const auth = getAuthAdmin(req);
+
+      if (auth?.userId) {
+        if (!demoOrder.userId) {
+          demoOrder.userId = auth.userId as any;
+          await demoOrder.save();
+        }
+      } else {
+        const account = await linkOrCreateCustomerAccount(demoOrder);
+        issuedToken = signToken({
+          userId: account._id.toString(),
+          email: account.email,
+          role: "admin",
+          name: account.name,
+        });
+        linkedUser = {
+          id: account._id.toString(),
+          name: account.name,
+          email: account.email,
+        };
+      }
+
+      const response = NextResponse.json({
+        success: true,
+        message: "Demo payment verified and completed!",
+        order: demoOrder,
+        ...(issuedToken ? { token: issuedToken, user: linkedUser } : {}),
+      });
+
+      if (issuedToken) {
+        const isHttps = req.nextUrl.protocol === "https:";
+        const cookieOpts = {
+          httpOnly: true,
+          secure: isHttps,
+          sameSite: "lax" as const,
+          maxAge: 7 * 24 * 60 * 60,
+          path: "/",
+        };
+        response.cookies.set("admin_token", issuedToken, cookieOpts);
+        response.cookies.set("auth_token", issuedToken, cookieOpts);
+      }
+
+      return response;
+    }
 
     if (!settings) {
       return NextResponse.json(
@@ -84,11 +158,56 @@ export async function POST(req: NextRequest) {
       { new: true }
     );
 
-    return NextResponse.json({
+    let issuedToken: string | null = null;
+    let linkedUser: { id: string; name: string; email: string } | null = null;
+
+    if (updatedOrder) {
+      const auth = getAuthAdmin(req);
+
+      if (auth?.userId) {
+        if (!updatedOrder.userId) {
+          updatedOrder.userId = auth.userId as any;
+          await updatedOrder.save();
+        }
+      } else {
+        const account = await linkOrCreateCustomerAccount(updatedOrder);
+
+        issuedToken = signToken({
+          userId: account._id.toString(),
+          email: account.email,
+          role: "admin",
+          name: account.name,
+        });
+
+        linkedUser = {
+          id: account._id.toString(),
+          name: account.name,
+          email: account.email,
+        };
+      }
+    }
+
+    const response = NextResponse.json({
       success: true,
       message: "Payment successfully verified and completed!",
       order: updatedOrder,
+      ...(issuedToken ? { token: issuedToken, user: linkedUser } : {}),
     });
+
+    if (issuedToken) {
+      const isHttps = req.nextUrl.protocol === "https:";
+      const cookieOpts = {
+        httpOnly: true,
+        secure: isHttps,
+        sameSite: "lax" as const,
+        maxAge: 7 * 24 * 60 * 60,
+        path: "/",
+      };
+      response.cookies.set("admin_token", issuedToken, cookieOpts);
+      response.cookies.set("auth_token", issuedToken, cookieOpts);
+    }
+
+    return response;
   } catch (error: any) {
     console.error("Razorpay Verify Error:", error);
     const message = error?.message || "Failed to verify Razorpay payment";

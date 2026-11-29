@@ -93,7 +93,6 @@ export async function PUT(req: NextRequest, context: RouteContext) {
       "city",
       "coverPhoto",
       "status",
-      "packageTier",
       "story",
       "familyMessage",
       "contactPersons",

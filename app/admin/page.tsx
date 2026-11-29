@@ -4,12 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Lock,
   Mail,
   ArrowRight,
   Loader2,
-  Eye,
-  EyeOff,
   KeyRound,
   CheckCircle2,
   AlertCircle,
@@ -17,15 +14,16 @@ import {
 
 export default function SuperAdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("againnn94@gmail.com");
+  const [otp, setOtp] = useState("");
+  const [step, setStep] = useState<"email" | "otp">("email");
+  const [testModeHint, setTestModeHint] = useState("");
   const [loading, setLoading] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [quickFilled, setQuickFilled] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; otp?: string }>({});
 
   // Check if Super Admin is already logged in
   useEffect(() => {
@@ -66,38 +64,62 @@ export default function SuperAdminLoginPage() {
   }, []);
 
   const handleQuickFill = () => {
-    setEmail("admin@vivahvaani.kodetri.com");
-    setPassword("ShaadiAdmin@2026");
+    setEmail("againnn94@gmail.com");
+    if (step === "otp") {
+      setOtp("1234");
+    }
     setQuickFilled(true);
     setError("");
     setFieldErrors({});
     setTimeout(() => setQuickFilled(false), 2000);
   };
 
-  const validate = (): boolean => {
-    const errs: { email?: string; password?: string } = {};
-    const emailTrimmed = email.trim();
+  const validateEmail = (): boolean => {
+    const errs: { email?: string } = {};
+    const emailTrimmed = email.trim().toLowerCase();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailTrimmed) {
-      errs.email = "Super admin email enter karein.";
+      errs.email = "Admin email enter karein.";
     } else if (!emailRegex.test(emailTrimmed)) {
       errs.email = "Valid email address enter karein.";
-    }
-
-    if (!password) {
-      errs.password = "Password enter karein.";
     }
 
     setFieldErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
+  const handleSendOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    if (!validateEmail()) return;
+
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/send-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier: email.trim(), role: "admin" }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "OTP send failed");
+      }
+      setTestModeHint(data.message || "Test Mode: OTP 1234 enter karein.");
+      setStep("otp");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to send OTP");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
-    if (!validate()) {
+    if (!otp.trim()) {
+      setFieldErrors({ otp: "OTP enter karein." });
       return;
     }
 
@@ -107,7 +129,7 @@ export default function SuperAdminLoginPage() {
       const res = await fetch("/api/auth/super-admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: email.trim(), otp: otp.trim() }),
       });
 
       const data = await res.json();
@@ -190,95 +212,128 @@ export default function SuperAdminLoginPage() {
         )}
 
         {/* Form */}
-        <form onSubmit={handleSubmit} noValidate className="space-y-4 text-sm">
-          <div>
-            <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-              Super Admin Email
-            </label>
-            <div className="relative">
-              <Mail className={`w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 ${fieldErrors.email ? "text-red-400" : "text-zinc-500"}`} />
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (fieldErrors.email) {
-                    setFieldErrors((prev) => ({ ...prev, email: undefined }));
-                  }
-                }}
-                placeholder="admin@vivahvaani.kodetri.com"
-                className={`w-full pl-9 pr-4 py-2.5 bg-zinc-950 rounded-xl border text-white placeholder-zinc-500 text-sm focus:outline-none transition ${
-                  fieldErrors.email
-                    ? "border-red-500 focus:border-red-400"
-                    : "border-zinc-800 focus:border-amber-500"
-                }`}
-              />
+        {step === "email" ? (
+          <form onSubmit={handleSendOtp} noValidate className="space-y-4 text-sm">
+            <div>
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                Admin Email
+              </label>
+              <div className="relative">
+                <Mail className={`w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 ${fieldErrors.email ? "text-red-400" : "text-zinc-500"}`} />
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (fieldErrors.email) {
+                      setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                    }
+                  }}
+                  placeholder="againnn94@gmail.com"
+                  className={`w-full pl-9 pr-4 py-2.5 bg-zinc-950 rounded-xl border text-white placeholder-zinc-500 text-sm focus:outline-none transition ${
+                    fieldErrors.email
+                      ? "border-red-500 focus:border-red-400"
+                      : "border-zinc-800 focus:border-amber-500"
+                  }`}
+                />
+              </div>
+              {fieldErrors.email && (
+                <p className="mt-1 text-xs text-red-400 flex items-center gap-1">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{fieldErrors.email}</span>
+                </p>
+              )}
             </div>
-            {fieldErrors.email && (
-              <p className="mt-1 text-xs text-red-400 flex items-center gap-1">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>{fieldErrors.email}</span>
-              </p>
-            )}
-          </div>
 
-          <div>
-            <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-              Password
-            </label>
-            <div className="relative">
-              <Lock className={`w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 ${fieldErrors.password ? "text-red-400" : "text-zinc-500"}`} />
-              <input
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  if (fieldErrors.password) {
-                    setFieldErrors((prev) => ({ ...prev, password: undefined }));
-                  }
-                }}
-                placeholder="••••••••••••"
-                className={`w-full pl-9 pr-10 py-2.5 bg-zinc-950 rounded-xl border text-white placeholder-zinc-500 text-sm focus:outline-none transition ${
-                  fieldErrors.password
-                    ? "border-red-500 focus:border-red-400"
-                    : "border-zinc-800 focus:border-amber-500"
-                }`}
-              />
+            <button
+              type="submit"
+              disabled={loading || success}
+              className="w-full py-2.5 px-4 bg-amber-600 hover:bg-amber-500 text-zinc-950 font-bold rounded-xl transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 mt-2 shadow-sm"
+            >
+              {loading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <>
+                  <span>Send OTP</span>
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleSubmit} noValidate className="space-y-4 text-sm">
+            {testModeHint && (
+              <div className="p-2.5 rounded-lg bg-amber-950/60 border border-amber-800/70 text-amber-300 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>{testModeHint}</span>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-xs">
+              <span className="text-zinc-300 truncate">{email}</span>
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 cursor-pointer"
+                onClick={() => {
+                  setStep("email");
+                  setOtp("");
+                  setError("");
+                }}
+                className="text-amber-400 font-semibold hover:underline ml-2 shrink-0 cursor-pointer"
               >
-                {showPassword ? (
-                  <EyeOff className="w-4 h-4" />
-                ) : (
-                  <Eye className="w-4 h-4" />
-                )}
+                Change
               </button>
             </div>
-            {fieldErrors.password && (
-              <p className="mt-1 text-xs text-red-400 flex items-center gap-1">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>{fieldErrors.password}</span>
-              </p>
-            )}
-          </div>
 
-          <button
-            type="submit"
-            disabled={loading || success}
-            className="w-full py-2.5 px-4 bg-amber-600 hover:bg-amber-500 text-zinc-950 font-bold rounded-xl transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 mt-2 shadow-sm"
-          >
-            {loading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <>
-                <span>Sign In to Admin Panel</span>
-                <ArrowRight className="w-4 h-4" />
-              </>
-            )}
-          </button>
-        </form>
+            <div>
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                Enter OTP
+              </label>
+              <div className="relative">
+                <KeyRound className={`w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 ${fieldErrors.otp ? "text-red-400" : "text-zinc-500"}`} />
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  autoFocus
+                  value={otp}
+                  onChange={(e) => {
+                    setOtp(e.target.value);
+                    if (fieldErrors.otp) {
+                      setFieldErrors((prev) => ({ ...prev, otp: undefined }));
+                    }
+                  }}
+                  placeholder="1234"
+                  className={`w-full pl-9 pr-4 py-2.5 bg-zinc-950 rounded-xl border text-white placeholder-zinc-500 text-sm tracking-widest font-bold focus:outline-none transition ${
+                    fieldErrors.otp
+                      ? "border-red-500 focus:border-red-400"
+                      : "border-zinc-800 focus:border-amber-500"
+                  }`}
+                />
+              </div>
+              {fieldErrors.otp && (
+                <p className="mt-1 text-xs text-red-400 flex items-center gap-1">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{fieldErrors.otp}</span>
+                </p>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading || success}
+              className="w-full py-2.5 px-4 bg-amber-600 hover:bg-amber-500 text-zinc-950 font-bold rounded-xl transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 mt-2 shadow-sm"
+            >
+              {loading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <>
+                  <span>Verify &amp; Sign In</span>
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
+            </button>
+          </form>
+        )}
 
         {/* Footer */}
         <div className="pt-4 border-t border-zinc-800 text-center space-y-2">
