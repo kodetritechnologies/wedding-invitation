@@ -9,6 +9,14 @@ import {
   LogOut,
   Heart,
   Loader2,
+  Menu,
+  X,
+  UserCog,
+  Users,
+  Home,
+  Sparkles,
+  Bell,
+  ChevronDown,
 } from "lucide-react";
 
 interface UserProfile {
@@ -26,6 +34,8 @@ function NavLinks() {
   const navLinks = [
     { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
     { href: "/dashboard/weddings", label: "My Wedding Cards", icon: CalendarHeart },
+    { href: "/dashboard/clients", label: "Clients & Families", icon: Users },
+    { href: "/dashboard/profile", label: "Profile & Password", icon: UserCog },
   ];
 
   return (
@@ -42,13 +52,13 @@ function NavLinks() {
             href={link.href}
             className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
               isActive
-                ? "bg-rose-50 text-rose-700 font-semibold"
-                : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                ? "bg-[#FDF7EB] text-[#6B0D14] font-bold shadow-xs"
+                : "text-[#FFF3DA]/90 hover:bg-[#4A070C]/60 hover:text-[#EBB95E]"
             }`}
           >
             <Icon
               className={`w-4 h-4 ${
-                isActive ? "text-rose-600" : "text-gray-400"
+                isActive ? "text-[#6B0D14]" : "text-[#EBB95E]"
               }`}
             />
             <span>{link.label}</span>
@@ -81,6 +91,7 @@ export default function DashboardLayout({
   const router = useRouter();
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     async function loadUser() {
@@ -144,67 +155,134 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="min-h-screen flex bg-gray-50 text-gray-900">
-      {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-gray-200 flex flex-col justify-between shrink-0">
-        <div>
+    <div className="min-h-dvh flex bg-[#FAF6EE] text-stone-900">
+      {/* Mobile Drawer Backdrop */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Sidebar (Royal Maroon with Palace Artwork) */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-gradient-to-b from-[#6B0D14] via-[#5A0A10] to-[#4A070C] text-[#FFF8EA] border-r border-[#D6A64B]/25 flex flex-col justify-between shrink-0 overflow-hidden transform transition-transform duration-200 lg:static lg:translate-x-0 ${
+          mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        {/* Subtle Palace Silhouette at Bottom */}
+        <div
+          className="absolute inset-x-0 bottom-0 h-44 pointer-events-none opacity-15 bg-no-repeat bg-bottom bg-contain"
+          style={{ backgroundImage: "url('/assets/bg/footer-bg.png')" }}
+          aria-hidden="true"
+        />
+
+        <div className="relative z-10">
           {/* Brand */}
-          <div className="h-16 flex items-center px-6 border-b border-gray-100 gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-rose-600 flex items-center justify-center text-white shadow-sm">
-              <Heart className="w-4 h-4 fill-white" />
-            </div>
-            <div>
-              <span className="font-bold text-gray-900 tracking-tight text-lg ">
-                Vivah<span className="text-rose-700">Vaani</span>
-              </span>
-              <span className="block text-[10px] text-gray-400 font-medium uppercase tracking-wider">
-                Client Portal
-              </span>
-            </div>
+          <div className="h-20 flex items-center justify-between px-5 border-b border-[#D6A64B]/20 gap-2.5">
+            <Link href="/" className="flex items-center gap-2.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logo-dark.png"
+                alt="VivahVaani"
+                className="h-12 w-auto max-w-[170px] object-contain drop-shadow-[0_2px_10px_rgba(214,166,75,0.3)]"
+              />
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              className="lg:hidden p-2 rounded-lg text-[#FFF3DA]/80 hover:bg-[#42050A] touch-target flex items-center justify-center"
+              aria-label="Close menu"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
 
           {/* Navigation Links wrapped in Suspense */}
-          <Suspense fallback={<div className="p-4 text-xs text-gray-400">Loading nav...</div>}>
+          <Suspense fallback={<div className="p-4 text-xs text-[#FFF3DA]/60">Loading nav...</div>}>
             <NavLinks />
           </Suspense>
+
+          {/* Quick Public Links inside Sidebar */}
+          <div className="px-3 pt-3 mt-2 border-t border-[#D6A64B]/15 space-y-1">
+            <Link
+              href="/"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-[#FFF3DA]/80 hover:bg-[#42050A] hover:text-[#EBB95E] transition"
+            >
+              <Home className="w-4 h-4 text-[#EBB95E]/80" />
+              <span>Back to Home</span>
+            </Link>
+            <Link
+              href="/templates"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-[#FFF3DA]/80 hover:bg-[#42050A] hover:text-[#EBB95E] transition"
+            >
+              <Sparkles className="w-4 h-4 text-[#EBB95E]/80" />
+              <span>Browse Templates</span>
+            </Link>
+          </div>
         </div>
 
-        {/* User Card & Logout */}
-        <div className="p-4 border-t border-gray-100">
-          <div className="flex items-center justify-between mb-3">
-            <div className="truncate">
-              <p className="text-sm font-semibold text-gray-900 truncate">
-                {user?.name}
-              </p>
-              <p className="text-xs text-gray-500 truncate">{user?.email}</p>
-            </div>
-            <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700">
-              CLIENT
-            </span>
-          </div>
-
+        {/* Logout */}
+        <div className="p-4 relative z-10 pb-28">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 border border-red-100 transition cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold text-[#FFF3DA]/90 hover:text-[#EBB95E] hover:bg-[#4A070C]/60 border border-[#D6A64B]/30 transition cursor-pointer min-h-[44px]"
           >
-            <LogOut className="w-3.5 h-3.5" />
+            <LogOut className="w-3.5 h-3.5 text-[#EBB95E]" />
             <span>Sign Out</span>
           </button>
         </div>
       </aside>
 
       {/* Main Content Surface */}
-      <main className="flex-1 overflow-y-auto">
-        <header className="h-16 bg-white border-b border-gray-200 px-8 flex items-center justify-between">
-          <Suspense fallback={<h2 className="text-base font-semibold text-gray-800">Workspace</h2>}>
-            <HeaderTitle />
-          </Suspense>
-          <div className="text-xs text-gray-400 font-medium">
-            Location: <span className="text-gray-700 font-semibold">Indore, MP</span>
-          </div>
-        </header>
+      <main className="flex-1 min-w-0 overflow-y-auto flex flex-col justify-between bg-[#FAF6EE]">
+        <div>
+          <header className="h-16 bg-[#FAF6EE]/95 backdrop-blur-xs px-4 sm:px-8 flex items-center justify-between gap-3 sticky top-0 z-30">
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(true)}
+                className="lg:hidden p-2 -ml-2 rounded-lg text-[#6B0D14] hover:bg-[#F3E6D3] touch-target flex items-center justify-center shrink-0"
+                aria-label="Open menu"
+              >
+                <Menu className="w-5 h-5" />
+              </button>
+              <div className="hidden lg:block" />
+            </div>
 
-        <div className="p-8  mx-auto">{children}</div>
+            <div className="flex items-center gap-3 shrink-0">
+              <Link
+                href="/dashboard/profile"
+                className="p-2 rounded-full text-[#6B0D14] hover:bg-[#F3E6D3] transition relative"
+                aria-label="Notifications & Profile"
+              >
+                <Bell className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/dashboard/profile"
+                className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full hover:bg-[#F3E6D3] transition"
+              >
+                <span className="w-8 h-8 rounded-full bg-[#6B0D14] text-[#FFF8EA] text-xs font-bold flex items-center justify-center">
+                  {(user?.name || "U").split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()}
+                </span>
+                <span className="hidden sm:inline text-sm font-semibold text-stone-800">
+                  {user?.name}
+                </span>
+                <ChevronDown className="w-3.5 h-3.5 text-stone-500 hidden sm:inline" />
+              </Link>
+            </div>
+          </header>
+
+          {/* Thin Gold Ornamental Rule with Center Diamond */}
+          <div className="px-4 sm:px-8 flex items-center gap-2" aria-hidden="true">
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent via-[#D6A64B]/50 to-[#D6A64B]" />
+            <span className="w-2 h-2 rotate-45 bg-[#6B0D14] border border-[#D6A64B]" />
+            <div className="h-px flex-1 bg-gradient-to-l from-transparent via-[#D6A64B]/50 to-[#D6A64B]" />
+          </div>
+
+          <div className="p-4 sm:p-8 mx-auto">{children}</div>
+        </div>
       </main>
     </div>
   );

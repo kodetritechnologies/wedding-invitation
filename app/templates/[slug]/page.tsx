@@ -203,70 +203,14 @@ function TemplateDetailContent({
           </Link>
         </div>
 
-        {/* MAIN 2-COLUMN HERO SECTION */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* LEFT COLUMN: INTERACTIVE PREVIEW VIEWER (7 cols) */}
-          <div className="lg:col-span-7 space-y-3">
-            {/* Viewport Controls Bar */}
-            <div className="flex items-center justify-between bg-white p-2.5 rounded-2xl border border-stone-200 shadow-2xs">
-              {/* Device Selector */}
-              <div className="flex items-center gap-1 bg-stone-100 p-1 rounded-xl">
-                <button
-                  type="button"
-                  onClick={() => setDeviceView("mobile")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                    deviceView === "mobile"
-                      ? "bg-white text-[#720E16] shadow-2xs"
-                      : "text-stone-600 hover:text-stone-900"
-                  }`}
-                  title="Mobile View (375px)"
-                >
-                  <Smartphone className="w-3.5 h-3.5" />
-                  <span>Mobile</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeviceView("tablet")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                    deviceView === "tablet"
-                      ? "bg-white text-[#720E16] shadow-2xs"
-                      : "text-stone-600 hover:text-stone-900"
-                  }`}
-                  title="Tablet View (620px)"
-                >
-                  <Tablet className="w-3.5 h-3.5" />
-                  <span>Tablet</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeviceView("desktop")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                    deviceView === "desktop"
-                      ? "bg-white text-[#720E16] shadow-2xs"
-                      : "text-stone-600 hover:text-stone-900"
-                  }`}
-                  title="Desktop View (Full)"
-                >
-                  <Monitor className="w-3.5 h-3.5" />
-                  <span>Full</span>
-                </button>
-              </div>
-
-              {/* Open in New Tab Button */}
-              <Link
-                href={previewUrl}
-                target="_blank"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-stone-700 hover:text-[#720E16] hover:bg-stone-50 border border-stone-200 transition cursor-pointer"
-              >
-                <span>Live Fullscreen</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-
+        {/* MAIN 2-COLUMN HERO SECTION (50/50 Half-Half Split) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* LEFT COLUMN: INTERACTIVE PREVIEW VIEWER (6 cols) */}
+          <div className="lg:col-span-6 space-y-3.5 lg:sticky lg:top-24">
             {/* Device Mockup Frame Container */}
-            <div className="bg-gradient-to-b from-stone-900 via-stone-950 to-stone-900 rounded-3xl p-4 sm:p-6 shadow-2xl border border-stone-800 flex justify-center items-center min-h-[620px] sm:min-h-[700px] overflow-hidden relative">
+            <div className="bg-gradient-to-b from-[#3A050A] via-[#260206] to-[#1A0104] rounded-3xl p-3 sm:p-6 shadow-2xl border border-[#D6A64B]/35 flex justify-center items-center min-h-[520px] sm:min-h-[680px] overflow-hidden relative">
               {/* Subtle Ambient Glow */}
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-500/10 via-transparent to-transparent pointer-events-none" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#D6A64B]/15 via-transparent to-transparent pointer-events-none" />
 
               {/* Viewport Frame */}
               <div
@@ -274,19 +218,19 @@ function TemplateDetailContent({
               >
                 {deviceView === "mobile" && (
                   /* Mobile Speaker & Camera Notch Bar */
-                  <div className="w-full bg-[#1A1A1A] rounded-t-3xl pt-2 pb-1.5 flex justify-center items-center gap-2 border-t border-x border-stone-700">
+                  <div className="w-full bg-[#1A1A1A] rounded-t-3xl pt-2 pb-1.5 flex justify-center items-center gap-2 border-t border-x border-[#D6A64B]/30">
                     <div className="w-10 h-1 bg-stone-700 rounded-full" />
                     <div className="w-2 h-2 rounded-full bg-stone-700" />
                   </div>
                 )}
 
                 <div
-                  className={`bg-white shadow-2xl overflow-hidden border border-stone-700 ${
+                  className={`bg-white shadow-2xl overflow-hidden border border-[#D6A64B]/30 ${
                     deviceView === "mobile"
-                      ? "rounded-b-3xl h-[620px] sm:h-[680px]"
+                      ? "rounded-b-3xl h-[520px] sm:h-[660px]"
                       : deviceView === "tablet"
-                      ? "rounded-2xl h-[640px] sm:h-[700px]"
-                      : "rounded-2xl h-[640px] sm:h-[700px]"
+                      ? "rounded-2xl h-[540px] sm:h-[680px]"
+                      : "rounded-2xl h-[540px] sm:h-[680px]"
                   }`}
                 >
                   <iframe
@@ -299,23 +243,79 @@ function TemplateDetailContent({
               </div>
             </div>
 
-            <p className="text-[11px] text-stone-500 text-center flex items-center justify-center gap-1.5">
-              <span>✦</span>
+            {/* Viewport Controls Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-[#FFFDF9] p-2.5 rounded-2xl border border-[#D6A64B]/30 shadow-xs">
+              {/* Device Selector */}
+              <div className="flex items-center gap-1 bg-[#FAF4EB] p-1 rounded-xl border border-[#D6A64B]/20">
+                <button
+                  type="button"
+                  onClick={() => setDeviceView("mobile")}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                    deviceView === "mobile"
+                      ? "bg-[#720E16] text-[#FFF3DA] shadow-xs"
+                      : "text-stone-600 hover:text-[#720E16]"
+                  }`}
+                  title="Mobile View (375px)"
+                >
+                  <Smartphone className="w-3.5 h-3.5" />
+                  <span>Mobile</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeviceView("tablet")}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                    deviceView === "tablet"
+                      ? "bg-[#720E16] text-[#FFF3DA] shadow-xs"
+                      : "text-stone-600 hover:text-[#720E16]"
+                  }`}
+                  title="Tablet View (620px)"
+                >
+                  <Tablet className="w-3.5 h-3.5" />
+                  <span>Tablet</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeviceView("desktop")}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                    deviceView === "desktop"
+                      ? "bg-[#720E16] text-[#FFF3DA] shadow-xs"
+                      : "text-stone-600 hover:text-[#720E16]"
+                  }`}
+                  title="Desktop View (Full)"
+                >
+                  <Monitor className="w-3.5 h-3.5" />
+                  <span>Full</span>
+                </button>
+              </div>
+
+              {/* Open in New Tab Button */}
+              <Link
+                href={previewUrl}
+                target="_blank"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-[#720E16] hover:bg-[#FAF4EB] border border-[#D6A64B]/35 transition cursor-pointer"
+              >
+                <span>Live Fullscreen</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            <p className="text-xs text-stone-600 text-center flex items-center justify-center gap-2 font-medium">
+              <span className="text-[#D6A64B]">✦</span>
               <span>Interactive preview — scroll inside to test RSVP, Music &amp; Maps</span>
-              <span>✦</span>
+              <span className="text-[#D6A64B]">✦</span>
             </p>
           </div>
 
-          {/* RIGHT COLUMN: DETAILS, PRICING & BUY ACTIONS (5 cols) */}
-          <div className="lg:col-span-5 space-y-5">
+          {/* RIGHT COLUMN: DETAILS, PRICING & BUY ACTIONS (6 cols) */}
+          <div className="lg:col-span-6 space-y-6">
             {/* Main Header & Wishlist Row */}
-            <div className="bg-white rounded-3xl p-6 sm:p-7 border border-stone-200/90 shadow-xs space-y-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <span className="text-[10px] font-bold tracking-widest text-[#720E16] uppercase">
+            <div className="bg-[#FFFDF9] rounded-3xl p-6 sm:p-8 border border-[#D6A64B]/30 shadow-sm space-y-5">
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-1.5">
+                  <span className="inline-block text-[11px] font-bold tracking-[0.2em] text-[#720E16] uppercase bg-[#720E16]/8 px-3 py-1 rounded-full border border-[#720E16]/15">
                     {template.category || "Wedding"} Invitation
                   </span>
-                  <h1 className="text-2xl sm:text-3xl  font-bold text-stone-900 leading-tight">
+                  <h1 className="text-3xl sm:text-4xl font-bold text-[#720E16] leading-tight tracking-tight capitalize">
                     {template.name}
                   </h1>
                 </div>
@@ -326,57 +326,57 @@ function TemplateDetailContent({
                     slug={template.slug}
                     initialCount={template.likesCount || 0}
                     size="md"
-                    className="px-3.5 py-1.5 bg-rose-50/80 hover:bg-rose-100/90 border border-rose-200/80 shadow-2xs"
+                    className="px-3.5 py-2 bg-rose-50/90 hover:bg-rose-100 border border-[#720E16]/20 shadow-2xs"
                   />
                 </div>
               </div>
 
               {/* Description */}
-              <p className="text-xs sm:text-[13px] text-stone-600 leading-relaxed font-sans">
+              <p className="text-sm sm:text-[15px] text-stone-600 leading-relaxed font-sans">
                 {template.description ||
                   "Auspicious royal digital invitation website crafted with traditional motifs, turn-by-turn Google Maps venue navigation, RSVP headcount management, and 1-click WhatsApp guest sharing."}
               </p>
 
               {/* Price Banner - Single Clean Price */}
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-[#FAF4EB] to-[#F5ECE0] border border-[#EADBCE] flex items-center justify-between">
+              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#FAF4EB] to-[#F3E6D3] border border-[#D6A64B]/40 flex items-center justify-between">
                 <div>
-                  <div className="text-[11px] font-medium text-stone-600">
+                  <div className="text-xs font-semibold text-stone-600">
                     Direct Fixed Price &bull; No Subscription
                   </div>
-                  <div className="text-2xl sm:text-3xl  font-bold text-[#720E16]">
+                  <div className="text-3xl sm:text-4xl font-bold text-[#720E16] mt-0.5">
                     ₹{price}
                   </div>
                 </div>
 
-                <div className="text-right text-[11px] text-stone-500 space-y-0.5">
-                  <div className="font-semibold text-stone-800 flex items-center justify-end gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                <div className="text-right text-xs text-stone-600 space-y-1">
+                  <div className="font-bold text-stone-800 flex items-center justify-end gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                     <span>Lifetime Hosting</span>
                   </div>
-                  <div>Unlimited Guests</div>
+                  <div className="font-medium">Unlimited Guests</div>
                 </div>
               </div>
 
               {/* CTA Action Buttons */}
-              <div className="space-y-2.5 pt-1">
+              <div className="space-y-3 pt-1">
                 {/* BUY NOW BUTTON */}
                 <button
                   type="button"
                   onClick={() => {
                     setBuyModalOpen(true);
                   }}
-                  className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-600 via-amber-700 to-amber-800 hover:from-amber-700 hover:to-amber-900 text-amber-50 font-bold text-sm sm:text-base shadow-md hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2.5 cursor-pointer"
+                  className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#DFB76C] via-[#EDD08D] to-[#D5A958] hover:from-[#EDD08D] hover:to-[#DFB76C] text-[#42050D] font-bold text-sm sm:text-base shadow-md hover:shadow-xl border border-[#D6A64B] transition-all duration-200 flex items-center justify-center gap-2.5 cursor-pointer"
                 >
-                  <ShoppingBag className="w-5 h-5 text-amber-200" />
+                  <ShoppingBag className="w-5 h-5 text-[#42050D]" />
                   <span>Buy Now &bull; ₹{price}</span>
                 </button>
 
                 {/* CUSTOMIZE LIVE BUTTON */}
                 <Link
                   href={customizeUrl}
-                  className="w-full py-3 px-5 rounded-2xl bg-[#720E16] hover:bg-[#5A0910] text-[#FFF3DA] font-bold text-xs sm:text-sm shadow-xs transition flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-3.5 px-5 rounded-2xl bg-[#720E16] hover:bg-[#5A0910] text-[#FFF3DA] font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <Pencil className="w-4 h-4" />
+                  <Pencil className="w-4 h-4 text-[#EBB95E]" />
                   <span>Customize with Bride &amp; Groom Names</span>
                 </Link>
 
@@ -384,45 +384,45 @@ function TemplateDetailContent({
                 <Link
                   href={previewUrl}
                   target="_blank"
-                  className="w-full py-2.5 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold text-xs transition flex items-center justify-center gap-1.5 border border-stone-200 cursor-pointer"
+                  className="w-full py-2.5 px-4 rounded-xl bg-[#FAF6EE] hover:bg-[#F3ECE0] text-[#720E16] font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 border border-[#D6A64B]/30 cursor-pointer"
                 >
-                  <ExternalLink className="w-3.5 h-3.5 text-stone-600" />
+                  <ExternalLink className="w-3.5 h-3.5" />
                   <span>Open Fullscreen Demo in New Tab</span>
                 </Link>
               </div>
 
               {/* Trust Guarantees */}
-              <div className="pt-3 border-t border-stone-100 grid grid-cols-2 gap-2 text-[11px] text-stone-600">
-                <div className="flex items-center gap-1.5">
-                  <Zap className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+              <div className="pt-4 border-t border-[#D6A64B]/20 grid grid-cols-2 gap-3 text-xs text-stone-700 font-medium">
+                <div className="flex items-center gap-2">
+                  <Zap className="w-4 h-4 text-[#D6A64B] shrink-0" />
                   <span>Instant Link Delivery</span>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span>100% Privacy Protected</span>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <Share2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                <div className="flex items-center gap-2">
+                  <Share2 className="w-4 h-4 text-[#720E16] shrink-0" />
                   <span>WhatsApp 1-Click Share</span>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <Headphones className="w-3.5 h-3.5 text-[#720E16] shrink-0" />
+                <div className="flex items-center gap-2">
+                  <Headphones className="w-4 h-4 text-[#720E16] shrink-0" />
                   <span>Indore Studio Assistance</span>
                 </div>
               </div>
             </div>
 
             {/* FEATURES ACCORDION / TABS */}
-            <div className="bg-white rounded-3xl p-6 border border-stone-200/90 shadow-xs space-y-4">
+            <div className="bg-[#FFFDF9] rounded-3xl p-6 sm:p-7 border border-[#D6A64B]/30 shadow-sm space-y-4">
               {/* Tab Header */}
-              <div className="flex items-center gap-2 border-b border-stone-100 pb-3">
+              <div className="flex flex-wrap items-center gap-3 sm:gap-4 border-b border-[#D6A64B]/20 pb-3">
                 <button
                   type="button"
                   onClick={() => setActiveTab("features")}
-                  className={`text-xs font-bold pb-1 transition cursor-pointer ${
+                  className={`text-xs sm:text-sm font-bold pb-1.5 transition cursor-pointer ${
                     activeTab === "features"
                       ? "text-[#720E16] border-b-2 border-[#720E16]"
-                      : "text-stone-500 hover:text-stone-800"
+                      : "text-stone-500 hover:text-[#720E16]"
                   }`}
                 >
                   Included Features
@@ -430,10 +430,10 @@ function TemplateDetailContent({
                 <button
                   type="button"
                   onClick={() => setActiveTab("specs")}
-                  className={`text-xs font-bold pb-1 transition cursor-pointer ${
+                  className={`text-xs sm:text-sm font-bold pb-1.5 transition cursor-pointer ${
                     activeTab === "specs"
                       ? "text-[#720E16] border-b-2 border-[#720E16]"
-                      : "text-stone-500 hover:text-stone-800"
+                      : "text-stone-500 hover:text-[#720E16]"
                   }`}
                 >
                   Specifications
@@ -441,10 +441,10 @@ function TemplateDetailContent({
                 <button
                   type="button"
                   onClick={() => setActiveTab("faq")}
-                  className={`text-xs font-bold pb-1 transition cursor-pointer ${
+                  className={`text-xs sm:text-sm font-bold pb-1.5 transition cursor-pointer ${
                     activeTab === "faq"
                       ? "text-[#720E16] border-b-2 border-[#720E16]"
-                      : "text-stone-500 hover:text-stone-800"
+                      : "text-stone-500 hover:text-[#720E16]"
                   }`}
                 >
                   Studio Help &amp; FAQ
@@ -483,20 +483,20 @@ function TemplateDetailContent({
                     {
                       icon: Gift,
                       title: "Shagun UPI / QR",
-                      desc: "Optional digital blessing &amp; wedding gift registry",
+                      desc: "Optional digital blessing & wedding gift registry",
                     },
                   ].map((feat, i) => {
                     const Icon = feat.icon;
                     return (
                       <div
                         key={i}
-                        className="p-3 rounded-xl bg-stone-50 border border-stone-200/70 space-y-1"
+                        className="p-3.5 rounded-2xl bg-[#FAF6EE]/80 border border-[#D6A64B]/20 space-y-1.5 hover:border-[#D6A64B]/50 transition"
                       >
-                        <div className="flex items-center gap-2 text-stone-900 font-bold text-xs">
-                          <Icon className="w-3.5 h-3.5 text-[#720E16]" />
+                        <div className="flex items-center gap-2 text-[#720E16] font-bold text-xs sm:text-[13px]">
+                          <Icon className="w-4 h-4 text-[#D6A64B]" />
                           <span>{feat.title}</span>
                         </div>
-                        <p className="text-[11px] text-stone-500 leading-snug">
+                        <p className="text-xs text-stone-600 leading-snug">
                           {feat.desc}
                         </p>
                       </div>
