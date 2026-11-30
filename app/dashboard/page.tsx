@@ -12,15 +12,6 @@ import {
   MapPin,
   Calendar,
   Loader2,
-  ShoppingBag,
-  Sparkles,
-  Share2,
-  Copy,
-  Check,
-  X,
-  MessageCircle,
-  Send,
-  Mail,
 } from "lucide-react";
 
 interface WeddingItem {
@@ -34,46 +25,27 @@ interface WeddingItem {
   status: string;
 }
 
-interface PurchasedOrderItem {
-  _id: string;
-  orderId: string;
-  templateSlug: string;
-  templateTitle: string;
-  amount: number;
-  currency: string;
-  status: string;
-  createdAt: string;
-}
-
 export default function DashboardOverviewPage() {
   const [weddings, setWeddings] = useState<WeddingItem[]>([]);
-  const [orders, setOrders] = useState<PurchasedOrderItem[]>([]);
+  const [userName, setUserName] = useState<string>("Welcome");
   const [loading, setLoading] = useState(true);
-  const [shareWedding, setShareWedding] = useState<WeddingItem | null>(null);
-  const [copiedLink, setCopiedLink] = useState(false);
 
   useEffect(() => {
     async function loadData() {
       try {
-        const token =
-          typeof window !== "undefined"
-            ? localStorage.getItem("shaadi_auth_token") || localStorage.getItem("token")
-            : null;
-        const headers: Record<string, string> = {};
-        if (token) headers["Authorization"] = `Bearer ${token}`;
-
-        const [resWeddings, resOrders] = await Promise.all([
-          fetch("/api/admin/weddings", { headers, credentials: "include" }),
-          fetch("/api/orders/my-orders", { headers, credentials: "include" }),
+        const [resWeddings, resMe] = await Promise.all([
+          fetch("/api/admin/weddings"),
+          fetch("/api/auth/me"),
         ]);
-
         if (resWeddings.ok) {
           const dataW = await resWeddings.json();
           setWeddings(dataW.weddings || []);
         }
-        if (resOrders.ok) {
-          const dataO = await resOrders.json();
-          setOrders(dataO.orders || []);
+        if (resMe.ok) {
+          const dataM = await resMe.json();
+          if (dataM.success && dataM.user?.name) {
+            setUserName(dataM.user.name);
+          }
         }
       } catch (err) {
         console.error("Failed to load dashboard metrics", err);
@@ -91,173 +63,133 @@ export default function DashboardOverviewPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20 text-gray-400">
-        <Loader2 className="w-6 h-6 animate-spin text-rose-500" />
+      <div className="flex items-center justify-center py-20">
+        <Loader2 className="w-7 h-7 animate-spin text-[#720E16]" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-gray-900 tracking-tight">
-          Dashboard
-        </h1>
+    <div className="space-y-6 max-w-6xl mx-auto">
+      {/* Top Welcome Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1">
+          <p className="text-sm font-semibold text-stone-700">
+            Welcome Back,
+          </p>
+          <div className="flex items-center gap-3">
+            <h1 className="text-3xl sm:text-4xl font-bold text-[#6B0D14] tracking-tight">
+              {userName}
+            </h1>
+            <div className="hidden sm:block h-[1.5px] w-20 bg-gradient-to-r from-[#D6A64B] to-transparent" />
+          </div>
+          <p className="text-xs sm:text-sm text-stone-600">
+            Manage your wedding invitations, track engagement and explore designs.
+          </p>
+        </div>
 
         <Link
           href="/dashboard/weddings"
-          className="inline-flex items-center gap-2 px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-medium text-xs rounded-xl shadow-xs transition"
+          className="inline-flex items-center gap-2 px-5 py-3 bg-[#6B0D14] hover:bg-[#5A0A10] text-[#FFF3DA] font-bold text-xs sm:text-sm rounded-full border-2 border-[#D6A64B]/60 shadow-md transition min-h-[44px]"
         >
-          <PlusCircle className="w-4 h-4" />
+          <PlusCircle className="w-4 h-4 text-[#EBB95E]" />
           <span>Create Wedding Card</span>
         </Link>
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="bg-white rounded-xl p-5 border border-gray-200 shadow-xs flex items-center gap-4">
-          <div className="w-11 h-11 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="bg-[#FFFDF9] rounded-2xl p-5 border border-[#D6A64B]/40 shadow-xs flex items-center gap-4">
+          <div className="w-12 h-12 rounded-full bg-[#6B0D14] text-[#EBB95E] flex items-center justify-center shrink-0 shadow-xs">
             <CalendarHeart className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-              Total Wedding Cards
-            </p>
-            <p className="text-2xl font-bold text-gray-900 mt-0.5">
+            <p className="text-2xl font-bold text-stone-900 leading-none">
               {totalWeddings}
+            </p>
+            <p className="text-xs font-medium text-stone-600 mt-1.5">
+              Total Wedding Cards
             </p>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl p-5 border border-gray-200 shadow-xs flex items-center gap-4">
-          <div className="w-11 h-11 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+        <div className="bg-[#FFFDF9] rounded-2xl p-5 border border-[#D6A64B]/40 shadow-xs flex items-center gap-4">
+          <div className="w-12 h-12 rounded-full bg-[#6B0D14] text-[#EBB95E] flex items-center justify-center shrink-0 shadow-xs">
             <UserCheck className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-              Live Published Cards
-            </p>
-            <p className="text-2xl font-bold text-gray-900 mt-0.5">
+            <p className="text-2xl font-bold text-stone-900 leading-none">
               {publishedWeddings}
+            </p>
+            <p className="text-xs font-semibold text-[#6B0D14] mt-1.5">
+              Published Live
             </p>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl p-5 border border-gray-200 shadow-xs flex items-center gap-4">
-          <div className="w-11 h-11 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
+        <div className="bg-[#FFFDF9] rounded-2xl p-5 border border-[#D6A64B]/40 shadow-xs flex items-center gap-4">
+          <div className="w-12 h-12 rounded-full bg-[#6B0D14] text-[#EBB95E] flex items-center justify-center shrink-0 shadow-xs">
             <Users className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-              Draft Cards
-            </p>
-            <p className="text-2xl font-bold text-gray-900 mt-0.5">
+            <p className="text-2xl font-bold text-stone-900 leading-none">
               {draftWeddings}
             </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Purchased Templates Section */}
-      <div className="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-gray-100 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <ShoppingBag className="w-4 h-4 text-rose-600" />
-            <h2 className="text-sm font-bold text-gray-900">
-              My Purchased Templates
-            </h2>
-          </div>
-          <Link
-            href="/templates"
-            className="text-xs font-semibold text-rose-600 hover:text-rose-700 flex items-center gap-1"
-          >
-            <span>Browse Templates</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        {orders.length === 0 ? (
-          <div className="p-8 text-center space-y-2">
-            <p className="text-sm font-medium text-gray-600">
-              No purchased templates yet
+            <p className="text-xs font-medium text-stone-600 mt-1.5">
+              Draft Cards
             </p>
-            <Link
-              href="/templates"
-              className="inline-block mt-1 px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-lg"
-            >
-              Explore Wedding Templates
-            </Link>
           </div>
-        ) : (
-          <div className="divide-y divide-gray-100">
-            {orders.map((order) => {
-              const purchasedDate = order.createdAt
-                ? new Date(order.createdAt).toLocaleDateString("en-IN", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })
-                : "—";
-
-              return (
-                <div
-                  key={order._id}
-                  className="p-4 hover:bg-gray-50 transition flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
-                >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <h3 className="text-sm font-bold text-gray-900">
-                        {order.templateTitle}
-                      </h3>
-                      <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        Paid &bull; ₹{order.amount}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-4 text-xs text-gray-500">
-                      <span>Order: {order.orderId}</span>
-                      <span>Purchased: {purchasedDate}</span>
-                    </div>
-                  </div>
-
-                  <Link
-                    href={`/customize/${encodeURIComponent(order.templateSlug)}`}
-                    className="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 self-start sm:self-auto"
-                  >
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>Customize Card</span>
-                  </Link>
-                </div>
-              );
-            })}
-          </div>
-        )}
+        </div>
       </div>
 
-      {/* Recent Wedding Cards Table / List (10 Items) */}
-      <div className="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-gray-100 flex items-center justify-between">
-          <h2 className="text-sm font-bold text-gray-900">Recent Wedding Cards</h2>
+      {/* Recent Wedding Cards */}
+      <div className="relative bg-[#FFFDF9] rounded-2xl border border-[#D6A64B]/40 shadow-xs overflow-visible">
+        {/* Top-Center Gold Diamond Ornament */}
+        <div
+          className="absolute -top-1.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-[#FAF6EE] px-2"
+          aria-hidden="true"
+        >
+          <span className="w-1.5 h-1.5 rotate-45 bg-[#D6A64B]" />
+          <span className="w-2.5 h-2.5 rotate-45 bg-[#6B0D14] border border-[#D6A64B]" />
+          <span className="w-1.5 h-1.5 rotate-45 bg-[#D6A64B]" />
+        </div>
+
+        <div className="p-5 sm:p-6 flex items-center justify-between">
+          <h2 className="text-lg sm:text-xl font-bold text-[#6B0D14]">
+            Recent Wedding Cards
+          </h2>
           <Link
             href="/dashboard/weddings"
-            className="text-xs font-semibold text-rose-600 hover:text-rose-700 flex items-center gap-1"
+            className="text-xs font-bold text-[#6B0D14] hover:text-[#4A070C] flex items-center gap-1 transition"
           >
             <span>View All Cards</span>
-            <ChevronRight className="w-3.5 h-3.5" />
+            <ChevronRight className="w-4 h-4" />
           </Link>
         </div>
 
         {weddings.length === 0 ? (
-          <div className="p-12 text-center space-y-3">
-            <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-500 mx-auto flex items-center justify-center">
-              <CalendarHeart className="w-6 h-6" />
+          <div className="px-6 pb-12 pt-4 text-center space-y-4">
+            {/* Royal Maroon & Cream Envelope Illustration */}
+            <div className="mx-auto w-28 h-24 flex items-center justify-center">
+              <svg viewBox="0 0 120 100" className="w-full h-full drop-shadow-sm" aria-hidden="true">
+                {/* Envelope Back */}
+                <rect x="16" y="34" width="88" height="54" rx="6" fill="#F3DFC1" stroke="#D6A64B" strokeWidth="1.5" />
+                {/* Maroon Invite Card Inside */}
+                <rect x="28" y="14" width="64" height="52" rx="5" fill="#6B0D14" stroke="#D6A64B" strokeWidth="1.5" />
+                {/* Golden Mandala Emblem */}
+                <circle cx="60" cy="36" r="10" fill="none" stroke="#EBB95E" strokeWidth="1.5" />
+                <circle cx="60" cy="36" r="4" fill="#EBB95E" />
+                {/* Envelope Front Flaps */}
+                <path d="M16 36 L60 66 L104 36 L104 82 C104 85 101 88 98 88 L22 88 C19 88 16 85 16 82 Z" fill="#F9ECDA" stroke="#D6A64B" strokeWidth="1.2" />
+              </svg>
             </div>
-            <p className="text-sm font-semibold text-gray-700">No wedding cards yet</p>
+            <p className="text-sm font-bold text-stone-800">No wedding cards yet</p>
             <Link
               href="/dashboard/weddings"
-              className="inline-block mt-2 px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium rounded-lg shadow-sm"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#6B0D14] hover:bg-[#5A0A10] text-[#FFF3DA] text-xs sm:text-sm font-bold rounded-full border border-[#D6A64B]/50 shadow-sm transition min-h-[44px]"
             >
-              Create First Wedding Card
+              <PlusCircle className="w-4 h-4 text-[#EBB95E]" />
+              <span>Create First Wedding Card</span>
             </Link>
           </div>
         ) : (
@@ -306,31 +238,17 @@ export default function DashboardOverviewPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 flex-wrap">
+                  <div className="flex items-center gap-2">
                     {wedding.slug && (
-                      <>
-                        <a
-                          href={`/w/${wedding.slug}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium text-gray-700 hover:bg-gray-100 flex items-center gap-1.5"
-                        >
-                          <span>Preview</span>
-                          <ExternalLink className="w-3 h-3 text-gray-400" />
-                        </a>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setShareWedding(wedding);
-                            setCopiedLink(false);
-                          }}
-                          className="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-xs font-medium flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <Share2 className="w-3 h-3" />
-                          <span>Share</span>
-                        </button>
-                      </>
+                      <a
+                        href={`/w/${wedding.slug}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium text-gray-700 hover:bg-gray-100 flex items-center gap-1.5"
+                      >
+                        <span>Preview</span>
+                        <ExternalLink className="w-3 h-3 text-gray-400" />
+                      </a>
                     )}
 
                     <Link
@@ -347,153 +265,6 @@ export default function DashboardOverviewPage() {
           </div>
         )}
       </div>
-
-      {/* Share Wedding Invitation Modal */}
-      {shareWedding && shareWedding.slug && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-200 space-y-5 relative">
-            <button
-              type="button"
-              onClick={() => setShareWedding(null)}
-              className="absolute top-4 right-4 p-1.5 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer"
-              aria-label="Close share modal"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                Share Invitation
-              </span>
-              <h3 className="text-lg font-bold text-gray-900 mt-1.5">
-                {shareWedding.brideName} &amp; {shareWedding.groomName}
-              </h3>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Apne mehmano aur parivar ke saath WhatsApp ya kisi bhi platform par share karein.
-              </p>
-            </div>
-
-            {(() => {
-              const shareUrl =
-                typeof window !== "undefined"
-                  ? `${window.location.origin}/w/${shareWedding.slug}`
-                  : `/w/${shareWedding.slug}`;
-              const shareText = `You are cordially invited to the wedding of ${shareWedding.brideName} & ${shareWedding.groomName}! View our digital invitation:`;
-              const encodedUrl = encodeURIComponent(shareUrl);
-              const encodedText = encodeURIComponent(`${shareText} ${shareUrl}`);
-
-              return (
-                <div className="space-y-4">
-                  {/* Copy Link Box */}
-                  <div className="flex items-center gap-2 p-2 rounded-xl bg-gray-50 border border-gray-200">
-                    <input
-                      type="text"
-                      readOnly
-                      value={shareUrl}
-                      className="flex-1 bg-transparent text-xs text-gray-700 px-2 focus:outline-none truncate"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        navigator.clipboard?.writeText(shareUrl);
-                        setCopiedLink(true);
-                        setTimeout(() => setCopiedLink(false), 2000);
-                      }}
-                      className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0"
-                    >
-                      {copiedLink ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Copied!</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>Copy Link</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-
-                  {/* Platform Share Buttons */}
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <a
-                      href={`https://wa.me/?text=${encodedText}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
-                    >
-                      <MessageCircle className="w-4 h-4" />
-                      <span>WhatsApp</span>
-                    </a>
-
-                    <a
-                      href={`https://t.me/share/url?url=${encodedUrl}&text=${encodeURIComponent(shareText)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold transition"
-                    >
-                      <Send className="w-4 h-4" />
-                      <span>Telegram</span>
-                    </a>
-
-                    <a
-                      href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition"
-                    >
-                      <Share2 className="w-4 h-4" />
-                      <span>Facebook</span>
-                    </a>
-
-                    <a
-                      href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodedUrl}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition"
-                    >
-                      <Share2 className="w-4 h-4" />
-                      <span>X (Twitter)</span>
-                    </a>
-
-                    <a
-                      href={`mailto:?subject=${encodeURIComponent(`Wedding Invitation: ${shareWedding.brideName} & ${shareWedding.groomName}`)}&body=${encodedText}`}
-                      className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold transition"
-                    >
-                      <Mail className="w-4 h-4" />
-                      <span>Email</span>
-                    </a>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (typeof navigator !== "undefined" && navigator.share) {
-                          navigator
-                            .share({
-                              title: `${shareWedding.brideName} & ${shareWedding.groomName} Wedding`,
-                              text: shareText,
-                              url: shareUrl,
-                            })
-                            .catch(() => {});
-                        } else {
-                          navigator.clipboard?.writeText(shareUrl);
-                          setCopiedLink(true);
-                          setTimeout(() => setCopiedLink(false), 2000);
-                        }
-                      }}
-                      className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition cursor-pointer"
-                    >
-                      <Share2 className="w-4 h-4" />
-                      <span>More Apps</span>
-                    </button>
-                  </div>
-                </div>
-              );
-            })()}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -240,9 +240,17 @@ export default function PublicFooter() {
           <nav aria-label="Invitation Types" className="space-y-4">
             <h3 className="text-base font-semibold text-[#FDFBF7] tracking-wider uppercase flex items-center gap-2.5">
               <span className="inline-block w-2 h-2 rounded-full bg-[#D6A64B]" />
-              Invitation Types
+              Explore &amp; Invitations
             </h3>
             <ul className="space-y-3 text-sm text-[#FDFBF7]/85">
+              <li>
+                <Link
+                  href="/templates"
+                  className="hover:text-[#D6A64B] hover:translate-x-1.5 inline-block transition-transform duration-150"
+                >
+                  All Templates
+                </Link>
+              </li>
               <li>
                 <Link
                   href="/templates?format=website"
@@ -265,6 +273,22 @@ export default function PublicFooter() {
                   className="hover:text-[#D6A64B] hover:translate-x-1.5 inline-block transition-transform duration-150"
                 >
                   PDF Invitation
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/features"
+                  className="hover:text-[#D6A64B] hover:translate-x-1.5 inline-block transition-transform duration-150"
+                >
+                  Features &amp; RSVP
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/how-it-works"
+                  className="hover:text-[#D6A64B] hover:translate-x-1.5 inline-block transition-transform duration-150"
+                >
+                  How It Works
                 </Link>
               </li>
             </ul>
@@ -290,6 +314,16 @@ export default function PublicFooter() {
               <li>
                 <Link href="/contact" className="hover:text-[#D6A64B] hover:translate-x-1.5 inline-block transition-transform duration-150">
                   Contact Us
+                </Link>
+              </li>
+              <li>
+                <Link href="/my-account" className="hover:text-[#D6A64B] hover:translate-x-1.5 inline-block transition-transform duration-150">
+                  My Account
+                </Link>
+              </li>
+              <li>
+                <Link href="/register" className="hover:text-[#D6A64B] hover:translate-x-1.5 inline-block transition-transform duration-150">
+                  Create Account
                 </Link>
               </li>
               <li>

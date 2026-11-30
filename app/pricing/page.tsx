@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
+  Check,
   Sparkles,
   ShieldCheck,
   Zap,
@@ -23,6 +24,80 @@ import PublicHeader from "@/components/public/Header";
 import PublicFooter from "@/components/public/Footer";
 
 export default function PricingPage() {
+  // Pay-Per-Template format categories (Not package bundles!)
+  const templateFormats = [
+    {
+      id: "pdf",
+      name: "Digital PDF Patrika",
+      formatBadge: "WhatsApp PDF Card",
+      price: "₹199",
+      priceSubtitle: "Starting from ₹199 • One-Time Pay",
+      desc: "Chhoti sagai, griha pravesh ya WhatsApp forward ke liye simple, fast, lightweight printable digital patrika.",
+      badge: "Quick & Simple",
+      badgeColor: "bg-stone-100 text-stone-700 border-stone-200",
+      features: [
+        "High-Resolution Print-Ready PDF File",
+        "Up to 3 Ceremonies (Sangeet, Vivah, Reception)",
+        "Traditional Shlok, Ganesh Vandana & Family Names",
+        "Lightweight (<2MB) — WhatsApp Forward Friendly",
+        "Download & Share Instantly with All Contacts",
+        "Zero Renewal • Lifetime Usable File",
+      ],
+      cta: "PDF Templates Dekhein",
+      ctaHref: "/templates?format=pdf",
+      ctaClass: "bg-stone-900 hover:bg-stone-800 text-white shadow-xs",
+      highlight: false,
+    },
+    {
+      id: "royal-website",
+      name: "Royal Interactive Website",
+      formatBadge: "Mobile-First Web Invite",
+      price: "₹399 - ₹599",
+      priceSubtitle: "One-Time Payment • 1 Year Live Hosting",
+      desc: "Sabse lokpriya interactive wedding website — multi-screen ceremonies, background shehnai player aur live RSVP headcount tracker.",
+      badge: "⭐ 92% Parivar Isko Chunte Hain",
+      badgeColor: "bg-amber-100 text-amber-900 border-amber-300 font-bold",
+      features: [
+        "Royal Card Slider (Multi-screen interactive swipe ceremonies)",
+        "1-Click Direct Google Maps GPS Navigation for Guests",
+        "Background Shehnai / Traditional Music Player Included",
+        "Live RSVP Guest Headcount Tracker (Plate count bachegi)",
+        "Couple Pre-Wedding Photo Gallery & Love Story Timeline",
+        "VIP Personalized Guest Names ('Honoured: Sharma Ji')",
+        "Unlimited Free Live Edits (Date, Muhurat ya Venue)",
+        "1 Full Year Active Cloud Hosting (No Recurring Bills)",
+      ],
+      cta: "Interactive Templates Dekhein",
+      ctaHref: "/templates?format=website",
+      ctaClass:
+        "bg-gradient-to-r from-rose-700 via-rose-800 to-amber-900 hover:from-rose-800 hover:to-amber-950 text-amber-100 shadow-md border border-amber-400/40",
+      highlight: true,
+    },
+    {
+      id: "bespoke-vip",
+      name: "Maharaja Bespoke / Assisted Setup",
+      formatBadge: "VIP Done-For-You",
+      price: "₹999",
+      priceSubtitle: "VIP Concierge • 2 Years Live Hosting",
+      desc: "Aapke physical printed card ka exact digital clone + hamare dedicated designer ka same-day VIP setup support.",
+      badge: "Includes Dedicated Designer",
+      badgeColor: "bg-purple-100 text-purple-900 border-purple-300",
+      features: [
+        "Sabhi Royal Interactive Website Features Included",
+        "Dedicated Designer Assistance (Same-day setup)",
+        "Physical Printed Card ka Exact Digital Clone / Replica",
+        "Custom Audio/Video Integration & Family Tree",
+        "Customized WhatsApp Invite Text & Direct Link Formatting",
+        "Priority WhatsApp VIP Concierge Support",
+        "2 Full Years Active Cloud Hosting Validity",
+      ],
+      cta: "Bespoke Themes Dekhein",
+      ctaHref: "/templates?category=wedding",
+      ctaClass: "bg-stone-900 hover:bg-stone-800 text-white shadow-xs",
+      highlight: false,
+    },
+  ];
+
   // How Pay-Per-Template Works
   const steps = [
     {
@@ -158,139 +233,255 @@ export default function PricingPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] text-stone-900 font-sans flex flex-col justify-between selection:bg-rose-200 selection:text-rose-950">
+    <div className="min-h-screen bg-[#FAF6EE] text-stone-900 font-sans flex flex-col justify-between selection:bg-[#720E16]/15 selection:text-[#720E16]">
       <PublicHeader />
 
       <main className="flex-1">
-        {/* HERO SECTION - 100% PAY PER TEMPLATE MODEL */}
-        <section className="relative overflow-hidden pt-14 pb-16 px-6 sm:px-8 border-b border-amber-900/10 bg-gradient-to-b from-[#FFFDF9] via-[#FAF6EE] to-[#F5EFEB]">
-          <div className="absolute inset-0 bg-[radial-gradient(#C5A059_0.75px,transparent_1px)] [background-size:24px_24px] opacity-20 pointer-events-none" />
+        {/* =================================================================== */}
+        {/* 1. HERO SECTION (DARK ROYAL MAROON)                                 */}
+        {/* =================================================================== */}
+        <section
+          className="relative overflow-hidden py-16 sm:py-20 px-4 sm:px-8 bg-[#5A0A10] text-[#FFF8EA]"
+          style={{
+            backgroundImage: "url('/assets/steps/bg-textured.png')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }}
+        >
+          <div className="absolute inset-0 bg-gradient-to-b from-[#4A050A]/80 via-[#5A0A10]/65 to-[#4A050A]/85 pointer-events-none" />
 
-          <div className="max-w-4xl mx-auto text-center space-y-4 relative">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-50 border border-rose-200/80 text-rose-900 text-xs font-semibold shadow-2xs">
-              <Sparkles className="w-3.5 h-3.5 text-rose-600" />
-              <span>100% Pay-Per-Template Model &bull; Zero Subscription &bull; No Packages</span>
-              <Sparkles className="w-3.5 h-3.5 text-rose-600" />
+          <div className="max-w-4xl mx-auto text-center space-y-5 relative z-10">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#42050A]/80 border border-[#D6A64B]/45 text-[#EBB95E] text-xs font-semibold tracking-wide">
+              <Sparkles className="w-3.5 h-3.5 text-[#EBB95E]" />
+              <span>100% Pay-Per-Template &bull; Zero Subscription</span>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl  font-bold text-stone-900 tracking-tight leading-[1.18]">
+            <h1 className="text-3xl sm:text-5xl font-bold text-[#FFF8EA] tracking-tight leading-[1.18]">
               Koi Package Nahi, Koi Monthly Fee Nahi —{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-800 via-rose-700 to-amber-700 block mt-2">
-                Jo Template Pasand Aaye, Sirf Uska Pay Karein!
+              <span className="text-[#EBB95E] block mt-2">
+                Sirf Pasand Aaye Uska Pay Karein
               </span>
             </h1>
 
-            <p className="text-base sm:text-lg text-stone-700 leading-relaxed max-w-2xl mx-auto font-sans">
-              VivahVaani par koi package lene ki majboori nahi hai. Har invitation template ka ek transparent one-time rate hai. Pasand karein, customize karein aur direct WhatsApp par bhejein.
+            <p className="text-sm sm:text-base text-[#FFF3DA]/90 leading-relaxed max-w-2xl mx-auto">
+              VivahVaani par koi bundle lene ki majboori nahi hai. Har invitation template ka ek saaf one-time rate hai. Pasand karein, customize karein aur WhatsApp par bhejein.
             </p>
 
-            {/* TRUST PILLS */}
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-4 text-xs font-medium text-stone-600">
-              <span className="inline-flex items-center gap-1.5 bg-white px-3.5 py-1.5 rounded-full border border-stone-200 shadow-2xs">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Pay Only For 1 Template
+            {/* Trust Pills */}
+            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2 text-xs font-semibold text-[#FFF8EA]">
+              <span className="inline-flex items-center gap-1.5 bg-[#42050A]/80 px-3.5 py-1.5 rounded-full border border-[#D6A64B]/35">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> Pay Only For 1 Template
               </span>
-              <span className="inline-flex items-center gap-1.5 bg-white px-3.5 py-1.5 rounded-full border border-stone-200 shadow-2xs">
-                <Zap className="w-4 h-4 text-amber-600" /> 1-Click WhatsApp Ready
+              <span className="inline-flex items-center gap-1.5 bg-[#42050A]/80 px-3.5 py-1.5 rounded-full border border-[#D6A64B]/35">
+                <Zap className="w-3.5 h-3.5 text-[#EBB95E]" /> 1-Click WhatsApp Ready
               </span>
-              <span className="inline-flex items-center gap-1.5 bg-white px-3.5 py-1.5 rounded-full border border-stone-200 shadow-2xs">
-                <Edit3 className="w-4 h-4 text-rose-600" /> Lifetime Free Live Edits
+              <span className="inline-flex items-center gap-1.5 bg-[#42050A]/80 px-3.5 py-1.5 rounded-full border border-[#D6A64B]/35">
+                <Edit3 className="w-3.5 h-3.5 text-[#EBB95E]" /> Free Live Edits
               </span>
-              <span className="inline-flex items-center gap-1.5 bg-white px-3.5 py-1.5 rounded-full border border-stone-200 shadow-2xs">
-                <ShieldCheck className="w-4 h-4 text-purple-600" /> 100% Secure UPI &amp; Cards
+              <span className="inline-flex items-center gap-1.5 bg-[#42050A]/80 px-3.5 py-1.5 rounded-full border border-[#D6A64B]/35">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> Secure UPI &amp; Cards
               </span>
             </div>
           </div>
         </section>
 
-        {/* HOW PAY-PER-TEMPLATE WORKS (3 SIMPLE STEPS) */}
-        <section className="max-w-6xl mx-auto px-6 py-12">
-          <div className="text-center space-y-2 mb-10">
-            <span className="text-xs uppercase  tracking-widest text-amber-800 font-bold">
-              ✦ Aasaan &amp; Transparent Niyam ✦
+        {/* =================================================================== */}
+        {/* 2. TEMPLATE FORMATS & PRICE BREAKDOWN (LIGHT CREAM)                 */}
+        {/* =================================================================== */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-8 py-16">
+          <div className="text-center space-y-2.5 mb-12">
+            <span className="text-xs uppercase tracking-[0.22em] text-[#720E16] font-bold">
+              Format Ke Hisaab Se Transparent Pricing
             </span>
-            <h2 className="text-2xl sm:text-3xl  font-bold text-stone-900">
-              Kaise Kaam Karta Hai Hamara Pay-Per-Template Model?
+            <h2 className="text-2xl sm:text-4xl font-bold text-[#720E16]">
+              Pick Your Template Format
             </h2>
-            <p className="text-xs sm:text-sm text-stone-600 max-w-lg mx-auto">
-              Bina kisi subscription ya bundle pack ke, sirf 3 aasaan steps me apna card live karein:
+            <p className="text-sm text-stone-700 max-w-xl mx-auto">
+              Aapko jo design pasand aaye sirf usi ka one-time rate dena hai. Koi package ya credit system nahi hai.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {steps.map((st, i) => {
-              const StepIcon = st.icon;
-              return (
-                <div
-                  key={i}
-                  className="bg-white rounded-2xl p-6 sm:p-7 border border-stone-200/90 shadow-2xs hover:shadow-md transition relative flex flex-col justify-between"
-                >
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-50 to-rose-50 border border-amber-200 flex items-center justify-center text-rose-800  font-bold text-lg">
-                        <StepIcon className="w-6 h-6 text-amber-700" />
-                      </div>
-                      <span className="text-2xl  font-bold text-stone-200">
-                        {st.step}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-7 items-stretch">
+            {templateFormats.map((plan) => (
+              <div
+                key={plan.id}
+                className={`rounded-3xl p-7 sm:p-8 border transition-all duration-300 flex flex-col justify-between ${
+                  plan.highlight
+                    ? "bg-[#5A0A10] text-[#FFF8EA] border-[#D6A64B] ring-2 ring-[#D6A64B]/35 shadow-xl relative"
+                    : "bg-[#FFFDF9] text-stone-900 border-[#D6A64B]/30 shadow-xs hover:border-[#D6A64B]/60"
+                }`}
+              >
+                <div className="space-y-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`text-[11px] font-bold px-3 py-1 rounded-full border ${
+                        plan.highlight
+                          ? "bg-[#D6A64B]/20 text-[#EBB95E] border-[#D6A64B]/45"
+                          : "bg-[#FAF4EB] text-[#720E16] border-[#D6A64B]/35"
+                      }`}
+                    >
+                      {plan.badge}
+                    </span>
+                    <span
+                      className={`text-[10px] font-bold uppercase tracking-wider ${
+                        plan.highlight ? "text-[#FFF3DA]/75" : "text-stone-600"
+                      }`}
+                    >
+                      {plan.formatBadge}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3
+                      className={`text-2xl font-bold ${
+                        plan.highlight ? "text-[#FFF8EA]" : "text-[#720E16]"
+                      }`}
+                    >
+                      {plan.name}
+                    </h3>
+                    <p
+                      className={`text-xs sm:text-[13px] mt-1.5 leading-relaxed ${
+                        plan.highlight ? "text-[#FFF3DA]/85" : "text-stone-700"
+                      }`}
+                    >
+                      {plan.desc}
+                    </p>
+                  </div>
+
+                  <div
+                    className={`pt-3 border-t ${
+                      plan.highlight ? "border-[#D6A64B]/25" : "border-[#D6A64B]/20"
+                    }`}
+                  >
+                    <div className="flex items-baseline gap-1.5">
+                      <span
+                        className={`text-3xl sm:text-4xl font-bold tracking-tight ${
+                          plan.highlight ? "text-[#EBB95E]" : "text-[#720E16]"
+                        }`}
+                      >
+                        {plan.price}
+                      </span>
+                      <span
+                        className={`text-xs font-medium ${
+                          plan.highlight ? "text-[#FFF3DA]/75" : "text-stone-600"
+                        }`}
+                      >
+                        / per template
                       </span>
                     </div>
-
-                    <div>
-                      <h3 className="text-lg  font-bold text-stone-900">
-                        {st.title}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-stone-600 mt-2 leading-relaxed">
-                        {st.desc}
-                      </p>
-                    </div>
+                    <span
+                      className={`text-xs font-semibold block mt-1 ${
+                        plan.highlight ? "text-emerald-300" : "text-emerald-700"
+                      }`}
+                    >
+                      {plan.priceSubtitle}
+                    </span>
                   </div>
 
-                  <div className="pt-4 mt-4 border-t border-stone-100 flex items-center gap-1 text-xs font-semibold text-rose-800">
-                    <span>Zero commitment</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                  {/* Features List */}
+                  <div
+                    className={`space-y-2.5 pt-3 border-t text-xs sm:text-[13px] ${
+                      plan.highlight
+                        ? "border-[#D6A64B]/25 text-[#FFF3DA]/90"
+                        : "border-[#D6A64B]/20 text-stone-700"
+                    }`}
+                  >
+                    <span
+                      className={`text-[10px] font-bold uppercase tracking-wider block mb-1 ${
+                        plan.highlight ? "text-[#EBB95E]/80" : "text-stone-500"
+                      }`}
+                    >
+                      Is Template Me Shamil:
+                    </span>
+                    {plan.features.map((feat, i) => (
+                      <div key={i} className="flex items-start gap-2">
+                        <Check
+                          className={`w-4 h-4 shrink-0 mt-0.5 ${
+                            plan.highlight ? "text-[#EBB95E]" : "text-emerald-600"
+                          }`}
+                        />
+                        <span className="leading-snug">{feat}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              );
-            })}
+
+                <div className="pt-7">
+                  <Link
+                    href={plan.ctaHref}
+                    className={`w-full py-3.5 px-4 rounded-xl font-bold text-xs sm:text-sm text-center block transition ${
+                      plan.highlight
+                        ? "bg-gradient-to-r from-[#DFB76C] via-[#EDD08D] to-[#D5A958] hover:from-[#EDD08D] hover:to-[#DFB76C] text-[#42050D] shadow-md"
+                        : "bg-[#720E16] hover:bg-[#5A0910] text-[#FFF3DA]"
+                    }`}
+                  >
+                    {plan.cta}
+                  </Link>
+                </div>
+              </div>
+            ))}
           </div>
+
           <div className="mt-10 text-center">
             <Link
               href="/templates"
-              className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-amber-900 hover:text-amber-950 bg-amber-50 hover:bg-amber-100/80 px-6 py-3 rounded-full border border-amber-200 transition"
+              className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#720E16] hover:bg-[#F3E6D3] bg-[#FFFDF9] px-6 py-3 rounded-full border border-[#D6A64B]/45 transition shadow-2xs"
             >
-              <span>Sabhi Live Templates &amp; Unke Individual Rates Gallery Me Dekhein</span>
+              <span>Sabhi Live Templates &amp; Unke Rates Gallery Me Dekhein</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </section>
 
-        {/* UNIVERSAL INCLUSIONS: HAR TEMPLATE KE SATH FREE ME KYA MILTA HAI */}
-        <section className="max-w-6xl mx-auto px-6 py-12">
-          <div className="bg-[#FAF7F2] rounded-3xl p-8 sm:p-12 border border-stone-200">
+        {/* =================================================================== */}
+        {/* 3. HOW PAY-PER-TEMPLATE WORKS (DARK ROYAL MAROON)                   */}
+        {/* =================================================================== */}
+        <section className="bg-[#5A0A10] text-[#FFF8EA] py-16 px-4 sm:px-8 border-y border-[#D6A64B]/25">
+          <div className="max-w-6xl mx-auto">
             <div className="text-center space-y-2 mb-10">
-              <span className="text-xs uppercase  tracking-widest text-rose-800 font-bold">
-                ✦ Sabhi Templates Par Lagu ✦
+              <span className="text-xs uppercase tracking-[0.22em] text-[#EBB95E] font-bold">
+                Aasaan &amp; Transparent Niyam
               </span>
-              <h2 className="text-2xl sm:text-3xl  font-bold text-stone-900">
-                Har Ek Template Ke Sath Yeh Sabkuch Included Hai
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#FFF8EA]">
+                Kaise Kaam Karta Hai Pay-Per-Template Model?
               </h2>
-              <p className="text-xs sm:text-sm text-stone-600 max-w-lg mx-auto">
-                Chahe aap ₹199 ka card lein ya ₹599 ka interactive slider — hamari taraf se yeh standard suvidhayein har customer ko milti hain:
+              <p className="text-xs sm:text-sm text-[#FFF3DA]/85 max-w-lg mx-auto">
+                Bina kisi subscription ya bundle pack ke, sirf 3 aasaan steps me apna card live karein:
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {universalFeatures.map((item, idx) => {
-                const ItemIcon = item.icon;
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {steps.map((st, i) => {
+                const StepIcon = st.icon;
                 return (
                   <div
-                    key={idx}
-                    className="bg-white p-5 rounded-2xl border border-stone-200 shadow-2xs space-y-2"
+                    key={i}
+                    className="bg-[#42050A]/90 rounded-2xl p-6 sm:p-7 border border-[#D6A64B]/30 flex flex-col justify-between space-y-4"
                   >
-                    <div className="w-9 h-9 rounded-lg bg-amber-50 text-amber-800 flex items-center justify-center border border-amber-200">
-                      <ItemIcon className="w-5 h-5" />
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div className="w-11 h-11 rounded-xl bg-[#D6A64B]/15 border border-[#D6A64B]/35 flex items-center justify-center">
+                          <StepIcon className="w-5 h-5 text-[#EBB95E]" />
+                        </div>
+                        <span className="text-2xl font-bold text-[#D6A64B]/40">
+                          {st.step}
+                        </span>
+                      </div>
+
+                      <div>
+                        <h3 className="text-lg font-bold text-[#FFF8EA]">
+                          {st.title}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-[#FFF3DA]/85 mt-2 leading-relaxed">
+                          {st.desc}
+                        </p>
+                      </div>
                     </div>
-                    <h4 className="text-sm  font-bold text-stone-900">{item.title}</h4>
-                    <p className="text-xs text-stone-600 leading-relaxed">{item.desc}</p>
+
+                    <div className="pt-3 border-t border-[#D6A64B]/20 flex items-center gap-1.5 text-xs font-semibold text-[#EBB95E]">
+                      <span>Zero commitment</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </div>
                   </div>
                 );
               })}
@@ -298,14 +489,50 @@ export default function PricingPage() {
           </div>
         </section>
 
-        {/* TRANSPARENT COMPARISON: PAY-PER-TEMPLATE VS TRADITIONAL CARDS */}
-        <section className="max-w-5xl mx-auto px-6 py-10">
-          <div className="bg-white rounded-3xl p-8 sm:p-10 border border-stone-200/90 shadow-sm">
-            <div className="text-center space-y-2 mb-8">
-              <span className="text-xs uppercase  tracking-widest text-amber-800 font-bold">
-                ✦ Asli Bachat &bull; Asli Suvidha ✦
+        {/* =================================================================== */}
+        {/* 4. UNIVERSAL INCLUSIONS & COMPARISON (LIGHT CREAM)                  */}
+        {/* =================================================================== */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-8 py-16 space-y-14">
+          {/* Universal Inclusions */}
+          <div className="bg-[#FFFDF9] rounded-3xl p-7 sm:p-10 border border-[#D6A64B]/30 shadow-xs">
+            <div className="text-center space-y-2 mb-10">
+              <span className="text-xs uppercase tracking-[0.22em] text-[#720E16] font-bold">
+                Sabhi Templates Par Lagu
               </span>
-              <h3 className="text-xl sm:text-2xl  font-bold text-stone-900">
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#720E16]">
+                Har Ek Template Ke Sath Yeh Sabkuch Included Hai
+              </h2>
+              <p className="text-xs sm:text-sm text-stone-700 max-w-lg mx-auto">
+                Chahe aap ₹199 ka card lein ya ₹599 ka interactive slider — yeh standard suvidhayein har customer ko milti hain:
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {universalFeatures.map((item, idx) => {
+                const ItemIcon = item.icon;
+                return (
+                  <div
+                    key={idx}
+                    className="bg-[#FAF6EE] p-5 rounded-2xl border border-[#D6A64B]/25 space-y-2"
+                  >
+                    <div className="w-9 h-9 rounded-lg bg-[#720E16] text-[#EBB95E] flex items-center justify-center">
+                      <ItemIcon className="w-4 h-4" />
+                    </div>
+                    <h4 className="text-sm font-bold text-stone-900">{item.title}</h4>
+                    <p className="text-xs text-stone-700 leading-relaxed">{item.desc}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Comparison Table */}
+          <div className="bg-[#FFFDF9] rounded-3xl p-7 sm:p-10 border border-[#D6A64B]/30 shadow-xs">
+            <div className="text-center space-y-2 mb-8">
+              <span className="text-xs uppercase tracking-[0.22em] text-[#720E16] font-bold">
+                Asli Bachat &bull; Asli Suvidha
+              </span>
+              <h3 className="text-xl sm:text-2xl font-bold text-[#720E16]">
                 Pay-Per-Template Model Kyun Hai Sabse Kifayati?
               </h3>
             </div>
@@ -313,78 +540,76 @@ export default function PricingPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm">
                 <thead>
-                  <tr className="border-b border-stone-200 text-stone-500 ">
-                    <th className="py-3 px-4 font-semibold">Suvidha (Features)</th>
-                    <th className="py-3 px-4 font-semibold text-rose-800 bg-rose-50/60 rounded-t-lg">
+                  <tr className="border-b border-[#D6A64B]/30 text-stone-700">
+                    <th className="py-3.5 px-4 font-bold">Suvidha (Features)</th>
+                    <th className="py-3.5 px-4 font-bold text-[#FFF8EA] bg-[#720E16] rounded-t-xl">
                       VivahVaani (Pay-Per-Template)
                     </th>
-                    <th className="py-3 px-4 font-semibold text-stone-600">
+                    <th className="py-3.5 px-4 font-bold text-stone-700">
                       Physical Paper Printing
                     </th>
-                    <th className="py-3 px-4 font-semibold text-stone-600">
+                    <th className="py-3.5 px-4 font-bold text-stone-700">
                       SaaS / Subscription Apps
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100 text-stone-700">
+                <tbody className="divide-y divide-stone-200 text-stone-800">
                   <tr>
-                    <td className="py-3.5 px-4 font-medium">Payment Model</td>
-                    <td className="py-3.5 px-4 text-emerald-700 font-bold bg-rose-50/60">
+                    <td className="py-3.5 px-4 font-semibold">Payment Model</td>
+                    <td className="py-3.5 px-4 text-emerald-800 font-bold bg-[#FAF4EB]">
                       One-Time Single Template Pay
                     </td>
-                    <td className="py-3.5 px-4 text-stone-500">Bulk Cards Printing Cost</td>
-                    <td className="py-3.5 px-4 text-rose-600">Monthly Auto-Debit / Recurring</td>
+                    <td className="py-3.5 px-4 text-stone-600">Bulk Cards Printing Cost</td>
+                    <td className="py-3.5 px-4 text-rose-700 font-medium">Monthly Auto-Debit</td>
                   </tr>
                   <tr>
-                    <td className="py-3.5 px-4 font-medium">Estimated Kharcha</td>
-                    <td className="py-3.5 px-4 text-emerald-700 font-bold bg-rose-50/60">
+                    <td className="py-3.5 px-4 font-semibold">Estimated Kharcha</td>
+                    <td className="py-3.5 px-4 text-emerald-800 font-bold bg-[#FAF4EB]">
                       Sirf ₹199 - ₹599
                     </td>
-                    <td className="py-3.5 px-4 text-stone-500">₹15,000 - ₹50,000+</td>
-                    <td className="py-3.5 px-4 text-stone-500">₹1,500 - ₹4,000/saal</td>
+                    <td className="py-3.5 px-4 text-stone-600">₹15,000 - ₹50,000+</td>
+                    <td className="py-3.5 px-4 text-stone-600">₹1,500 - ₹4,000/saal</td>
                   </tr>
                   <tr>
-                    <td className="py-3.5 px-4 font-medium">Date / Venue Badalne Par</td>
-                    <td className="py-3.5 px-4 text-emerald-700 font-bold bg-rose-50/60">
+                    <td className="py-3.5 px-4 font-semibold">Date / Venue Badalne Par</td>
+                    <td className="py-3.5 px-4 text-emerald-800 font-bold bg-[#FAF4EB]">
                       Free Live Edit (Turant update)
                     </td>
-                    <td className="py-3.5 px-4 text-rose-600">Reprinting ka poora kharcha</td>
-                    <td className="py-3.5 px-4 text-stone-500">Limited edits</td>
+                    <td className="py-3.5 px-4 text-rose-700 font-medium">Reprinting ka poora kharcha</td>
+                    <td className="py-3.5 px-4 text-stone-600">Limited edits</td>
                   </tr>
                   <tr>
-                    <td className="py-3.5 px-4 font-medium">Google Maps Navigation</td>
-                    <td className="py-3.5 px-4 text-emerald-700 font-bold bg-rose-50/60">
+                    <td className="py-3.5 px-4 font-semibold">Google Maps Navigation</td>
+                    <td className="py-3.5 px-4 text-emerald-800 font-bold bg-[#FAF4EB]">
                       Built-in 1-Click GPS Link
                     </td>
-                    <td className="py-3.5 px-4 text-stone-400">Nahi hota (bhatakte hain)</td>
-                    <td className="py-3.5 px-4 text-stone-500">Extra charge</td>
+                    <td className="py-3.5 px-4 text-stone-600">Nahi hota</td>
+                    <td className="py-3.5 px-4 text-stone-600">Extra charge</td>
                   </tr>
                   <tr>
-                    <td className="py-3.5 px-4 font-medium">Live RSVP Food Wastage Tracker</td>
-                    <td className="py-3.5 px-4 text-emerald-700 font-bold bg-rose-50/60">
+                    <td className="py-3.5 px-4 font-semibold">Live RSVP Tracker</td>
+                    <td className="py-3.5 px-4 text-emerald-800 font-bold bg-[#FAF4EB]">
                       Haan, Real-time counting
                     </td>
-                    <td className="py-3.5 px-4 text-stone-400">Nahi hota</td>
-                    <td className="py-3.5 px-4 text-stone-500">Kewal premium packs me</td>
+                    <td className="py-3.5 px-4 text-stone-600">Nahi hota</td>
+                    <td className="py-3.5 px-4 text-stone-600">Kewal premium packs me</td>
                   </tr>
                 </tbody>
               </table>
             </div>
           </div>
-        </section>
 
-        {/* OPTIONAL ADD-ONS SECTION */}
-        <section className="max-w-5xl mx-auto px-6 py-10">
-          <div className="bg-[#FAF7F2] rounded-3xl p-8 sm:p-10 border border-stone-200">
+          {/* Optional Add-Ons */}
+          <div className="bg-[#FFFDF9] rounded-3xl p-7 sm:p-10 border border-[#D6A64B]/30 shadow-xs">
             <div className="text-center space-y-2 mb-8">
-              <span className="text-xs uppercase  tracking-widest text-rose-800 font-bold">
-                ✦ Optional Power-Ups ✦
+              <span className="text-xs uppercase tracking-[0.22em] text-[#720E16] font-bold">
+                Optional Power-Ups
               </span>
-              <h3 className="text-xl sm:text-2xl  font-bold text-stone-900">
+              <h3 className="text-xl sm:text-2xl font-bold text-[#720E16]">
                 Aapke Card Ko Aur Khaas Banane Ke Liye Add-Ons
               </h3>
-              <p className="text-xs text-stone-600 max-w-md mx-auto">
-                Inhe aap template customize karte waqt apni marzi se add kar sakte hain (Koi compulson nahi hai):
+              <p className="text-xs sm:text-sm text-stone-700 max-w-md mx-auto">
+                Inhe aap customize karte waqt apni marzi se add kar sakte hain (Koi compulsion nahi hai):
               </p>
             </div>
 
@@ -394,19 +619,19 @@ export default function PricingPage() {
                 return (
                   <div
                     key={idx}
-                    className="bg-white p-5 rounded-2xl border border-stone-200 shadow-2xs flex items-start gap-4"
+                    className="bg-[#FAF6EE] p-5 rounded-2xl border border-[#D6A64B]/25 flex items-start gap-4"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center shrink-0 border border-amber-200">
+                    <div className="w-10 h-10 rounded-xl bg-[#720E16] text-[#EBB95E] flex items-center justify-center shrink-0">
                       <Icon className="w-5 h-5" />
                     </div>
-                    <div className="space-y-1">
+                    <div className="space-y-1 flex-1">
                       <div className="flex items-center justify-between gap-2">
                         <h4 className="text-sm font-bold text-stone-900">{addon.name}</h4>
-                        <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+                        <span className="text-xs font-bold text-[#720E16] bg-[#D6A64B]/20 border border-[#D6A64B]/40 px-2.5 py-0.5 rounded-md">
                           +{addon.price}
                         </span>
                       </div>
-                      <p className="text-xs text-stone-600 leading-relaxed">{addon.desc}</p>
+                      <p className="text-xs text-stone-700 leading-relaxed">{addon.desc}</p>
                     </div>
                   </div>
                 );
@@ -415,32 +640,34 @@ export default function PricingPage() {
           </div>
         </section>
 
-        {/* FAQ SECTION */}
-        <section className="max-w-4xl mx-auto px-6 py-12">
+        {/* =================================================================== */}
+        {/* 5. FAQ SECTION                                                      */}
+        {/* =================================================================== */}
+        <section className="max-w-4xl mx-auto px-4 sm:px-8 pb-14">
           <div className="text-center space-y-2 mb-8">
-            <span className="text-xs uppercase  tracking-widest text-amber-800 font-bold">
-              ✦ Aapke Sawaal, Hamare Jawaab ✦
+            <span className="text-xs uppercase tracking-[0.22em] text-[#720E16] font-bold">
+              Aapke Sawaal, Hamare Jawaab
             </span>
-            <h2 className="text-2xl sm:text-3xl  font-bold text-stone-900 flex items-center justify-center gap-2">
-              <HelpCircle className="w-6 h-6 text-amber-700" />
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#720E16] flex items-center justify-center gap-2">
+              <HelpCircle className="w-6 h-6 text-[#D6A64B]" />
               <span>Frequently Asked Questions</span>
             </h2>
-            <p className="text-xs sm:text-sm text-stone-600">
+            <p className="text-xs sm:text-sm text-stone-700">
               Pay-per-template model aur card validity se jude mukhya sawaal
             </p>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-3.5">
             {faqs.map((faq, i) => (
               <div
                 key={i}
-                className="bg-white rounded-2xl p-6 border border-stone-200/90 shadow-xs space-y-2"
+                className="bg-[#FFFDF9] rounded-2xl p-5 sm:p-6 border border-[#D6A64B]/30 shadow-2xs space-y-2"
               >
-                <h4 className="text-sm sm:text-base  font-bold text-stone-900 flex items-start gap-2">
-                  <span className="text-rose-700 font-sans font-bold">Q.</span>
+                <h4 className="text-sm sm:text-base font-bold text-stone-900 flex items-start gap-2">
+                  <span className="text-[#720E16] font-bold">Q.</span>
                   <span>{faq.q}</span>
                 </h4>
-                <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-sans pl-5">
+                <p className="text-xs sm:text-sm text-stone-700 leading-relaxed pl-5">
                   {faq.a}
                 </p>
               </div>
@@ -448,17 +675,19 @@ export default function PricingPage() {
           </div>
         </section>
 
-        {/* BOTTOM TATKAL BANNER */}
-        <section className="max-w-5xl mx-auto px-6 pb-16">
-          <div className="bg-gradient-to-r from-stone-900 via-rose-950 to-stone-900 text-amber-50 rounded-3xl p-8 sm:p-12 shadow-xl border border-amber-400/20 flex flex-col md:flex-row items-center justify-between gap-6">
+        {/* =================================================================== */}
+        {/* 6. BOTTOM TATKAL BANNER                                             */}
+        {/* =================================================================== */}
+        <section className="max-w-5xl mx-auto px-4 sm:px-8 pb-16">
+          <div className="bg-[#5A0A10] text-[#FFF8EA] rounded-3xl p-8 sm:p-10 shadow-xl border border-[#D6A64B]/40 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="space-y-2 text-center md:text-left">
-              <span className="text-[11px]  uppercase tracking-widest text-amber-300 font-bold">
+              <span className="text-[11px] uppercase tracking-[0.22em] text-[#EBB95E] font-bold">
                 Indore Design Desk Support
               </span>
-              <h3 className="text-2xl  font-bold text-amber-100">
+              <h3 className="text-2xl font-bold text-[#FFF8EA]">
                 Shaadi Me Bas 2-3 Din Bache Hain?
               </h3>
-              <p className="text-xs text-stone-300 max-w-lg">
+              <p className="text-xs sm:text-sm text-[#FFF3DA]/85 max-w-lg">
                 Hamari Tatkal Urgent Desk 2 ghante ke andar aapka digital card link bana kar active kar sakti hai.
               </p>
             </div>
