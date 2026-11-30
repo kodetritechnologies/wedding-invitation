@@ -307,23 +307,8 @@ export default function PublicFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/pricing" className="hover:text-[#D6A64B] hover:translate-x-1.5 inline-block transition-transform duration-150">
-                  Pricing Plans
-                </Link>
-              </li>
-              <li>
                 <Link href="/contact" className="hover:text-[#D6A64B] hover:translate-x-1.5 inline-block transition-transform duration-150">
                   Contact Us
-                </Link>
-              </li>
-              <li>
-                <Link href="/my-account" className="hover:text-[#D6A64B] hover:translate-x-1.5 inline-block transition-transform duration-150">
-                  My Account
-                </Link>
-              </li>
-              <li>
-                <Link href="/register" className="hover:text-[#D6A64B] hover:translate-x-1.5 inline-block transition-transform duration-150">
-                  Create Account
                 </Link>
               </li>
               <li>
