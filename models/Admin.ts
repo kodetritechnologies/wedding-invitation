@@ -16,6 +16,7 @@ export interface IAdmin extends Document {
   email: string;
   password: string;
   phone?: string;
+  avatar?: string;
   role: "admin";
   businessName?: string;
   businessTypes: BusinessType[];
@@ -31,6 +32,10 @@ const AdminSchema = new Schema<IAdmin>(
     name: {
       type: String,
       required: [true, "Name is required"],
+      trim: true,
+    },
+    avatar: {
+      type: String,
       trim: true,
     },
     email: {

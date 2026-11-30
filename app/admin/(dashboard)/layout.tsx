@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState, ReactNode, Suspense } from "react";
 import Link from "next/link";
@@ -150,11 +150,11 @@ function SuperAdminLayoutInner({
           <Link href="/admin/dashboard" className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-zinc-800 flex items-center justify-center p-1 border border-zinc-700">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/favicon.png" alt="VivahVaani" className="w-full h-full object-contain" />
+              <img src="/favicon.png" alt="Mangal Patrika" className="w-full h-full object-contain" />
             </div>
             <div>
               <span className="font-bold text-white text-base tracking-tight block leading-tight">
-                VivahVaani
+                Mangal Patrika
               </span>
               <span className="text-[10px] text-amber-400 font-semibold uppercase tracking-wider">
                 Super Admin
@@ -384,7 +384,7 @@ function SuperAdminLayoutInner({
               {adminUser?.name || "Super Admin"}
             </p>
             <p className="text-[11px] text-zinc-400 truncate ">
-              {adminUser?.email || "admin@vivahvaani.kodetri.com"}
+              {adminUser?.email || "admin@Mangal Patrika.kodetri.com"}
             </p>
           </div>
 

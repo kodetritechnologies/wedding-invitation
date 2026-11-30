@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -50,20 +50,20 @@ interface SiteSettingsState {
 
 export default function WebsiteSettingsPage() {
   const [siteSettings, setSiteSettings] = useState<SiteSettingsState>({
-    siteName: "VivahVaani",
+    siteName: "Mangal Patrika",
     siteTagline: "Har Shaadi Ki Shuruaat, Ek Khoobsurat Nimantran",
     logoUrl: "/logo.png",
-    logoText: "VivahVaani",
+    logoText: "Mangal Patrika",
     faviconUrl: "/favicon.ico",
     address: {
-      formattedAddress: "Vijay Nagar, Indore, Madhya Pradesh • 452010",
+      formattedAddress: "Vijay Nagar, Indore, Madhya Pradesh â€¢ 452010",
       city: "Indore",
       state: "Madhya Pradesh",
       pincode: "452010",
       country: "India",
     },
     contact: {
-      email: "namaste@vivahvaani.com",
+      email: "namaste@Mangal Patrika.com",
       phone: "+91 98260 12345",
       whatsapp: "919826012345",
       workingHours: "10 AM - 7 PM IST",
@@ -75,12 +75,12 @@ export default function WebsiteSettingsPage() {
       twitter: "",
     },
     footer: {
-      copyrightText: "© 2026 VivahVaani. All rights reserved.",
-      tagline: "हर शादी की शुरुआत, एक खूबसूरत निमंत्रण",
+      copyrightText: "Â© 2026 Mangal Patrika. All rights reserved.",
+      tagline: "à¤¹à¤° à¤¶à¤¾à¤¦à¥€ à¤•à¥€ à¤¶à¥à¤°à¥à¤†à¤¤, à¤à¤• à¤–à¥‚à¤¬à¤¸à¥‚à¤°à¤¤ à¤¨à¤¿à¤®à¤‚à¤¤à¥à¤°à¤£",
     },
     announcementBar: {
       enabled: true,
-      text: "✦ विवाहवाणी • हर शादी की शुरुआत, एक खूबसूरत निमंत्रण ✦",
+      text: "âœ¦ à¤µà¤¿à¤µà¤¾à¤¹à¤µà¤¾à¤£à¥€ â€¢ à¤¹à¤° à¤¶à¤¾à¤¦à¥€ à¤•à¥€ à¤¶à¥à¤°à¥à¤†à¤¤, à¤à¤• à¤–à¥‚à¤¬à¤¸à¥‚à¤°à¤¤ à¤¨à¤¿à¤®à¤‚à¤¤à¥à¤°à¤£ âœ¦",
     },
   });
 
@@ -244,7 +244,7 @@ export default function WebsiteSettingsPage() {
                 onChange={(e) =>
                   setSiteSettings({ ...siteSettings, siteName: e.target.value })
                 }
-                placeholder="VivahVaani"
+                placeholder="Mangal Patrika"
                 className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-xs focus:outline-none focus:border-amber-500"
               />
             </div>
@@ -320,7 +320,7 @@ export default function WebsiteSettingsPage() {
                     address: { ...siteSettings.address, formattedAddress: e.target.value },
                   })
                 }
-                placeholder="Vijay Nagar, Indore, Madhya Pradesh • 452010"
+                placeholder="Vijay Nagar, Indore, Madhya Pradesh â€¢ 452010"
                 className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-xs focus:outline-none focus:border-amber-500"
               />
             </div>
@@ -417,7 +417,7 @@ export default function WebsiteSettingsPage() {
                       contact: { ...siteSettings.contact, email: e.target.value },
                     })
                   }
-                  placeholder="namaste@vivahvaani.kodetri.com"
+                  placeholder="namaste@Mangal Patrika.kodetri.com"
                   className="w-full pl-8 pr-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-xs focus:outline-none focus:border-amber-500"
                 />
               </div>
@@ -533,7 +533,7 @@ export default function WebsiteSettingsPage() {
                     },
                   })
                 }
-                placeholder="✦ शुभ विवाह • Royal Digital Wedding Patrika & Guest Management ✦"
+                placeholder="âœ¦ à¤¶à¥à¤­ à¤µà¤¿à¤µà¤¾à¤¹ â€¢ Royal Digital Wedding Patrika & Guest Management âœ¦"
                 className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-xs focus:outline-none focus:border-amber-500"
               />
             </div>
@@ -551,7 +551,7 @@ export default function WebsiteSettingsPage() {
                     footer: { ...siteSettings.footer, tagline: e.target.value },
                   })
                 }
-                placeholder="“Kalyanam, Mangalyam, Shubham.” Reimagining Indian wedding invitations..."
+                placeholder="â€œKalyanam, Mangalyam, Shubham.â€ Reimagining Indian wedding invitations..."
                 className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-xs focus:outline-none focus:border-amber-500"
               />
             </div>
@@ -569,7 +569,7 @@ export default function WebsiteSettingsPage() {
                     footer: { ...siteSettings.footer, copyrightText: e.target.value },
                   })
                 }
-                placeholder="© 2026 VivahVaani. All rights reserved."
+                placeholder="Â© 2026 Mangal Patrika. All rights reserved."
                 className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-xs focus:outline-none focus:border-amber-500"
               />
             </div>

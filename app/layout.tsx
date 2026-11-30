@@ -18,10 +18,10 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://vivahvaani.kodetri.com"),
-  title: "VivahVaani — Har Shaadi Ki Shuruaat, Ek Khoobsurat Nimantran",
+  metadataBase: new URL("https://mangalpatrika.kodetri.com"),
+  title: "Mangal Patrika â€” Har Shaadi Ki Shuruaat, Ek Khoobsurat Nimantran",
   description:
-    "VivahVaani by Kodetri Technologies — Royal interactive digital wedding patrika with Google Maps navigation, live RSVP headcount tracking, and 1-click WhatsApp distribution.",
+    "Mangal Patrika by Kodetri Technologies â€” Royal interactive digital wedding patrika with Google Maps navigation, live RSVP headcount tracking, and 1-click WhatsApp distribution.",
   icons: {
     icon: [
       { url: "/favicon.ico" },

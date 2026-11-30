@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -185,12 +185,12 @@ export default function LoginModal({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/logo.png"
-            alt="VivahVaani"
+            alt="Mangal Patrika"
             className="h-12 w-auto mx-auto object-contain"
           />
 
           <div className="inline-block px-3 py-0.5 rounded-full bg-rose-50 border border-rose-200/80 text-rose-900 text-[11px]  font-semibold">
-            ✦ Client Login &bull; Wedding Portal ✦
+            âœ¦ Client Login &bull; Wedding Portal âœ¦
           </div>
 
           <h2 id="modal-login-title" className="text-xl sm:text-2xl font-bold  text-stone-900 tracking-tight">

@@ -67,11 +67,6 @@ const DEFAULT_NAV_ITEMS: NavItem[] = [
     type: "link",
   },
   {
-    label: "Pricing",
-    href: "/pricing",
-    type: "link",
-  },
-  {
     label: "Contact",
     href: "/contact",
     type: "link",
@@ -85,7 +80,7 @@ export default function PublicHeader() {
   const [navItems, setNavItems] = useState<NavItem[]>([]);
   const [activeDropdownIndex, setActiveDropdownIndex] = useState<number | null>(null);
   const [mobileActiveDropdownIndex, setMobileActiveDropdownIndex] = useState<number | null>(null);
-  const [user, setUser] = useState<{ name: string; email: string } | null>(null);
+  const [user, setUser] = useState<{ name: string; email: string; avatar?: string } | null>(null);
   const [accountDropdownOpen, setAccountDropdownOpen] = useState(false);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
 
@@ -122,7 +117,7 @@ export default function PublicHeader() {
 
   const [settings, setSettings] = useState<HeaderSettings>({
     siteName: BRAND.name,
-    logoUrl: "/logo.png",
+    logoUrl: "/uploads/templates/header-logo.png",
     announcementBar: {
       enabled: true,
       text: "✦ विवाहवाणी • हर शादी की शुरुआत, एक खूबसूरत निमंत्रण ✦",
@@ -141,7 +136,7 @@ export default function PublicHeader() {
           if (data.success && data.settings) {
             setSettings({
               siteName: data.settings.siteName || BRAND.name,
-              logoUrl: data.settings.logoUrl || "/logo.png",
+              logoUrl: "/uploads/templates/header-logo.png",
               announcementBar: data.settings.announcementBar || {
                 enabled: true,
                 text: "✦ विवाहवाणी • हर शादी की शुरुआत, एक खूबसूरत निमंत्रण ✦",
@@ -204,7 +199,7 @@ export default function PublicHeader() {
         if (res.ok) {
           const data = await res.json();
           if (data.success && data.user) {
-            setUser({ name: data.user.name, email: data.user.email });
+            setUser({ name: data.user.name, email: data.user.email, avatar: data.user.avatar || "" });
             return;
           }
         }
@@ -215,6 +210,9 @@ export default function PublicHeader() {
     }
 
     checkSession();
+    const onProfileUpdated = () => checkSession();
+    window.addEventListener("profile-updated", onProfileUpdated);
+    return () => window.removeEventListener("profile-updated", onProfileUpdated);
   }, [pathname]);
 
   const handleLogout = async () => {
@@ -254,11 +252,11 @@ export default function PublicHeader() {
       )}
 
       <header className="bg-white/95 backdrop-blur-md border-b border-stone-200/80 sticky top-0 z-50 transition-all font-sans">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-18 sm:h-20 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto pl-2 pr-4 sm:pl-4 sm:pr-6 h-18 sm:h-20 flex items-center justify-between">
           {/* Brand Logo / Text */}
           <Link
             href="/"
-            className="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-amber-600 rounded-lg p-1"
+            className="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-amber-600 rounded-lg py-1 pr-1 pl-0"
             aria-label={`${settings.siteName} Home`}
           >
             {settings.logoUrl ? (
@@ -266,7 +264,7 @@ export default function PublicHeader() {
               <img
                 src={settings.logoUrl}
                 alt={settings.siteName}
-                className="h-10 sm:h-12 w-auto max-w-[190px] object-contain"
+                className="h-12 sm:h-14 w-auto max-w-[230px] object-contain"
               />
             ) : (
               <div className="flex items-center gap-2.5">
@@ -383,11 +381,14 @@ export default function PublicHeader() {
                 <button
                   type="button"
                   onClick={() => setAccountDropdownOpen((prev) => !prev)}
-                  className="w-10 h-10 rounded-full bg-[#5C0612] hover:bg-[#48050e] text-white border-2 border-amber-400/40 shadow-sm transition-all hover:scale-105 flex items-center justify-center cursor-pointer select-none"
+                  className="w-10 h-10 rounded-full bg-[#5C0612] hover:bg-[#48050e] text-white border-2 border-amber-400/40 shadow-sm transition-all hover:scale-105 flex items-center justify-center cursor-pointer select-none overflow-hidden"
                   aria-expanded={accountDropdownOpen}
                   title={user.name}
                 >
-                  {user.name ? (
+                  {user.avatar ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
+                  ) : user.name ? (
                     <span className=" font-bold text-sm tracking-wide text-amber-100 uppercase">
                       {user.name.trim().charAt(0)}
                     </span>
@@ -482,7 +483,7 @@ export default function PublicHeader() {
 
             {/* Slide-in Drawer */}
             <aside
-              className={`fixed top-0 right-0 h-screen h-dvh w-[85%] max-w-sm bg-[#FDFBF7] shadow-2xl z-[1000] flex flex-col justify-between transition-transform duration-300 ease-in-out border-l border-amber-900/15 ${
+              className={`fixed top-0 right-0 h-dvh overflow-hidden w-[85%] max-w-sm bg-[#FDFBF7] shadow-2xl z-[1000] flex flex-col justify-between transition-transform duration-300 ease-in-out border-l border-amber-900/15 ${
                 mobileMenuOpen ? "translate-x-0" : "translate-x-full pointer-events-none"
               }`}
               aria-label="Mobile Navigation Drawer"

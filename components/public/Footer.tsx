@@ -34,7 +34,7 @@ export default function PublicFooter() {
 
   const [settings, setSettings] = useState<FooterSettings>({
     siteName: BRAND.name,
-    logoUrl: "/logo-dark.png",
+    logoUrl: "/uploads/templates/footer-logo.png",
     address: {
       formattedAddress: BRAND.address,
     },
@@ -44,7 +44,7 @@ export default function PublicFooter() {
       workingHours: BRAND.workingHours,
     },
     footer: {
-      copyrightText: `© 2026 ${BRAND.name}. Partner by Kodetri Technologies.`,
+      copyrightText: `Â© 2026 ${BRAND.name}. Partner by Kodetri Technologies.`,
       tagline: BRAND.tagline,
     },
   });
@@ -59,7 +59,7 @@ export default function PublicFooter() {
             const currentYear = new Date().getFullYear();
             setSettings({
               siteName: data.settings.siteName || BRAND.name,
-              logoUrl: data.settings.logoUrl || "/logo-dark.png",
+              logoUrl: "/uploads/templates/footer-logo.png",
               address: {
                 formattedAddress:
                   data.settings.address?.formattedAddress || BRAND.address,
@@ -74,9 +74,9 @@ export default function PublicFooter() {
               footer: {
                 copyrightText:
                   data.settings.footer?.copyrightText
-                    ?.replace(/ShaadiConnect|VivahVaani/g, data.settings.siteName || BRAND.name)
+                    ?.replace(/ShaadiConnect|Mangal Patrika/g, data.settings.siteName || BRAND.name)
                     ?.replace(/A Product by/gi, "Partner by") ||
-                  `© ${currentYear} ${data.settings.siteName || BRAND.name}. Partner by Kodetri Technologies.`,
+                  `Â© ${currentYear} ${data.settings.siteName || BRAND.name}. Partner by Kodetri Technologies.`,
                 tagline: data.settings.footer?.tagline || BRAND.tagline,
               },
             });
@@ -195,12 +195,12 @@ export default function PublicFooter() {
 
         {/* 4 COLUMNS CONTENT */}
         <div className="pt-14 pb-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12 relative z-10">
-          {/* COLUMN 1 — BRAND */}
+          {/* COLUMN 1 â€” BRAND */}
           <div className="space-y-4">
             <Link href="/" className="inline-flex items-center gap-2 group focus:outline-none">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/logo-dark.png"
+                src="/uploads/templates/footer-logo.png"
                 alt={settings.siteName}
                 className="h-16 sm:h-20 w-auto max-w-[260px] object-contain drop-shadow-[0_4px_16px_rgba(214,166,75,0.35)] group-hover:brightness-110 transition duration-200"
               />
@@ -216,7 +216,7 @@ export default function PublicFooter() {
             </div>
           </div>
 
-          {/* COLUMN 2 — OCCASIONS */}
+          {/* COLUMN 2 â€” OCCASIONS */}
           <nav aria-label="Occasions" className="space-y-4">
             <h3 className="text-base font-semibold text-[#FDFBF7] tracking-wider uppercase flex items-center gap-2.5">
               <span className="inline-block w-2 h-2 rounded-full bg-[#D6A64B]" />
@@ -236,7 +236,7 @@ export default function PublicFooter() {
             </ul>
           </nav>
 
-          {/* COLUMN 3 — INVITATION TYPES */}
+          {/* COLUMN 3 â€” INVITATION TYPES */}
           <nav aria-label="Invitation Types" className="space-y-4">
             <h3 className="text-base font-semibold text-[#FDFBF7] tracking-wider uppercase flex items-center gap-2.5">
               <span className="inline-block w-2 h-2 rounded-full bg-[#D6A64B]" />
@@ -294,7 +294,7 @@ export default function PublicFooter() {
             </ul>
           </nav>
 
-          {/* COLUMN 4 — HELP & COMPANY */}
+          {/* COLUMN 4 â€” HELP & COMPANY */}
           <nav aria-label="Help & Company" className="space-y-4">
             <h3 className="text-base font-semibold text-[#FDFBF7] tracking-wider uppercase flex items-center gap-2.5">
               <span className="inline-block w-2 h-2 rounded-full bg-[#D6A64B]" />
@@ -349,7 +349,7 @@ export default function PublicFooter() {
       <div className="relative border-t border-[#D6A64B]/30 bg-[#50080E]/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col md:flex-row items-center justify-between gap-3 text-sm text-[#FDFBF7]/80">
           <p className="text-center md:text-left">
-            © 2026 {settings.siteName}. Partner by{" "}
+            &copy; 2026 Mangal Patrika. Partner of{" "}
             <a
               href="https://www.kodetri.com/"
               target="_blank"

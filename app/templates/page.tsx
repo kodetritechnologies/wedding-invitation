@@ -25,6 +25,7 @@ import {
 import PublicHeader from "@/components/public/Header";
 import PublicFooter from "@/components/public/Footer";
 import WishlistButton from "@/components/templates/WishlistButton";
+import TemplateCard from "@/components/templates/TemplateCard";
 import RazorpayCheckoutModal from "@/components/payment/RazorpayCheckoutModal";
 
 interface CategoryTab {
@@ -147,6 +148,7 @@ function TemplatesContent() {
     initialFormat as "all" | "website" | "video" | "pdf"
   );
   const [sortBy, setSortBy] = useState<"featured" | "newest" | "priceAsc" | "priceDesc">("featured");
+  const [sortOpen, setSortOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryTabs, setCategoryTabs] = useState<CategoryTab[]>(DEFAULT_CATEGORIES);
   const [dbTemplates, setDbTemplates] = useState<TemplateCardItem[]>([]);
@@ -518,41 +520,76 @@ function TemplatesContent() {
             <div className="flex-1 min-w-0">
 
               {/* Toolbar */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 bg-white border border-[#EADBCE] rounded-2xl px-4 py-3 shadow-sm">
+              <div className="flex flex-row items-center justify-between gap-2 mb-6 bg-white border border-[#EADBCE] rounded-2xl px-3 sm:px-4 py-2.5 sm:py-3 shadow-sm">
                 <div className="flex items-center gap-3">
                   {/* Mobile Filter Button */}
                   <button
                     type="button"
                     onClick={() => setMobileFilterOpen(true)}
-                    className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAF4EB] hover:bg-[#FCECEE] border border-[#EADBCE] text-xs font-bold text-stone-800 cursor-pointer"
+                    className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAF4EB] hover:bg-[#FCECEE] border border-[#EADBCE] text-xs font-bold text-stone-800 cursor-pointer shrink-0"
                   >
                     <SlidersHorizontal className="w-3.5 h-3.5 text-[#720E16]" />
                     Filters
                     {hasActiveFilters && <span className="w-1.5 h-1.5 rounded-full bg-[#720E16]" />}
                   </button>
 
-                  <div className="text-xs text-stone-500">
+                  <div className="hidden sm:block text-xs text-stone-500">
                     <span className="font-bold text-base text-stone-900 mr-1">{filteredTemplates.length}</span>
                     {filteredTemplates.length === 1 ? "design found" : "designs found"}
                   </div>
                 </div>
 
                 {/* Sort */}
-                <div className="flex items-center gap-2 text-xs">
+                <div className="relative flex items-center gap-2 text-xs">
                   <span className="text-stone-400 text-[11px]">Sort by:</span>
                   <div className="relative">
-                    <select
-                      value={sortBy}
-                      onChange={(e) => setSortBy(e.target.value as any)}
+                    <button
+                      type="button"
+                      onClick={() => setSortOpen((prev) => !prev)}
                       aria-label="Sort designs"
-                      className="bg-[#FAF4EB] border border-[#EADBCE] rounded-xl px-3 py-1.5 text-xs text-stone-800 font-semibold focus:outline-none focus:border-[#720E16]/40 cursor-pointer pr-7 appearance-none"
+                      className="inline-flex items-center justify-between gap-1.5 bg-[#FAF4EB] hover:bg-[#FCECEE] border border-[#EADBCE] rounded-xl px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs text-stone-800 font-semibold focus:outline-none focus:border-[#720E16]/40 cursor-pointer transition"
                     >
-                      <option value="featured">Featured</option>
-                      <option value="newest">Newest</option>
-                      <option value="priceAsc">Price: Low → High</option>
-                      <option value="priceDesc">Price: High → Low</option>
-                    </select>
-                    <ChevronDown className="w-3 h-3 text-stone-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <span>
+                        {sortBy === "featured"
+                          ? "Featured"
+                          : sortBy === "newest"
+                            ? "Newest"
+                            : sortBy === "priceAsc"
+                              ? "Price: Low → High"
+                              : "Price: High → Low"}
+                      </span>
+                      <ChevronDown className={`w-3 h-3 text-[#720E16] transition-transform ${sortOpen ? "rotate-180" : ""}`} />
+                    </button>
+
+                    {sortOpen && (
+                      <>
+                        <div className="fixed inset-0 z-20" onClick={() => setSortOpen(false)} />
+                        <div className="absolute right-0 mt-1.5 w-40 bg-white border border-[#EADBCE] rounded-xl shadow-lg py-1 z-30">
+                          {[
+                            { value: "featured", label: "Featured" },
+                            { value: "newest", label: "Newest" },
+                            { value: "priceAsc", label: "Price: Low → High" },
+                            { value: "priceDesc", label: "Price: High → Low" },
+                          ].map((opt) => (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() => {
+                                setSortBy(opt.value as any);
+                                setSortOpen(false);
+                              }}
+                              className={`w-full text-left px-3 py-1.5 text-[11px] sm:text-xs font-medium transition cursor-pointer ${
+                                sortBy === opt.value
+                                  ? "bg-[#720E16] text-white font-semibold"
+                                  : "text-stone-700 hover:bg-[#FCECEE] hover:text-[#720E16]"
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
@@ -635,93 +672,125 @@ function TemplatesContent() {
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
                   {filteredTemplates.map((item) => (
-                    <div
+                    <TemplateCard
                       key={item.id}
-                      className="bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col group relative border border-stone-100"
-                    >
-                      {/* ── CARD THUMBNAIL (Full bleed cover image) ── */}
-                      <div className="relative overflow-hidden">
-                        <Link href={`/templates/${encodeURIComponent(item.slug)}`} className="block">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={item.thumbnail || "/images/ganesh-cover.jpg"}
-                            alt={item.title}
-                            className="w-full aspect-[3/4] object-cover group-hover:scale-105 transition-transform duration-700"
-                          />
-                          {/* Dark overlay at bottom of image for readability */}
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
-                        </Link>
-
-                        {/* Top-right: Format badge */}
-                        <div className="absolute top-2.5 right-2.5 z-10">
-                          <span className="px-2.5 py-1 rounded-full bg-white text-[10px] font-black text-stone-800 shadow-sm tracking-wide uppercase">
-                            {item.format}
-                          </span>
-                        </div>
-
-                        {/* Center: Play icon (for video format, or always as UX hint) */}
-                        <Link
-                          href={`/templates/${encodeURIComponent(item.slug)}`}
-                          className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
-                        >
-                          <div className="w-12 h-12 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center border border-white/30">
-                            <Play className="w-5 h-5 text-white fill-white ml-0.5" />
-                          </div>
-                        </Link>
-
-                        {/* Bottom-right: Preview pill */}
-                        {item.previewUrl && (
-                          <div className="absolute bottom-3 right-3 z-10">
-                            <Link
-                              href={item.previewUrl}
-                              target="_blank"
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/70 backdrop-blur-sm text-white text-[11px] font-bold hover:bg-black/90 transition shadow-md"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <Eye className="w-3 h-3" />
-                              Preview
-                            </Link>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* ── CARD BODY ── */}
-                      <div className="p-4 flex flex-col gap-2.5">
-                        {/* Title */}
-                        <Link
-                          href={`/templates/${encodeURIComponent(item.slug)}`}
-                          className="font-bold text-sm sm:text-[15px] text-stone-900 hover:text-[#720E16] transition leading-snug line-clamp-1"
-                        >
-                          {item.title}
-                        </Link>
-
-                        {/* Category • Format subtitle */}
-                        <p className="text-[11px] text-stone-400 capitalize">
-                          {item.category} &bull; {item.format === "website" ? "English" : item.format === "video" ? "Video" : "PDF"}
-                        </p>
-
-                        {/* Price */}
-                        <p className="text-base font-black text-[#720E16]">
-                          ₹{item.price}
-                        </p>
-
-                        {/* Primary CTA: Edit This Template */}
-                        <Link
-                          href={`/customize/${encodeURIComponent(item.slug)}`}
-                          className="w-full py-2.5 rounded-full bg-gradient-to-r from-[#720E16] to-[#5A0910] hover:from-[#5A0910] hover:to-[#42060B] text-white font-bold text-sm shadow-sm hover:shadow-md transition cursor-pointer flex items-center justify-center"
-                        >
-                          Edit This Template
-                        </Link>
-                      </div>
-                    </div>
+                      slug={item.slug}
+                      title={item.title}
+                      thumbnail={item.thumbnail}
+                      format={item.format}
+                      category={item.category}
+                      price={item.price}
+                      previewUrl={item.previewUrl}
+                    />
                   ))}
                 </div>
               )}
             </div>
           </div>
         </div>
+
+        {/* ── SECTION 1: Wedding Video, Website, or PDF ── */}
+        <section className="py-12 sm:py-16 px-4 sm:px-6 bg-[#FAF4EB]/70 border-t border-[#EADBCE]">
+          <div className="max-w-6xl mx-auto space-y-8">
+            <div className="text-center max-w-2xl mx-auto space-y-2">
+              <h2 className="text-xl sm:text-3xl font-bold text-[#720E16]">
+                Wedding Video, Website, or PDF. Which One Do You Need?
+              </h2>
+              <p className="text-xs sm:text-sm text-stone-600">
+                Choose the format that fits your celebration style, guest list, and sharing preference.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+              {[
+                {
+                  title: "Wedding Invitation Video",
+                  desc: "Animated royal video invites with music, couple photos, and ceremony details — perfect for WhatsApp status and family groups.",
+                },
+                {
+                  title: "Wedding Invitation Website",
+                  desc: "Interactive digital patrika with Google Maps venue links, live RSVP tracking, event schedule, and photo gallery in one shareable link.",
+                },
+                {
+                  title: "Wedding PDF Invitation",
+                  desc: "Crisp, high-resolution printable & shareable PDF cards designed for effortless WhatsApp forwarding and traditional keepsakes.",
+                },
+              ].map((item) => (
+                <div
+                  key={item.title}
+                  className="bg-white rounded-2xl border border-[#EADBCE] p-5 sm:p-6 shadow-xs space-y-2"
+                >
+                  <h3 className="font-bold text-sm sm:text-base text-[#720E16]">{item.title}</h3>
+                  <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── SECTION 2: How to Create in Just Minutes ── */}
+        <section className="py-12 sm:py-16 px-4 sm:px-6 bg-white border-t border-[#EADBCE]">
+          <div className="max-w-6xl mx-auto space-y-8">
+            <div className="text-center max-w-2xl mx-auto space-y-2">
+              <h2 className="text-xl sm:text-3xl font-bold text-[#720E16]">
+                How to Create Your Wedding Invitation Online in Just Minutes
+              </h2>
+              <p className="text-xs sm:text-sm text-stone-600">
+                No design skills needed — pick a template, customize your details, and share instantly.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {[
+                { step: "1", title: "Choose", desc: "Browse our royal wedding templates across Video, Website, and PDF formats." },
+                { step: "2", title: "Personalize", desc: "Add couple names, ceremony dates, venue Google Maps links, and photos." },
+                { step: "3", title: "Preview", desc: "Review your invitation live on mobile and desktop before publishing." },
+                { step: "4", title: "Download & Share", desc: "Share your link or download your invite to send on WhatsApp." },
+              ].map((s) => (
+                <div key={s.step} className="flex sm:flex-col items-start sm:items-center sm:text-center gap-4 sm:gap-3 p-4 rounded-2xl bg-[#FAF4EB]/50 border border-[#EADBCE]">
+                  <span className="w-9 h-9 rounded-full bg-[#720E16] text-white font-bold text-sm flex items-center justify-center shrink-0">
+                    {s.step}
+                  </span>
+                  <div className="space-y-1">
+                    <h3 className="font-bold text-sm sm:text-base text-stone-900">{s.title}</h3>
+                    <p className="text-xs text-stone-600 leading-relaxed">{s.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── SECTION 3: Why Couples Choose Mangal Patrika ── */}
+        <section className="py-12 sm:py-16 px-4 sm:px-6 bg-[#FAF4EB]/70 border-t border-[#EADBCE]">
+          <div className="max-w-6xl mx-auto space-y-8">
+            <div className="text-center max-w-2xl mx-auto space-y-2">
+              <h2 className="text-xl sm:text-3xl font-bold text-[#720E16]">
+                Why Couples Choose Mangal Patrika for Digital Invites?
+              </h2>
+              <p className="text-xs sm:text-sm text-stone-600">
+                Crafted for Indian weddings with royal aesthetics, instant sharing, and zero printing hassle.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+              {[
+                { title: "Ready in 5 Minutes", desc: "Customize and publish your invite in minutes." },
+                { title: "Instant Download", desc: "Get your link or PDF immediately after setup." },
+                { title: "WhatsApp Ready", desc: "Formatted for 1-click sharing with family & guests." },
+                { title: "Google Maps Links", desc: "Guests reach your venue without getting lost." },
+                { title: "Live RSVP Tracking", desc: "Track guest confirmations and headcount easily." },
+                { title: "Royal Indian Themes", desc: "Traditional motifs, lotus, and heritage designs." },
+                { title: "Mobile Optimized", desc: "Looks stunning on every smartphone screen." },
+                { title: "Eco-Friendly", desc: "Zero paper waste with timeless digital keepsakes." },
+              ].map((feat) => (
+                <div key={feat.title} className="bg-white rounded-2xl border border-[#EADBCE] p-4 shadow-xs space-y-1">
+                  <h3 className="font-bold text-xs sm:text-sm text-[#720E16]">{feat.title}</h3>
+                  <p className="text-[11px] sm:text-xs text-stone-600 leading-relaxed">{feat.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
       </main>
 
       {/* Razorpay Modal */}
@@ -732,13 +801,23 @@ function TemplatesContent() {
       />
 
       {/* Mobile Filter Drawer */}
-      {mobileFilterOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex">
-          <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm"
-            onClick={() => setMobileFilterOpen(false)}
-          />
-          <div className="relative ml-auto w-full max-w-xs bg-white h-full shadow-2xl p-5 overflow-y-auto z-10 flex flex-col justify-between">
+      <div
+        className={`lg:hidden fixed inset-0 z-50 flex transition-visibility duration-300 ${
+          mobileFilterOpen ? "pointer-events-auto visible" : "pointer-events-none invisible"
+        }`}
+        aria-hidden={!mobileFilterOpen}
+      >
+        <div
+          className={`fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${
+            mobileFilterOpen ? "opacity-100" : "opacity-0"
+          }`}
+          onClick={() => setMobileFilterOpen(false)}
+        />
+        <div
+          className={`relative ml-auto w-full max-w-xs bg-white h-full shadow-2xl p-5 overflow-y-auto z-10 flex flex-col justify-between transition-transform duration-300 ease-out ${
+            mobileFilterOpen ? "translate-x-0" : "translate-x-full"
+          }`}
+        >
             <div>
               <div className="flex items-center justify-between border-b border-[#EADBCE] pb-4 mb-5">
                 <div className="flex items-center gap-2">
@@ -764,7 +843,6 @@ function TemplatesContent() {
             </div>
           </div>
         </div>
-      )}
 
       <PublicFooter />
     </div>

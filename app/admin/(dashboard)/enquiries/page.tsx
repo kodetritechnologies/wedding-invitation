@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState, useCallback } from "react";
 import {
@@ -391,7 +391,7 @@ export default function SuperAdminEnquiriesPage() {
                       {/* WhatsApp Button */}
                       <a
                         href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
-                          `Namaste ${item.name}, thank you for reaching out to VivahVaani regarding your wedding invitation inquiry.`
+                          `Namaste ${item.name}, thank you for reaching out to Mangal Patrika regarding your wedding invitation inquiry.`
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"

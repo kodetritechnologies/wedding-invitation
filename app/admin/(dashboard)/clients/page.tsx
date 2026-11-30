@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState, useMemo } from "react";
 import { Search, Loader2, Trash2 } from "lucide-react";
@@ -110,7 +110,7 @@ export default function ClientsPage() {
         <div>
           <h2 className="text-base font-bold text-white">Registered Clients</h2>
           <p className="text-xs text-zinc-400 mt-0.5">
-            Wedding planners, event managers, and designers using VivahVaani.
+            Wedding planners, event managers, and designers using Mangal Patrika.
           </p>
         </div>
 
@@ -152,7 +152,7 @@ export default function ClientsPage() {
                   <tr key={adm._id} className="hover:bg-zinc-800/40">
                     <td className="py-3 px-4 font-medium text-white">{adm.name}</td>
                     <td className="py-3 px-4  text-zinc-400">{adm.email}</td>
-                    <td className="py-3 px-4 text-zinc-300">{adm.businessName || "—"}</td>
+                    <td className="py-3 px-4 text-zinc-300">{adm.businessName || "â€”"}</td>
                     <td className="py-3 px-4">
                       <div className="flex flex-wrap gap-1">
                         {adm.businessTypes?.length > 0 ? (
