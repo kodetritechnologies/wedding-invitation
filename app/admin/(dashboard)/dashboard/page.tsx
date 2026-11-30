@@ -23,9 +23,6 @@ interface AdminRecord {
   name: string;
   email: string;
   businessName?: string;
-  subscription: {
-    plan: string;
-  };
   status: string;
   createdAt: string;
 }
@@ -169,7 +166,6 @@ export default function DashboardOverviewPage() {
                 <th className="py-3 px-4">Client Name</th>
                 <th className="py-3 px-4">Email</th>
                 <th className="py-3 px-4">Business</th>
-                <th className="py-3 px-4">Plan</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4 text-right">Joined</th>
               </tr>
@@ -180,9 +176,6 @@ export default function DashboardOverviewPage() {
                   <td className="py-3 px-4 font-medium text-white">{adm.name}</td>
                   <td className="py-3 px-4  text-zinc-400">{adm.email}</td>
                   <td className="py-3 px-4 text-zinc-300">{adm.businessName || "—"}</td>
-                  <td className="py-3 px-4 uppercase text-[10px] font-bold text-amber-400">
-                    {adm.subscription?.plan || "free"}
-                  </td>
                   <td className="py-3 px-4">
                     <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-emerald-950 text-emerald-400 border border-emerald-800">
                       {adm.status}

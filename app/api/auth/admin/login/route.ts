@@ -1,53 +1,130 @@
 import { NextRequest, NextResponse } from "next/server";
+import crypto from "crypto";
 import { dbConnect } from "@/lib/dbConnect";
 import Admin from "@/models/Admin";
-import { verifyPassword, signToken } from "@/lib/auth";
+import Order from "@/models/Order";
+import { hashPassword, isOtpTestMode, signToken, TEST_OTP, verifyPassword } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { email, password } = body;
+    const rawIdentifier = String(body.identifier || body.email || "").trim();
+    const otp = body.otp ? String(body.otp).trim() : "";
+    const password = body.password ? String(body.password) : "";
 
-    if (!email || !password) {
+    if (!rawIdentifier) {
       return NextResponse.json(
-        { success: false, error: "Email and password are required" },
+        { success: false, error: "Email ya mobile number enter karein." },
+        { status: 400 }
+      );
+    }
+
+    if (!otp && !password) {
+      return NextResponse.json(
+        { success: false, error: "OTP enter karein." },
         { status: 400 }
       );
     }
 
     await dbConnect();
 
-    const normalizedEmail = email.toLowerCase().trim();
-    const admin = await Admin.findOne({ email: normalizedEmail });
+    const normalized = rawIdentifier.toLowerCase();
+    const isEmail = normalized.includes("@");
+    const digits = rawIdentifier.replace(/[^0-9]/g, "");
 
-    if (!admin) {
-      return NextResponse.json(
-        { success: false, error: "Invalid Admin email or password" },
-        { status: 401 }
-      );
+    const lookupOr: Record<string, unknown>[] = [];
+    if (isEmail) {
+      lookupOr.push({ email: normalized });
+    } else {
+      lookupOr.push({ phone: rawIdentifier });
+      if (digits && digits !== rawIdentifier) {
+        lookupOr.push({ phone: digits });
+      }
+      if (digits) {
+        lookupOr.push({ email: `guest_${digits}@guest.vivahvaani.in` });
+      }
+    }
+
+    let admin = await Admin.findOne({ $or: lookupOr });
+
+    if (otp) {
+      if (!isOtpTestMode() || otp !== TEST_OTP) {
+        return NextResponse.json(
+          { success: false, error: "Galat OTP! Test mode me 1234 enter karein." },
+          { status: 401 }
+        );
+      }
+
+      if (!admin) {
+        // Auto-create client account on first OTP login
+        const accountEmail = isEmail
+          ? normalized
+          : `guest_${digits || Date.now()}@guest.vivahvaani.in`;
+        const randomPwd = crypto.randomBytes(16).toString("hex");
+        const hashedPassword = await hashPassword(randomPwd);
+
+        admin = await Admin.create({
+          name: isEmail ? normalized.split("@")[0] : `Guest ${digits.slice(-4)}`,
+          email: accountEmail,
+          password: hashedPassword,
+          phone: !isEmail ? rawIdentifier : undefined,
+          role: "admin",
+          status: "active",
+          isAutoCreated: false,
+        });
+      }
+    } else {
+      if (!admin) {
+        return NextResponse.json(
+          { success: false, error: "Account nahi mila. OTP se login karein." },
+          { status: 401 }
+        );
+      }
+      const isMatch = await verifyPassword(password, admin.password);
+      if (!isMatch) {
+        return NextResponse.json(
+          { success: false, error: "Invalid email or password" },
+          { status: 401 }
+        );
+      }
     }
 
     if (admin.status !== "active") {
       return NextResponse.json(
         {
           success: false,
-          error: "Your Admin account is inactive or suspended.",
+          error: "Your account is inactive or suspended.",
         },
         { status: 403 }
-      );
-    }
-
-    const isMatch = await verifyPassword(password, admin.password);
-    if (!isMatch) {
-      return NextResponse.json(
-        { success: false, error: "Invalid Admin email or password" },
-        { status: 401 }
       );
     }
 
     // Update last login
     admin.lastLogin = new Date();
     await admin.save();
+
+    // Link any unlinked paid orders matching email or phone
+    const orderMatch: Record<string, unknown>[] = [];
+    if (admin.email && !admin.email.endsWith("@guest.vivahvaani.in")) {
+      orderMatch.push({ customerEmail: admin.email });
+    }
+    if (admin.phone) {
+      orderMatch.push({ customerPhone: admin.phone });
+    }
+    if (!isEmail && digits) {
+      orderMatch.push({ customerPhone: digits });
+    }
+
+    if (orderMatch.length > 0) {
+      await Order.updateMany(
+        {
+          status: "paid",
+          $or: [{ userId: { $exists: false } }, { userId: null }],
+          $and: [{ $or: orderMatch }],
+        },
+        { $set: { userId: admin._id } }
+      );
+    }
 
     const token = signToken({
       userId: admin._id.toString(),
@@ -58,7 +135,13 @@ export async function POST(req: NextRequest) {
 
     const response = NextResponse.json({
       success: true,
-      message: "Admin login successful",
+      message: "Login successful",
+      user: {
+        id: admin._id.toString(),
+        name: admin.name,
+        email: admin.email,
+        role: "admin",
+      },
       admin: {
         id: admin._id.toString(),
         name: admin.name,
@@ -66,7 +149,6 @@ export async function POST(req: NextRequest) {
         role: "admin",
         businessName: admin.businessName,
         businessTypes: admin.businessTypes,
-        subscription: admin.subscription,
       },
       token,
     });

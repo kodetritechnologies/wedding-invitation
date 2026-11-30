@@ -1,0 +1,250 @@
+{
+  "name": "Ivory Botanical – Floral Wedding Scroll",
+  "description": "Timeless ivory parchment & olive botanical Indian wedding invitation scroll with Ganesh blessing, live countdown, couple portraits, 5 interactive event modals (Haldi, Mehendi, Sangeet, Wedding, Reception), calendar export, Google Maps venue & RSVP.",
+  "category": "wedding",
+  "entry": "index.html",
+  "version": "1.0.0",
+  "customerFields": [
+    {
+      "key": "groomName",
+      "label": "Groom Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "e.g. Aarav",
+      "defaultValue": "Aarav"
+    },
+    {
+      "key": "brideName",
+      "label": "Bride Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "e.g. Ananya",
+      "defaultValue": "Ananya"
+    },
+    {
+      "key": "monogram",
+      "label": "Couple Monogram",
+      "type": "text",
+      "placeholder": "e.g. A │ N",
+      "defaultValue": "A │ N"
+    },
+    {
+      "key": "weddingDate",
+      "label": "Wedding Date (for Countdown)",
+      "type": "date",
+      "required": true,
+      "placeholder": "Select wedding date",
+      "defaultValue": "2027-02-15"
+    },
+    {
+      "key": "weddingTime",
+      "label": "Main Ceremony Time",
+      "type": "time",
+      "placeholder": "e.g. 11:30",
+      "defaultValue": "11:30"
+    },
+    {
+      "key": "celebrationDatesLabel",
+      "label": "Celebration Dates Label",
+      "type": "text",
+      "required": true,
+      "placeholder": "e.g. 14 – 16 February 2027",
+      "defaultValue": "14 – 16 February 2027"
+    },
+    {
+      "key": "prayerText",
+      "label": "Opening Prayer / Mantra",
+      "type": "text",
+      "placeholder": "e.g. ॥ Shree Ganeshaya Namah ॥",
+      "defaultValue": "॥ Shree Ganeshaya Namah ॥"
+    },
+    {
+      "key": "invitationMessage",
+      "label": "Invitation Blessing Message",
+      "type": "textarea",
+      "placeholder": "With the blessings of our families...",
+      "defaultValue": "With the blessings of our families, we are delighted to invite you to the wedding celebrations of"
+    },
+    {
+      "key": "groomParents",
+      "label": "Groom's Parents",
+      "type": "text",
+      "placeholder": "e.g. Mr. Rajesh Sharma & Mrs. Kavita Sharma",
+      "defaultValue": "Mr. Rajesh Sharma & Mrs. Kavita Sharma"
+    },
+    {
+      "key": "brideParents",
+      "label": "Bride's Parents",
+      "type": "text",
+      "placeholder": "e.g. Mr. Sandeep Mehta & Mrs. Ritu Mehta",
+      "defaultValue": "Mr. Sandeep Mehta & Mrs. Ritu Mehta"
+    },
+    {
+      "key": "venueName",
+      "label": "Wedding Venue Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "e.g. The Lake Palace",
+      "defaultValue": "The Lake Palace"
+    },
+    {
+      "key": "venueCity",
+      "label": "Venue City & State",
+      "type": "text",
+      "required": true,
+      "placeholder": "e.g. Udaipur, Rajasthan",
+      "defaultValue": "Udaipur, Rajasthan"
+    },
+    {
+      "key": "googleMapsUrl",
+      "label": "Google Maps Location Link",
+      "type": "url",
+      "placeholder": "https://www.google.com/maps/...",
+      "defaultValue": "https://www.google.com/maps/search/?api=1&query=Taj+Lake+Palace+Udaipur"
+    },
+    {
+      "key": "haldiDate",
+      "label": "Haldi Date",
+      "type": "text",
+      "placeholder": "e.g. Sunday, 14 February 2027",
+      "defaultValue": "Sunday, 14 February 2027"
+    },
+    {
+      "key": "haldiTime",
+      "label": "Haldi Timing",
+      "type": "text",
+      "placeholder": "e.g. 11:00 AM onwards",
+      "defaultValue": "11:00 AM onwards"
+    },
+    {
+      "key": "haldiVenue",
+      "label": "Haldi Venue",
+      "type": "text",
+      "placeholder": "e.g. The Palace Courtyard",
+      "defaultValue": "The Palace Courtyard"
+    },
+    {
+      "key": "mehendiDate",
+      "label": "Mehendi Date",
+      "type": "text",
+      "placeholder": "e.g. Sunday, 14 February 2027",
+      "defaultValue": "Sunday, 14 February 2027"
+    },
+    {
+      "key": "mehendiTime",
+      "label": "Mehendi Timing",
+      "type": "text",
+      "placeholder": "e.g. 05:00 PM onwards",
+      "defaultValue": "05:00 PM onwards"
+    },
+    {
+      "key": "mehendiVenue",
+      "label": "Mehendi Venue",
+      "type": "text",
+      "placeholder": "e.g. Garden Pavilion",
+      "defaultValue": "Garden Pavilion"
+    },
+    {
+      "key": "sangeetDate",
+      "label": "Sangeet Date",
+      "type": "text",
+      "placeholder": "e.g. Monday, 15 February 2027",
+      "defaultValue": "Monday, 15 February 2027"
+    },
+    {
+      "key": "sangeetTime",
+      "label": "Sangeet Timing",
+      "type": "text",
+      "placeholder": "e.g. 07:00 PM onwards",
+      "defaultValue": "07:00 PM onwards"
+    },
+    {
+      "key": "sangeetVenue",
+      "label": "Sangeet Venue",
+      "type": "text",
+      "placeholder": "e.g. Royal Banquet",
+      "defaultValue": "Royal Banquet"
+    },
+    {
+      "key": "weddingEventDate",
+      "label": "Wedding Ceremony Date",
+      "type": "text",
+      "placeholder": "e.g. Monday, 15 February 2027",
+      "defaultValue": "Monday, 15 February 2027"
+    },
+    {
+      "key": "weddingEventTime",
+      "label": "Wedding Ceremony Timing",
+      "type": "text",
+      "placeholder": "e.g. 11:30 AM onwards",
+      "defaultValue": "11:30 AM onwards"
+    },
+    {
+      "key": "weddingEventVenue",
+      "label": "Wedding Ceremony Venue",
+      "type": "text",
+      "placeholder": "e.g. The Lake Palace",
+      "defaultValue": "The Lake Palace"
+    },
+    {
+      "key": "receptionDate",
+      "label": "Reception Date",
+      "type": "text",
+      "placeholder": "e.g. Tuesday, 16 February 2027",
+      "defaultValue": "Tuesday, 16 February 2027"
+    },
+    {
+      "key": "receptionTime",
+      "label": "Reception Timing",
+      "type": "text",
+      "placeholder": "e.g. 07:00 PM onwards",
+      "defaultValue": "07:00 PM onwards"
+    },
+    {
+      "key": "receptionVenue",
+      "label": "Reception Venue",
+      "type": "text",
+      "placeholder": "e.g. The Grand Ballroom",
+      "defaultValue": "The Grand Ballroom"
+    },
+    {
+      "key": "footerClosing",
+      "label": "Footer Closing Line",
+      "type": "text",
+      "placeholder": "e.g. Thank you for your love & blessings",
+      "defaultValue": "Thank you for your love & blessings"
+    }
+  ],
+  "designSettings": [
+    {
+      "key": "primaryColor",
+      "label": "Olive Sage Accent",
+      "type": "color",
+      "default": "#53643c"
+    },
+    {
+      "key": "goldColor",
+      "label": "Antique Gold Accent",
+      "type": "color",
+      "default": "#aa7b35"
+    },
+    {
+      "key": "backgroundColor",
+      "label": "Ivory Paper Background",
+      "type": "color",
+      "default": "#fbf4e7"
+    },
+    {
+      "key": "textColor",
+      "label": "Ink Text Color",
+      "type": "color",
+      "default": "#392614"
+    },
+    {
+      "key": "outerBackgroundColor",
+      "label": "Outer Backdrop Color",
+      "type": "color",
+      "default": "#e8dece"
+    }
+  ]
+}

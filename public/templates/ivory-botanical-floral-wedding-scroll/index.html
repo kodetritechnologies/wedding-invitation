@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f8eddb">
+  <title>{{groomName}} &amp; {{brideName}} | Wedding Invitation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style/style.css">
+</head>
+<body>
+  <div id="inviteConfig" hidden
+    data-groom="{{groomName}}"
+    data-bride="{{brideName}}"
+    data-wedding-date="{{weddingDate}}"
+    data-wedding-time="{{weddingTime}}"
+    data-venue-name="{{venueName}}"
+    data-venue-city="{{venueCity}}"
+    data-haldi-date="{{haldiDate}}"
+    data-haldi-time="{{haldiTime}}"
+    data-haldi-venue="{{haldiVenue}}"
+    data-mehendi-date="{{mehendiDate}}"
+    data-mehendi-time="{{mehendiTime}}"
+    data-mehendi-venue="{{mehendiVenue}}"
+    data-sangeet-date="{{sangeetDate}}"
+    data-sangeet-time="{{sangeetTime}}"
+    data-sangeet-venue="{{sangeetVenue}}"
+    data-wedding-event-date="{{weddingEventDate}}"
+    data-wedding-event-time="{{weddingEventTime}}"
+    data-wedding-event-venue="{{weddingEventVenue}}"
+    data-reception-date="{{receptionDate}}"
+    data-reception-time="{{receptionTime}}"
+    data-reception-venue="{{receptionVenue}}">
+  </div>
+
+  <main class="invitation" id="home">
+    <header class="hero" aria-label="Wedding invitation">
+      <button class="menu-btn round" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="menu">☰</button>
+      <nav id="menu" hidden>
+        <a href="#home">Home</a>
+        <a href="#blessings">Invitation</a>
+        <a href="#couple">The Couple</a>
+        <a href="#events">Celebrations</a>
+        <a href="#venue">Venue</a>
+        <a href="#rsvp">RSVP</a>
+      </nav>
+      <div class="monogram">{{monogram}}</div>
+      <div class="hero-copy">
+        <p class="eyebrow">The wedding of</p>
+        <h1>{{groomName}} <em>&amp;</em> {{brideName}}</h1>
+        <div class="ornament" aria-hidden="true"><span>❧</span></div>
+        <p class="date">{{celebrationDatesLabel}}</p>
+        <p class="eyebrow place">{{venueCity}}</p>
+      </div>
+      <a class="round down" href="#blessings" aria-label="Explore invitation">⌄</a>
+      <div id="petals" aria-hidden="true"></div>
+    </header>
+
+    <section id="blessings" class="blessings section reveal">
+      <img class="ganesh" src="assets/images/ganesh.webp" alt="Lord Ganesha">
+      <p class="prayer">{{prayerText}}</p>
+      <p>{{invitationMessage}}</p>
+      <p class="script couple-line">{{groomName}} &amp; {{brideName}}</p>
+      <div class="ornament"><span>❧</span></div>
+      <div class="countdown">
+        <p class="script">The Big Day Awaits</p>
+        <div class="clock" aria-label="Wedding countdown">
+          <div><strong id="days">00</strong><small>Days</small></div>
+          <div><strong id="hours">00</strong><small>Hours</small></div>
+          <div><strong id="minutes">00</strong><small>Minutes</small></div>
+          <div><strong id="seconds">00</strong><small>Seconds</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section save reveal" id="date">
+      <h2 class="eyebrow">Save the Date</h2>
+      <div class="ornament"><span>❧</span></div>
+      <p><span class="gold">▦</span> {{celebrationDatesLabel}}</p>
+      <p><span class="gold">♧</span> {{venueCity}}</p>
+      <button class="outline" id="calendar">▦ &nbsp; Add to Calendar</button>
+    </section>
+
+    <section class="section couple reveal" id="couple">
+      <h2>Meet the Couple</h2>
+      <div class="ornament"><span>❧</span></div>
+      <div class="couple-grid">
+        <article>
+          <img src="assets/images/groom.webp" alt="Groom portrait">
+          <h3>{{groomName}}</h3>
+          <p>Son of {{groomParents}}</p>
+        </article>
+        <article>
+          <img src="assets/images/bride.webp" alt="Bride portrait">
+          <h3>{{brideName}}</h3>
+          <p>Daughter of {{brideParents}}</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section celebrations reveal" id="events">
+      <h2>Wedding Celebrations</h2>
+      <div class="ornament"><span>❧</span></div>
+      <p>Join us for a series of joyful celebrations<br>filled with love, music and togetherness.</p>
+      <div id="eventList" class="event-list"></div>
+    </section>
+
+    <section class="section venue reveal" id="venue">
+      <h2>Venue</h2>
+      <div class="ornament"><span>❧</span></div>
+      <img class="venue-photo" src="assets/images/venue.webp" alt="Wedding venue">
+      <h2 class="venue-name">{{venueName}}</h2>
+      <p>{{venueCity}}</p>
+      <a class="outline" href="{{googleMapsUrl}}" target="_blank" rel="noopener noreferrer">⌖ &nbsp; Get Directions</a>
+    </section>
+
+    <section class="section rsvp reveal" id="rsvp">
+      <h2>Kindly RSVP</h2>
+      <div class="ornament"><span>❧</span></div>
+      <p>We would be delighted to have you with us!</p>
+      <form id="rsvpForm">
+        <label><span>♙</span><input name="name" autocomplete="name" placeholder="Full Name" aria-label="Full Name" required></label>
+        <label><span>♧</span><input type="tel" name="phone" autocomplete="tel" placeholder="Phone Number" aria-label="Phone Number" required></label>
+        <label><span>✉</span><input type="email" name="email" autocomplete="email" placeholder="Email Address" aria-label="Email Address" required></label>
+        <label>
+          <span>♙</span>
+          <select name="guests" aria-label="Number of Guests" required>
+            <option value="">Number of Guests</option>
+            <option>1</option>
+            <option>2</option>
+            <option>3</option>
+            <option>4</option>
+            <option>5</option>
+          </select>
+        </label>
+        <button class="primary" type="submit">Confirm RSVP &nbsp; →</button>
+        <p class="form-status" id="status" role="status" hidden></p>
+      </form>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <p class="seal">{{monogram}}</p>
+        <p class="script">{{groomName}} &amp; {{brideName}}</p>
+        <div class="ornament"><span>❧</span></div>
+        <p class="eyebrow">{{footerClosing}}</p>
+      </div>
+      <a class="round top" href="#home" aria-label="Back to top">⌃</a>
+    </footer>
+  </main>
+
+  <dialog id="eventDialog">
+    <button class="close round" aria-label="Close event details">×</button>
+    <img id="dialogImage" alt="">
+    <h2 id="dialogTitle"></h2>
+    <p id="dialogDetails"></p>
+    <p id="dialogVenue"></p>
+    <a class="outline" id="dialogMap" target="_blank" rel="noopener noreferrer">Get Directions</a>
+    <button id="dialogCalendar" class="primary">Add to Calendar</button>
+  </dialog>
+
+  <script src="assets/script/script.js"></script>
+</body>
+</html>

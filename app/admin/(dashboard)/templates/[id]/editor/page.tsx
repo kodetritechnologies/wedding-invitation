@@ -21,6 +21,9 @@ import {
   FileJson,
   FolderOpen,
   FolderClosed,
+  ChevronRight,
+  ChevronDown,
+  Image as ImageIcon,
   RefreshCw,
   Trash2,
   ExternalLink,
@@ -39,6 +42,70 @@ interface TemplateFileItem {
   name: string;
   size: number;
   ext: string;
+}
+
+interface FileTreeNode {
+  name: string;
+  path: string;
+  type: "folder" | "file";
+  file?: TemplateFileItem;
+  children?: FileTreeNode[];
+}
+
+const IMAGE_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico"]);
+
+function isImagePath(filePath: string): boolean {
+  const dot = filePath.lastIndexOf(".");
+  if (dot === -1) return false;
+  return IMAGE_EXTENSIONS.has(filePath.slice(dot).toLowerCase());
+}
+
+function buildFileTree(files: TemplateFileItem[]): FileTreeNode[] {
+  const root: FileTreeNode[] = [];
+
+  for (const file of files) {
+    const parts = file.path.split("/").filter(Boolean);
+    let currentLevel = root;
+
+    parts.forEach((part, idx) => {
+      const isLast = idx === parts.length - 1;
+      const nodePath = parts.slice(0, idx + 1).join("/");
+
+      if (isLast) {
+        currentLevel.push({
+          name: part,
+          path: nodePath,
+          type: "file",
+          file,
+        });
+      } else {
+        let folder = currentLevel.find((n) => n.type === "folder" && n.name === part);
+        if (!folder) {
+          folder = {
+            name: part,
+            path: nodePath,
+            type: "folder",
+            children: [],
+          };
+          currentLevel.push(folder);
+        }
+        currentLevel = folder.children!;
+      }
+    });
+  }
+
+  const sortNodes = (nodes: FileTreeNode[]): FileTreeNode[] => {
+    nodes.sort((a, b) => {
+      if (a.type !== b.type) return a.type === "folder" ? -1 : 1;
+      return a.name.localeCompare(b.name);
+    });
+    for (const node of nodes) {
+      if (node.children) sortNodes(node.children);
+    }
+    return nodes;
+  };
+
+  return sortNodes(root);
 }
 
 interface TemplateData {
@@ -100,6 +167,7 @@ function TemplateEditorContent({ id }: { id: string }) {
   // CODE EDITOR STATE
   // ==========================================
   const [fileList, setFileList] = useState<TemplateFileItem[]>([]);
+  const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({});
   const [activeFilePath, setActiveFilePath] = useState<string>("index.html");
   const [fileCode, setFileCode] = useState<string>("");
   const [originalFileCode, setOriginalFileCode] = useState<string>("");
@@ -143,6 +211,15 @@ function TemplateEditorContent({ id }: { id: string }) {
         const dataC = await resC.json();
         if (dataC.success && Array.isArray(dataC.files)) {
           setFileList(dataC.files);
+          // Expand top-level folders by default
+          const initialExpanded: Record<string, boolean> = {};
+          for (const f of dataC.files as TemplateFileItem[]) {
+            const topFolder = f.path.split("/")[0];
+            if (f.path.includes("/") && topFolder) {
+              initialExpanded[topFolder] = true;
+            }
+          }
+          setExpandedFolders(initialExpanded);
           // Auto-select index.html or first file
           const defaultFile = dataC.files.find((f: any) => f.name === "index.html") || dataC.files[0];
           if (defaultFile) {
@@ -161,8 +238,14 @@ function TemplateEditorContent({ id }: { id: string }) {
 
   // Load a specific file's content
   const loadFileContent = async (filePath: string) => {
-    setLoadingFile(true);
     setActiveFilePath(filePath);
+    if (isImagePath(filePath)) {
+      setFileCode("");
+      setOriginalFileCode("");
+      setLoadingFile(false);
+      return;
+    }
+    setLoadingFile(true);
     try {
       const token = localStorage.getItem("shaadi_super_admin_token");
       const res = await fetch(
@@ -465,37 +548,81 @@ function TemplateEditorContent({ id }: { id: string }) {
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-2 space-y-0.5 text-xs">
-                  {fileList.map((file) => {
-                    const isActive = activeFilePath === file.path;
-                    const Icon =
-                      file.ext === ".html"
-                        ? FileCode
-                        : file.ext === ".css"
-                        ? FileText
-                        : file.ext === ".json"
-                        ? FileJson
-                        : FileCode;
+                  {(() => {
+                    const fileTree = buildFileTree(fileList);
+                    const toggleFolder = (folderPath: string) => {
+                      setExpandedFolders((prev) => ({
+                        ...prev,
+                        [folderPath]: !prev[folderPath],
+                      }));
+                    };
 
-                    return (
-                      <button
-                        key={file.path}
-                        onClick={() => loadFileContent(file.path)}
-                        className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-left transition  text-[11px] cursor-pointer ${
-                          isActive
-                            ? "bg-amber-500/15 text-amber-300 font-semibold border-l-2 border-amber-500"
-                            : "text-zinc-400 hover:text-white hover:bg-zinc-800/60"
-                        }`}
-                      >
-                        <div className="flex items-center gap-2 truncate">
-                          <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? "text-amber-400" : "text-zinc-500"}`} />
-                          <span className="truncate">{file.path}</span>
-                        </div>
-                        <span className="text-[9px] text-zinc-600 font-sans shrink-0 ml-1">
-                          {(file.size / 1024).toFixed(1)}k
-                        </span>
-                      </button>
-                    );
-                  })}
+                    const renderNodes = (nodes: FileTreeNode[], depth = 0): React.ReactNode =>
+                      nodes.map((node) => {
+                        if (node.type === "folder") {
+                          const isOpen = !!expandedFolders[node.path];
+                          return (
+                            <div key={node.path}>
+                              <button
+                                onClick={() => toggleFolder(node.path)}
+                                style={{ paddingLeft: `${8 + depth * 12}px` }}
+                                className="w-full flex items-center gap-1.5 pr-2 py-1.5 rounded-md text-left text-[11px] text-zinc-300 hover:text-white hover:bg-zinc-800/60 transition cursor-pointer font-medium"
+                              >
+                                {isOpen ? (
+                                  <ChevronDown className="w-3 h-3 text-zinc-500 shrink-0" />
+                                ) : (
+                                  <ChevronRight className="w-3 h-3 text-zinc-500 shrink-0" />
+                                )}
+                                {isOpen ? (
+                                  <FolderOpen className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                                ) : (
+                                  <FolderClosed className="w-3.5 h-3.5 text-amber-500/80 shrink-0" />
+                                )}
+                                <span className="truncate">{node.name}</span>
+                              </button>
+                              {isOpen && node.children && (
+                                <div className="space-y-0.5">{renderNodes(node.children, depth + 1)}</div>
+                              )}
+                            </div>
+                          );
+                        }
+
+                        const file = node.file!;
+                        const isActive = activeFilePath === file.path;
+                        const Icon = isImagePath(file.path)
+                          ? ImageIcon
+                          : file.ext === ".html"
+                          ? FileCode
+                          : file.ext === ".css"
+                          ? FileText
+                          : file.ext === ".json"
+                          ? FileJson
+                          : FileCode;
+
+                        return (
+                          <button
+                            key={file.path}
+                            onClick={() => loadFileContent(file.path)}
+                            style={{ paddingLeft: `${12 + depth * 12}px` }}
+                            className={`w-full flex items-center justify-between pr-2.5 py-1.5 rounded-md text-left transition text-[11px] cursor-pointer ${
+                              isActive
+                                ? "bg-amber-500/15 text-amber-300 font-semibold border-l-2 border-amber-500"
+                                : "text-zinc-400 hover:text-white hover:bg-zinc-800/60"
+                            }`}
+                          >
+                            <div className="flex items-center gap-2 truncate">
+                              <Icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? "text-amber-400" : "text-zinc-500"}`} />
+                              <span className="truncate">{node.name}</span>
+                            </div>
+                            <span className="text-[9px] text-zinc-600 font-sans shrink-0 ml-1">
+                              {(file.size / 1024).toFixed(1)}k
+                            </span>
+                          </button>
+                        );
+                      });
+
+                    return renderNodes(fileTree);
+                  })()}
                 </div>
               </div>
             ) : null}
@@ -552,6 +679,19 @@ function TemplateEditorContent({ id }: { id: string }) {
                   <div className="flex-1 flex items-center justify-center text-zinc-500 text-xs">
                     <Loader2 className="w-5 h-5 animate-spin mr-2 text-amber-500" />
                     <span>Loading file code into VS Code engine...</span>
+                  </div>
+                ) : isImagePath(activeFilePath) ? (
+                  <div className="flex-1 flex flex-col items-center justify-center p-8 bg-[#181818] text-zinc-400 gap-4">
+                    <div className="max-w-md max-h-[60vh] rounded-xl overflow-hidden border border-zinc-800 bg-zinc-950 p-3 shadow-xl">
+                      <img
+                        src={`/templates/${template.slug}/${activeFilePath}`}
+                        alt={activeFilePath}
+                        className="max-w-full max-h-[55vh] object-contain mx-auto rounded"
+                      />
+                    </div>
+                    <p className="text-xs text-zinc-500">
+                      Image asset: <span className="text-zinc-300 font-mono">{activeFilePath}</span>
+                    </p>
                   </div>
                 ) : (
                   <Editor

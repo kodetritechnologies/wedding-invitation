@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Wedding from "@/models/Wedding";
-import Admin from "@/models/Admin";
 import { getAuthUser } from "@/lib/auth";
 
 // Helper to sanitize slug
@@ -103,7 +102,6 @@ export async function POST(req: NextRequest) {
       story,
       familyMessage,
       contactPersons,
-      packageTier,
       templateId,
       templateContent,
     } = body;
@@ -120,25 +118,6 @@ export async function POST(req: NextRequest) {
     }
 
     await dbConnect();
-
-    // Check plan quota limits
-    const admin = await Admin.findById(auth.userId);
-    if (admin) {
-      const activeWeddingCount = await Wedding.countDocuments({
-        adminId: auth.userId,
-        status: { $ne: "archived" },
-      });
-      const limit = admin.subscription?.activeWeddingLimit || 1;
-      if (activeWeddingCount >= limit) {
-        return NextResponse.json(
-          {
-            success: false,
-            error: `Plan limit reached. Your active plan allows up to ${limit} active wedding(s). Please upgrade to add more.`,
-          },
-          { status: 403 }
-        );
-      }
-    }
 
     // Auto-generate title if not provided
     const weddingTitle = title?.trim() || `${brideName.trim()} & ${groomName.trim()} Wedding`;
@@ -166,7 +145,6 @@ export async function POST(req: NextRequest) {
       city: city?.trim() || "Indore",
       slug,
       status: "draft",
-      packageTier: packageTier || "basic",
       templateId: templateId || undefined,
       templateContent: templateContent || {},
       story: story?.trim() || undefined,

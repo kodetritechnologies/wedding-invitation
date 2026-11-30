@@ -62,7 +62,6 @@ interface WeddingDetail {
   city: string;
   slug: string;
   status: "draft" | "published" | "archived";
-  packageTier: string;
   story?: string;
   familyMessage?: string;
   templateId?: any;

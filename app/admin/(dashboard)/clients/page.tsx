@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
-import { Search, Filter, Loader2 } from "lucide-react";
+import { Search, Loader2, Trash2 } from "lucide-react";
 
 interface AdminRecord {
   _id: string;
@@ -10,10 +10,6 @@ interface AdminRecord {
   businessName?: string;
   businessTypes: string[];
   status: string;
-  subscription: {
-    plan: string;
-    activeWeddingLimit: number;
-  };
   createdAt: string;
 }
 
@@ -21,7 +17,7 @@ export default function ClientsPage() {
   const [admins, setAdmins] = useState<AdminRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [planFilter, setPlanFilter] = useState("all");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchClients() {
@@ -56,18 +52,49 @@ export default function ClientsPage() {
   const filteredAdmins = useMemo(() => {
     return admins.filter((adm) => {
       const query = searchQuery.toLowerCase();
-      const matchQuery =
+      return (
         adm.name.toLowerCase().includes(query) ||
         adm.email.toLowerCase().includes(query) ||
-        (adm.businessName && adm.businessName.toLowerCase().includes(query));
-
-      const matchPlan =
-        planFilter === "all" ||
-        adm.subscription?.plan?.toLowerCase() === planFilter.toLowerCase();
-
-      return matchQuery && matchPlan;
+        (adm.businessName && adm.businessName.toLowerCase().includes(query))
+      );
     });
-  }, [admins, searchQuery, planFilter]);
+  }, [admins, searchQuery]);
+
+  const handleDelete = async (id: string, name: string) => {
+    if (!confirm(`Are you sure you want to delete client "${name}"?`)) {
+      return;
+    }
+
+    try {
+      setDeletingId(id);
+      const token =
+        typeof window !== "undefined"
+          ? localStorage.getItem("shaadi_super_admin_token")
+          : null;
+
+      const headers: Record<string, string> = {};
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      const res = await fetch(`/api/super-admin/clients/${id}`, {
+        method: "DELETE",
+        headers,
+        credentials: "include",
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data.error || "Failed to delete client");
+        return;
+      }
+
+      setAdmins((prev) => prev.filter((item) => item._id !== id));
+    } catch (err) {
+      console.error("Failed to delete client", err);
+      alert("Failed to delete client");
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   if (loading) {
     return (
@@ -98,21 +125,6 @@ export default function ClientsPage() {
               className="pl-9 pr-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-amber-500"
             />
           </div>
-
-          <div className="flex items-center gap-1 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-zinc-300">
-            <Filter className="w-3.5 h-3.5 text-zinc-400" />
-            <select
-              value={planFilter}
-              onChange={(e) => setPlanFilter(e.target.value)}
-              className="bg-transparent text-xs text-zinc-300 focus:outline-none cursor-pointer"
-            >
-              <option value="all" className="bg-zinc-900">All Plans</option>
-              <option value="free" className="bg-zinc-900">Free</option>
-              <option value="starter" className="bg-zinc-900">Starter</option>
-              <option value="professional" className="bg-zinc-900">Professional</option>
-              <option value="agency" className="bg-zinc-900">Agency</option>
-            </select>
-          </div>
         </div>
       </div>
 
@@ -130,9 +142,9 @@ export default function ClientsPage() {
                   <th className="py-3 px-4">Email</th>
                   <th className="py-3 px-4">Business</th>
                   <th className="py-3 px-4">Categories</th>
-                  <th className="py-3 px-4">Plan</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4 text-right">Joined</th>
+                  <th className="py-3 px-4 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-800">
@@ -157,9 +169,6 @@ export default function ClientsPage() {
                         )}
                       </div>
                     </td>
-                    <td className="py-3 px-4 uppercase text-[10px] font-bold text-amber-400">
-                      {adm.subscription?.plan || "free"}
-                    </td>
                     <td className="py-3 px-4">
                       <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-emerald-950 text-emerald-400 border border-emerald-800">
                         {adm.status}
@@ -171,6 +180,22 @@ export default function ClientsPage() {
                         month: "short",
                         year: "numeric",
                       })}
+                    </td>
+                    <td className="py-3 px-4 text-right">
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(adm._id, adm.name)}
+                        disabled={deletingId === adm._id}
+                        title="Delete client"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-800/70 text-xs transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {deletingId === adm._id ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Trash2 className="w-3 h-3" />
+                        )}
+                        <span>Delete</span>
+                      </button>
                     </td>
                   </tr>
                 ))}

@@ -34,7 +34,6 @@ export async function GET(req: NextRequest) {
         role: "admin",
         businessName: admin.businessName,
         businessTypes: admin.businessTypes,
-        subscription: admin.subscription,
         createdAt: admin.createdAt,
       },
     });
