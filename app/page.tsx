@@ -27,6 +27,7 @@ import { MdBolt, MdDescription, MdLink } from "react-icons/md";
 import PublicHeader from "@/components/public/Header";
 import PublicFooter from "@/components/public/Footer";
 import WishlistButton from "@/components/templates/WishlistButton";
+import TemplateCard from "@/components/templates/TemplateCard";
 import RazorpayCheckoutModal from "@/components/payment/RazorpayCheckoutModal";
 import { BRAND } from "@/lib/brand";
 import { PRICES } from "@/lib/catalog";
@@ -159,7 +160,7 @@ function renderCategoryIcon(iconKey?: string, imageUrl?: string) {
   }
 }
 
-// ─── Problem Carousel ──────────────────────────────────────────────────────
+// â”€â”€â”€ Problem Carousel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 interface ProblemCard {
   no: string;
   problem: string;
@@ -168,21 +169,33 @@ interface ProblemCard {
 }
 
 function ProblemCarousel({ cards }: { cards: ProblemCard[] }) {
-  const [active, setActive] = useState(0);
+  const [slideIndex, setSlideIndex] = useState(0);
+  const [noTransition, setNoTransition] = useState(false);
   const [paused, setPaused] = useState(false);
   const touchX = useRef(0);
   const touchDelta = useRef(0);
   const mouseX = useRef<number | null>(null);
   const total = cards.length;
+  const active = slideIndex % total;
+  const extendedCards = [...cards, cards[0]];
+  const extendedTotal = extendedCards.length;
 
-  // Auto-advance 3.5 s
+  // Auto-advance 3.5 s (always slides right-to-left)
   useEffect(() => {
     if (paused) return;
-    const id = setInterval(() => setActive((p) => (p + 1) % total), 3500);
+    const id = setInterval(() => {
+      setSlideIndex((p) => (p >= total ? 1 : p + 1));
+    }, 3500);
     return () => clearInterval(id);
   }, [paused, total]);
 
-  const goTo = (idx: number) => setActive(((idx % total) + total) % total);
+  const goTo = (idx: number) => {
+    if (idx === total) {
+      setSlideIndex(total);
+    } else {
+      setSlideIndex(((idx % total) + total) % total);
+    }
+  };
 
   // Touch swipe
   const onTouchStart = (e: React.TouchEvent) => { touchX.current = e.touches[0].clientX; touchDelta.current = 0; };
@@ -203,29 +216,29 @@ function ProblemCarousel({ cards }: { cards: ProblemCard[] }) {
 
   return (
     <div
-      className="relative w-full select-none px-10 sm:px-14"
+      className="relative w-full select-none px-0 sm:px-14"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* ── Arrow buttons at far left / right edges ── */}
+      {/* â”€â”€ Arrow buttons at far left / right edges â”€â”€ */}
       <button
         onClick={() => goTo(active - 1)}
-        className="absolute left-0 top-[42%] -translate-y-1/2 z-30 w-9 h-9 flex items-center justify-center rounded-full bg-[#D6A64B]/20 border border-[#D6A64B]/50 text-[#EBB95E] hover:bg-[#D6A64B]/35 hover:scale-105 transition-all duration-200 shadow-xl"
+        className="hidden sm:flex absolute left-0 top-[42%] -translate-y-1/2 z-30 w-9 h-9 items-center justify-center rounded-full bg-[#D6A64B]/20 border border-[#D6A64B]/50 text-[#EBB95E] hover:bg-[#D6A64B]/35 hover:scale-105 transition-all duration-200 shadow-xl"
         aria-label="Previous"
       >
         <ChevronLeft className="w-4 h-4" />
       </button>
       <button
         onClick={() => goTo(active + 1)}
-        className="absolute right-0 top-[42%] -translate-y-1/2 z-30 w-9 h-9 flex items-center justify-center rounded-full bg-[#D6A64B]/20 border border-[#D6A64B]/50 text-[#EBB95E] hover:bg-[#D6A64B]/35 hover:scale-105 transition-all duration-200 shadow-xl"
+        className="hidden sm:flex absolute right-0 top-[42%] -translate-y-1/2 z-30 w-9 h-9 items-center justify-center rounded-full bg-[#D6A64B]/20 border border-[#D6A64B]/50 text-[#EBB95E] hover:bg-[#D6A64B]/35 hover:scale-105 transition-all duration-200 shadow-xl"
         aria-label="Next"
       >
         <ChevronRight className="w-4 h-4" />
       </button>
 
-      {/* ── Layout: ghost-left | main sliding card | ghost-right ── */}
+      {/* â”€â”€ Layout: ghost-left | main sliding card | ghost-right â”€â”€ */}
       <div className="flex items-center justify-center gap-4 sm:gap-6">
-        {/* Ghost — Prev */}
+        {/* Ghost â€” Prev */}
         <div
           className="hidden sm:flex flex-col w-[180px] lg:w-[220px] shrink-0 rounded-2xl border border-[#D6A64B]/20 bg-[#6E0C14]/60 p-5 opacity-40 hover:opacity-60 scale-95 transition-all duration-300 cursor-pointer"
           onClick={() => goTo(active - 1)}
@@ -239,7 +252,7 @@ function ProblemCarousel({ cards }: { cards: ProblemCard[] }) {
           </p>
         </div>
 
-        {/* ── Main Sliding Viewport ── */}
+        {/* â”€â”€ Main Sliding Viewport â”€â”€ */}
         <div
           className="flex-1 min-w-0 max-w-[560px] overflow-hidden rounded-2xl shadow-2xl"
           onTouchStart={onTouchStart}
@@ -250,18 +263,27 @@ function ProblemCarousel({ cards }: { cards: ProblemCard[] }) {
           style={{ cursor: "grab" }}
         >
           <div
+            onTransitionEnd={() => {
+              if (slideIndex === total) {
+                setNoTransition(true);
+                setSlideIndex(0);
+                requestAnimationFrame(() => {
+                  requestAnimationFrame(() => setNoTransition(false));
+                });
+              }
+            }}
             style={{
               display: "flex",
-              width: `${total * 100}%`,
-              transform: `translateX(calc(-${active} * (100% / ${total})))`,
-              transition: "transform 0.65s cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+              width: `${extendedTotal * 100}%`,
+              transform: `translateX(calc(-${slideIndex} * (100% / ${extendedTotal})))`,
+              transition: noTransition ? "none" : "transform 0.65s cubic-bezier(0.25, 0.46, 0.45, 0.94)",
               willChange: "transform",
             }}
           >
-            {cards.map((card, i) => (
+            {extendedCards.map((card, i) => (
               <div
                 key={i}
-                style={{ width: `${100 / total}%` }}
+                style={{ width: `${100 / extendedTotal}%` }}
                 className="shrink-0"
               >
                 <div className="rounded-2xl border border-[#D6A64B]/45 bg-[#7B0D16] overflow-hidden flex flex-col">
@@ -290,7 +312,7 @@ function ProblemCarousel({ cards }: { cards: ProblemCard[] }) {
                         Hamara Hal
                       </span>
                     </div>
-                    <p className="text-sm sm:text-base text-[#FFF3DA]/90 leading-relaxed">
+                    <p className="text-[13px] sm:text-base text-[#FFF3DA]/90 leading-relaxed">
                       {card.solution}
                     </p>
                   </div>
@@ -300,7 +322,7 @@ function ProblemCarousel({ cards }: { cards: ProblemCard[] }) {
           </div>
         </div>
 
-        {/* Ghost — Next */}
+        {/* Ghost â€” Next */}
         <div
           className="hidden sm:flex flex-col w-[180px] lg:w-[220px] shrink-0 rounded-2xl border border-[#D6A64B]/20 bg-[#6E0C14]/60 p-5 opacity-40 hover:opacity-60 scale-95 transition-all duration-300 cursor-pointer"
           onClick={() => goTo(active + 1)}
@@ -315,7 +337,7 @@ function ProblemCarousel({ cards }: { cards: ProblemCard[] }) {
         </div>
       </div>
 
-      {/* ── Dot Indicators ── */}
+      {/* â”€â”€ Dot Indicators â”€â”€ */}
       <div className="flex items-center justify-center gap-2 mt-7">
         {cards.map((_, i) => (
           <button
@@ -339,6 +361,9 @@ export default function HomePage() {
   const [faqs, setFaqs] = useState<{ q: string; a: string }[]>([]);
   const [testimonials, setTestimonials] = useState<TestimonialItem[]>([]);
   const [sliderIndex, setSliderIndex] = useState(0);
+  const [testimonialNoTransition, setTestimonialNoTransition] = useState(false);
+  const testimonialTouchX = useRef(0);
+  const testimonialTouchDelta = useRef(0);
   const [isPaused, setIsPaused] = useState(false);
   const categoryScrollRef = useRef<HTMLDivElement>(null);
   const [isCategoryHovered, setIsCategoryHovered] = useState(false);
@@ -486,7 +511,7 @@ export default function HomePage() {
   useEffect(() => {
     if (isPaused) return;
     const interval = setInterval(() => {
-      setSliderIndex((prev) => (prev + 1) % 4);
+      setSliderIndex((prev) => (prev >= 4 ? 1 : prev + 1));
     }, 3500);
     return () => clearInterval(interval);
   }, [isPaused]);
@@ -496,7 +521,7 @@ export default function HomePage() {
   };
 
   const handleNextSlide = () => {
-    setSliderIndex((prev) => (prev + 1) % 4);
+    setSliderIndex((prev) => (prev >= 4 ? 1 : prev + 1));
   };
 
   // Structured Data (JSON-LD) for SEO
@@ -573,8 +598,8 @@ export default function HomePage() {
             <div className="lg:col-span-7 space-y-6 text-left">
               {/* Badge */}
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-400/50 bg-black/25 backdrop-blur-xs text-amber-200 text-xs tracking-wider">
-                <span className="text-amber-400 font-bold">✦</span>
-                <span className="font-medium">Create • Share • Celebrate</span>
+                <span className="text-amber-400 font-bold">âœ¦</span>
+                <span className="font-medium">Create â€¢ Share â€¢ Celebrate</span>
               </div>
 
               {/* Royal Heading */}
@@ -610,7 +635,7 @@ export default function HomePage() {
                   target="_blank"
                   className="px-6 py-3.5 bg-black/35 hover:bg-black/50 text-amber-100 font-semibold rounded-full border border-amber-400/40 backdrop-blur-xs transition text-sm sm:text-base flex items-center justify-center gap-2.5 min-h-[46px]"
                 >
-                  <span className="w-5 h-5 rounded-full bg-amber-200/20 flex items-center justify-center text-amber-300 text-xs">▶</span>
+                  <span className="w-5 h-5 rounded-full bg-amber-200/20 flex items-center justify-center text-amber-300 text-xs">â–¶</span>
                   <span>Watch Demo</span>
                 </Link>
               </div>
@@ -644,7 +669,7 @@ export default function HomePage() {
 
               {/* Ornamental script line */}
               <div className="pt-1 text-amber-300/85 italic  text-sm tracking-wide">
-                ✦ Make your celebrations more memorable ✦
+                âœ¦ Make your celebrations more memorable âœ¦
               </div>
             </div>
 
@@ -656,7 +681,7 @@ export default function HomePage() {
         {/* ========================================================================= */}
         {/* SECTION 4.2: CATEGORIES (Royal Maroon Indian Arch Cards)                  */}
         {/* ========================================================================= */}
-        <section className="py-20 px-4 sm:px-8 bg-[#FDFBF7] relative">
+        <section className="py-10 sm:py-20 px-4 sm:px-8 bg-[#FDFBF7] relative">
             <div className="max-w-7xl mx-auto space-y-12">
               {/* Header with Traditional Lotus divider */}
               <div className="text-center max-w-3xl mx-auto space-y-3">
@@ -664,7 +689,7 @@ export default function HomePage() {
                 <div className="flex items-center justify-center gap-3 text-[#D6A64B]">
                   <div className="h-[1.5px] w-20 sm:w-36 bg-gradient-to-r from-transparent to-[#D6A64B]" />
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] text-[#D6A64B]">◇</span>
+                    <span className="text-[10px] text-[#D6A64B]">â—‡</span>
                     <svg className="w-8 h-8 text-[#D6A64B]" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5">
                       <path d="M32 8 C32 8 20 28 32 48 C44 28 32 8 32 8 Z" fill="currentColor" fillOpacity="0.15" />
                       <path d="M32 20 C22 28 14 38 18 48 C26 48 32 40 32 40 C32 40 38 48 46 48 C50 38 42 28 32 20 Z" fill="currentColor" fillOpacity="0.2" />
@@ -672,7 +697,7 @@ export default function HomePage() {
                       <path d="M12 44 C8 44 6 40 10 36 C14 36 18 40 18 44 Z" fill="currentColor" />
                       <path d="M52 44 C56 44 58 40 54 36 C50 36 46 40 46 44 Z" fill="currentColor" />
                     </svg>
-                    <span className="text-[10px] text-[#D6A64B]">◇</span>
+                    <span className="text-[10px] text-[#D6A64B]">â—‡</span>
                   </div>
                   <div className="h-[1.5px] w-20 sm:w-36 bg-gradient-to-l from-transparent to-[#D6A64B]" />
                 </div>
@@ -691,12 +716,12 @@ export default function HomePage() {
                 <div className="flex items-center justify-center gap-3 pt-1 text-[#D6A64B]">
                   <div className="h-[1.5px] w-14 sm:w-24 bg-gradient-to-r from-transparent to-[#D6A64B]" />
                   <div className="flex items-center gap-1">
-                    <span className="text-xs">✦</span>
+                    <span className="text-xs">âœ¦</span>
                     <svg className="w-5 h-5 text-[#D6A64B]" viewBox="0 0 32 32" fill="currentColor">
                       <path d="M16 4 C16 4 10 14 16 24 C22 14 16 4 16 4 Z" />
                       <path d="M16 10 C11 14 7 19 9 24 C13 24 16 20 16 20 C16 20 19 24 23 24 C25 19 21 14 16 10 Z" opacity="0.7" />
                     </svg>
-                    <span className="text-xs">✦</span>
+                    <span className="text-xs">âœ¦</span>
                   </div>
                   <div className="h-[1.5px] w-14 sm:w-24 bg-gradient-to-l from-transparent to-[#D6A64B]" />
                 </div>
@@ -831,7 +856,7 @@ export default function HomePage() {
                                     View Designs
                                   </span>
                                   <span className="text-[#4A0007] text-[11px] font-bold transition-transform duration-300 group-hover:translate-x-1">
-                                    →
+                                    â†’
                                   </span>
                                 </div>
                               </div>
@@ -848,7 +873,7 @@ export default function HomePage() {
               <div className="flex items-center justify-center gap-3 text-[#D6A64B] pt-4">
                 <div className="h-[1.5px] w-24 sm:w-44 bg-gradient-to-r from-transparent to-[#D6A64B]" />
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] text-[#D6A64B]">◇</span>
+                  <span className="text-[10px] text-[#D6A64B]">â—‡</span>
                   <svg className="w-8 h-8 text-[#D6A64B]" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5">
                     <path d="M32 8 C32 8 20 28 32 48 C44 28 32 8 32 8 Z" fill="currentColor" fillOpacity="0.15" />
                     <path d="M32 20 C22 28 14 38 18 48 C26 48 32 40 32 40 C32 40 38 48 46 48 C50 38 42 28 32 20 Z" fill="currentColor" fillOpacity="0.2" />
@@ -856,7 +881,7 @@ export default function HomePage() {
                     <path d="M12 44 C8 44 6 40 10 36 C14 36 18 40 18 44 Z" fill="currentColor" />
                     <path d="M52 44 C56 44 58 40 54 36 C50 36 46 40 46 44 Z" fill="currentColor" />
                   </svg>
-                  <span className="text-[10px] text-[#D6A64B]">◇</span>
+                  <span className="text-[10px] text-[#D6A64B]">â—‡</span>
                 </div>
                 <div className="h-[1.5px] w-24 sm:w-44 bg-gradient-to-l from-transparent to-[#D6A64B]" />
               </div>
@@ -947,7 +972,7 @@ export default function HomePage() {
             </div>
 
             {/* 3 Step Cards Grid */}
-            <div className="relative mt-14">
+            <div className="relative mt-8 lg:mt-14">
               {/* Center Mandala Asset Behind Middle Card */}
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[46%] w-[420px] h-[420px] sm:w-[520px] sm:h-[520px] lg:w-[620px] lg:h-[620px] pointer-events-none opacity-30 select-none flex items-center justify-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -958,14 +983,14 @@ export default function HomePage() {
                 />
               </div>
 
-              <div className="relative grid grid-cols-1 lg:grid-cols-3 gap-y-14 gap-x-10 lg:gap-x-24 items-stretch justify-items-center">
+              <div className="relative grid grid-cols-1 lg:grid-cols-3 gap-y-8 lg:gap-y-14 gap-x-10 lg:gap-x-24 items-stretch justify-items-center">
                 {[
                   {
                     step: "01",
                     title: "Choose a design",
                     desc: "Browse designs for every tradition and occasion across video, PDF and Website formats.",
                     icon: (
-                      <svg className="w-[68px] h-[68px] text-[#6E0C14]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                      <svg className="w-11 h-11 lg:w-[68px] lg:h-[68px] text-[#6E0C14]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                         <circle cx="13.5" cy="6.5" r=".6" fill="currentColor" />
                         <circle cx="17.5" cy="10.5" r=".6" fill="currentColor" />
                         <circle cx="8.5" cy="7.5" r=".6" fill="currentColor" />
@@ -981,7 +1006,7 @@ export default function HomePage() {
                     title: "Add your details",
                     desc: "Add your names, date, venue location, photos and music in an easy guided form.",
                     icon: (
-                      <svg className="w-[68px] h-[68px] text-[#6E0C14]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                      <svg className="w-11 h-11 lg:w-[68px] lg:h-[68px] text-[#6E0C14]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
                         <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
                       </svg>
@@ -992,7 +1017,7 @@ export default function HomePage() {
                     title: "Share instantly",
                     desc: "Send the link on WhatsApp or download the PDF to distribute across your entire guest list.",
                     icon: (
-                      <svg className="w-[68px] h-[68px] text-[#6E0C14]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                      <svg className="w-11 h-11 lg:w-[68px] lg:h-[68px] text-[#6E0C14]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                         <circle cx="18" cy="5" r="3" />
                         <circle cx="6" cy="12" r="3" />
                         <circle cx="18" cy="19" r="3" />
@@ -1004,7 +1029,7 @@ export default function HomePage() {
                 ].map((card, i) => (
                   <div
                     key={i}
-                    className="group relative mt-6 w-full max-w-[360px] lg:max-w-none min-h-[350px] transition-transform duration-300 hover:-translate-y-2"
+                    className="group relative mt-4 lg:mt-6 w-full max-w-[290px] sm:max-w-[320px] lg:max-w-none min-h-[230px] lg:min-h-[350px] transition-transform duration-300 hover:-translate-y-2"
                   >
                     {/* Card shape: beech me crown bump + gold border (SVG outline) */}
                     <svg
@@ -1023,24 +1048,24 @@ export default function HomePage() {
                     </svg>
 
                     {/* Circular Maroon Number Badge - crown ke beech, aadha bahar */}
-                    <div className="absolute left-1/2 -top-[22px] -translate-x-1/2 z-10 w-16 h-16 rounded-full bg-[#6E0C14] text-[#FFF3DA] border-[3px] border-[#D9A441] flex items-center justify-center font-bold text-[28px] shadow-[0_4px_10px_rgba(0,0,0,0.35)] group-hover:scale-105 transition-transform duration-300">
+                    <div className="absolute left-1/2 -top-[18px] lg:-top-[22px] -translate-x-1/2 z-10 w-12 h-12 lg:w-16 lg:h-16 rounded-full bg-[#6E0C14] text-[#FFF3DA] border-[3px] border-[#D9A441] flex items-center justify-center font-bold text-[20px] lg:text-[28px] shadow-[0_4px_10px_rgba(0,0,0,0.35)] group-hover:scale-105 transition-transform duration-300">
                       {card.step}
                     </div>
 
                     {/* Card content */}
-                    <div className="relative flex flex-col items-center justify-start text-center pt-[72px] pb-9 px-8">
+                    <div className="relative flex flex-col items-center justify-start text-center pt-12 pb-6 px-5 lg:pt-[72px] lg:pb-9 lg:px-8">
                       {/* Large Maroon Outline Icon */}
                       <div className="flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
                         {card.icon}
                       </div>
 
                       {/* Card Title */}
-                      <h3 className="mt-5 font-bold text-[24px] sm:text-[26px] leading-tight text-[#6E0C14] tracking-tight">
+                      <h3 className="mt-3 lg:mt-5 font-bold text-[19px] sm:text-[22px] lg:text-[26px] leading-tight text-[#6E0C14] tracking-tight">
                         {card.title}
                       </h3>
 
                       {/* Description */}
-                      <p className="mt-3 max-w-[270px] text-[14px] sm:text-[15px] text-[#4A4543] leading-[1.55] font-normal">
+                      <p className="mt-1.5 lg:mt-3 max-w-[240px] lg:max-w-[270px] text-[13px] lg:text-[15px] text-[#4A4543] leading-[1.55] font-normal">
                         {card.desc}
                       </p>
                     </div>
@@ -1097,20 +1122,36 @@ export default function HomePage() {
         {/* ========================================================================= */}
         {/* SECTION 4.4: EXPLORE WEDDING INVITATION DESIGNS                          */}
         {/* ========================================================================= */}
-        <section className="py-20 px-4 sm:px-8 bg-[#FDFBF7] relative overflow-hidden">
-          {/* Golden Half Mandala Corner Accents on Both Sides */}
-          <div className="absolute -top-10 -left-10 sm:-top-8 sm:-left-8 w-52 sm:w-64 lg:w-80 h-auto pointer-events-none opacity-85 select-none hidden sm:block rotate-[135deg] origin-center drop-shadow-xs">
+        <section className="py-10 sm:py-20 px-4 sm:px-8 bg-[#FDFBF7] relative overflow-hidden">
+          {/* Corner Mandala Accents on Both Sides */}
+          <div className="absolute top-0 left-0 w-44 sm:w-56 lg:w-72 h-auto pointer-events-none opacity-85 select-none hidden sm:block rotate-180">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/assets/steps/golden-half-mandala.svg"
+              src="/corner-mandal.png"
               alt=""
               className="w-full h-auto object-contain"
             />
           </div>
-          <div className="absolute -top-10 -right-10 sm:-top-8 sm:-right-8 w-52 sm:w-64 lg:w-80 h-auto pointer-events-none opacity-85 select-none hidden sm:block -rotate-[135deg] origin-center -scale-x-100 drop-shadow-xs">
+          <div className="absolute top-0 right-0 w-44 sm:w-56 lg:w-72 h-auto pointer-events-none opacity-85 select-none hidden sm:block rotate-180 -scale-x-100">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/assets/steps/golden-half-mandala.svg"
+              src="/corner-mandal.png"
+              alt=""
+              className="w-full h-auto object-contain"
+            />
+          </div>
+          <div className="absolute bottom-0 left-0 w-44 sm:w-56 lg:w-72 h-auto pointer-events-none opacity-85 select-none hidden sm:block -scale-x-100">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/corner-mandal.png"
+              alt=""
+              className="w-full h-auto object-contain"
+            />
+          </div>
+          <div className="absolute bottom-0 right-0 w-44 sm:w-56 lg:w-72 h-auto pointer-events-none opacity-85 select-none hidden sm:block">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/corner-mandal.png"
               alt=""
               className="w-full h-auto object-contain"
             />
@@ -1123,7 +1164,7 @@ export default function HomePage() {
               <div className="flex items-center justify-center gap-3 text-[#D6A64B]">
                 <div className="h-[1.5px] w-16 sm:w-28 bg-gradient-to-r from-transparent to-[#D6A64B]" />
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] text-[#D6A64B]">◇</span>
+                  <span className="text-[10px] text-[#D6A64B]">â—‡</span>
                   <svg className="w-7 h-7 text-[#D6A64B]" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5">
                     <path d="M32 8 C32 8 20 28 32 48 C44 28 32 8 32 8 Z" fill="currentColor" fillOpacity="0.15" />
                     <path d="M32 20 C22 28 14 38 18 48 C26 48 32 40 32 40 C32 40 38 48 46 48 C50 38 42 28 32 20 Z" fill="currentColor" fillOpacity="0.2" />
@@ -1131,7 +1172,7 @@ export default function HomePage() {
                     <path d="M12 44 C8 44 6 40 10 36 C14 36 18 40 18 44 Z" fill="currentColor" />
                     <path d="M52 44 C56 44 58 40 54 36 C50 36 46 40 46 44 Z" fill="currentColor" />
                   </svg>
-                  <span className="text-[10px] text-[#D6A64B]">◇</span>
+                  <span className="text-[10px] text-[#D6A64B]">â—‡</span>
                 </div>
                 <div className="h-[1.5px] w-16 sm:w-28 bg-gradient-to-l from-transparent to-[#D6A64B]" />
               </div>
@@ -1147,7 +1188,7 @@ export default function HomePage() {
               </p>
 
               {/* Format Filter Tabs Pill Buttons */}
-              <div className="pt-4 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
+              <div className="pt-4 flex flex-nowrap items-center justify-start sm:justify-center gap-2 sm:gap-3.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {[
                   { id: "all", label: "ALL" },
                   { id: "video", label: "VIDEO" },
@@ -1158,7 +1199,7 @@ export default function HomePage() {
                     key={tab.id}
                     type="button"
                     onClick={() => setThemeFormat(tab.id as "all" | "video" | "website" | "pdf")}
-                    className={`px-6 sm:px-8 py-2 rounded-full text-xs sm:text-[13px] font-semibold transition-all duration-200 cursor-pointer shadow-2xs border ${
+                    className={`px-3.5 sm:px-8 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-[13px] font-semibold transition-all duration-200 cursor-pointer shadow-2xs border whitespace-nowrap shrink-0 ${
                       themeFormat === tab.id
                         ? "bg-[#6E0C14] text-[#FFF3DA] border-[#6E0C14] shadow-sm"
                         : "bg-transparent text-stone-800 border-[#D6A64B] hover:bg-[#F7EED9]/60"
@@ -1170,8 +1211,11 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Dynamic Cards Grid from MongoDB */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
+            {/* Dynamic Cards Grid (Mobile horizontal slider, Desktop 4-col grid) */}
+            <div
+              className="flex overflow-x-auto overflow-y-hidden snap-x snap-mandatory gap-3.5 pb-2 px-1 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 pt-2 [&>*]:shrink-0 [&>*]:w-[220px] [&>*]:snap-start sm:[&>*]:w-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+              style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+            >
               {templatesLoading ? (
                 Array.from({ length: 4 }).map((_, n) => (
                   <div
@@ -1208,154 +1252,27 @@ export default function HomePage() {
                   )}
                 </div>
               ) : (
-                filteredTemplates.map((template, idx) => {
+                filteredTemplates.map((template) => {
                   const format = (template.format || "website").toLowerCase();
-                  const formatLabel = format === "video" ? "VIDEO" : format === "pdf" ? "PDF" : "WEBSITE";
-                  const actionHref = `/customize/${encodeURIComponent(template.slug)}`;
                   const price = template.price || (format === "website" ? 999 : 449);
-                  const gradients = [
-                    "from-[#8B1A24] via-[#52090F] to-[#2B0407]",
-                    "from-[#9E202B] via-[#660C14] to-[#360408]",
-                    "from-[#7A151D] via-[#4F090E] to-[#2B0407]",
-                    "from-[#6E0C14] via-[#48080C] to-[#240306]",
-                  ];
-                  const cardGradient = gradients[idx % gradients.length];
-
                   return (
-                    <div
+                    <TemplateCard
                       key={template._id || template.slug}
-                      className="group relative bg-[#FFFDF9] rounded-[24px] border-2 border-[#D6A64B]/80 hover:border-[#D6A64B] p-3.5 transition-all duration-300 shadow-sm hover:shadow-xl hover:-translate-y-1.5 flex flex-col justify-between"
-                    >
-                      {/* Visual Preview Box (Click leads to template detail page) */}
-                      <div className="relative">
-                        <Link
-                          href={`/templates/${encodeURIComponent(template.slug)}`}
-                          className="relative w-full h-[230px] rounded-[18px] overflow-hidden border border-[#D6A64B]/50 flex items-center justify-center bg-stone-900 block"
-                        >
-                          {template.thumbnail ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={template.thumbnail}
-                              alt={template.name}
-                              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                            />
-                          ) : (
-                            <>
-                              {/* Background Visual Art */}
-                              <div className={`absolute inset-0 bg-gradient-to-br ${cardGradient}`} />
-
-                              {/* Rich Architectural & Floral Overlay */}
-                              <div
-                                className="absolute inset-0 opacity-20"
-                                style={{
-                                  backgroundImage: `radial-gradient(#D6A64B 0.75px, transparent 1px)`,
-                                  backgroundSize: "16px 16px",
-                                }}
-                              />
-
-                              {/* Simulated Heritage Motif */}
-                              <div className="relative z-10 flex flex-col items-center justify-center text-center p-3">
-                                <span className="text-3xl text-amber-300 drop-shadow-md">ॐ</span>
-                                <span className="text-[11px] font-bold text-amber-200 mt-1">॥ श्री गणेशाय नमः ॥</span>
-                                <div className="w-14 h-14 rounded-full bg-amber-400/20 border border-amber-300/40 flex items-center justify-center mt-2 text-2xl text-amber-200">
-                                  <GiLotus className="w-8 h-8 text-amber-300" />
-                                </div>
-                                <span className="text-xs  font-bold text-[#FFF3DA] mt-2 line-clamp-1 px-2 drop-shadow-xs">
-                                  {template.name}
-                                </span>
-                              </div>
-                            </>
-                          )}
-                        </Link>
-
-                        {/* Wishlist Like Button in Thumbnail Corner */}
-                        <div
-                          className="absolute top-2.5 right-2.5 z-20"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                          }}
-                        >
-                          <WishlistButton
-                            slug={template.slug}
-                            initialCount={template.likesCount || 0}
-                            size="sm"
-                            className="bg-black/50 hover:bg-black/70 text-white backdrop-blur-md px-2.5 py-1 border border-white/20 shadow-xs"
-                          />
-                        </div>
-                      </div>
-
-                      {/* Card Bottom Meta */}
-                      <div className="pt-3.5 pb-2 text-center space-y-2">
-                        {/* Title (Links to template detail page) */}
-                        <Link href={`/templates/${encodeURIComponent(template.slug)}`}>
-                          <h3 className="font-bold text-base sm:text-[17px] text-[#52090F] tracking-tight group-hover:text-[#6E0C14] transition-colors line-clamp-1">
-                            {template.name}
-                          </h3>
-                        </Link>
-
-                        {/* Description / Language & Thin Divider */}
-                        <div className="space-y-1.5">
-                          <p className="text-[11px] text-stone-600 font-medium truncate px-1">
-                            {template.description || "Hindi • English • Traditional"}
-                          </p>
-                          <div className="flex items-center justify-center gap-2">
-                            <span className="h-px w-10 bg-[#D6A64B]/60" />
-                            <span className="h-px w-10 bg-[#D6A64B]/60" />
-                          </div>
-                        </div>
-
-                        {/* Single Price with Flourish */}
-                        <div className="flex items-center justify-center gap-2 text-[#C49234] pt-0.5">
-                          <span className="text-xs">☙</span>
-                          <span className="font-bold text-2xl text-[#C49234]">₹{price}</span>
-                          <span className="text-xs">❧</span>
-                        </div>
-
-                        {/* Action Buttons: Buy Now & Customize */}
-                        <div className="pt-2 space-y-1.5">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setBuyModalTemplate({
-                                title: template.name,
-                                slug: template.slug,
-                                price,
-                                format: formatLabel,
-                                thumbnail: template.thumbnail,
-                              });
-                            }}
-                            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-600 via-amber-700 to-amber-800 hover:from-amber-700 hover:to-amber-900 text-amber-50 font-bold text-xs sm:text-[13px] transition shadow-xs hover:shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
-                          >
-                            <ShoppingBag className="w-3.5 h-3.5 text-amber-200" />
-                            <span>Buy Now</span>
-                          </button>
-
-                          <div className="flex items-center gap-1.5">
-                            <Link
-                              href={`/templates/${encodeURIComponent(template.slug)}`}
-                              className="flex-1 py-2 px-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold text-xs transition flex items-center justify-center gap-1 border border-stone-200 cursor-pointer"
-                            >
-                              <span>View Details</span>
-                            </Link>
-
-                            <Link
-                              href={actionHref}
-                              className="flex-1 py-2 px-2 rounded-xl bg-[#720E16] hover:bg-[#5A0910] text-[#FFF3DA] font-semibold text-xs transition flex items-center justify-center gap-1 shadow-2xs cursor-pointer"
-                            >
-                              <span>Customize</span>
-                            </Link>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                      slug={template.slug}
+                      title={template.name}
+                      thumbnail={template.thumbnail}
+                      format={format}
+                      category={template.category || "wedding"}
+                      price={price}
+                      previewUrl={`/preview/${encodeURIComponent(template.slug)}`}
+                    />
                   );
                 })
               )}
             </div>
 
             {/* Bottom Subtle Ornamental Ending */}
-            <div className="flex items-center justify-center gap-3 pt-6 text-[#D6A64B]">
+            <div className="flex items-center justify-center gap-3 pt-2 sm:pt-6 text-[#D6A64B]">
               <div className="h-[1px] w-24 sm:w-44 bg-gradient-to-r from-transparent to-[#D6A64B]" />
               <svg className="w-6 h-6 text-[#D6A64B]" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <path d="M32 8 C32 8 20 28 32 48 C44 28 32 8 32 8 Z" fill="currentColor" fillOpacity="0.15" />
@@ -1370,10 +1287,10 @@ export default function HomePage() {
         </section>
 
         {/* ========================================================================= */}
-        {/* SECTION 4.5: PROBLEM SECTION (BELOW TRENDING THEMES) — DARK CAROUSEL    */}
+        {/* SECTION 4.5: PROBLEM SECTION (BELOW TRENDING THEMES) â€” DARK CAROUSEL    */}
         {/* ========================================================================= */}
         <section
-          className="relative overflow-hidden py-20 px-4 sm:px-8 bg-[#5A0A10] text-[#FFF3DA]"
+          className="relative overflow-hidden py-10 sm:py-20 px-4 sm:px-8 bg-[#5A0A10] text-[#FFF3DA]"
           style={{
             backgroundImage: "url('/assets/steps/bg-textured.png')",
             backgroundSize: "cover",
@@ -1386,13 +1303,13 @@ export default function HomePage() {
 
           <div className="max-w-6xl mx-auto relative z-10 space-y-12">
 
-            {/* ── Header ── */}
+            {/* â”€â”€ Header â”€â”€ */}
             <div className="text-center max-w-3xl mx-auto space-y-4">
               {/* Gold lotus divider top */}
               <div className="flex items-center justify-center gap-3 text-[#D6A64B]">
                 <div className="h-[1px] w-20 sm:w-36 bg-gradient-to-r from-transparent to-[#D6A64B]" />
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] text-[#D6A64B]">◇</span>
+                  <span className="text-[10px] text-[#D6A64B]">â—‡</span>
                   <svg className="w-7 h-7 text-[#D6A64B]" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5">
                     <path d="M32 8 C32 8 20 28 32 48 C44 28 32 8 32 8 Z" fill="currentColor" fillOpacity="0.15" />
                     <path d="M32 20 C22 28 14 38 18 48 C26 48 32 40 32 40 C32 40 38 48 46 48 C50 38 42 28 32 20 Z" fill="currentColor" fillOpacity="0.2" />
@@ -1400,7 +1317,7 @@ export default function HomePage() {
                     <path d="M12 44 C8 44 6 40 10 36 C14 36 18 40 18 44 Z" fill="currentColor" />
                     <path d="M52 44 C56 44 58 40 54 36 C50 36 46 40 46 44 Z" fill="currentColor" />
                   </svg>
-                  <span className="text-[10px] text-[#D6A64B]">◇</span>
+                  <span className="text-[10px] text-[#D6A64B]">â—‡</span>
                 </div>
                 <div className="h-[1px] w-20 sm:w-36 bg-gradient-to-l from-transparent to-[#D6A64B]" />
               </div>
@@ -1417,17 +1334,17 @@ export default function HomePage() {
               </h2>
 
               <p className="text-sm sm:text-base text-[#FFF3DA]/80 max-w-xl mx-auto">
-                Wo aam mushkilein jo har ghar me hoti hain — ab digital invitation se aasaan ho jati hain.
+                Wo aam mushkilein jo har ghar me hoti hain â€” ab digital invitation se aasaan ho jati hain.
               </p>
             </div>
 
-            {/* ── Carousel ── */}
+            {/* â”€â”€ Carousel â”€â”€ */}
             {(() => {
               const problemCards = [
                 {
                   no: "01",
                   problem: "Har ghar jaake patrika dena padta hai",
-                  solution: "Ek link, poori guest list tak — kuch hi seconds me.",
+                  solution: "Ek link, poori guest list tak â€” kuch hi seconds me.",
                   icon: (
                     <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
@@ -1449,7 +1366,7 @@ export default function HomePage() {
                 {
                   no: "03",
                   problem: "Patrika par Bhagwan hote hain, use phenk nahi sakte",
-                  solution: "Digital me koi kagaz waste nahi — aur aashirwad aapke mobile me safe rehta hai.",
+                  solution: "Digital me koi kagaz waste nahi â€” aur aashirwad aapke mobile me safe rehta hai.",
                   icon: (
                     <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -1485,7 +1402,7 @@ export default function HomePage() {
                 {
                   no: "06",
                   problem: "Hard copy chhapna bahut mehnga padta hai",
-                  solution: `Printing, courier aur bhaag-daud ka kharcha bachayein. Digital invitation ₹${PRICES.minPrice} se shuru.`,
+                  solution: `Printing, courier aur bhaag-daud ka kharcha bachayein. Digital invitation â‚¹${PRICES.minPrice} se shuru.`,
                   icon: (
                     <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                       <line x1="12" y1="1" x2="12" y2="23" />
@@ -1500,7 +1417,7 @@ export default function HomePage() {
               );
             })()}
 
-            {/* ── Bottom ornamental divider ── */}
+            {/* â”€â”€ Bottom ornamental divider â”€â”€ */}
             <div className="flex items-center justify-center gap-3 pt-2 text-[#D6A64B]">
               <div className="h-[1px] w-24 sm:w-44 bg-gradient-to-r from-transparent to-[#D6A64B]" />
               <svg className="w-6 h-6 text-[#D6A64B]" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -1566,7 +1483,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={handlePrevSlide}
-                className="absolute -left-2 sm:-left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-[#720E16] border border-[#E8DCCF] shadow-[0_4px_12px_rgba(114,14,22,0.12)] flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer backdrop-blur-xs"
+                className="hidden md:flex absolute -left-2 sm:-left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-[#720E16] border border-[#E8DCCF] shadow-[0_4px_12px_rgba(114,14,22,0.12)] items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer backdrop-blur-xs"
                 aria-label="Previous Testimonials"
               >
                 <ChevronLeft className="w-5 h-5 text-[#720E16]" />
@@ -1576,7 +1493,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={handleNextSlide}
-                className="absolute -right-2 sm:-right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-[#720E16] border border-[#E8DCCF] shadow-[0_4px_12px_rgba(114,14,22,0.12)] flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer backdrop-blur-xs"
+                className="hidden md:flex absolute -right-2 sm:-right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-[#720E16] border border-[#E8DCCF] shadow-[0_4px_12px_rgba(114,14,22,0.12)] items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer backdrop-blur-xs"
                 aria-label="Next Testimonials"
               >
                 <ChevronRight className="w-5 h-5 text-[#720E16]" />
@@ -1649,20 +1566,48 @@ export default function HomePage() {
                   : sampleTestimonials;
 
                 const maxSlides = Math.max(1, allCards.length - 2);
+                const extendedTestimonialCards = [...allCards, ...allCards.slice(0, 3)];
 
                 return (
                   <div
                     onMouseEnter={() => setIsPaused(true)}
                     onMouseLeave={() => setIsPaused(false)}
-                    className="overflow-hidden px-2 sm:px-6 py-2 select-none"
+                    onTouchStart={(e) => {
+                      setIsPaused(true);
+                      testimonialTouchX.current = e.touches[0].clientX;
+                      testimonialTouchDelta.current = 0;
+                    }}
+                    onTouchMove={(e) => {
+                      testimonialTouchDelta.current = e.touches[0].clientX - testimonialTouchX.current;
+                    }}
+                    onTouchEnd={() => {
+                      if (testimonialTouchDelta.current < -40) {
+                        handleNextSlide();
+                      } else if (testimonialTouchDelta.current > 40) {
+                        handlePrevSlide();
+                      }
+                      setIsPaused(false);
+                    }}
+                    className="overflow-hidden px-2 sm:px-6 py-2 select-none touch-pan-y"
                   >
                     <div
-                      className="flex transition-transform duration-700 ease-in-out"
-                      style={{
-                        transform: `translateX(-${(sliderIndex % maxSlides) * (100 / 3)}%)`,
+                      onTransitionEnd={() => {
+                        if (sliderIndex >= maxSlides) {
+                          setTestimonialNoTransition(true);
+                          setSliderIndex(0);
+                          requestAnimationFrame(() => {
+                            requestAnimationFrame(() => setTestimonialNoTransition(false));
+                          });
+                        }
                       }}
+                      className={`flex ${testimonialNoTransition ? "transition-none" : "transition-transform duration-700 ease-in-out"} [transform:translateX(calc(var(--slide-idx)*-100%))] md:[transform:translateX(calc(var(--slide-idx)*-33.3333%))]`}
+                      style={
+                        {
+                          "--slide-idx": sliderIndex,
+                        } as React.CSSProperties
+                      }
                     >
-                      {allCards.map((card, idx) => (
+                      {extendedTestimonialCards.map((card, idx) => (
                         <div
                           key={idx}
                           className="w-full md:w-1/3 flex-shrink-0 px-3 sm:px-3.5"
@@ -1672,7 +1617,7 @@ export default function HomePage() {
                             <div className="relative flex flex-col items-center justify-center mb-3">
                               {/* Large Peach Quote Marks on top-left of card */}
                               <span className="absolute left-0 top-0 font-serif text-3xl sm:text-4xl text-[#F2D7C8] font-bold leading-none select-none">
-                                “
+                                â€œ
                               </span>
 
                               {/* Center: Golden Ring Perfect 80x80 Circular Couple Avatar */}
@@ -1698,7 +1643,7 @@ export default function HomePage() {
                             </div>
 
                             {/* Middle: Review Quote Text */}
-                            <p className="text-center text-xs sm:text-[13px] text-[#4A322C] font-normal leading-relaxed px-2 my-auto">
+                            <p className="text-center text-[11px] sm:text-[13px] text-[#4A322C] font-normal leading-relaxed px-2 my-auto">
                               &ldquo;{card.content}&rdquo;
                             </p>
 
@@ -1743,7 +1688,7 @@ export default function HomePage() {
         {/* ========================================================================= */}
         {/* SECTION 4.7: FAQ ACCORDION                                               */}
         {/* ========================================================================= */}
-        <section id="faq" className="relative overflow-hidden py-20 px-4 sm:px-8 bg-gradient-to-b from-[#FFFDF9] via-[#FAF6EE] to-[#FDFBF7] border-y border-amber-900/10">
+        <section id="faq" className="relative overflow-hidden py-10 sm:py-20 px-4 sm:px-8 bg-gradient-to-b from-[#FFFDF9] via-[#FAF6EE] to-[#FDFBF7] border-y border-amber-900/10">
           {/* Corner Mandala Ornaments */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -1784,7 +1729,7 @@ export default function HomePage() {
                     <button
                       type="button"
                       onClick={() => setOpenFaq(isOpen ? null : idx)}
-                      className="w-full text-left p-5 flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-stone-900 cursor-pointer hover:text-rose-800 min-h-[44px]"
+                      className="w-full text-left p-5 flex items-center justify-between gap-4 font-medium text-sm sm:text-base text-stone-900 cursor-pointer hover:text-rose-800 min-h-[44px]"
                       aria-expanded={isOpen}
                     >
                       <span>{faq.q}</span>
@@ -1810,7 +1755,7 @@ export default function HomePage() {
         {/* ========================================================================= */}
         {/* SECTION 4.8: FINAL CTA BANNER                                            */}
         {/* ========================================================================= */}
-       {/*  <section className="py-20 px-4 sm:px-8 max-w-5xl mx-auto">
+       {/*  <section className="py-10 sm:py-20 px-4 sm:px-8 max-w-5xl mx-auto">
           <div className="bg-gradient-to-br from-rose-950 via-rose-900 to-amber-950 rounded-3xl p-8 sm:p-14 text-center text-white shadow-2xl relative overflow-hidden border border-amber-400/30 space-y-6">
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/10 text-amber-300 border border-amber-300/30 mx-auto">
               <Sparkles className="w-6 h-6" />
@@ -1844,7 +1789,7 @@ export default function HomePage() {
             </div>
 
             <p className="text-[11px] text-amber-200/60 italic pt-2">
-              ✦ Fast Delivery &bull; Indian Traditions &bull; Google Maps Inbuilt ✦
+              âœ¦ Fast Delivery &bull; Indian Traditions &bull; Google Maps Inbuilt âœ¦
             </p>
           </div>
         </section>*/}

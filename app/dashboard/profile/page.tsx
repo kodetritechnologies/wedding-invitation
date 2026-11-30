@@ -1,24 +1,52 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { User, Lock, CheckCircle2, AlertCircle, Loader2, Save, KeyRound } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { User, CheckCircle2, AlertCircle, Loader2, Save, Camera, Trash2 } from "lucide-react";
+
+function compressImageToDataUrl(file: File, maxSize = 256): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        let { width, height } = img;
+        if (width > height) {
+          if (width > maxSize) {
+            height = Math.round((height * maxSize) / width);
+            width = maxSize;
+          }
+        } else if (height > maxSize) {
+          width = Math.round((width * maxSize) / height);
+          height = maxSize;
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return reject(new Error("Canvas not supported"));
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", 0.82));
+      };
+      img.onerror = () => reject(new Error("Invalid image"));
+      img.src = String(reader.result);
+    };
+    reader.onerror = () => reject(new Error("Failed to read file"));
+    reader.readAsDataURL(file);
+  });
+}
 
 export default function DashboardProfilePage() {
   const [loading, setLoading] = useState(true);
   const [savingProfile, setSavingProfile] = useState(false);
-  const [savingPassword, setSavingPassword] = useState(false);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [businessName, setBusinessName] = useState("");
-
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [avatar, setAvatar] = useState("");
 
   const [profileMsg, setProfileMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
-  const [passwordMsg, setPasswordMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     async function loadProfile() {
@@ -31,6 +59,7 @@ export default function DashboardProfilePage() {
             setEmail(data.user.email || "");
             setPhone(data.user.phone || "");
             setBusinessName(data.user.businessName || "");
+            setAvatar(data.user.avatar || "");
           }
         }
       } catch {
@@ -42,6 +71,19 @@ export default function DashboardProfilePage() {
     loadProfile();
   }, []);
 
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setProfileMsg(null);
+    try {
+      const dataUrl = await compressImageToDataUrl(file, 256);
+      setAvatar(dataUrl);
+    } catch {
+      setProfileMsg({ type: "error", text: "Image load karne me error aaya. Valid JPG/PNG file chunein." });
+    }
+    e.target.value = "";
+  };
+
   const handleProfileSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setProfileMsg(null);
@@ -50,11 +92,12 @@ export default function DashboardProfilePage() {
       const res = await fetch("/api/auth/me", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, phone, businessName }),
+        body: JSON.stringify({ name, phone, businessName, avatar }),
       });
       const data = await res.json();
       if (res.ok && data.success) {
         setProfileMsg({ type: "success", text: "Profile details successfully update ho gayi hain!" });
+        window.dispatchEvent(new Event("profile-updated"));
       } else {
         setProfileMsg({ type: "error", text: data.error || "Profile update karne me error aaya." });
       }
@@ -65,252 +108,161 @@ export default function DashboardProfilePage() {
     }
   };
 
-  const handlePasswordSave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setPasswordMsg(null);
-
-    if (newPassword.length < 6) {
-      setPasswordMsg({ type: "error", text: "Naya password kam se kam 6 characters ka hona chahiye." });
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setPasswordMsg({ type: "error", text: "Naya password aur Confirm password match nahi kar rahe." });
-      return;
-    }
-
-    setSavingPassword(true);
-    try {
-      const res = await fetch("/api/auth/me", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ currentPassword, newPassword }),
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setPasswordMsg({ type: "success", text: "Password successfully badal diya gaya hai!" });
-        setCurrentPassword("");
-        setNewPassword("");
-        setConfirmPassword("");
-      } else {
-        setPasswordMsg({ type: "error", text: data.error || "Password change nahi ho paya." });
-      }
-    } catch {
-      setPasswordMsg({ type: "error", text: "Network error. Dobara koshish karein." });
-    } finally {
-      setSavingPassword(false);
-    }
-  };
-
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-7 h-7 animate-spin text-[#720E16]" />
+      <div className="flex items-center justify-center min-h-[50vh]">
+        <Loader2 className="w-8 h-8 animate-spin text-[#720E16]" />
       </div>
     );
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-3xl mx-auto space-y-6 pb-12">
       <div>
-        <span className="text-xs uppercase tracking-[0.2em] text-[#720E16] font-bold">
-          Account Settings
-        </span>
-        <h1 className="text-2xl sm:text-3xl font-bold text-[#720E16] mt-0.5">
-          Profile &amp; Password Settings
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#720E16]">
+          Profile Settings
         </h1>
         <p className="text-sm text-stone-600 mt-1">
-          Apni personal details aur account security yahan se manage karein.
+          Apna profile photo, naam, mobile number aur business details manage karein.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Profile Edit Card */}
-        <form
-          onSubmit={handleProfileSave}
-          className="bg-[#FFFDF9] rounded-2xl p-6 sm:p-7 border border-[#D6A64B]/30 shadow-xs space-y-5"
-        >
-          <div className="flex items-center gap-3 pb-3 border-b border-[#D6A64B]/20">
-            <div className="w-10 h-10 rounded-xl bg-[#720E16] text-[#EBB95E] flex items-center justify-center">
-              <User className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-lg font-bold text-[#720E16]">Personal Details</h2>
-              <p className="text-xs text-stone-600">Naam, mobile number aur studio info</p>
-            </div>
+      <form
+        onSubmit={handleProfileSave}
+        className="bg-white rounded-2xl border border-[#D6A64B]/30 shadow-sm p-6 sm:p-8 space-y-6"
+      >
+        <div className="flex items-center gap-3 border-b border-stone-100 pb-4">
+          <div className="w-10 h-10 rounded-xl bg-[#720E16]/10 text-[#720E16] flex items-center justify-center">
+            <User className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-lg font-bold text-[#720E16]">Personal Information</h2>
+            <p className="text-xs text-stone-500">Aapki account details aur profile photo</p>
+          </div>
+        </div>
+
+        {/* Profile Photo Uploader */}
+        <div className="flex flex-col sm:flex-row items-center gap-5 p-4 rounded-2xl bg-[#FDFBF7] border border-[#D6A64B]/25">
+          <div className="relative w-20 h-20 rounded-full overflow-hidden border-2 border-[#D6A64B] bg-[#720E16] text-[#FFF3DA] flex items-center justify-center shrink-0 shadow-sm">
+            {avatar ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={avatar} alt={name || "Profile"} className="w-full h-full object-cover" />
+            ) : (
+              <span className="text-2xl font-bold uppercase">
+                {name ? name.trim().charAt(0) : <User className="w-8 h-8" />}
+              </span>
+            )}
           </div>
 
-          {profileMsg && (
-            <div
-              className={`p-3.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-2 border ${
-                profileMsg.type === "success"
-                  ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                  : "bg-red-50 text-red-800 border-red-200"
-              }`}
-            >
-              {profileMsg.type === "success" ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-              ) : (
-                <AlertCircle className="w-4 h-4 shrink-0" />
+          <div className="flex-1 text-center sm:text-left space-y-2">
+            <div>
+              <p className="text-sm font-bold text-stone-800">Profile Photo</p>
+              <p className="text-xs text-stone-500">Ye photo header aur aapke account me dikhega.</p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleAvatarChange}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#720E16] hover:bg-[#5A0910] text-white text-xs font-semibold transition cursor-pointer"
+              >
+                <Camera className="w-3.5 h-3.5" />
+                <span>{avatar ? "Change Photo" : "Upload Photo"}</span>
+              </button>
+              {avatar && (
+                <button
+                  type="button"
+                  onClick={() => setAvatar("")}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-stone-600 text-xs font-semibold transition cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Remove</span>
+                </button>
               )}
-              <span>{profileMsg.text}</span>
-            </div>
-          )}
-
-          <div className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-stone-700 mb-1.5">
-                Aapka Naam
-              </label>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-[#FAF6EE] border border-[#D6A64B]/35 text-stone-900 text-base focus:outline-none focus:border-[#720E16]"
-                placeholder="e.g. Abhay Suneriya"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-stone-700 mb-1.5">
-                Email Address (Read-only)
-              </label>
-              <input
-                type="email"
-                disabled
-                value={email}
-                className="w-full px-4 py-3 rounded-xl bg-stone-100 border border-stone-200 text-stone-500 text-base cursor-not-allowed"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-stone-700 mb-1.5">
-                WhatsApp / Mobile Number
-              </label>
-              <input
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-[#FAF6EE] border border-[#D6A64B]/35 text-stone-900 text-base focus:outline-none focus:border-[#720E16]"
-                placeholder="e.g. 9826012345"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-stone-700 mb-1.5">
-                Parivar / Studio Name (Optional)
-              </label>
-              <input
-                type="text"
-                value={businessName}
-                onChange={(e) => setBusinessName(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-[#FAF6EE] border border-[#D6A64B]/35 text-stone-900 text-base focus:outline-none focus:border-[#720E16]"
-                placeholder="e.g. Suneriya Family / Studio"
-              />
             </div>
           </div>
+        </div>
 
+        {profileMsg && (
+          <div
+            className={`p-3.5 rounded-xl text-sm flex items-center gap-2.5 ${
+              profileMsg.type === "success"
+                ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                : "bg-rose-50 text-rose-800 border border-rose-200"
+            }`}
+          >
+            {profileMsg.type === "success" ? (
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+            ) : (
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+            )}
+            <span>{profileMsg.text}</span>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-stone-700">Full Name</label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              placeholder="Aapka poora naam"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-[#720E16]"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-stone-700">Email Address</label>
+            <input
+              type="email"
+              value={email}
+              disabled
+              className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-50 text-stone-500 text-sm cursor-not-allowed"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-stone-700">Mobile Number</label>
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="+91 98765 43210"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-[#720E16]"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-stone-700">Business / Studio Name (Optional)</label>
+            <input
+              type="text"
+              value={businessName}
+              onChange={(e) => setBusinessName(e.target.value)}
+              placeholder="e.g. Royal Events"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-[#720E16]"
+            />
+          </div>
+        </div>
+
+        <div className="flex justify-end pt-2">
           <button
             type="submit"
             disabled={savingProfile}
-            className="w-full py-3.5 px-5 rounded-xl bg-[#720E16] hover:bg-[#5A0910] text-[#FFF3DA] font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 min-h-[44px]"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#720E16] hover:bg-[#5A0910] text-white font-semibold text-sm transition cursor-pointer disabled:opacity-60"
           >
-            {savingProfile ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4 text-[#EBB95E]" />}
-            <span>{savingProfile ? "Saving..." : "Save Profile Changes"}</span>
+            {savingProfile ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            <span>{savingProfile ? "Saving..." : "Save Profile"}</span>
           </button>
-        </form>
-
-        {/* Password Change Card */}
-        <form
-          onSubmit={handlePasswordSave}
-          className="bg-[#FFFDF9] rounded-2xl p-6 sm:p-7 border border-[#D6A64B]/30 shadow-xs space-y-5 flex flex-col justify-between"
-        >
-          <div className="space-y-5">
-            <div className="flex items-center gap-3 pb-3 border-b border-[#D6A64B]/20">
-              <div className="w-10 h-10 rounded-xl bg-[#5A0A10] text-[#EBB95E] flex items-center justify-center">
-                <Lock className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="text-lg font-bold text-[#720E16]">Change Password</h2>
-                <p className="text-xs text-stone-600">Account ko surakshit rakhein</p>
-              </div>
-            </div>
-
-            {passwordMsg && (
-              <div
-                className={`p-3.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-2 border ${
-                  passwordMsg.type === "success"
-                    ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                    : "bg-red-50 text-red-800 border-red-200"
-                }`}
-              >
-                {passwordMsg.type === "success" ? (
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
-                ) : (
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                )}
-                <span>{passwordMsg.text}</span>
-              </div>
-            )}
-
-            <div className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-stone-700 mb-1.5">
-                  Purana (Current) Password
-                </label>
-                <input
-                  type="password"
-                  required
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-[#FAF6EE] border border-[#D6A64B]/35 text-stone-900 text-base focus:outline-none focus:border-[#720E16]"
-                  placeholder="Current password dalein"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-stone-700 mb-1.5">
-                  Naya (New) Password
-                </label>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-[#FAF6EE] border border-[#D6A64B]/35 text-stone-900 text-base focus:outline-none focus:border-[#720E16]"
-                  placeholder="Kam se kam 6 characters"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-stone-700 mb-1.5">
-                  Confirm Naya Password
-                </label>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl bg-[#FAF6EE] border border-[#D6A64B]/35 text-stone-900 text-base focus:outline-none focus:border-[#720E16]"
-                  placeholder="Naya password dobara dalein"
-                />
-              </div>
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={savingPassword}
-            className="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-[#DFB76C] via-[#EDD08D] to-[#D5A958] hover:from-[#EDD08D] hover:to-[#DFB76C] text-[#42050D] font-bold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 min-h-[44px]"
-          >
-            {savingPassword ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />}
-            <span>{savingPassword ? "Updating..." : "Update Password"}</span>
-          </button>
-        </form>
-      </div>
+        </div>
+      </form>
     </div>
   );
 }
-

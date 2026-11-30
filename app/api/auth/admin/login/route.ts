@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { dbConnect } from "@/lib/dbConnect";
 import Admin from "@/models/Admin";
@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
         lookupOr.push({ phone: digits });
       }
       if (digits) {
-        lookupOr.push({ email: `guest_${digits}@guest.vivahvaani.in` });
+        lookupOr.push({ email: `guest_${digits}@guest.Mangal Patrika.in` });
       }
     }
 
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
         // Auto-create client account on first OTP login
         const accountEmail = isEmail
           ? normalized
-          : `guest_${digits || Date.now()}@guest.vivahvaani.in`;
+          : `guest_${digits || Date.now()}@guest.Mangal Patrika.in`;
         const randomPwd = crypto.randomBytes(16).toString("hex");
         const hashedPassword = await hashPassword(randomPwd);
 
@@ -105,7 +105,7 @@ export async function POST(req: NextRequest) {
 
     // Link any unlinked paid orders matching email or phone
     const orderMatch: Record<string, unknown>[] = [];
-    if (admin.email && !admin.email.endsWith("@guest.vivahvaani.in")) {
+    if (admin.email && !admin.email.endsWith("@guest.Mangal Patrika.in")) {
       orderMatch.push({ customerEmail: admin.email });
     }
     if (admin.phone) {

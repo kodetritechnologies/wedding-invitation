@@ -138,6 +138,53 @@ function CustomizeContent({ slug }: { slug: string }) {
     message: "",
   });
 
+  const [draftRestored, setDraftRestored] = useState(false);
+
+  // Restore saved draft from localStorage on mount (prevents data loss without login)
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(`mangal_draft_${slug}`);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed.basicInfo) setBasicInfo((prev) => ({ ...prev, ...parsed.basicInfo }));
+        if (parsed.parentsInfo) setParentsInfo((prev) => ({ ...prev, ...parsed.parentsInfo }));
+        if (parsed.couplePhotos) setCouplePhotos((prev) => ({ ...prev, ...parsed.couplePhotos }));
+        if (Array.isArray(parsed.galleryPhotos)) setGalleryPhotos(parsed.galleryPhotos);
+        if (Array.isArray(parsed.eventsList)) setEventsList(parsed.eventsList);
+        if (parsed.backgroundMusic) setBackgroundMusic((prev) => ({ ...prev, ...parsed.backgroundMusic }));
+        if (parsed.rsvpInfo) setRsvpInfo((prev) => ({ ...prev, ...parsed.rsvpInfo }));
+      }
+    } catch {
+      // ignore corrupt draft
+    } finally {
+      setDraftRestored(true);
+    }
+  }, [slug]);
+
+  // Auto-save draft to localStorage on any change
+  useEffect(() => {
+    if (!draftRestored) return;
+    const timer = setTimeout(() => {
+      try {
+        localStorage.setItem(
+          `mangal_draft_${slug}`,
+          JSON.stringify({
+            basicInfo,
+            parentsInfo,
+            couplePhotos,
+            galleryPhotos,
+            eventsList,
+            backgroundMusic,
+            rsvpInfo,
+          })
+        );
+      } catch {
+        // ignore storage quota errors
+      }
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [draftRestored, slug, basicInfo, parentsInfo, couplePhotos, galleryPhotos, eventsList, backgroundMusic, rsvpInfo]);
+
   const [showBuyModal, setShowBuyModal] = useState(false);
   const [hasPurchased, setHasPurchased] = useState(false);
   const [publishing, setPublishing] = useState(false);
@@ -529,7 +576,7 @@ function CustomizeContent({ slug }: { slug: string }) {
           type="text"
           value={basicInfo.groomName}
           onChange={(e) => updateBasicInfo({ groomName: e.target.value })}
-          placeholder="e.g. Abhay Suneriya"
+          placeholder="e.g. Aarav Sharma"
           className="w-full px-4 py-3 rounded-xl border border-[#EADBCE] bg-white text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#720E16]/20 focus:border-[#720E16] transition"
         />
       </div>
@@ -561,7 +608,7 @@ function CustomizeContent({ slug }: { slug: string }) {
           type="text"
           value={basicInfo.brideName}
           onChange={(e) => updateBasicInfo({ brideName: e.target.value })}
-          placeholder="e.g. Palak Panthi"
+          placeholder="e.g. Ananya Verma"
           className="w-full px-4 py-3 rounded-xl border border-[#EADBCE] bg-white text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#720E16]/20 focus:border-[#720E16] transition"
         />
       </div>

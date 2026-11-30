@@ -31,6 +31,7 @@ export async function GET(req: NextRequest) {
         name: admin.name,
         email: admin.email,
         phone: admin.phone,
+        avatar: admin.avatar || "",
         role: "admin",
         businessName: admin.businessName,
         businessTypes: admin.businessTypes,
@@ -54,7 +55,7 @@ export async function PATCH(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { name, phone, businessName, currentPassword, newPassword } = body;
+    const { name, phone, businessName, avatar, currentPassword, newPassword } = body;
 
     await dbConnect();
     const admin = await Admin.findById(auth.userId);
@@ -73,6 +74,9 @@ export async function PATCH(req: NextRequest) {
     }
     if (typeof businessName === "string") {
       admin.businessName = businessName.trim();
+    }
+    if (typeof avatar === "string") {
+      admin.avatar = avatar.trim();
     }
 
     // Password change if requested
@@ -109,6 +113,7 @@ export async function PATCH(req: NextRequest) {
         name: admin.name,
         email: admin.email,
         phone: admin.phone,
+        avatar: admin.avatar || "",
         role: "admin",
         businessName: admin.businessName,
       },

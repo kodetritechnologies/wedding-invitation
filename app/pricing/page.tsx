@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -30,8 +30,8 @@ export default function PricingPage() {
       id: "pdf",
       name: "Digital PDF Patrika",
       formatBadge: "WhatsApp PDF Card",
-      price: "₹199",
-      priceSubtitle: "Starting from ₹199 • One-Time Pay",
+      price: "â‚¹199",
+      priceSubtitle: "Starting from â‚¹199 â€¢ One-Time Pay",
       desc: "Chhoti sagai, griha pravesh ya WhatsApp forward ke liye simple, fast, lightweight printable digital patrika.",
       badge: "Quick & Simple",
       badgeColor: "bg-stone-100 text-stone-700 border-stone-200",
@@ -39,9 +39,9 @@ export default function PricingPage() {
         "High-Resolution Print-Ready PDF File",
         "Up to 3 Ceremonies (Sangeet, Vivah, Reception)",
         "Traditional Shlok, Ganesh Vandana & Family Names",
-        "Lightweight (<2MB) — WhatsApp Forward Friendly",
+        "Lightweight (<2MB) â€” WhatsApp Forward Friendly",
         "Download & Share Instantly with All Contacts",
-        "Zero Renewal • Lifetime Usable File",
+        "Zero Renewal â€¢ Lifetime Usable File",
       ],
       cta: "PDF Templates Dekhein",
       ctaHref: "/templates?format=pdf",
@@ -52,10 +52,10 @@ export default function PricingPage() {
       id: "royal-website",
       name: "Royal Interactive Website",
       formatBadge: "Mobile-First Web Invite",
-      price: "₹399 - ₹599",
-      priceSubtitle: "One-Time Payment • 1 Year Live Hosting",
-      desc: "Sabse lokpriya interactive wedding website — multi-screen ceremonies, background shehnai player aur live RSVP headcount tracker.",
-      badge: "⭐ 92% Parivar Isko Chunte Hain",
+      price: "â‚¹399 - â‚¹599",
+      priceSubtitle: "One-Time Payment â€¢ 1 Year Live Hosting",
+      desc: "Sabse lokpriya interactive wedding website â€” multi-screen ceremonies, background shehnai player aur live RSVP headcount tracker.",
+      badge: "â­ 92% Parivar Isko Chunte Hain",
       badgeColor: "bg-amber-100 text-amber-900 border-amber-300 font-bold",
       features: [
         "Royal Card Slider (Multi-screen interactive swipe ceremonies)",
@@ -77,8 +77,8 @@ export default function PricingPage() {
       id: "bespoke-vip",
       name: "Maharaja Bespoke / Assisted Setup",
       formatBadge: "VIP Done-For-You",
-      price: "₹999",
-      priceSubtitle: "VIP Concierge • 2 Years Live Hosting",
+      price: "â‚¹999",
+      priceSubtitle: "VIP Concierge â€¢ 2 Years Live Hosting",
       desc: "Aapke physical printed card ka exact digital clone + hamare dedicated designer ka same-day VIP setup support.",
       badge: "Includes Dedicated Designer",
       badgeColor: "bg-purple-100 text-purple-900 border-purple-300",
@@ -103,7 +103,7 @@ export default function PricingPage() {
     {
       step: "01",
       title: "Template Pasand Karein",
-      desc: "Catalog me se apni pasand ka design chunein. Har template ka price saaf-saaf likha hai — koi hidden cost nahi.",
+      desc: "Catalog me se apni pasand ka design chunein. Har template ka price saaf-saaf likha hai â€” koi hidden cost nahi.",
       icon: Eye,
     },
     {
@@ -158,25 +158,25 @@ export default function PricingPage() {
     {
       icon: Globe,
       name: "Custom Couple Domain",
-      price: "₹499",
+      price: "â‚¹499",
       desc: "Aapka apna personal link jaise rahulwedsneha.in seedha browser me khulega.",
     },
     {
       icon: Music,
       name: "Custom Song / Audio Track",
-      price: "₹99",
+      price: "â‚¹99",
       desc: "Aapka manpasand Bollywood ya Vedic Shehnai song background me bajega.",
     },
     {
       icon: Sparkles,
-      name: "Remove VivahVaani Watermark",
-      price: "₹199",
-      desc: "Footer se 'Powered by VivahVaani' watermark completely gayab ho jayega.",
+      name: "Remove Mangal Patrika Watermark",
+      price: "â‚¹199",
+      desc: "Footer se 'Powered by Mangal Patrika' watermark completely gayab ho jayega.",
     },
     {
       icon: FileText,
       name: "Printable High-Res PDF Patrika",
-      price: "₹149",
+      price: "â‚¹149",
       desc: "Usi website design ka printable PDF format WhatsApp forward aur print ke liye.",
     },
   ];
@@ -184,7 +184,7 @@ export default function PricingPage() {
   const initialFaqs = [
     {
       q: "Kya mujhe koi monthly ya yearly subscription lena hoga?",
-      a: "Bilkul NAHI! VivahVaani 100% Pay-Per-Template model par kaam karta hai. Na koi recurring subscription hai, na koi hidden charges. Jo template aap choose karenge, sirf usi ka ek-baar payment karna hota hai.",
+      a: "Bilkul NAHI! Mangal Patrika 100% Pay-Per-Template model par kaam karta hai. Na koi recurring subscription hai, na koi hidden charges. Jo template aap choose karenge, sirf usi ka ek-baar payment karna hota hai.",
     },
     {
       q: "Kya main sirf ek (single) template khareed sakta hoon?",
@@ -192,7 +192,7 @@ export default function PricingPage() {
     },
     {
       q: "Template ka daam (price) kitna hota hai?",
-      a: "Har template ka price uske format ke anusaar transparent hai — Digital PDF cards ₹199 se shuru hote hain, aur Interactive Royal Websites ₹399 se ₹599 ke beech aate hain. Jo template pasand aaye, wahi daam lagega.",
+      a: "Har template ka price uske format ke anusaar transparent hai â€” Digital PDF cards â‚¹199 se shuru hote hain, aur Interactive Royal Websites â‚¹399 se â‚¹599 ke beech aate hain. Jo template pasand aaye, wahi daam lagega.",
     },
     {
       q: "Agar shaadi ki date, muhurat ya venue badal jaye to kya dobara khareedna padega?",
@@ -257,14 +257,14 @@ export default function PricingPage() {
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-bold text-[#FFF8EA] tracking-tight leading-[1.18]">
-              Koi Package Nahi, Koi Monthly Fee Nahi —{" "}
+              Koi Package Nahi, Koi Monthly Fee Nahi â€”{" "}
               <span className="text-[#EBB95E] block mt-2">
                 Sirf Pasand Aaye Uska Pay Karein
               </span>
             </h1>
 
             <p className="text-sm sm:text-base text-[#FFF3DA]/90 leading-relaxed max-w-2xl mx-auto">
-              VivahVaani par koi bundle lene ki majboori nahi hai. Har invitation template ka ek saaf one-time rate hai. Pasand karein, customize karein aur WhatsApp par bhejein.
+              Mangal Patrika par koi bundle lene ki majboori nahi hai. Har invitation template ka ek saaf one-time rate hai. Pasand karein, customize karein aur WhatsApp par bhejein.
             </p>
 
             {/* Trust Pills */}
@@ -503,7 +503,7 @@ export default function PricingPage() {
                 Har Ek Template Ke Sath Yeh Sabkuch Included Hai
               </h2>
               <p className="text-xs sm:text-sm text-stone-700 max-w-lg mx-auto">
-                Chahe aap ₹199 ka card lein ya ₹599 ka interactive slider — yeh standard suvidhayein har customer ko milti hain:
+                Chahe aap â‚¹199 ka card lein ya â‚¹599 ka interactive slider â€” yeh standard suvidhayein har customer ko milti hain:
               </p>
             </div>
 
@@ -543,7 +543,7 @@ export default function PricingPage() {
                   <tr className="border-b border-[#D6A64B]/30 text-stone-700">
                     <th className="py-3.5 px-4 font-bold">Suvidha (Features)</th>
                     <th className="py-3.5 px-4 font-bold text-[#FFF8EA] bg-[#720E16] rounded-t-xl">
-                      VivahVaani (Pay-Per-Template)
+                      Mangal Patrika (Pay-Per-Template)
                     </th>
                     <th className="py-3.5 px-4 font-bold text-stone-700">
                       Physical Paper Printing
@@ -565,10 +565,10 @@ export default function PricingPage() {
                   <tr>
                     <td className="py-3.5 px-4 font-semibold">Estimated Kharcha</td>
                     <td className="py-3.5 px-4 text-emerald-800 font-bold bg-[#FAF4EB]">
-                      Sirf ₹199 - ₹599
+                      Sirf â‚¹199 - â‚¹599
                     </td>
-                    <td className="py-3.5 px-4 text-stone-600">₹15,000 - ₹50,000+</td>
-                    <td className="py-3.5 px-4 text-stone-600">₹1,500 - ₹4,000/saal</td>
+                    <td className="py-3.5 px-4 text-stone-600">â‚¹15,000 - â‚¹50,000+</td>
+                    <td className="py-3.5 px-4 text-stone-600">â‚¹1,500 - â‚¹4,000/saal</td>
                   </tr>
                   <tr>
                     <td className="py-3.5 px-4 font-semibold">Date / Venue Badalne Par</td>

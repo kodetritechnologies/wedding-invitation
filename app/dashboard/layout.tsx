@@ -12,6 +12,7 @@ import {
   Menu,
   X,
   UserCog,
+  Receipt,
   Users,
   Home,
   Sparkles,
@@ -35,7 +36,8 @@ function NavLinks() {
     { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
     { href: "/dashboard/weddings", label: "My Wedding Cards", icon: CalendarHeart },
     { href: "/dashboard/clients", label: "Clients & Families", icon: Users },
-    { href: "/dashboard/profile", label: "Profile & Password", icon: UserCog },
+    { href: "/dashboard/orders", label: "Orders & Receipts", icon: Receipt },
+    { href: "/dashboard/profile", label: "Profile", icon: UserCog },
   ];
 
   return (
@@ -89,9 +91,14 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     async function loadUser() {
@@ -185,7 +192,7 @@ export default function DashboardLayout({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logo-dark.png"
-                alt="VivahVaani"
+                alt="Mangal Patrika"
                 className="h-12 w-auto max-w-[170px] object-contain drop-shadow-[0_2px_10px_rgba(214,166,75,0.3)]"
               />
             </Link>

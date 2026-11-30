@@ -497,7 +497,7 @@ function InvitationContent({ slug }: { slug: string }) {
       {/* Footer */}
       <footer className="text-center py-8 font-body text-xs text-stone-400 border-t border-stone-200 space-y-1">
         <p>
-          Created with VivahVaani &bull; Powered by{" "}
+          Created with Mangal Patrika &bull; Powered by{" "}
           <a
             href="https://www.kodetri.com/"
             target="_blank"

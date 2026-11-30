@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { dbConnect } from "@/lib/dbConnect";
 import SuperAdmin from "@/models/SuperAdmin";
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
         const randomPwd = crypto.randomBytes(16).toString("hex");
         const hashedPassword = await hashPassword(randomPwd);
         superAdmin = await SuperAdmin.create({
-          name: "VivahVaani Admin",
+          name: "Mangal Patrika Admin",
           email: ALLOWED_ADMIN_EMAIL,
           password: hashedPassword,
           role: "super_admin",

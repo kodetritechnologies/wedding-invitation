@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -170,7 +170,7 @@ export default function SuperAdminLoginPage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo-dark.png"
-              alt="VivahVaani"
+              alt="Mangal Patrika"
               className="h-16 w-auto mx-auto object-contain drop-shadow-[0_2px_10px_rgba(245,158,11,0.2)]"
             />
           </div>
@@ -178,7 +178,7 @@ export default function SuperAdminLoginPage() {
             Super Admin Login
           </h1>
           <p className="text-xs text-zinc-400">
-            VivahVaani Control Panel &bull; Kodetri Technologies
+            Mangal Patrika Control Panel &bull; Kodetri Technologies
           </p>
         </div>
 
