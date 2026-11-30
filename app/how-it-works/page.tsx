@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import {
@@ -113,12 +113,12 @@ export default function HowItWorksPage() {
             <h1 className="text-3xl sm:text-5xl font-bold text-[#FFF8EA] tracking-tight leading-[1.18]">
               Kaise Kaam Karta Hai{" "}
               <span className="text-[#EBB95E] block mt-2">
-                VivahVaani Digital Patrika?
+                Mangal Patrika Digital Patrika?
               </span>
             </h1>
 
             <p className="text-sm sm:text-base text-[#FFF3DA]/90 leading-relaxed max-w-2xl mx-auto">
-              Print aur courier ke jhanjhat ko alvida kahiye. Sirf 5 minute me aapka interactive wedding portal live ho jata hai — Google Maps, live RSVP aur WhatsApp sharing ke saath.
+              Print aur courier ke jhanjhat ko alvida kahiye. Sirf 5 minute me aapka interactive wedding portal live ho jata hai â€” Google Maps, live RSVP aur WhatsApp sharing ke saath.
             </p>
 
             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
@@ -243,7 +243,7 @@ export default function HowItWorksPage() {
               Taiyaar Hain Apni Digital Patrika Banane Ke Liye?
             </h2>
             <p className="text-xs sm:text-sm text-[#FFF3DA]/85 max-w-xl mx-auto leading-relaxed">
-              Sirf ek baar payment karein — koi subscription nahi. 5 minute me aapka invitation link ready ho jayega.
+              Sirf ek baar payment karein â€” koi subscription nahi. 5 minute me aapka invitation link ready ho jayega.
             </p>
             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
               <Link

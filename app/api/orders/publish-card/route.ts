@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Order from "@/models/Order";
 import Admin from "@/models/Admin";
@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
     // Verify user has purchased this template
     const account = await Admin.findById(auth.userId).select("email phone").lean();
     const matchConditions: Record<string, unknown>[] = [{ userId: auth.userId }];
-    if (account?.email && !account.email.endsWith("@guest.vivahvaani.in")) {
+    if (account?.email && !account.email.endsWith("@guest.Mangal Patrika.in")) {
       matchConditions.push({ customerEmail: account.email.toLowerCase().trim() });
     }
     if (account?.phone) {

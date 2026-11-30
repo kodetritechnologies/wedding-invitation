@@ -1,4 +1,4 @@
-import mongoose, { Schema, Document, Model } from "mongoose";
+﻿import mongoose, { Schema, Document, Model } from "mongoose";
 
 export interface ISiteSettings extends Document {
   siteName: string;
@@ -40,7 +40,7 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
   {
     siteName: {
       type: String,
-      default: "VivahVaani",
+      default: "Mangal Patrika",
       trim: true,
     },
     siteTagline: {
@@ -55,7 +55,7 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
     },
     logoText: {
       type: String,
-      default: "VivahVaani",
+      default: "Mangal Patrika",
       trim: true,
     },
     faviconUrl: {
@@ -66,7 +66,7 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
     address: {
       formattedAddress: {
         type: String,
-        default: "Vijay Nagar, Indore, Madhya Pradesh • 452010",
+        default: "Vijay Nagar, Indore, Madhya Pradesh â€¢ 452010",
         trim: true,
       },
       city: {
@@ -93,7 +93,7 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
     contact: {
       email: {
         type: String,
-        default: "namaste@vivahvaani.kodetri.com",
+        default: "namaste@Mangal Patrika.kodetri.com",
         trim: true,
       },
       phone: {
@@ -121,12 +121,12 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
     footer: {
       copyrightText: {
         type: String,
-        default: "© 2026 VivahVaani. Partner by Kodetri Technologies.",
+        default: "Â© 2026 Mangal Patrika. Partner by Kodetri Technologies.",
         trim: true,
       },
       tagline: {
         type: String,
-        default: "“Kalyanam, Mangalyam, Shubham.” Reimagining Indian wedding invitations into timeless, interactive digital patrika experiences.",
+        default: "â€œKalyanam, Mangalyam, Shubham.â€ Reimagining Indian wedding invitations into timeless, interactive digital patrika experiences.",
         trim: true,
       },
     },
@@ -134,7 +134,7 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
       enabled: { type: Boolean, default: true },
       text: {
         type: String,
-        default: "✦ शुभ विवाह • Royal Digital Wedding Patrika & Guest Management ✦",
+        default: "âœ¦ à¤¶à¥à¤­ à¤µà¤¿à¤µà¤¾à¤¹ â€¢ Royal Digital Wedding Patrika & Guest Management âœ¦",
         trim: true,
       },
     },

@@ -526,7 +526,7 @@ function TemplateDetailContent({
                   </div>
                   <div className="flex justify-between py-1.5">
                     <span className="text-stone-500">Custom Domain / Link:</span>
-                    <span className="font-bold text-stone-800">vivahvaani.com/w/[your-slug]</span>
+                    <span className="font-bold text-stone-800">Mangal Patrika.com/w/[your-slug]</span>
                   </div>
                 </div>
               )}

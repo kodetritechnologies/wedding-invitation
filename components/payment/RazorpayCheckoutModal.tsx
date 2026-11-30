@@ -117,7 +117,7 @@ export default function RazorpayCheckoutModal({
           if (u) {
             if (u.name) setCustomerName((prev) => prev || u.name);
             if (u.phone) setCustomerPhone((prev) => prev || u.phone);
-            if (u.email && !String(u.email).endsWith("@guest.vivahvaani.in")) {
+            if (u.email && !String(u.email).endsWith("@guest.Mangal Patrika.in")) {
               setCustomerEmail((prev) => prev || u.email);
             }
           }
@@ -230,7 +230,7 @@ export default function RazorpayCheckoutModal({
         key: orderData.keyId,
         amount: orderData.amount,
         currency: orderData.currency || "INR",
-        name: "VivahVaani",
+        name: "Mangal Patrika",
         description: `Wedding Patrika: ${template.title}`,
         image: "/favicon.png",
         order_id: orderData.orderId,
@@ -324,9 +324,21 @@ export default function RazorpayCheckoutModal({
     }
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevBody = document.body.style.overflow;
+    const prevHtml = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevBody;
+      document.documentElement.style.overflow = prevHtml;
+    };
+  }, [isOpen]);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200 font-sans">
-      <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-stone-200 relative overflow-hidden">
+    <div className="fixed inset-0 h-dvh overflow-hidden z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200 font-sans">
+      <div className="bg-white rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-6 sm:p-7 shadow-2xl border border-stone-200 relative">
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -374,7 +386,7 @@ export default function RazorpayCheckoutModal({
               <div className="flex justify-between text-stone-600">
                 <span>Paid Amount:</span>
                 <span className=" font-bold text-emerald-700">
-                  ₹{completedOrder.amount || price}
+                  â‚¹{completedOrder.amount || price}
                 </span>
               </div>
               <div className="flex justify-between text-stone-600">
@@ -422,7 +434,7 @@ export default function RazorpayCheckoutModal({
                 </span>
                 {paymentConfig?.mode === "test" && (
                   <span className="text-[10px] font-bold uppercase tracking-widest text-amber-700 bg-amber-100/70 px-2 py-0.5 rounded border border-amber-300">
-                    🧪 Test Mode
+                    ðŸ§ª Test Mode
                   </span>
                 )}
                 {paymentConfig?.mode === "live" && (
@@ -446,7 +458,7 @@ export default function RazorpayCheckoutModal({
                   Total Payable Amount
                 </span>
                 <span className="text-2xl  font-bold text-[#720E16]">
-                  ₹{price}
+                  â‚¹{price}
                 </span>
                 <span className="text-[11px] text-stone-500 ml-1">all taxes incl.</span>
               </div>
@@ -521,7 +533,7 @@ export default function RazorpayCheckoutModal({
                 <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
                 <span>
                   {paymentConfig.demoAvailable
-                    ? "Razorpay Test Keys abhi configured nahi hain — Demo Test Mode active hai (instant test checkout)."
+                    ? "Razorpay Test Keys abhi configured nahi hain â€” Demo Test Mode active hai (instant test checkout)."
                     : "Razorpay gateway is currently disabled by admin."}
                 </span>
               </div>
@@ -543,7 +555,7 @@ export default function RazorpayCheckoutModal({
                   <>
                     <Lock className="w-4 h-4 text-amber-300" />
                     <span>
-                      Pay ₹{price} via Razorpay {paymentConfig?.mode === "test" ? "(Test Mode)" : ""}
+                      Pay â‚¹{price} via Razorpay {paymentConfig?.mode === "test" ? "(Test Mode)" : ""}
                     </span>
                   </>
                 )}

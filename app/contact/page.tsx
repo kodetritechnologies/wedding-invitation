@@ -168,38 +168,6 @@ export default function ContactPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
             {/* LEFT CONTACT INFO CARDS */}
             <div className="lg:col-span-5 space-y-6">
-              <div>
-                <h2 className="text-2xl font-bold text-stone-900 mb-2">Direct Sampark Madhyam</h2>
-                <p className="text-sm text-stone-600">
-                  Aamtaur par WhatsApp par turant ya 15-30 minute ke bheetar uttar mil jata hai.
-                </p>
-              </div>
-
-              {/* WhatsApp Card */}
-              <div className="p-6 rounded-2xl bg-emerald-50/70 border border-emerald-200 shadow-sm relative overflow-hidden">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-                    <MessageCircle className="w-6 h-6" />
-                  </div>
-                  <div className="flex-1">
-                    <span className="text-xs font-semibold text-emerald-800 uppercase tracking-wider">Sabse Tez Jawab</span>
-                    <h3 className="text-lg font-bold text-emerald-950 mt-0.5">WhatsApp Sahayata</h3>
-                    <p className="text-xs text-emerald-800 mt-1 mb-3">
-                      Design customize karne ya custom quote ke liye direct message karein.
-                    </p>
-                    <a
-                      href={`https://wa.me/${contactWhatsapp.replace(/\D/g, "")}?text=Namaste%20${encodeURIComponent(brandName)},%20mujhe%20invitation%20card%20ke%20bare%20me%20jankari%20chahiye.`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-medium text-xs hover:bg-emerald-700 transition-colors shadow-sm"
-                    >
-                      <MessageCircle className="w-4 h-4" />
-                      Chat on WhatsApp ({contactWhatsapp})
-                    </a>
-                  </div>
-                </div>
-              </div>
-
               {/* Phone, Email, Office Details */}
               <div className="p-6 rounded-2xl bg-white border border-stone-200/80 shadow-sm space-y-5">
                 <div className="flex items-start gap-3">
