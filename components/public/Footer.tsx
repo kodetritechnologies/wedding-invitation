@@ -44,7 +44,7 @@ export default function PublicFooter() {
       workingHours: BRAND.workingHours,
     },
     footer: {
-      copyrightText: `Â© 2026 ${BRAND.name}. Partner by Kodetri Technologies.`,
+      copyrightText: `© 2026 ${BRAND.name}. Partner by Kodetri Technologies.`,
       tagline: BRAND.tagline,
     },
   });
@@ -76,7 +76,7 @@ export default function PublicFooter() {
                   data.settings.footer?.copyrightText
                     ?.replace(/ShaadiConnect|Mangal Patrika/g, data.settings.siteName || BRAND.name)
                     ?.replace(/A Product by/gi, "Partner by") ||
-                  `Â© ${currentYear} ${data.settings.siteName || BRAND.name}. Partner by Kodetri Technologies.`,
+                  `© ${currentYear} ${data.settings.siteName || BRAND.name}. Partner by Kodetri Technologies.`,
                 tagline: data.settings.footer?.tagline || BRAND.tagline,
               },
             });
@@ -195,7 +195,7 @@ export default function PublicFooter() {
 
         {/* 4 COLUMNS CONTENT */}
         <div className="pt-14 pb-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12 relative z-10">
-          {/* COLUMN 1 â€” BRAND */}
+          {/* COLUMN 1 — BRAND */}
           <div className="space-y-4">
             <Link href="/" className="inline-flex items-center gap-2 group focus:outline-none">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -216,7 +216,7 @@ export default function PublicFooter() {
             </div>
           </div>
 
-          {/* COLUMN 2 â€” OCCASIONS */}
+          {/* COLUMN 2 — OCCASIONS */}
           <nav aria-label="Occasions" className="space-y-4">
             <h3 className="text-base font-semibold text-[#FDFBF7] tracking-wider uppercase flex items-center gap-2.5">
               <span className="inline-block w-2 h-2 rounded-full bg-[#D6A64B]" />
@@ -236,7 +236,7 @@ export default function PublicFooter() {
             </ul>
           </nav>
 
-          {/* COLUMN 3 â€” INVITATION TYPES */}
+          {/* COLUMN 3 — INVITATION TYPES */}
           <nav aria-label="Invitation Types" className="space-y-4">
             <h3 className="text-base font-semibold text-[#FDFBF7] tracking-wider uppercase flex items-center gap-2.5">
               <span className="inline-block w-2 h-2 rounded-full bg-[#D6A64B]" />
@@ -294,7 +294,7 @@ export default function PublicFooter() {
             </ul>
           </nav>
 
-          {/* COLUMN 4 â€” HELP & COMPANY */}
+          {/* COLUMN 4 — HELP & COMPANY */}
           <nav aria-label="Help & Company" className="space-y-4">
             <h3 className="text-base font-semibold text-[#FDFBF7] tracking-wider uppercase flex items-center gap-2.5">
               <span className="inline-block w-2 h-2 rounded-full bg-[#D6A64B]" />

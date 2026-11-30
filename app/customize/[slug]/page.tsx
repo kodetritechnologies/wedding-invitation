@@ -11,7 +11,7 @@ import {
   Calendar,
   Music,
   Mail,
-  ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Eye,
   Sparkles,
@@ -559,8 +559,28 @@ function CustomizeContent({ slug }: { slug: string }) {
     }
   };
 
-  const toggleSection = (id: AccordionId) => {
-    setOpenSection((prev) => (prev === id ? null : id));
+  const activeStep: AccordionId = openSection || "basic";
+  const activeStepIndex = ACCORDION_ITEMS.findIndex((item) => item.id === activeStep);
+  const currentStepItem = ACCORDION_ITEMS[activeStepIndex] || ACCORDION_ITEMS[0];
+  const CurrentStepIcon = currentStepItem.icon;
+
+  const goToStep = (id: AccordionId) => {
+    setOpenSection(id);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const handlePrevStep = () => {
+    if (activeStepIndex > 0) {
+      goToStep(ACCORDION_ITEMS[activeStepIndex - 1].id);
+    }
+  };
+
+  const handleNextStep = () => {
+    if (activeStepIndex < ACCORDION_ITEMS.length - 1) {
+      goToStep(ACCORDION_ITEMS[activeStepIndex + 1].id);
+    }
   };
 
   const groomFields = (
@@ -628,56 +648,119 @@ function CustomizeContent({ slug }: { slug: string }) {
   );
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] text-stone-900 font-sans flex flex-col">
+    <div className="min-h-screen bg-gradient-to-b from-[#FAF4EB]/70 via-[#FDFBF7] to-white text-stone-900 font-['Poppins',sans-serif] flex flex-col">
       <PublicHeader />
 
-      <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
         {loading ? (
-          <div className="py-24 text-center">
+          <div className="py-24 text-center bg-white rounded-3xl border border-[#EADBCE] shadow-sm">
             <Loader2 className="w-7 h-7 animate-spin text-[#720E16] mx-auto mb-3" />
             <p className="text-sm text-stone-500">Loading customization studio...</p>
           </div>
         ) : (
           <>
-            {/* Accordion Stack */}
-            <div className="space-y-3.5">
-              {ACCORDION_ITEMS.map((item) => {
-                const isOpen = openSection === item.id;
-                const Icon = item.icon;
+            {/* Royal Studio Top Header */}
+            <div className="bg-gradient-to-r from-[#50080E] via-[#720E16] to-[#50080E] rounded-3xl p-5 sm:p-6 text-[#FDFBF7] shadow-lg border border-[#D6A64B]/40 mb-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-[#EDD08D] font-semibold">
+                    <span>✦ Customization Studio</span>
+                    <span>•</span>
+                    <span>Step {activeStepIndex + 1} of {ACCORDION_ITEMS.length}</span>
+                  </div>
+                  <div className="text-lg sm:text-xl font-semibold text-[#FDF2D0] leading-snug tracking-normal">
+                    {template?.name || "Customize Your Invitation"}
+                  </div>
+                </div>
 
-                return (
-                  <div
-                    key={item.id}
-                    className={`bg-white rounded-2xl border transition-all ${
-                      isOpen
-                        ? "border-[#EADBCE] shadow-sm"
-                        : "border-stone-200/80 hover:border-[#EADBCE]"
-                    }`}
+                <div className="flex items-center gap-2.5 self-start sm:self-center">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/25 border border-[#D6A64B]/30 text-[11px] text-[#FDF2D0]/90">
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    {savedStatus === "saving" ? "Saving..." : "Saved"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleOpenPreview}
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#DFB76C] via-[#EDD08D] to-[#D5A958] hover:brightness-105 text-[#42050D] text-xs font-bold shadow-md transition cursor-pointer"
                   >
-                    {/* Accordion Header */}
-                    <button
-                      type="button"
-                      onClick={() => toggleSection(item.id)}
-                      className="w-full flex items-center gap-3 px-5 py-4 text-left cursor-pointer"
-                    >
-                      {isOpen ? (
-                        <ChevronDown className="w-4 h-4 text-stone-500 shrink-0" />
-                      ) : (
-                        <ChevronRight className="w-4 h-4 text-stone-400 shrink-0" />
-                      )}
-                      <Icon
-                        className={`w-4 h-4 shrink-0 ${
-                          isOpen ? "text-[#720E16]" : "text-stone-400"
-                        }`}
-                      />
-                      <span className="font-semibold text-base sm:text-lg text-stone-900">
-                        {item.label}
-                      </span>
-                    </button>
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>Live Preview</span>
+                  </button>
+                </div>
+              </div>
 
-                    {/* Accordion Body */}
-                    {isOpen && item.id === "basic" && (
-                      <div className="px-5 pb-6 pt-1 space-y-6 border-t border-stone-100">
+              {/* Progress Bar */}
+              <div className="mt-4 h-1.5 w-full bg-black/30 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-[#DFB76C] via-[#EDD08D] to-[#D6A64B] rounded-full transition-all duration-300"
+                  style={{ width: `${((activeStepIndex + 1) / ACCORDION_ITEMS.length) * 100}%` }}
+                />
+              </div>
+            </div>
+
+            {/* Multi-Step Stepper */}
+            <div className="mb-6 overflow-x-auto pb-1 no-scrollbar">
+              <div className="flex items-center gap-2 min-w-max">
+                {ACCORDION_ITEMS.map((item, idx) => {
+                  const Icon = item.icon;
+                  const isActive = item.id === activeStep;
+                  const isCompleted = idx < activeStepIndex;
+
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => goToStep(item.id)}
+                      className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-semibold border transition-all cursor-pointer ${
+                        isActive
+                          ? "bg-[#720E16] text-white border-[#720E16] shadow-md"
+                          : isCompleted
+                            ? "bg-[#FAF4EB] text-[#720E16] border-[#D6A64B]/60 hover:bg-[#FCECEE]"
+                            : "bg-white text-stone-600 border-[#EADBCE] hover:border-[#720E16]/40 hover:text-stone-900"
+                      }`}
+                    >
+                      <span
+                        className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                          isActive
+                            ? "bg-[#D6A64B] text-[#42050D]"
+                            : isCompleted
+                              ? "bg-[#720E16]/15 text-[#720E16]"
+                              : "bg-stone-100 text-stone-500"
+                        }`}
+                      >
+                        {isCompleted ? <Check className="w-3 h-3" /> : idx + 1}
+                      </span>
+                      <Icon className="w-3.5 h-3.5 shrink-0" />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Active Step Card */}
+            <div className="bg-white rounded-3xl border border-[#EADBCE] shadow-md overflow-hidden">
+              {/* Step Card Header */}
+              <div className="px-5 sm:px-7 py-4 bg-[#FAF4EB]/70 border-b border-[#EADBCE] flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-2xl bg-[#720E16] text-[#EDD08D] flex items-center justify-center shadow-xs shrink-0">
+                    <CurrentStepIcon className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#720E16]">
+                      Step {activeStepIndex + 1} of {ACCORDION_ITEMS.length}
+                    </p>
+                    <div className="font-semibold text-base sm:text-lg text-stone-900 leading-tight">
+                      {currentStepItem.label}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Step Body */}
+              <div>
+                {activeStep === "basic" && (
+                  <div className="px-5 sm:px-7 pb-7 pt-5 space-y-6">
                         <p className="text-sm text-stone-600 font-normal pt-2">
                           Tell us about the couple.
                         </p>
@@ -756,8 +839,8 @@ function CustomizeContent({ slug }: { slug: string }) {
                     )}
 
                     {/* Parents Details Accordion Body */}
-                    {isOpen && item.id === "parents" && (
-                      <div className="px-5 pb-6 pt-1 space-y-6 border-t border-stone-100">
+                {activeStep === "parents" && (
+                  <div className="px-5 sm:px-7 pb-7 pt-5 space-y-6">
                         <p className="text-sm text-stone-600 font-normal pt-2">
                           Add the parents&apos; and grandparents&apos; names shown on your invitation.
                         </p>
@@ -895,8 +978,8 @@ function CustomizeContent({ slug }: { slug: string }) {
                     )}
 
                     {/* Couple Photos Accordion Body */}
-                    {isOpen && item.id === "couplePhotos" && (
-                      <div className="px-5 pb-6 pt-1 space-y-6 border-t border-stone-100">
+                {activeStep === "couplePhotos" && (
+                  <div className="px-5 sm:px-7 pb-7 pt-5 space-y-6">
                         <p className="text-sm text-stone-600 font-normal pt-2">
                           Add individual photos of the groom and bride.
                         </p>
@@ -957,8 +1040,8 @@ function CustomizeContent({ slug }: { slug: string }) {
                     )}
 
                     {/* Photo Gallery Accordion Body */}
-                    {isOpen && item.id === "gallery" && (
-                      <div className="px-5 pb-6 pt-1 space-y-4 border-t border-stone-100">
+                {activeStep === "gallery" && (
+                  <div className="px-5 sm:px-7 pb-7 pt-5 space-y-4">
                         <p className="text-sm text-stone-600 font-normal pt-2">
                           Photo Gallery &mdash; {galleryPhotos.length} / {MAX_GALLERY_PHOTOS} photo(s)
                         </p>
@@ -1011,8 +1094,8 @@ function CustomizeContent({ slug }: { slug: string }) {
                     )}
 
                     {/* Events Accordion Body */}
-                    {isOpen && item.id === "events" && (
-                      <div className="px-5 pb-6 pt-1 space-y-4 border-t border-stone-100">
+                {activeStep === "events" && (
+                  <div className="px-5 sm:px-7 pb-7 pt-5 space-y-4">
                         <p className="text-sm text-stone-600 font-normal pt-2">
                           Add one or more events to your invitation website.
                         </p>
@@ -1105,8 +1188,8 @@ function CustomizeContent({ slug }: { slug: string }) {
                     )}
 
                     {/* Background Music Accordion Body */}
-                    {isOpen && item.id === "music" && (
-                      <div className="px-5 pb-6 pt-1 space-y-5 border-t border-stone-100">
+                {activeStep === "music" && (
+                  <div className="px-5 sm:px-7 pb-7 pt-5 space-y-5">
                         <p className="text-sm text-stone-600 font-normal pt-2">
                           Choose background music or upload your own custom song.
                         </p>
@@ -1191,8 +1274,8 @@ function CustomizeContent({ slug }: { slug: string }) {
                     )}
 
                     {/* RSVP / Message Accordion Body */}
-                    {isOpen && item.id === "rsvp" && (
-                      <div className="px-5 pb-6 pt-3 space-y-5 border-t border-stone-100">
+                {activeStep === "rsvp" && (
+                  <div className="px-5 sm:px-7 pb-7 pt-5 space-y-5">
                         {/* Guest RSVP Toggle Card */}
                         <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-[#FAF4EB]/60 border border-[#EADBCE]">
                           <div>
@@ -1248,63 +1331,81 @@ function CustomizeContent({ slug }: { slug: string }) {
                         </div>
                       </div>
                     )}
-                  </div>
-                );
-              })}
-            </div>
+              </div>
 
-            {/* Bottom Action Bar */}
-            <div className="mt-8 pt-5 border-t border-[#EADBCE] flex flex-wrap items-center justify-end gap-3">
-              <span className="text-xs text-stone-400 mr-1 flex items-center gap-1">
-                <Check className="w-3.5 h-3.5 text-emerald-600" />
-                {savedStatus === "saving" ? "Saving..." : "All changes saved"}
-              </span>
-
-              <button
-                type="button"
-                onClick={() => router.back()}
-                className="px-5 py-2.5 rounded-full border border-stone-200 bg-white hover:bg-stone-50 text-sm font-semibold text-stone-700 transition cursor-pointer"
-              >
-                Back
-              </button>
-
-              <button
-                type="button"
-                onClick={handleOpenPreview}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full border border-[#EADBCE] bg-white hover:bg-[#FAF4EB] text-sm font-semibold text-stone-800 transition cursor-pointer"
-              >
-                <Eye className="w-4 h-4 text-[#720E16]" />
-                Preview
-              </button>
-
-              {hasPurchased ? (
-                <button
-                  type="button"
-                  onClick={handlePublishCard}
-                  disabled={publishing}
-                  className="px-6 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow-sm hover:shadow-md transition cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-60"
-                >
-                  {publishing ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Publishing...</span>
-                    </>
+              {/* Wizard Footer Inside Card */}
+              <div className="px-5 sm:px-7 py-4 bg-[#FAF4EB]/60 border-t border-[#EADBCE] flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  {activeStepIndex > 0 ? (
+                    <button
+                      type="button"
+                      onClick={handlePrevStep}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-[#EADBCE] bg-white hover:bg-[#FAF4EB] text-xs sm:text-sm font-semibold text-stone-700 transition cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4 text-[#720E16]" />
+                      <span>Previous</span>
+                    </button>
                   ) : (
-                    <>
-                      <Check className="w-4 h-4" />
-                      <span>Save &amp; Publish Live Card</span>
-                    </>
+                    <button
+                      type="button"
+                      onClick={() => router.back()}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-stone-200 bg-white hover:bg-stone-50 text-xs sm:text-sm font-semibold text-stone-600 transition cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                      <span>Back</span>
+                    </button>
                   )}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setShowBuyModal(true)}
-                  className="px-6 py-2.5 rounded-full bg-[#720E16] hover:bg-[#5A0910] text-white text-sm font-bold shadow-sm hover:shadow-md transition cursor-pointer"
-                >
-                  Buy &amp; Publish (₹{template?.price || 399})
-                </button>
-              )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handleOpenPreview}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-[#EADBCE] bg-white hover:bg-[#FAF4EB] text-xs sm:text-sm font-semibold text-stone-800 transition cursor-pointer"
+                  >
+                    <Eye className="w-4 h-4 text-[#720E16]" />
+                    <span>Preview</span>
+                  </button>
+
+                  {activeStepIndex < ACCORDION_ITEMS.length - 1 ? (
+                    <button
+                      type="button"
+                      onClick={handleNextStep}
+                      className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#720E16] to-[#5A0910] hover:from-[#5A0910] hover:to-[#42060B] text-white text-xs sm:text-sm font-bold shadow-sm hover:shadow-md transition cursor-pointer"
+                    >
+                      <span>Next Step</span>
+                      <ChevronRight className="w-4 h-4 text-[#EDD08D]" />
+                    </button>
+                  ) : hasPurchased ? (
+                    <button
+                      type="button"
+                      onClick={handlePublishCard}
+                      disabled={publishing}
+                      className="px-6 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow-sm hover:shadow-md transition cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-60"
+                    >
+                      {publishing ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Publishing...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Check className="w-4 h-4" />
+                          <span>Save &amp; Publish Live Card</span>
+                        </>
+                      )}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setShowBuyModal(true)}
+                      className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#DFB76C] via-[#EDD08D] to-[#D5A958] hover:brightness-105 text-[#42050D] text-xs sm:text-sm font-bold shadow-md transition cursor-pointer"
+                    >
+                      Buy &amp; Publish (₹{template?.price || 399})
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
 
             {publishError && (
@@ -1399,6 +1500,29 @@ function CustomizeContent({ slug }: { slug: string }) {
                 <iframe
                   title="Theme Live Preview"
                   srcDoc={previewHtml}
+                  onLoad={(e) => {
+                    try {
+                      const doc = e.currentTarget.contentDocument;
+                      if (!doc || doc.getElementById("preview-scrollbar-style")) return;
+                      const style = doc.createElement("style");
+                      style.id = "preview-scrollbar-style";
+                      style.textContent = `
+                        html, body {
+                          scrollbar-width: none !important;
+                          -ms-overflow-style: none !important;
+                          overflow-x: hidden !important;
+                        }
+                        html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar {
+                          display: none !important;
+                          width: 0 !important;
+                          height: 0 !important;
+                        }
+                      `;
+                      doc.head?.appendChild(style);
+                    } catch {
+                      // Ignore if cross-origin
+                    }
+                  }}
                   className={`bg-white shadow-xl border border-stone-200 transition-all duration-300 ${
                     previewDevice === "mobile"
                       ? "w-[375px] h-full rounded-[28px]"

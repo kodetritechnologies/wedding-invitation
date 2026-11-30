@@ -27,25 +27,15 @@ interface WeddingItem {
 
 export default function DashboardOverviewPage() {
   const [weddings, setWeddings] = useState<WeddingItem[]>([]);
-  const [userName, setUserName] = useState<string>("Welcome");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadData() {
       try {
-        const [resWeddings, resMe] = await Promise.all([
-          fetch("/api/admin/weddings"),
-          fetch("/api/auth/me"),
-        ]);
+        const resWeddings = await fetch("/api/admin/weddings");
         if (resWeddings.ok) {
           const dataW = await resWeddings.json();
           setWeddings(dataW.weddings || []);
-        }
-        if (resMe.ok) {
-          const dataM = await resMe.json();
-          if (dataM.success && dataM.user?.name) {
-            setUserName(dataM.user.name);
-          }
         }
       } catch (err) {
         console.error("Failed to load dashboard metrics", err);
@@ -71,26 +61,11 @@ export default function DashboardOverviewPage() {
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
-      {/* Top Welcome Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1">
-          <p className="text-sm font-semibold text-stone-700">
-            Welcome Back,
-          </p>
-          <div className="flex items-center gap-3">
-            <h1 className="text-3xl sm:text-4xl font-bold text-[#6B0D14] tracking-tight">
-              {userName}
-            </h1>
-            <div className="hidden sm:block h-[1.5px] w-20 bg-gradient-to-r from-[#D6A64B] to-transparent" />
-          </div>
-          <p className="text-xs sm:text-sm text-stone-600">
-            Manage your wedding invitations, track engagement and explore designs.
-          </p>
-        </div>
-
+      {/* Top Action */}
+      <div className="flex justify-end">
         <Link
-          href="/dashboard/weddings"
-          className="inline-flex items-center gap-2 px-5 py-3 bg-[#6B0D14] hover:bg-[#5A0A10] text-[#FFF3DA] font-bold text-xs sm:text-sm rounded-full border-2 border-[#D6A64B]/60 shadow-md transition min-h-[44px]"
+          href="/templates"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#6B0D14] hover:bg-[#5A0A10] text-[#FFF3DA] font-semibold text-xs sm:text-sm rounded-full border-2 border-[#D6A64B]/60 shadow-md transition min-h-[44px]"
         >
           <PlusCircle className="w-4 h-4 text-[#EBB95E]" />
           <span>Create Wedding Card</span>
@@ -99,12 +74,12 @@ export default function DashboardOverviewPage() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-[#FFFDF9] rounded-2xl p-5 border border-[#D6A64B]/40 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-full bg-[#6B0D14] text-[#EBB95E] flex items-center justify-center shrink-0 shadow-xs">
+        <div className="bg-white rounded-2xl p-5 border border-[#EADBCE] shadow-xs hover:border-[#D6A64B]/70 hover:shadow-md transition flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#6B0D14] text-[#EBB95E] flex items-center justify-center shrink-0 shadow-xs border border-[#D6A64B]/40">
             <CalendarHeart className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-2xl font-bold text-stone-900 leading-none">
+            <p className="text-2xl font-bold text-[#6B0D14] leading-none">
               {totalWeddings}
             </p>
             <p className="text-xs font-medium text-stone-600 mt-1.5">
@@ -113,26 +88,26 @@ export default function DashboardOverviewPage() {
           </div>
         </div>
 
-        <div className="bg-[#FFFDF9] rounded-2xl p-5 border border-[#D6A64B]/40 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-full bg-[#6B0D14] text-[#EBB95E] flex items-center justify-center shrink-0 shadow-xs">
+        <div className="bg-white rounded-2xl p-5 border border-[#EADBCE] shadow-xs hover:border-[#D6A64B]/70 hover:shadow-md transition flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#6B0D14] text-[#EBB95E] flex items-center justify-center shrink-0 shadow-xs border border-[#D6A64B]/40">
             <UserCheck className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-2xl font-bold text-stone-900 leading-none">
+            <p className="text-2xl font-bold text-[#6B0D14] leading-none">
               {publishedWeddings}
             </p>
-            <p className="text-xs font-semibold text-[#6B0D14] mt-1.5">
+            <p className="text-xs font-medium text-stone-600 mt-1.5">
               Published Live
             </p>
           </div>
         </div>
 
-        <div className="bg-[#FFFDF9] rounded-2xl p-5 border border-[#D6A64B]/40 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-full bg-[#6B0D14] text-[#EBB95E] flex items-center justify-center shrink-0 shadow-xs">
+        <div className="bg-white rounded-2xl p-5 border border-[#EADBCE] shadow-xs hover:border-[#D6A64B]/70 hover:shadow-md transition flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#6B0D14] text-[#EBB95E] flex items-center justify-center shrink-0 shadow-xs border border-[#D6A64B]/40">
             <Users className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-2xl font-bold text-stone-900 leading-none">
+            <p className="text-2xl font-bold text-[#6B0D14] leading-none">
               {draftWeddings}
             </p>
             <p className="text-xs font-medium text-stone-600 mt-1.5">
@@ -155,9 +130,9 @@ export default function DashboardOverviewPage() {
         </div>
 
         <div className="p-5 sm:p-6 flex items-center justify-between">
-          <h2 className="text-lg sm:text-xl font-bold text-[#6B0D14]">
+          <div className="text-sm sm:text-base font-semibold text-[#6B0D14]">
             Recent Wedding Cards
-          </h2>
+          </div>
           <Link
             href="/dashboard/weddings"
             className="text-xs font-bold text-[#6B0D14] hover:text-[#4A070C] flex items-center gap-1 transition"
@@ -185,83 +160,99 @@ export default function DashboardOverviewPage() {
             </div>
             <p className="text-sm font-bold text-stone-800">No wedding cards yet</p>
             <Link
-              href="/dashboard/weddings"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#6B0D14] hover:bg-[#5A0A10] text-[#FFF3DA] text-xs sm:text-sm font-bold rounded-full border border-[#D6A64B]/50 shadow-sm transition min-h-[44px]"
+              href="/templates"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#6B0D14] hover:bg-[#5A0A10] text-[#FFF3DA] text-xs sm:text-sm font-semibold rounded-full border border-[#D6A64B]/50 shadow-sm transition min-h-[44px]"
             >
               <PlusCircle className="w-4 h-4 text-[#EBB95E]" />
               <span>Create First Wedding Card</span>
             </Link>
           </div>
         ) : (
-          <div className="divide-y divide-gray-100">
-            {weddings.slice(0, 10).map((wedding) => {
-              const formattedDate = wedding.weddingDate
-                ? new Date(wedding.weddingDate).toLocaleDateString("en-IN", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })
-                : "—";
+          <div className="overflow-x-auto border-t border-[#EADBCE]/70">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="bg-[#FAF4EB]/80 border-b border-[#EADBCE] text-[11px] font-semibold uppercase tracking-wider text-[#6B0D14]">
+                  <th className="py-3 px-5">Couple</th>
+                  <th className="py-3 px-4 whitespace-nowrap">Wedding Date</th>
+                  <th className="py-3 px-4">Venue</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EADBCE]/60">
+                {weddings.slice(0, 10).map((wedding) => {
+                  const formattedDate = wedding.weddingDate
+                    ? new Date(wedding.weddingDate).toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })
+                    : "—";
 
-              return (
-                <div
-                  key={wedding._id}
-                  className="p-4 hover:bg-gray-50 transition flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
-                >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2.5">
-                      <h3 className="text-sm font-bold text-gray-900">
+                  return (
+                    <tr key={wedding._id} className="hover:bg-[#FAF4EB]/50 transition">
+                      <td className="py-3.5 px-5 font-semibold text-[#6B0D14] whitespace-nowrap">
                         {wedding.brideName} &amp; {wedding.groomName}
-                      </h3>
-                      <span
-                        className={`text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full ${
-                          wedding.status === "published"
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                            : "bg-amber-50 text-amber-700 border border-amber-200"
-                        }`}
-                      >
-                        {wedding.status}
-                      </span>
-                    </div>
+                      </td>
 
-                    <div className="flex items-center gap-4 text-xs text-gray-500">
-                      <span className="flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5 text-gray-400" />
-                        {formattedDate}
-                      </span>
-                      {wedding.venue && (
-                        <span className="flex items-center gap-1">
-                          <MapPin className="w-3.5 h-3.5 text-gray-400" />
-                          {wedding.venue}
+                      <td className="py-3.5 px-4 text-stone-700 whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Calendar className="w-3.5 h-3.5 text-[#D6A64B] shrink-0" />
+                          <span>{formattedDate}</span>
                         </span>
-                      )}
-                    </div>
-                  </div>
+                      </td>
 
-                  <div className="flex items-center gap-2">
-                    {wedding.slug && (
-                      <a
-                        href={`/w/${wedding.slug}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-medium text-gray-700 hover:bg-gray-100 flex items-center gap-1.5"
-                      >
-                        <span>Preview</span>
-                        <ExternalLink className="w-3 h-3 text-gray-400" />
-                      </a>
-                    )}
+                      <td className="py-3.5 px-4 text-stone-600">
+                        {wedding.venue ? (
+                          <span className="inline-flex items-center gap-1.5 min-w-[140px]">
+                            <MapPin className="w-3.5 h-3.5 text-[#D6A64B] shrink-0" />
+                            <span>{wedding.venue}</span>
+                          </span>
+                        ) : (
+                          <span className="text-stone-400">—</span>
+                        )}
+                      </td>
 
-                    <Link
-                      href={`/dashboard/weddings/${wedding._id}`}
-                      className="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-medium flex items-center gap-1"
-                    >
-                      <span>RSVP Details</span>
-                      <ChevronRight className="w-3 h-3" />
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <span
+                          className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full ${
+                            wedding.status === "published"
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                              : "bg-amber-50 text-amber-700 border border-amber-200"
+                          }`}
+                        >
+                          {wedding.status}
+                        </span>
+                      </td>
+
+                      <td className="py-3.5 px-5 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-2.5">
+                          {wedding.slug && (
+                            <a
+                              href={`/w/${wedding.slug}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-3.5 py-1.5 rounded-full border border-[#EADBCE] bg-white hover:bg-[#FAF4EB] text-xs font-medium text-stone-700 inline-flex items-center gap-1.5 transition"
+                            >
+                              <span>Preview</span>
+                              <ExternalLink className="w-3 h-3 text-[#D6A64B]" />
+                            </a>
+                          )}
+
+                          <Link
+                            href={`/dashboard/weddings/${wedding._id}`}
+                            className="px-3.5 py-1.5 rounded-full bg-[#6B0D14] hover:bg-[#5A0A10] text-[#FFF3DA] border border-[#D6A64B]/50 text-xs font-semibold inline-flex items-center gap-1 transition shadow-xs"
+                          >
+                            <span>RSVP Details</span>
+                            <ChevronRight className="w-3 h-3 text-[#EBB95E]" />
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
       </div>

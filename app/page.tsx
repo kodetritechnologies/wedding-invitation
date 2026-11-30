@@ -160,7 +160,7 @@ function renderCategoryIcon(iconKey?: string, imageUrl?: string) {
   }
 }
 
-// â”€â”€â”€ Problem Carousel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Problem Carousel ──────────────────────────────────────────────────────
 interface ProblemCard {
   no: string;
   problem: string;
@@ -220,7 +220,7 @@ function ProblemCarousel({ cards }: { cards: ProblemCard[] }) {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* â”€â”€ Arrow buttons at far left / right edges â”€â”€ */}
+      {/* ── Arrow buttons at far left / right edges ── */}
       <button
         onClick={() => goTo(active - 1)}
         className="hidden sm:flex absolute left-0 top-[42%] -translate-y-1/2 z-30 w-9 h-9 items-center justify-center rounded-full bg-[#D6A64B]/20 border border-[#D6A64B]/50 text-[#EBB95E] hover:bg-[#D6A64B]/35 hover:scale-105 transition-all duration-200 shadow-xl"
@@ -236,9 +236,9 @@ function ProblemCarousel({ cards }: { cards: ProblemCard[] }) {
         <ChevronRight className="w-4 h-4" />
       </button>
 
-      {/* â”€â”€ Layout: ghost-left | main sliding card | ghost-right â”€â”€ */}
+      {/* ── Layout: ghost-left | main sliding card | ghost-right ── */}
       <div className="flex items-center justify-center gap-4 sm:gap-6">
-        {/* Ghost â€” Prev */}
+        {/* Ghost — Prev */}
         <div
           className="hidden sm:flex flex-col w-[180px] lg:w-[220px] shrink-0 rounded-2xl border border-[#D6A64B]/20 bg-[#6E0C14]/60 p-5 opacity-40 hover:opacity-60 scale-95 transition-all duration-300 cursor-pointer"
           onClick={() => goTo(active - 1)}
@@ -252,7 +252,7 @@ function ProblemCarousel({ cards }: { cards: ProblemCard[] }) {
           </p>
         </div>
 
-        {/* â”€â”€ Main Sliding Viewport â”€â”€ */}
+        {/* ── Main Sliding Viewport ── */}
         <div
           className="flex-1 min-w-0 max-w-[560px] overflow-hidden rounded-2xl shadow-2xl"
           onTouchStart={onTouchStart}
@@ -322,7 +322,7 @@ function ProblemCarousel({ cards }: { cards: ProblemCard[] }) {
           </div>
         </div>
 
-        {/* Ghost â€” Next */}
+        {/* Ghost — Next */}
         <div
           className="hidden sm:flex flex-col w-[180px] lg:w-[220px] shrink-0 rounded-2xl border border-[#D6A64B]/20 bg-[#6E0C14]/60 p-5 opacity-40 hover:opacity-60 scale-95 transition-all duration-300 cursor-pointer"
           onClick={() => goTo(active + 1)}
@@ -337,7 +337,7 @@ function ProblemCarousel({ cards }: { cards: ProblemCard[] }) {
         </div>
       </div>
 
-      {/* â”€â”€ Dot Indicators â”€â”€ */}
+      {/* ── Dot Indicators ── */}
       <div className="flex items-center justify-center gap-2 mt-7">
         {cards.map((_, i) => (
           <button
@@ -598,8 +598,8 @@ export default function HomePage() {
             <div className="lg:col-span-7 space-y-6 text-left">
               {/* Badge */}
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-400/50 bg-black/25 backdrop-blur-xs text-amber-200 text-xs tracking-wider">
-                <span className="text-amber-400 font-bold">âœ¦</span>
-                <span className="font-medium">Create â€¢ Share â€¢ Celebrate</span>
+                <span className="text-amber-400 font-bold">✦</span>
+                <span className="font-medium">Create • Share • Celebrate</span>
               </div>
 
               {/* Royal Heading */}
@@ -635,7 +635,7 @@ export default function HomePage() {
                   target="_blank"
                   className="px-6 py-3.5 bg-black/35 hover:bg-black/50 text-amber-100 font-semibold rounded-full border border-amber-400/40 backdrop-blur-xs transition text-sm sm:text-base flex items-center justify-center gap-2.5 min-h-[46px]"
                 >
-                  <span className="w-5 h-5 rounded-full bg-amber-200/20 flex items-center justify-center text-amber-300 text-xs">â–¶</span>
+                  <span className="w-5 h-5 rounded-full bg-amber-200/20 flex items-center justify-center text-amber-300 text-xs">▶</span>
                   <span>Watch Demo</span>
                 </Link>
               </div>
@@ -669,7 +669,7 @@ export default function HomePage() {
 
               {/* Ornamental script line */}
               <div className="pt-1 text-amber-300/85 italic  text-sm tracking-wide">
-                âœ¦ Make your celebrations more memorable âœ¦
+                ✦ Make your celebrations more memorable ✦
               </div>
             </div>
 
@@ -689,7 +689,7 @@ export default function HomePage() {
                 <div className="flex items-center justify-center gap-3 text-[#D6A64B]">
                   <div className="h-[1.5px] w-20 sm:w-36 bg-gradient-to-r from-transparent to-[#D6A64B]" />
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] text-[#D6A64B]">â—‡</span>
+                    <span className="text-[10px] text-[#D6A64B]">◇</span>
                     <svg className="w-8 h-8 text-[#D6A64B]" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5">
                       <path d="M32 8 C32 8 20 28 32 48 C44 28 32 8 32 8 Z" fill="currentColor" fillOpacity="0.15" />
                       <path d="M32 20 C22 28 14 38 18 48 C26 48 32 40 32 40 C32 40 38 48 46 48 C50 38 42 28 32 20 Z" fill="currentColor" fillOpacity="0.2" />
@@ -697,7 +697,7 @@ export default function HomePage() {
                       <path d="M12 44 C8 44 6 40 10 36 C14 36 18 40 18 44 Z" fill="currentColor" />
                       <path d="M52 44 C56 44 58 40 54 36 C50 36 46 40 46 44 Z" fill="currentColor" />
                     </svg>
-                    <span className="text-[10px] text-[#D6A64B]">â—‡</span>
+                    <span className="text-[10px] text-[#D6A64B]">◇</span>
                   </div>
                   <div className="h-[1.5px] w-20 sm:w-36 bg-gradient-to-l from-transparent to-[#D6A64B]" />
                 </div>
@@ -716,12 +716,12 @@ export default function HomePage() {
                 <div className="flex items-center justify-center gap-3 pt-1 text-[#D6A64B]">
                   <div className="h-[1.5px] w-14 sm:w-24 bg-gradient-to-r from-transparent to-[#D6A64B]" />
                   <div className="flex items-center gap-1">
-                    <span className="text-xs">âœ¦</span>
+                    <span className="text-xs">✦</span>
                     <svg className="w-5 h-5 text-[#D6A64B]" viewBox="0 0 32 32" fill="currentColor">
                       <path d="M16 4 C16 4 10 14 16 24 C22 14 16 4 16 4 Z" />
                       <path d="M16 10 C11 14 7 19 9 24 C13 24 16 20 16 20 C16 20 19 24 23 24 C25 19 21 14 16 10 Z" opacity="0.7" />
                     </svg>
-                    <span className="text-xs">âœ¦</span>
+                    <span className="text-xs">✦</span>
                   </div>
                   <div className="h-[1.5px] w-14 sm:w-24 bg-gradient-to-l from-transparent to-[#D6A64B]" />
                 </div>
@@ -856,7 +856,7 @@ export default function HomePage() {
                                     View Designs
                                   </span>
                                   <span className="text-[#4A0007] text-[11px] font-bold transition-transform duration-300 group-hover:translate-x-1">
-                                    â†’
+                                    →
                                   </span>
                                 </div>
                               </div>
@@ -873,7 +873,7 @@ export default function HomePage() {
               <div className="flex items-center justify-center gap-3 text-[#D6A64B] pt-4">
                 <div className="h-[1.5px] w-24 sm:w-44 bg-gradient-to-r from-transparent to-[#D6A64B]" />
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] text-[#D6A64B]">â—‡</span>
+                  <span className="text-[10px] text-[#D6A64B]">◇</span>
                   <svg className="w-8 h-8 text-[#D6A64B]" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5">
                     <path d="M32 8 C32 8 20 28 32 48 C44 28 32 8 32 8 Z" fill="currentColor" fillOpacity="0.15" />
                     <path d="M32 20 C22 28 14 38 18 48 C26 48 32 40 32 40 C32 40 38 48 46 48 C50 38 42 28 32 20 Z" fill="currentColor" fillOpacity="0.2" />
@@ -881,7 +881,7 @@ export default function HomePage() {
                     <path d="M12 44 C8 44 6 40 10 36 C14 36 18 40 18 44 Z" fill="currentColor" />
                     <path d="M52 44 C56 44 58 40 54 36 C50 36 46 40 46 44 Z" fill="currentColor" />
                   </svg>
-                  <span className="text-[10px] text-[#D6A64B]">â—‡</span>
+                  <span className="text-[10px] text-[#D6A64B]">◇</span>
                 </div>
                 <div className="h-[1.5px] w-24 sm:w-44 bg-gradient-to-l from-transparent to-[#D6A64B]" />
               </div>
@@ -1164,7 +1164,7 @@ export default function HomePage() {
               <div className="flex items-center justify-center gap-3 text-[#D6A64B]">
                 <div className="h-[1.5px] w-16 sm:w-28 bg-gradient-to-r from-transparent to-[#D6A64B]" />
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] text-[#D6A64B]">â—‡</span>
+                  <span className="text-[10px] text-[#D6A64B]">◇</span>
                   <svg className="w-7 h-7 text-[#D6A64B]" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5">
                     <path d="M32 8 C32 8 20 28 32 48 C44 28 32 8 32 8 Z" fill="currentColor" fillOpacity="0.15" />
                     <path d="M32 20 C22 28 14 38 18 48 C26 48 32 40 32 40 C32 40 38 48 46 48 C50 38 42 28 32 20 Z" fill="currentColor" fillOpacity="0.2" />
@@ -1172,7 +1172,7 @@ export default function HomePage() {
                     <path d="M12 44 C8 44 6 40 10 36 C14 36 18 40 18 44 Z" fill="currentColor" />
                     <path d="M52 44 C56 44 58 40 54 36 C50 36 46 40 46 44 Z" fill="currentColor" />
                   </svg>
-                  <span className="text-[10px] text-[#D6A64B]">â—‡</span>
+                  <span className="text-[10px] text-[#D6A64B]">◇</span>
                 </div>
                 <div className="h-[1.5px] w-16 sm:w-28 bg-gradient-to-l from-transparent to-[#D6A64B]" />
               </div>
@@ -1287,7 +1287,7 @@ export default function HomePage() {
         </section>
 
         {/* ========================================================================= */}
-        {/* SECTION 4.5: PROBLEM SECTION (BELOW TRENDING THEMES) â€” DARK CAROUSEL    */}
+        {/* SECTION 4.5: PROBLEM SECTION (BELOW TRENDING THEMES) — DARK CAROUSEL    */}
         {/* ========================================================================= */}
         <section
           className="relative overflow-hidden py-10 sm:py-20 px-4 sm:px-8 bg-[#5A0A10] text-[#FFF3DA]"
@@ -1303,13 +1303,13 @@ export default function HomePage() {
 
           <div className="max-w-6xl mx-auto relative z-10 space-y-12">
 
-            {/* â”€â”€ Header â”€â”€ */}
+            {/* ── Header ── */}
             <div className="text-center max-w-3xl mx-auto space-y-4">
               {/* Gold lotus divider top */}
               <div className="flex items-center justify-center gap-3 text-[#D6A64B]">
                 <div className="h-[1px] w-20 sm:w-36 bg-gradient-to-r from-transparent to-[#D6A64B]" />
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] text-[#D6A64B]">â—‡</span>
+                  <span className="text-[10px] text-[#D6A64B]">◇</span>
                   <svg className="w-7 h-7 text-[#D6A64B]" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5">
                     <path d="M32 8 C32 8 20 28 32 48 C44 28 32 8 32 8 Z" fill="currentColor" fillOpacity="0.15" />
                     <path d="M32 20 C22 28 14 38 18 48 C26 48 32 40 32 40 C32 40 38 48 46 48 C50 38 42 28 32 20 Z" fill="currentColor" fillOpacity="0.2" />
@@ -1317,7 +1317,7 @@ export default function HomePage() {
                     <path d="M12 44 C8 44 6 40 10 36 C14 36 18 40 18 44 Z" fill="currentColor" />
                     <path d="M52 44 C56 44 58 40 54 36 C50 36 46 40 46 44 Z" fill="currentColor" />
                   </svg>
-                  <span className="text-[10px] text-[#D6A64B]">â—‡</span>
+                  <span className="text-[10px] text-[#D6A64B]">◇</span>
                 </div>
                 <div className="h-[1px] w-20 sm:w-36 bg-gradient-to-l from-transparent to-[#D6A64B]" />
               </div>
@@ -1334,17 +1334,17 @@ export default function HomePage() {
               </h2>
 
               <p className="text-sm sm:text-base text-[#FFF3DA]/80 max-w-xl mx-auto">
-                Wo aam mushkilein jo har ghar me hoti hain â€” ab digital invitation se aasaan ho jati hain.
+                Wo aam mushkilein jo har ghar me hoti hain — ab digital invitation se aasaan ho jati hain.
               </p>
             </div>
 
-            {/* â”€â”€ Carousel â”€â”€ */}
+            {/* ── Carousel ── */}
             {(() => {
               const problemCards = [
                 {
                   no: "01",
                   problem: "Har ghar jaake patrika dena padta hai",
-                  solution: "Ek link, poori guest list tak â€” kuch hi seconds me.",
+                  solution: "Ek link, poori guest list tak — kuch hi seconds me.",
                   icon: (
                     <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
@@ -1366,7 +1366,7 @@ export default function HomePage() {
                 {
                   no: "03",
                   problem: "Patrika par Bhagwan hote hain, use phenk nahi sakte",
-                  solution: "Digital me koi kagaz waste nahi â€” aur aashirwad aapke mobile me safe rehta hai.",
+                  solution: "Digital me koi kagaz waste nahi — aur aashirwad aapke mobile me safe rehta hai.",
                   icon: (
                     <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -1402,7 +1402,7 @@ export default function HomePage() {
                 {
                   no: "06",
                   problem: "Hard copy chhapna bahut mehnga padta hai",
-                  solution: `Printing, courier aur bhaag-daud ka kharcha bachayein. Digital invitation â‚¹${PRICES.minPrice} se shuru.`,
+                  solution: `Printing, courier aur bhaag-daud ka kharcha bachayein. Digital invitation ₹${PRICES.minPrice} se shuru.`,
                   icon: (
                     <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                       <line x1="12" y1="1" x2="12" y2="23" />
@@ -1417,7 +1417,7 @@ export default function HomePage() {
               );
             })()}
 
-            {/* â”€â”€ Bottom ornamental divider â”€â”€ */}
+            {/* ── Bottom ornamental divider ── */}
             <div className="flex items-center justify-center gap-3 pt-2 text-[#D6A64B]">
               <div className="h-[1px] w-24 sm:w-44 bg-gradient-to-r from-transparent to-[#D6A64B]" />
               <svg className="w-6 h-6 text-[#D6A64B]" viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -1617,7 +1617,7 @@ export default function HomePage() {
                             <div className="relative flex flex-col items-center justify-center mb-3">
                               {/* Large Peach Quote Marks on top-left of card */}
                               <span className="absolute left-0 top-0 font-serif text-3xl sm:text-4xl text-[#F2D7C8] font-bold leading-none select-none">
-                                â€œ
+                                “
                               </span>
 
                               {/* Center: Golden Ring Perfect 80x80 Circular Couple Avatar */}
@@ -1789,7 +1789,7 @@ export default function HomePage() {
             </div>
 
             <p className="text-[11px] text-amber-200/60 italic pt-2">
-              âœ¦ Fast Delivery &bull; Indian Traditions &bull; Google Maps Inbuilt âœ¦
+              ✦ Fast Delivery &bull; Indian Traditions &bull; Google Maps Inbuilt ✦
             </p>
           </div>
         </section>*/}

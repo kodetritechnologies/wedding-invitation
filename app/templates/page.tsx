@@ -134,18 +134,34 @@ function FormatBadge({ format }: { format: "website" | "video" | "pdf" }) {
   );
 }
 
+function parseCategoryParam(raw: string | null): string[] {
+  if (!raw) return [];
+  const parts = raw
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter((s) => s && s !== "all");
+  return Array.from(new Set(parts));
+}
+
+function parseFormatParam(raw: string | null): ("website" | "video" | "pdf")[] {
+  if (!raw) return [];
+  const valid = new Set(["website", "video", "pdf"]);
+  const parts = raw
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter((s): s is "website" | "video" | "pdf" => valid.has(s));
+  return Array.from(new Set(parts));
+}
+
 function TemplatesContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  const initialCat = (searchParams?.get("category") || "all").toLowerCase();
-  const rawFmt = (searchParams?.get("format") || "all").toLowerCase();
-  const initialFormat =
-    rawFmt === "website" || rawFmt === "video" || rawFmt === "pdf" ? rawFmt : "all";
-
-  const [activeCategory, setActiveCategory] = useState<string>(initialCat);
-  const [selectedFormat, setSelectedFormat] = useState<"all" | "website" | "video" | "pdf">(
-    initialFormat as "all" | "website" | "video" | "pdf"
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(() =>
+    parseCategoryParam(searchParams?.get("category") ?? null)
+  );
+  const [selectedFormats, setSelectedFormats] = useState<("website" | "video" | "pdf")[]>(() =>
+    parseFormatParam(searchParams?.get("format") ?? null)
   );
   const [sortBy, setSortBy] = useState<"featured" | "newest" | "priceAsc" | "priceDesc">("featured");
   const [sortOpen, setSortOpen] = useState(false);
@@ -157,11 +173,8 @@ function TemplatesContent() {
   const [buyModalTemplate, setBuyModalTemplate] = useState<TemplateCardItem | null>(null);
 
   useEffect(() => {
-    const cat = (searchParams?.get("category") || "all").toLowerCase();
-    setActiveCategory(cat);
-    const raw = (searchParams?.get("format") || "all").toLowerCase();
-    const fmt = raw === "website" || raw === "video" || raw === "pdf" ? raw : "all";
-    setSelectedFormat(fmt as "all" | "website" | "video" | "pdf");
+    setSelectedCategories(parseCategoryParam(searchParams?.get("category") ?? null));
+    setSelectedFormats(parseFormatParam(searchParams?.get("format") ?? null));
   }, [searchParams]);
 
   useEffect(() => {
@@ -225,7 +238,7 @@ function TemplatesContent() {
               bgGradient: gradients[idx % gradients.length],
               accentColor: accents[idx % accents.length],
               demoSlug: t.slug,
-              previewUrl: `/api/public/templates/${t.slug}/preview`,
+              previewUrl: `/preview/${encodeURIComponent(t.slug)}`,
               likesCount: t.likesCount || 0,
               createdAt: t.createdAt,
             }));
@@ -247,27 +260,40 @@ function TemplatesContent() {
 
   const allTemplates: TemplateCardItem[] = dbTemplates;
 
-  const handleSelectCategory = (catId: string) => {
-    setActiveCategory(catId);
+  const updateFilterUrl = (cats: string[], fmts: ("website" | "video" | "pdf")[]) => {
     const params = new URLSearchParams();
-    if (catId !== "all") params.set("category", catId);
-    if (selectedFormat !== "all") params.set("format", selectedFormat);
+    if (cats.length > 0) params.set("category", cats.join(","));
+    if (fmts.length > 0) params.set("format", fmts.join(","));
     const qs = params.toString();
     router.push(qs ? `/templates?${qs}` : "/templates", { scroll: false });
   };
 
-  const handleSelectFormat = (fmt: "all" | "website" | "video" | "pdf") => {
-    setSelectedFormat(fmt);
-    const params = new URLSearchParams();
-    if (activeCategory !== "all") params.set("category", activeCategory);
-    if (fmt !== "all") params.set("format", fmt);
-    const qs = params.toString();
-    router.push(qs ? `/templates?${qs}` : "/templates", { scroll: false });
+  const handleToggleCategory = (catId: string) => {
+    const normalized = catId.toLowerCase();
+    const next =
+      normalized === "all"
+        ? []
+        : selectedCategories.includes(normalized)
+          ? selectedCategories.filter((c) => c !== normalized)
+          : [...selectedCategories, normalized];
+    setSelectedCategories(next);
+    updateFilterUrl(next, selectedFormats);
+  };
+
+  const handleToggleFormat = (fmt: "all" | "website" | "video" | "pdf") => {
+    const next =
+      fmt === "all"
+        ? []
+        : selectedFormats.includes(fmt)
+          ? selectedFormats.filter((f) => f !== fmt)
+          : [...selectedFormats, fmt];
+    setSelectedFormats(next);
+    updateFilterUrl(selectedCategories, next);
   };
 
   const handleResetFilters = () => {
-    setActiveCategory("all");
-    setSelectedFormat("all");
+    setSelectedCategories([]);
+    setSelectedFormats([]);
     setSearchQuery("");
     setSortBy("featured");
     router.push("/templates", { scroll: false });
@@ -276,9 +302,10 @@ function TemplatesContent() {
   const filteredTemplates = useMemo(() => {
     let list = allTemplates.filter((t) => {
       const matchesCategory =
-        activeCategory === "all" ||
-        t.category.toLowerCase() === activeCategory.toLowerCase();
-      const matchesFormat = selectedFormat === "all" || t.format === selectedFormat;
+        selectedCategories.length === 0 ||
+        selectedCategories.includes(t.category.toLowerCase());
+      const matchesFormat =
+        selectedFormats.length === 0 || selectedFormats.includes(t.format);
       const matchesSearch =
         searchQuery.trim() === "" ||
         t.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -297,7 +324,7 @@ function TemplatesContent() {
       });
     }
     return list;
-  }, [allTemplates, activeCategory, selectedFormat, searchQuery, sortBy]);
+  }, [allTemplates, selectedCategories, selectedFormats, searchQuery, sortBy]);
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { all: allTemplates.length };
@@ -310,19 +337,19 @@ function TemplatesContent() {
 
   const formatCounts = useMemo(() => {
     const list =
-      activeCategory === "all"
+      selectedCategories.length === 0
         ? allTemplates
-        : allTemplates.filter((t) => t.category.toLowerCase() === activeCategory.toLowerCase());
+        : allTemplates.filter((t) => selectedCategories.includes(t.category.toLowerCase()));
     return {
       all: list.length,
       website: list.filter((t) => t.format === "website").length,
       video: list.filter((t) => t.format === "video").length,
       pdf: list.filter((t) => t.format === "pdf").length,
     };
-  }, [allTemplates, activeCategory]);
+  }, [allTemplates, selectedCategories]);
 
   const hasActiveFilters =
-    activeCategory !== "all" || selectedFormat !== "all" || searchQuery.trim() !== "";
+    selectedCategories.length > 0 || selectedFormats.length > 0 || searchQuery.trim() !== "";
 
   // ─── Filter Sidebar ───────────────────────────────────────────────
   const FilterSidebar = () => (
@@ -377,13 +404,17 @@ function TemplatesContent() {
         </div>
         <div className="space-y-1">
           {categoryTabs.map((cat) => {
-            const isSelected = activeCategory === cat.id;
+            const catId = cat.id.toLowerCase();
+            const isSelected =
+              catId === "all"
+                ? selectedCategories.length === 0
+                : selectedCategories.includes(catId);
             const count = categoryCounts[cat.id] || 0;
             return (
               <button
                 key={cat.id}
                 type="button"
-                onClick={() => { handleSelectCategory(cat.id); setMobileFilterOpen(false); }}
+                onClick={() => handleToggleCategory(cat.id)}
                 className="w-full flex items-center gap-3 py-2 px-1 cursor-pointer group text-left"
               >
                 {/* Custom checkbox box */}
@@ -421,12 +452,15 @@ function TemplatesContent() {
             { id: "video", label: "Video", count: formatCounts.video },
             { id: "pdf", label: "PDF / Printable", count: formatCounts.pdf },
           ].map((fmt) => {
-            const isSelected = selectedFormat === fmt.id;
+            const isSelected =
+              fmt.id === "all"
+                ? selectedFormats.length === 0
+                : selectedFormats.includes(fmt.id as "website" | "video" | "pdf");
             return (
               <button
                 key={fmt.id}
                 type="button"
-                onClick={() => { handleSelectFormat(fmt.id as any); setMobileFilterOpen(false); }}
+                onClick={() => handleToggleFormat(fmt.id as any)}
                 className="w-full flex items-center gap-3 py-2 px-1 cursor-pointer group text-left"
               >
                 <div className={`w-5 h-5 rounded flex items-center justify-center border-2 shrink-0 transition-all ${
@@ -598,22 +632,36 @@ function TemplatesContent() {
               {hasActiveFilters && (
                 <div className="flex flex-wrap items-center gap-2 mb-5">
                   <span className="text-[11px] font-semibold text-stone-400">Active:</span>
-                  {activeCategory !== "all" && (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#720E16]/10 text-xs font-bold text-[#720E16] border border-[#720E16]/20 capitalize">
-                      {activeCategory}
-                      <button onClick={() => handleSelectCategory("all")} className="hover:text-red-700 cursor-pointer" title="Remove">
+                  {selectedCategories.map((cat) => (
+                    <span
+                      key={cat}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#720E16]/10 text-xs font-bold text-[#720E16] border border-[#720E16]/20 capitalize"
+                    >
+                      {cat}
+                      <button
+                        onClick={() => handleToggleCategory(cat)}
+                        className="hover:text-red-700 cursor-pointer"
+                        title="Remove"
+                      >
                         <X className="w-3 h-3" />
                       </button>
                     </span>
-                  )}
-                  {selectedFormat !== "all" && (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF4EB] text-xs font-bold text-[#720E16] border border-[#EADBCE] uppercase">
-                      {selectedFormat}
-                      <button onClick={() => handleSelectFormat("all")} className="hover:text-red-700 cursor-pointer" title="Remove">
+                  ))}
+                  {selectedFormats.map((fmt) => (
+                    <span
+                      key={fmt}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF4EB] text-xs font-bold text-[#720E16] border border-[#EADBCE] uppercase"
+                    >
+                      {fmt}
+                      <button
+                        onClick={() => handleToggleFormat(fmt)}
+                        className="hover:text-red-700 cursor-pointer"
+                        title="Remove"
+                      >
                         <X className="w-3 h-3" />
                       </button>
                     </span>
-                  )}
+                  ))}
                   {searchQuery.trim() !== "" && (
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100 text-xs font-semibold text-stone-700 border border-stone-200">
                       &ldquo;{searchQuery}&rdquo;
@@ -643,8 +691,8 @@ function TemplatesContent() {
                     <Sparkles className="w-7 h-7 text-[#720E16]" />
                   </div>
                   <h3 className="text-lg font-bold text-stone-900">
-                    {activeCategory !== "all"
-                      ? `No designs for "${activeCategory}" yet`
+                    {selectedCategories.length > 0
+                      ? `No designs for "${selectedCategories.join(", ")}" yet`
                       : "No invitation templates published yet"}
                   </h3>
                   <p className="text-xs text-stone-500 max-w-md mx-auto leading-relaxed">

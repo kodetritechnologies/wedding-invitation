@@ -320,205 +320,221 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
   const publicUrl = typeof window !== "undefined" ? `${window.location.origin}/w/${wedding.slug}` : `/w/${wedding.slug}`;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 font-['Poppins',sans-serif]">
       {/* Wedding Header Card */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-bold text-gray-900">
-                {wedding.brideName} & {wedding.groomName}
-              </h1>
+      <div className="bg-white rounded-2xl border border-[#EADBCE] shadow-xs overflow-hidden">
+        <div className="h-1 w-full bg-gradient-to-r from-[#6B0D14] via-[#D6A64B] to-[#6B0D14]" />
+        <div className="p-5 sm:p-6 space-y-5">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-base sm:text-lg font-semibold text-[#6B0D14] tracking-tight">
+                  {wedding.brideName} &amp; {wedding.groomName}
+                </h1>
+                <button
+                  onClick={handleTogglePublish}
+                  className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider transition cursor-pointer ${
+                    wedding.status === "published"
+                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
+                      : "bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100"
+                  }`}
+                >
+                  ● {wedding.status}
+                </button>
+              </div>
+              <div className="text-xs text-stone-600 flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span className="flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-[#D6A64B]" />
+                  {new Date(wedding.weddingDate).toLocaleDateString("en-IN", {
+                    weekday: "short",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#D6A64B]" />
+                  {wedding.venue}, {wedding.city}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
-                onClick={handleTogglePublish}
-                className={`px-3 py-1 rounded-full text-xs font-bold uppercase transition cursor-pointer ${
-                  wedding.status === "published"
-                    ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
-                    : "bg-amber-100 text-amber-800 hover:bg-amber-200"
-                }`}
+                onClick={() => handleCopyLink(publicUrl)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#EADBCE] bg-[#FAF4EB]/60 hover:bg-[#FAF4EB] text-xs font-semibold text-stone-700 transition cursor-pointer"
               >
-                ● {wedding.status} (Click to toggle)
+                {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-[#D6A64B]" />}
+                <span>{copiedLink ? "Copied Link!" : "Copy Public URL"}</span>
               </button>
+
+              <a
+                href={`/w/${wedding.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#6B0D14] hover:bg-[#5A0A10] text-[#FFF3DA] text-xs font-semibold border border-[#D6A64B]/60 shadow-sm transition"
+              >
+                <span>View Live Invitation</span>
+                <ExternalLink className="w-3.5 h-3.5 text-[#EBB95E]" />
+              </a>
             </div>
-            <p className="text-xs text-gray-500 mt-1 flex items-center gap-3">
-              <span className="flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-gray-400" />
-                {new Date(wedding.weddingDate).toLocaleDateString("en-IN", {
-                  weekday: "short",
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}
-              </span>
-              <span className="flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-gray-400" />
-                {wedding.venue}, {wedding.city}
-              </span>
-            </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => handleCopyLink(publicUrl)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition cursor-pointer"
-            >
-              {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copiedLink ? "Copied Link!" : "Copy Public URL"}</span>
-            </button>
-
-            <a
-              href={`/w/${wedding.slug}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-xs transition"
-            >
-              <span>View Live Invitation</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          </div>
+          {/* Live RSVP Bar */}
+          {rsvpStats && (
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-4 border-t border-[#EADBCE]/70">
+              <div className="bg-[#FAF4EB]/50 border border-[#EADBCE] rounded-xl px-3 py-2.5 text-center">
+                <p className="text-lg font-bold text-[#6B0D14] leading-tight">{rsvpStats.totalGuests}</p>
+                <p className="text-[11px] font-medium text-stone-500 mt-0.5">Total Guests</p>
+              </div>
+              <div className="bg-[#FAF4EB]/50 border border-[#EADBCE] rounded-xl px-3 py-2.5 text-center">
+                <p className="text-lg font-bold text-emerald-700 leading-tight">{rsvpStats.attending}</p>
+                <p className="text-[11px] font-medium text-stone-500 mt-0.5">Confirmed</p>
+              </div>
+              <div className="bg-[#FAF4EB]/50 border border-[#EADBCE] rounded-xl px-3 py-2.5 text-center">
+                <p className="text-lg font-bold text-[#6B0D14] leading-tight">{rsvpStats.totalExpectedAttendees}</p>
+                <p className="text-[11px] font-medium text-stone-500 mt-0.5">Headcount</p>
+              </div>
+              <div className="bg-[#FAF4EB]/50 border border-[#EADBCE] rounded-xl px-3 py-2.5 text-center">
+                <p className="text-lg font-bold text-amber-700 leading-tight">{rsvpStats.pending}</p>
+                <p className="text-[11px] font-medium text-stone-500 mt-0.5">Pending</p>
+              </div>
+              <div className="bg-[#FAF4EB]/50 border border-[#EADBCE] rounded-xl px-3 py-2.5 text-center">
+                <p className="text-lg font-bold text-rose-700 leading-tight">{rsvpStats.declined}</p>
+                <p className="text-[11px] font-medium text-stone-500 mt-0.5">Declined</p>
+              </div>
+            </div>
+          )}
         </div>
-
-        {/* Live RSVP Bar */}
-        {rsvpStats && (
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-4 border-t border-gray-100">
-            <div className="bg-gray-50 rounded-xl p-3 text-center">
-              <p className="text-[10px] font-semibold text-gray-500 uppercase">Total Guests</p>
-              <p className="text-lg font-bold text-gray-900 mt-0.5">{rsvpStats.totalGuests}</p>
-            </div>
-            <div className="bg-emerald-50 rounded-xl p-3 text-center">
-              <p className="text-[10px] font-semibold text-emerald-700 uppercase">Confirmed Attending</p>
-              <p className="text-lg font-bold text-emerald-800 mt-0.5">{rsvpStats.attending}</p>
-            </div>
-            <div className="bg-rose-50 rounded-xl p-3 text-center">
-              <p className="text-[10px] font-semibold text-rose-700 uppercase">Expected Headcount</p>
-              <p className="text-lg font-bold text-rose-800 mt-0.5">{rsvpStats.totalExpectedAttendees}</p>
-            </div>
-            <div className="bg-amber-50 rounded-xl p-3 text-center">
-              <p className="text-[10px] font-semibold text-amber-700 uppercase">Pending RSVP</p>
-              <p className="text-lg font-bold text-amber-800 mt-0.5">{rsvpStats.pending}</p>
-            </div>
-            <div className="bg-red-50 rounded-xl p-3 text-center">
-              <p className="text-[10px] font-semibold text-red-700 uppercase">Declined</p>
-              <p className="text-lg font-bold text-red-800 mt-0.5">{rsvpStats.declined}</p>
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-gray-200">
+      <div className="flex overflow-x-auto border-b border-[#EADBCE] gap-1">
         <button
           onClick={() => setActiveTab("itinerary")}
-          className={`py-3 px-5 text-sm font-semibold border-b-2 transition flex items-center gap-2 cursor-pointer ${
+          className={`py-3 px-4 sm:px-5 text-xs sm:text-sm font-semibold border-b-2 transition flex items-center gap-2 whitespace-nowrap cursor-pointer ${
             activeTab === "itinerary"
-              ? "border-rose-600 text-rose-600"
-              : "border-transparent text-gray-500 hover:text-gray-900"
+              ? "border-[#6B0D14] text-[#6B0D14]"
+              : "border-transparent text-stone-500 hover:text-stone-900"
           }`}
         >
           <CalendarHeart className="w-4 h-4" />
-          <span>Itinerary & Functions ({events.length})</span>
+          <span>Itinerary &amp; Functions ({events.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab("guests")}
-          className={`py-3 px-5 text-sm font-semibold border-b-2 transition flex items-center gap-2 cursor-pointer ${
+          className={`py-3 px-4 sm:px-5 text-xs sm:text-sm font-semibold border-b-2 transition flex items-center gap-2 whitespace-nowrap cursor-pointer ${
             activeTab === "guests"
-              ? "border-rose-600 text-rose-600"
-              : "border-transparent text-gray-500 hover:text-gray-900"
+              ? "border-[#6B0D14] text-[#6B0D14]"
+              : "border-transparent text-stone-500 hover:text-stone-900"
           }`}
         >
           <Users className="w-4 h-4" />
-          <span>Guest List & RSVPs ({guests.length})</span>
+          <span>Guest List &amp; RSVPs ({guests.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab("template")}
-          className={`py-3 px-5 text-sm font-semibold border-b-2 transition flex items-center gap-2 cursor-pointer ${
+          className={`py-3 px-4 sm:px-5 text-xs sm:text-sm font-semibold border-b-2 transition flex items-center gap-2 whitespace-nowrap cursor-pointer ${
             activeTab === "template"
-              ? "border-rose-600 text-rose-600"
-              : "border-transparent text-gray-500 hover:text-gray-900"
+              ? "border-[#6B0D14] text-[#6B0D14]"
+              : "border-transparent text-stone-500 hover:text-stone-900"
           }`}
         >
           <LayoutTemplate className="w-4 h-4" />
-          <span>Website Template & Theme</span>
+          <span>Website Template &amp; Theme</span>
         </button>
       </div>
 
       {/* TAB 1: ITINERARY & FUNCTIONS */}
       {activeTab === "itinerary" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-gray-900">Wedding Functions & Events</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-base font-semibold text-[#6B0D14]">Wedding Functions &amp; Events</h2>
             <button
               onClick={() => setShowAddEventModal(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-lg shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#6B0D14] hover:bg-[#5A0A10] text-[#FFF3DA] text-xs font-semibold rounded-full border border-[#D6A64B]/50 shadow-xs cursor-pointer transition"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-3.5 h-3.5 text-[#EBB95E]" />
               <span>Add Function</span>
             </button>
           </div>
 
           {events.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-gray-200 p-8 text-center space-y-2">
-              <p className="text-sm font-semibold text-gray-700">No events added yet</p>
-              <p className="text-xs text-gray-400">
-                Add Haldi, Mehendi, Sangeet, Wedding, and Reception to build the digital schedule.
-              </p>
+            <div className="bg-white rounded-2xl border border-[#EADBCE] p-10 text-center space-y-3 shadow-xs">
+              <div className="w-12 h-12 mx-auto rounded-full bg-[#FAF4EB] border border-[#EADBCE] flex items-center justify-center">
+                <CalendarHeart className="w-5 h-5 text-[#D6A64B]" />
+              </div>
+              <p className="text-sm font-semibold text-stone-800">No functions added yet</p>
+              <button
+                onClick={() => setShowAddEventModal(true)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#6B0D14] hover:bg-[#5A0A10] text-[#FFF3DA] text-xs font-semibold rounded-full border border-[#D6A64B]/50 shadow-xs cursor-pointer transition"
+              >
+                <Plus className="w-3.5 h-3.5 text-[#EBB95E]" />
+                <span>Add First Function</span>
+              </button>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {events.map((ev) => (
                 <div
                   key={ev._id}
-                  className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs space-y-3 relative group"
+                  className="bg-white rounded-2xl border border-[#EADBCE] shadow-xs hover:shadow-md hover:border-[#D6A64B]/70 transition overflow-hidden flex flex-col justify-between"
                 >
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
-                        {ev.eventType}
-                      </span>
-                      <h3 className="font-bold text-gray-900 text-base mt-1">{ev.title}</h3>
+                  <div className="h-1 w-full bg-gradient-to-r from-[#6B0D14] via-[#D6A64B] to-[#6B0D14]" />
+                  <div className="p-5 space-y-3.5 flex-1">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-[#FAF4EB] text-[#6B0D14] border border-[#EADBCE]">
+                          {ev.eventType}
+                        </span>
+                        <h3 className="font-semibold text-[#6B0D14] text-base mt-1.5">{ev.title}</h3>
+                      </div>
+                      <button
+                        onClick={() => handleDeleteEvent(ev._id)}
+                        className="text-stone-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition cursor-pointer"
+                        title="Delete Event"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
-                    <button
-                      onClick={() => handleDeleteEvent(ev._id)}
-                      className="text-gray-400 hover:text-red-600 p-1 rounded transition"
-                      title="Delete Event"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
 
-                  <div className="space-y-1.5 text-xs text-gray-600">
-                    <p className="flex items-center gap-2">
-                      <Calendar className="w-3.5 h-3.5 text-gray-400" />
-                      <span>{new Date(ev.date).toLocaleDateString("en-IN", { dateStyle: "medium" })}</span>
-                    </p>
-                    <p className="flex items-center gap-2">
-                      <Clock className="w-3.5 h-3.5 text-gray-400" />
-                      <span>{ev.startTime} {ev.endTime ? `- ${ev.endTime}` : ""}</span>
-                    </p>
-                    <p className="flex items-center gap-2">
-                      <MapPin className="w-3.5 h-3.5 text-gray-400" />
-                      <span>{ev.venueName}</span>
-                    </p>
-                    {ev.dressCode && (
-                      <p className="flex items-center gap-2 text-rose-600 font-medium">
-                        <Sparkles className="w-3.5 h-3.5" />
-                        <span>Dress Code: {ev.dressCode}</span>
+                    <div className="space-y-1.5 text-xs text-stone-600 bg-[#FAF4EB]/60 border border-[#EADBCE]/70 rounded-xl p-3">
+                      <p className="flex items-center gap-2">
+                        <Calendar className="w-3.5 h-3.5 text-[#D6A64B] shrink-0" />
+                        <span className="font-medium text-stone-700">
+                          {new Date(ev.date).toLocaleDateString("en-IN", { dateStyle: "medium" })}
+                        </span>
                       </p>
-                    )}
+                      <p className="flex items-center gap-2">
+                        <Clock className="w-3.5 h-3.5 text-[#D6A64B] shrink-0" />
+                        <span>{ev.startTime} {ev.endTime ? `- ${ev.endTime}` : ""}</span>
+                      </p>
+                      <p className="flex items-center gap-2">
+                        <MapPin className="w-3.5 h-3.5 text-[#D6A64B] shrink-0" />
+                        <span>{ev.venueName}</span>
+                      </p>
+                      {ev.dressCode && (
+                        <p className="flex items-center gap-2 text-[#6B0D14] font-medium pt-0.5">
+                          <Sparkles className="w-3.5 h-3.5 text-[#D6A64B] shrink-0" />
+                          <span>Dress Code: {ev.dressCode}</span>
+                        </p>
+                      )}
+                    </div>
                   </div>
 
                   {ev.mapUrl && (
-                    <div className="pt-2 border-t border-gray-100">
+                    <div className="px-5 py-3 border-t border-[#EADBCE]/70 bg-[#FAF4EB]/40">
                       <a
                         href={ev.mapUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs text-blue-600 hover:underline flex items-center gap-1 font-medium"
+                        className="text-xs text-[#6B0D14] hover:underline inline-flex items-center gap-1.5 font-semibold"
                       >
-                        <MapPin className="w-3 h-3" />
+                        <MapPin className="w-3.5 h-3.5 text-[#D6A64B]" />
                         <span>Open in Google Maps</span>
+                        <ExternalLink className="w-3 h-3 text-[#D6A64B]" />
                       </a>
                     </div>
                   )}
@@ -532,91 +548,93 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
       {/* TAB 2: GUEST LIST & RSVP */}
       {activeTab === "guests" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-gray-900">Invited Guests & Headcount</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-base font-semibold text-[#6B0D14]">Invited Guests &amp; Headcount</h2>
             <button
               onClick={() => setShowAddGuestModal(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-lg shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#6B0D14] hover:bg-[#5A0A10] text-[#FFF3DA] text-xs font-semibold rounded-full border border-[#D6A64B]/50 shadow-xs cursor-pointer transition"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-3.5 h-3.5 text-[#EBB95E]" />
               <span>Add Guest</span>
             </button>
           </div>
 
           {guests.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-gray-200 p-8 text-center space-y-2">
-              <p className="text-sm font-semibold text-gray-700">No guests added yet</p>
-              <p className="text-xs text-gray-400">
+            <div className="bg-white rounded-2xl border border-[#EADBCE] p-8 text-center space-y-2 shadow-xs">
+              <p className="text-sm font-semibold text-stone-700">No guests added yet</p>
+              <p className="text-xs text-stone-500">
                 Add guests to generate personalized invitation links with instant RSVP capture.
               </p>
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-xs">
-              <table className="w-full text-left text-xs text-gray-600">
-                <thead className="bg-gray-50 border-b border-gray-200 text-gray-700 font-bold uppercase text-[10px]">
-                  <tr>
-                    <th className="py-3 px-4">Guest Name</th>
-                    <th className="py-3 px-4">Phone</th>
-                    <th className="py-3 px-4">RSVP Status</th>
-                    <th className="py-3 px-4">Headcount</th>
-                    <th className="py-3 px-4">Personal Link</th>
-                    <th className="py-3 px-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {guests.map((g) => {
-                    const guestPersonalUrl = `${publicUrl}?guest=${g.inviteCode}`;
+            <div className="bg-white rounded-2xl border border-[#EADBCE] overflow-hidden shadow-xs">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs text-stone-600">
+                  <thead className="bg-[#FAF4EB]/80 border-b border-[#EADBCE] text-[#6B0D14] font-semibold uppercase text-[10px] tracking-wider">
+                    <tr>
+                      <th className="py-3 px-4">Guest Name</th>
+                      <th className="py-3 px-4">Phone</th>
+                      <th className="py-3 px-4">RSVP Status</th>
+                      <th className="py-3 px-4">Headcount</th>
+                      <th className="py-3 px-4">Personal Link</th>
+                      <th className="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#EADBCE]/60">
+                    {guests.map((g) => {
+                      const guestPersonalUrl = `${publicUrl}?guest=${g.inviteCode}`;
 
-                    return (
-                      <tr key={g._id} className="hover:bg-gray-50">
-                        <td className="py-3 px-4 font-semibold text-gray-900">
-                          {g.name}
-                          {g.guestMessage && (
-                            <p className="text-[10px] text-gray-400 font-normal italic mt-0.5">
-                              &ldquo;{g.guestMessage}&rdquo;
-                            </p>
-                          )}
-                        </td>
-                        <td className="py-3 px-4">{g.phone || "-"}</td>
-                        <td className="py-3 px-4">
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                              g.rsvpStatus === "attending"
-                                ? "bg-emerald-100 text-emerald-800"
-                                : g.rsvpStatus === "declined"
-                                ? "bg-red-100 text-red-800"
-                                : "bg-amber-100 text-amber-800"
-                            }`}
-                          >
-                            {g.rsvpStatus}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 font-medium text-gray-800">
-                          {g.rsvpStatus === "attending" ? `${g.attendeeCount} attending` : "-"}
-                        </td>
-                        <td className="py-3 px-4">
-                          <button
-                            onClick={() => handleCopyLink(guestPersonalUrl)}
-                            className="inline-flex items-center gap-1 text-xs text-rose-600 hover:text-rose-700 font-medium cursor-pointer"
-                          >
-                            <Share2 className="w-3 h-3" />
-                            <span>Copy WhatsApp Invite</span>
-                          </button>
-                        </td>
-                        <td className="py-3 px-4 text-right">
-                          <button
-                            onClick={() => handleDeleteGuest(g._id)}
-                            className="text-gray-400 hover:text-red-600 p-1 rounded"
-                            title="Remove Guest"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                      return (
+                        <tr key={g._id} className="hover:bg-[#FAF4EB]/40 transition">
+                          <td className="py-3 px-4 font-semibold text-stone-900">
+                            {g.name}
+                            {g.guestMessage && (
+                              <p className="text-[10px] text-stone-400 font-normal italic mt-0.5">
+                                &ldquo;{g.guestMessage}&rdquo;
+                              </p>
+                            )}
+                          </td>
+                          <td className="py-3 px-4 font-mono">{g.phone || "-"}</td>
+                          <td className="py-3 px-4">
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                                g.rsvpStatus === "attending"
+                                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                  : g.rsvpStatus === "declined"
+                                  ? "bg-rose-50 text-rose-700 border border-rose-200"
+                                  : "bg-amber-50 text-amber-700 border border-amber-200"
+                              }`}
+                            >
+                              {g.rsvpStatus}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 font-medium text-stone-800">
+                            {g.rsvpStatus === "attending" ? `${g.attendeeCount} attending` : "-"}
+                          </td>
+                          <td className="py-3 px-4">
+                            <button
+                              onClick={() => handleCopyLink(guestPersonalUrl)}
+                              className="inline-flex items-center gap-1 text-xs text-[#6B0D14] hover:text-[#4A070C] font-semibold cursor-pointer"
+                            >
+                              <Share2 className="w-3 h-3 text-[#D6A64B]" />
+                              <span>Copy WhatsApp Invite</span>
+                            </button>
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            <button
+                              onClick={() => handleDeleteGuest(g._id)}
+                              className="text-stone-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition cursor-pointer"
+                              title="Remove Guest"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>
@@ -626,23 +644,18 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
       {activeTab === "template" && (
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-                <LayoutTemplate className="w-5 h-5 text-rose-600" />
-                Select &amp; Personalize Master Theme
-              </h2>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Choose an HTML/CSS/JS master theme and customize the dynamic fields defined in its manifest.
-              </p>
-            </div>
+            <h2 className="text-base font-semibold text-[#6B0D14] flex items-center gap-2">
+              <LayoutTemplate className="w-5 h-5 text-[#D6A64B]" />
+              <span>Website Theme &amp; Details</span>
+            </h2>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setPreviewIframeOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-lg transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#FAF4EB] hover:bg-[#FCECEE] text-stone-800 border border-[#EADBCE] text-xs font-semibold rounded-full transition cursor-pointer"
               >
-                <Eye className="w-3.5 h-3.5 text-amber-600" />
+                <Eye className="w-3.5 h-3.5 text-[#D6A64B]" />
                 <span>Live Preview</span>
               </button>
 
@@ -650,9 +663,9 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
                 type="button"
                 disabled={savingTemplate}
                 onClick={handleSaveTemplateSettings}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-lg shadow-xs transition cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#6B0D14] hover:bg-[#5A0A10] text-[#FFF3DA] text-xs font-semibold rounded-full border border-[#D6A64B]/50 shadow-xs transition cursor-pointer disabled:opacity-50"
               >
-                {savingTemplate ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                {savingTemplate ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5 text-[#EBB95E]" />}
                 <span>Save Theme Settings</span>
               </button>
             </div>
@@ -666,84 +679,129 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
           )}
 
           {/* Step 1: Theme Selection Cards */}
-          <div className="bg-white rounded-2xl border border-gray-200 p-5 space-y-4">
-            <h3 className="text-sm font-bold text-gray-800 uppercase tracking-wider text-[11px]">
-              Step 1: Choose Website Theme
-            </h3>
+          <div className="bg-white rounded-2xl border border-[#EADBCE] shadow-xs overflow-hidden">
+            <div className="h-1 w-full bg-gradient-to-r from-[#6B0D14] via-[#D6A64B] to-[#6B0D14]" />
+            <div className="p-5 sm:p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="text-sm font-semibold text-[#6B0D14]">Choose Theme</div>
+                <span className="text-[11px] text-stone-500">
+                  {availableTemplates.length + 1} themes available
+                </span>
+              </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {/* Option: Default Built-in React Patrika */}
-              <div
-                onClick={() => setSelectedTemplateId("")}
-                className={`border-2 rounded-xl p-4 cursor-pointer transition flex flex-col justify-between ${
-                  !selectedTemplateId
-                    ? "border-rose-600 bg-rose-50/30"
-                    : "border-gray-200 hover:border-gray-300"
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-gray-900">Standard Royal Patrika</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {/* Option: Default Built-in React Patrika */}
+                <div
+                  onClick={() => setSelectedTemplateId("")}
+                  className={`rounded-2xl overflow-hidden border-2 cursor-pointer transition-all flex flex-col justify-between group ${
+                    !selectedTemplateId
+                      ? "border-[#6B0D14] shadow-md ring-2 ring-[#D6A64B]/30"
+                      : "border-[#EADBCE] hover:border-[#D6A64B] hover:shadow-sm"
+                  }`}
+                >
+                  <div className="relative aspect-[4/3] bg-gradient-to-br from-[#50080E] via-[#720E16] to-[#3A0509] flex flex-col items-center justify-center p-4 text-center overflow-hidden">
+                    <Sparkles className="w-7 h-7 text-[#EDD08D] mb-2" />
+                    <span className="text-xs font-semibold text-[#FDF2D0] tracking-wide">
+                      Standard Royal Patrika
+                    </span>
+                    <span className="text-[10px] text-[#EDD08D]/80 mt-0.5">
+                      Classic Gold &amp; Maroon
+                    </span>
+
+                    <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-white/95 text-[#6B0D14] text-[10px] font-bold uppercase shadow-xs">
+                      Default
+                    </span>
                     {!selectedTemplateId && (
-                      <span className="text-[10px] bg-rose-600 text-white font-semibold px-2 py-0.5 rounded-full">
+                      <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-[#D6A64B] text-[#42050D] text-[10px] font-bold uppercase shadow-xs inline-flex items-center gap-1">
+                        <Check className="w-3 h-3" />
                         Active
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-gray-500 mt-1">
-                    Classic Vedic gold-bordered mobile card with interactive RSVP and turn-by-turn Google Maps.
-                  </p>
-                </div>
-                <div className="mt-3 pt-3 border-t border-gray-100 text-[11px] text-gray-400">
-                  Built-in Default Theme
-                </div>
-              </div>
 
-              {/* Master Templates from Template Engine */}
-              {availableTemplates.map((tmpl) => {
-                const isSelected = selectedTemplateId === tmpl._id;
-                return (
-                  <div
-                    key={tmpl._id}
-                    onClick={() => setSelectedTemplateId(tmpl._id)}
-                    className={`border-2 rounded-xl p-4 cursor-pointer transition flex flex-col justify-between ${
-                      isSelected
-                        ? "border-rose-600 bg-rose-50/30"
-                        : "border-gray-200 hover:border-gray-300"
-                    }`}
-                  >
+                  <div className="p-4 bg-white flex-1 flex flex-col justify-between gap-3">
                     <div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-gray-900">{tmpl.name}</span>
+                      <div className="text-sm font-semibold text-[#6B0D14] line-clamp-1">
+                        Standard Royal Patrika
+                      </div>
+                      <p className="text-xs text-stone-500 mt-1 line-clamp-2 leading-relaxed">
+                        Classic Vedic gold-bordered card with RSVP and Google Maps.
+                      </p>
+                    </div>
+
+                    <div
+                      className={`w-full py-2 rounded-full text-center text-xs font-semibold transition ${
+                        !selectedTemplateId
+                          ? "bg-[#6B0D14] text-[#FFF3DA]"
+                          : "bg-[#FAF4EB] text-[#6B0D14] border border-[#EADBCE] group-hover:bg-[#6B0D14] group-hover:text-[#FFF3DA]"
+                      }`}
+                    >
+                      {!selectedTemplateId ? "Selected" : "Select Theme"}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Master Templates from Template Engine */}
+                {availableTemplates.map((tmpl) => {
+                  const isSelected = selectedTemplateId === tmpl._id;
+                  return (
+                    <div
+                      key={tmpl._id}
+                      onClick={() => setSelectedTemplateId(tmpl._id)}
+                      className={`rounded-2xl overflow-hidden border-2 cursor-pointer transition-all flex flex-col justify-between group ${
+                        isSelected
+                          ? "border-[#6B0D14] shadow-md ring-2 ring-[#D6A64B]/30"
+                          : "border-[#EADBCE] hover:border-[#D6A64B] hover:shadow-sm"
+                      }`}
+                    >
+                      <div className="relative aspect-[4/3] bg-[#FAF4EB] overflow-hidden">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={tmpl.thumbnail || "/images/ganesh-cover.jpg"}
+                          alt={tmpl.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent pointer-events-none" />
+
+                        <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-white/95 text-[#6B0D14] text-[10px] font-bold uppercase shadow-xs">
+                          {tmpl.category || "wedding"}
+                        </span>
                         {isSelected && (
-                          <span className="text-[10px] bg-rose-600 text-white font-semibold px-2 py-0.5 rounded-full">
+                          <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-[#D6A64B] text-[#42050D] text-[10px] font-bold uppercase shadow-xs inline-flex items-center gap-1">
+                            <Check className="w-3 h-3" />
                             Active
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-gray-500 mt-1 line-clamp-2">
-                        {tmpl.description || "Master HTML/CSS/JS template with dynamic countdown and animations."}
-                      </p>
-                    </div>
 
-                    <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-400 ">
-                      <span>/{tmpl.slug}</span>
-                      <div className="flex items-center gap-1.5 font-sans">
-                        <span className="text-[10px] text-amber-800 bg-amber-50 px-2 py-0.5 rounded uppercase font-semibold">
-                          {tmpl.category || "wedding"}
-                        </span>
-                        <span className="text-rose-600 font-medium">
-                          {tmpl.manifest?.customerFields?.length || 0} Fields
-                        </span>
+                      <div className="p-4 bg-white flex-1 flex flex-col justify-between gap-3">
+                        <div>
+                          <div className="text-sm font-semibold text-[#6B0D14] line-clamp-1">
+                            {tmpl.name}
+                          </div>
+                          <p className="text-xs text-stone-500 mt-1 line-clamp-2 leading-relaxed">
+                            {tmpl.description || "Interactive digital wedding invitation theme."}
+                          </p>
+                        </div>
+
+                        <div
+                          className={`w-full py-2 rounded-full text-center text-xs font-semibold transition ${
+                            isSelected
+                              ? "bg-[#6B0D14] text-[#FFF3DA]"
+                              : "bg-[#FAF4EB] text-[#6B0D14] border border-[#EADBCE] group-hover:bg-[#6B0D14] group-hover:text-[#FFF3DA]"
+                          }`}
+                        >
+                          {isSelected ? "Selected" : "Select Theme"}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           </div>
 
-          {/* Step 2: Dynamic Form Fields (Rendered from Manifest) */}
+          {/* Step 2: Dynamic Form Fields */}
           {(() => {
             const currentTmpl = availableTemplates.find((t) => t._id === selectedTemplateId);
             if (!currentTmpl || !currentTmpl.manifest?.customerFields?.length) {
@@ -751,91 +809,97 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
             }
 
             return (
-              <div className="bg-white rounded-2xl border border-gray-200 p-5 space-y-4">
-                <div className="border-b border-gray-100 pb-3">
-                  <h3 className="text-sm font-bold text-gray-800 uppercase tracking-wider text-[11px]">
-                    Step 2: Manifest Personalization ({currentTmpl.name})
-                  </h3>
-                  <p className="text-xs text-gray-500 mt-0.5">
-                    These fields are dynamically defined by this template&apos;s manifest contract.
-                  </p>
+              <div className="bg-white rounded-2xl border border-[#EADBCE] shadow-xs overflow-hidden">
+                <div className="h-1 w-full bg-gradient-to-r from-[#6B0D14] via-[#D6A64B] to-[#6B0D14]" />
+
+                <div className="px-5 sm:px-6 py-4 bg-[#FAF4EB]/60 border-b border-[#EADBCE] flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-xl bg-[#6B0D14] text-[#EBB95E] flex items-center justify-center shadow-xs">
+                      <Sparkles className="w-4 h-4" />
+                    </div>
+                    <span className="text-sm font-semibold text-[#6B0D14]">
+                      Personalize Details
+                    </span>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-white border border-[#EADBCE] text-[11px] font-medium text-stone-600">
+                    {currentTmpl.name}
+                  </span>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {currentTmpl.manifest.customerFields.map((field: any) => {
-                    const currentVal =
-                      templateContent[field.key] !== undefined
-                        ? templateContent[field.key]
-                        : field.key === "groomName"
-                        ? wedding.groomName
-                        : field.key === "brideName"
-                        ? wedding.brideName
-                        : field.key === "weddingDate"
-                        ? wedding.weddingDate?.split("T")[0]
-                        : field.key === "venue"
-                        ? wedding.venue
-                        : field.key === "city"
-                        ? wedding.city
-                        : field.key === "story"
-                        ? wedding.story || ""
-                        : field.key === "familyMessage"
-                        ? wedding.familyMessage || ""
-                        : field.defaultValue || "";
+                <div className="p-5 sm:p-6 space-y-5">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {currentTmpl.manifest.customerFields.map((field: any) => {
+                      const currentVal =
+                        templateContent[field.key] !== undefined
+                          ? templateContent[field.key]
+                          : field.key === "groomName"
+                          ? wedding.groomName
+                          : field.key === "brideName"
+                          ? wedding.brideName
+                          : field.key === "weddingDate"
+                          ? wedding.weddingDate?.split("T")[0]
+                          : field.key === "venue"
+                          ? wedding.venue
+                          : field.key === "city"
+                          ? wedding.city
+                          : field.key === "story"
+                          ? wedding.story || ""
+                          : field.key === "familyMessage"
+                          ? wedding.familyMessage || ""
+                          : field.defaultValue || "";
 
-                    return (
-                      <div
-                        key={field.key}
-                        className={field.type === "textarea" ? "md:col-span-2 space-y-1" : "space-y-1"}
-                      >
-                        <label className="block text-xs font-semibold text-gray-700">
-                          {field.label} {field.required && <span className="text-rose-500">*</span>}
-                          <span className="ml-1 text-[10px] font-normal text-gray-400 ">
-                            {`{{${field.key}}}`}
-                          </span>
-                        </label>
+                      return (
+                        <div
+                          key={field.key}
+                          className={field.type === "textarea" ? "md:col-span-2 space-y-1.5" : "space-y-1.5"}
+                        >
+                          <label className="block text-xs font-semibold text-stone-700">
+                            {field.label} {field.required && <span className="text-[#6B0D14]">*</span>}
+                          </label>
 
-                        {field.type === "textarea" ? (
-                          <textarea
-                            rows={3}
-                            value={currentVal}
-                            placeholder={field.placeholder || `Enter ${field.label}...`}
-                            onChange={(e) =>
-                              setTemplateContent({
-                                ...templateContent,
-                                [field.key]: e.target.value,
-                              })
-                            }
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
-                          />
-                        ) : (
-                          <input
-                            type={field.type === "date" ? "date" : field.type === "number" ? "number" : "text"}
-                            value={currentVal}
-                            placeholder={field.placeholder || `Enter ${field.label}...`}
-                            onChange={(e) =>
-                              setTemplateContent({
-                                ...templateContent,
-                                [field.key]: e.target.value,
-                              })
-                            }
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
-                          />
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
+                          {field.type === "textarea" ? (
+                            <textarea
+                              rows={3}
+                              value={currentVal}
+                              placeholder={field.placeholder || `Enter ${field.label}...`}
+                              onChange={(e) =>
+                                setTemplateContent({
+                                  ...templateContent,
+                                  [field.key]: e.target.value,
+                                })
+                              }
+                              className="w-full px-3.5 py-2.5 border border-[#EADBCE] bg-[#FAF4EB]/35 focus:bg-white rounded-xl text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#6B0D14]/15 focus:border-[#6B0D14] transition"
+                            />
+                          ) : (
+                            <input
+                              type={field.type === "date" ? "date" : field.type === "number" ? "number" : "text"}
+                              value={currentVal}
+                              placeholder={field.placeholder || `Enter ${field.label}...`}
+                              onChange={(e) =>
+                                setTemplateContent({
+                                  ...templateContent,
+                                  [field.key]: e.target.value,
+                                })
+                              }
+                              className="w-full px-3.5 py-2.5 border border-[#EADBCE] bg-[#FAF4EB]/35 focus:bg-white rounded-xl text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#6B0D14]/15 focus:border-[#6B0D14] transition"
+                            />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
 
-                <div className="pt-3 border-t border-gray-100 flex justify-end">
-                  <button
-                    type="button"
-                    disabled={savingTemplate}
-                    onClick={handleSaveTemplateSettings}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-lg shadow-xs transition cursor-pointer disabled:opacity-50"
-                  >
-                    {savingTemplate ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-                    <span>Save Personalized Details</span>
-                  </button>
+                  <div className="pt-4 border-t border-[#EADBCE]/70 flex justify-end">
+                    <button
+                      type="button"
+                      disabled={savingTemplate}
+                      onClick={handleSaveTemplateSettings}
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#6B0D14] hover:bg-[#5A0A10] text-[#FFF3DA] text-xs font-semibold rounded-full border-2 border-[#D6A64B]/60 shadow-md transition cursor-pointer disabled:opacity-50"
+                    >
+                      {savingTemplate ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5 text-[#EBB95E]" />}
+                      <span>Save Personalized Details</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             );
@@ -845,11 +909,11 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
 
       {/* PREVIEW IFRAME MODAL */}
       {previewIframeOpen && wedding && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex flex-col p-4 sm:p-6">
-          <div className="bg-white rounded-t-xl px-4 py-3 flex items-center justify-between border-b border-gray-200">
+        <div className="fixed inset-0 z-50 bg-black/80 flex flex-col p-3 sm:p-6">
+          <div className="bg-[#50080E] text-[#FDFBF7] rounded-t-2xl px-4 py-3 flex items-center justify-between border-b border-[#D6A64B]/30">
             <div className="flex items-center gap-2">
-              <Eye className="w-4 h-4 text-rose-600" />
-              <h3 className="text-sm font-bold text-gray-800">
+              <Eye className="w-4 h-4 text-[#D6A64B]" />
+              <h3 className="text-sm font-semibold text-[#FDF2D0]">
                 Live Preview: {wedding.brideName} &amp; {wedding.groomName}&apos;s Card
               </h3>
             </div>
@@ -858,19 +922,19 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
                 href={`/api/public/wedding/${wedding.slug}/render`}
                 target="_blank"
                 rel="noreferrer"
-                className="text-xs text-rose-600 hover:text-rose-700 font-medium px-2.5 py-1 bg-rose-50 rounded"
+                className="text-xs text-[#42050D] bg-gradient-to-r from-[#DFB76C] to-[#EDD08D] font-semibold px-3 py-1 rounded-full"
               >
                 Open Fullscreen
               </a>
               <button
                 onClick={() => setPreviewIframeOpen(false)}
-                className="text-gray-400 hover:text-gray-600 p-1"
+                className="text-[#FDF2D0]/80 hover:text-white p-1 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
           </div>
-          <div className="flex-1 bg-stone-900 rounded-b-xl overflow-hidden">
+          <div className="flex-1 bg-stone-900 rounded-b-2xl overflow-hidden">
             <iframe
               src={`/api/public/wedding/${wedding.slug}/render`}
               className="w-full h-full border-0"

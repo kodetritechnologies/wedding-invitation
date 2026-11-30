@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -27,9 +27,9 @@ export default function FeaturesPage() {
   const comparisonRows = [
     {
       feature: "300 Parivaron Ka Total Kharcha",
-      printed: "â‚¹35,000 â€“ â‚¹70,000 (Card + Box + Courier)",
-      pdf: "â‚¹3,000 â€“ â‚¹8,000 (Graphic Designer)",
-      shaadi: "â‚¹199 â€“ â‚¹599 (Poori Shaadi Ka Unlimited Access)",
+      printed: "₹35,000 – ₹70,000 (Card + Box + Courier)",
+      pdf: "₹3,000 – ₹8,000 (Graphic Designer)",
+      shaadi: "₹199 – ₹599 (Poori Shaadi Ka Unlimited Access)",
       highlight: true,
     },
     {
@@ -71,7 +71,7 @@ export default function FeaturesPage() {
       feature: "App Download / Login",
       printed: "Nahi",
       pdf: "Nahi",
-      shaadi: "Zero App Download â€” Browser me 1 second me khulta hai",
+      shaadi: "Zero App Download — Browser me 1 second me khulta hai",
       highlight: false,
     },
   ];
@@ -86,7 +86,7 @@ export default function FeaturesPage() {
     {
       icon: MapPin,
       title: "1-Click Direct Google Maps GPS",
-      desc: "\"Bhaiya resort ka gate kahan hai?\" â€” Shaadi ke din 50 phone calls nahi aayenge. Card par tap karte hi seedha Google Maps navigation shuru ho jata hai.",
+      desc: "\"Bhaiya resort ka gate kahan hai?\" — Shaadi ke din 50 phone calls nahi aayenge. Card par tap karte hi seedha Google Maps navigation shuru ho jata hai.",
       footer: "Exact gate & parking location pin",
     },
     {
@@ -110,7 +110,7 @@ export default function FeaturesPage() {
     {
       icon: BellRing,
       title: "Instant Timing / Venue Updates",
-      desc: "Mausam badla ya Baraat ka time aage hua? Dashboard me 1 minute me time update karein â€” link kholte hi sabhi mehmaano ko naya time dikhega.",
+      desc: "Mausam badla ya Baraat ka time aage hua? Dashboard me 1 minute me time update karein — link kholte hi sabhi mehmaano ko naya time dikhega.",
       footer: "Zero re-printing ya courier kharcha",
     },
   ];
@@ -144,7 +144,7 @@ export default function FeaturesPage() {
             </h1>
 
             <p className="text-sm sm:text-base text-[#FFF3DA]/90 leading-relaxed max-w-2xl mx-auto">
-              Mangal Patrika sirf ek digital card nahi hai â€” yeh aapke parivar ka personal wedding assistant hai jo shaadi ke din ke 50 phone calls bachata hai aur catering ka laakho rupaye ka nuksan rokta hai.
+              Mangal Patrika sirf ek digital card nahi hai — yeh aapke parivar ka personal wedding assistant hai jo shaadi ke din ke 50 phone calls bachata hai aur catering ka laakho rupaye ka nuksan rokta hai.
             </p>
 
             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
@@ -253,7 +253,7 @@ export default function FeaturesPage() {
                 <div>
                   <div className="flex justify-between items-center text-xs sm:text-sm font-semibold mb-2">
                     <span className="text-[#FFF3DA]/90">Per Plate Catering Cost:</span>
-                    <span className="text-[#EBB95E] font-bold text-lg">â‚¹{plateCost} / plate</span>
+                    <span className="text-[#EBB95E] font-bold text-lg">₹{plateCost} / plate</span>
                   </div>
                   <input
                     type="range"
@@ -265,10 +265,10 @@ export default function FeaturesPage() {
                     className="w-full accent-[#D6A64B] cursor-pointer"
                   />
                   <div className="flex justify-between text-[11px] text-[#FFF3DA]/60 mt-1">
-                    <span>â‚¹600</span>
-                    <span>â‚¹1500</span>
-                    <span>â‚¹2500</span>
-                    <span>â‚¹3500</span>
+                    <span>₹600</span>
+                    <span>₹1500</span>
+                    <span>₹2500</span>
+                    <span>₹3500</span>
                   </div>
                 </div>
               </div>
@@ -279,17 +279,17 @@ export default function FeaturesPage() {
                   Aapki Estimated Direct Saving
                 </span>
                 <div className="text-3xl sm:text-5xl font-bold text-[#FFF8EA] tracking-tight">
-                  â‚¹{potentialSavings.toLocaleString("en-IN")}
+                  ₹{potentialSavings.toLocaleString("en-IN")}
                 </div>
                 <p className="text-xs sm:text-[13px] text-[#FFF3DA]/85 leading-snug">
-                  Lagbhag <strong className="text-[#EBB95E]">{unconfirmedWastePlates} extra plates</strong> ka kharcha bachega! Mangal Patrika ka cost sirf â‚¹399â€“â‚¹599 hai.
+                  Lagbhag <strong className="text-[#EBB95E]">{unconfirmedWastePlates} extra plates</strong> ka kharcha bachega! Mangal Patrika ka cost sirf ₹399–₹599 hai.
                 </p>
                 <div className="pt-2">
                   <Link
-                    href="/pricing"
+                    href="/templates"
                     className="inline-block px-5 py-2.5 bg-gradient-to-r from-[#DFB76C] via-[#EDD08D] to-[#D5A958] hover:from-[#EDD08D] hover:to-[#DFB76C] text-[#42050D] font-bold text-xs rounded-xl shadow-md transition"
                   >
-                    Pricing &amp; Plans Dekhein
+                    Designs &amp; Templates Dekhein
                   </Link>
                 </div>
               </div>
@@ -357,12 +357,6 @@ export default function FeaturesPage() {
                 className="px-6 py-3.5 bg-gradient-to-r from-[#DFB76C] via-[#EDD08D] to-[#D5A958] hover:from-[#EDD08D] hover:to-[#DFB76C] text-[#42050D] font-bold rounded-xl shadow-md transition text-xs sm:text-sm"
               >
                 Create Wedding Patrika Now
-              </Link>
-              <Link
-                href="/pricing"
-                className="px-6 py-3.5 bg-[#42050A] hover:bg-[#330307] text-[#FFF8EA] font-bold rounded-xl border border-[#D6A64B]/40 transition text-xs sm:text-sm"
-              >
-                Check Affordable Pricing (â‚¹199+)
               </Link>
             </div>
           </div>

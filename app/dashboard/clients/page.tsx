@@ -13,6 +13,8 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
+  Download,
+  Trash2,
 } from "lucide-react";
 
 interface ClientItem {
@@ -120,7 +122,7 @@ export default function ClientsPage() {
   };
 
   const handleArchiveClient = async (id: string) => {
-    if (!confirm("Are you sure you want to archive this client?")) return;
+    if (!confirm("Are you sure you want to archive this family?")) return;
 
     try {
       const res = await fetch(`/api/admin/clients/${id}`, { method: "DELETE" });
@@ -132,111 +134,202 @@ export default function ClientsPage() {
     }
   };
 
+  const handleDeleteClient = async (id: string, familyName: string) => {
+    if (!confirm(`Permanently delete "${familyName}"? This cannot be undone.`)) return;
+
+    try {
+      const res = await fetch(`/api/admin/clients/${id}?permanent=true`, { method: "DELETE" });
+      if (res.ok) {
+        loadClients();
+      }
+    } catch (err) {
+      console.error("Delete error", err);
+    }
+  };
+
+  const handleExportCsv = () => {
+    if (clients.length === 0) return;
+    const escapeCsv = (val: string) => `"${String(val || "").replace(/"/g, '""')}"`;
+    const headers = ["Family Name", "Phone", "Email", "Address", "Notes", "Status", "Created At"];
+    const rows = clients.map((c) => [
+      escapeCsv(c.name),
+      escapeCsv(c.phone || ""),
+      escapeCsv(c.email || ""),
+      escapeCsv(c.address || ""),
+      escapeCsv(c.notes || ""),
+      escapeCsv(c.status || "active"),
+      escapeCsv(c.createdAt ? new Date(c.createdAt).toLocaleDateString("en-IN") : ""),
+    ]);
+    const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\r\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `families-list-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
-            Client Directory
+        <div className="flex items-center gap-3">
+          <h1 className="text-xl sm:text-2xl font-semibold text-[#6B0D14] tracking-tight">
+            Families
           </h1>
+          <div className="hidden sm:block h-[1.5px] w-16 bg-gradient-to-r from-[#D6A64B] to-transparent" />
         </div>
 
-        <button
-          onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-medium text-sm rounded-xl shadow-sm transition cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add New Client</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={clients.length === 0}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border border-[#EADBCE] bg-white hover:bg-[#FAF4EB] text-[#6B0D14] font-semibold text-xs sm:text-sm shadow-xs transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <Download className="w-4 h-4 text-[#D6A64B]" />
+            <span>Download CSV</span>
+          </button>
+
+          <button
+            onClick={() => setShowAddModal(true)}
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#6B0D14] hover:bg-[#5A0A10] text-[#FFF3DA] font-semibold text-xs sm:text-sm rounded-full border-2 border-[#D6A64B]/60 shadow-md transition cursor-pointer"
+          >
+            <Plus className="w-4 h-4 text-[#EBB95E]" />
+            <span>Add New Family</span>
+          </button>
+        </div>
       </div>
 
       {/* Search Bar */}
       <div className="relative max-w-md">
-        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#D6A64B]" />
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search by client name, email, or phone..."
-          className="w-full pl-9 pr-4 py-2 bg-white rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+          placeholder="Search by family name, email, or phone..."
+          className="w-full pl-10 pr-4 py-2.5 bg-white rounded-xl border border-[#EADBCE] text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#6B0D14]/15 focus:border-[#6B0D14] transition"
         />
       </div>
 
-      {/* Clients Grid */}
+      {/* Families Table */}
       {loading ? (
-        <div className="p-12 text-center text-sm text-gray-400">Loading client directory...</div>
+        <div className="p-12 text-center text-sm text-stone-500">Loading families...</div>
       ) : clients.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center space-y-3">
-          <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-500 mx-auto flex items-center justify-center">
-            <Users className="w-6 h-6" />
+        <div className="bg-white rounded-2xl border border-[#EADBCE] p-12 text-center space-y-3 shadow-xs">
+          <div className="w-12 h-12 rounded-full bg-[#FAF4EB] text-[#6B0D14] border border-[#EADBCE] mx-auto flex items-center justify-center">
+            <Users className="w-6 h-6 text-[#D6A64B]" />
           </div>
-          <p className="text-sm font-semibold text-gray-700">No clients registered yet</p>
-          <p className="text-xs text-gray-400 max-w-sm mx-auto">
-            Click &quot;Add New Client&quot; to save client contact details and organize their wedding projects.
+          <p className="text-sm font-semibold text-stone-800">No families added yet</p>
+          <p className="text-xs text-stone-500 max-w-sm mx-auto">
+            Click &quot;Add New Family&quot; to save family contact details and organize their wedding projects.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {clients.map((c) => (
-            <div
-              key={c._id}
-              className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs hover:border-rose-200 transition space-y-4"
-            >
-              <div className="flex items-start justify-between">
-                <div>
-                  <h3 className="font-bold text-gray-900 text-base">{c.name}</h3>
-                  <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">
-                    {c.status}
-                  </span>
-                </div>
-                <button
-                  onClick={() => handleArchiveClient(c._id)}
-                  className="text-xs text-gray-400 hover:text-red-600 transition"
-                  title="Archive Client"
-                >
-                  Archive
-                </button>
-              </div>
+        <div className="bg-white rounded-2xl border border-[#EADBCE] shadow-xs overflow-hidden">
+          <div className="h-1 w-full bg-gradient-to-r from-[#6B0D14] via-[#D6A64B] to-[#6B0D14]" />
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="bg-[#FAF4EB]/80 border-b border-[#EADBCE] text-[11px] font-semibold uppercase tracking-wider text-[#6B0D14]">
+                  <th className="py-3.5 px-4">Family Name</th>
+                  <th className="py-3.5 px-4">Contact</th>
+                  <th className="py-3.5 px-4">Address</th>
+                  <th className="py-3.5 px-4">Notes</th>
+                  <th className="py-3.5 px-4">Status</th>
+                  <th className="py-3.5 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EADBCE]/60">
+                {clients.map((c) => (
+                  <tr key={c._id} className="hover:bg-[#FAF4EB]/40 transition">
+                    <td className="py-3.5 px-4 font-semibold text-[#6B0D14] whitespace-nowrap">
+                      {c.name}
+                    </td>
 
-              <div className="space-y-2 text-xs text-gray-600">
-                {c.phone && (
-                  <p className="flex items-center gap-2">
-                    <Phone className="w-3.5 h-3.5 text-gray-400" />
-                    <span>{c.phone}</span>
-                  </p>
-                )}
-                {c.email && (
-                  <p className="flex items-center gap-2">
-                    <Mail className="w-3.5 h-3.5 text-gray-400" />
-                    <span>{c.email}</span>
-                  </p>
-                )}
-                {c.address && (
-                  <p className="flex items-center gap-2">
-                    <MapPin className="w-3.5 h-3.5 text-gray-400" />
-                    <span>{c.address}</span>
-                  </p>
-                )}
-                {c.notes && (
-                  <p className="flex items-start gap-2 pt-1 border-t border-gray-50 text-gray-500 italic">
-                    <FileText className="w-3.5 h-3.5 text-gray-400 shrink-0 mt-0.5" />
-                    <span>{c.notes}</span>
-                  </p>
-                )}
-              </div>
-            </div>
-          ))}
+                    <td className="py-3.5 px-4">
+                      <div className="flex flex-col gap-1 text-stone-600 min-w-[150px]">
+                        {c.phone && (
+                          <span className="inline-flex items-center gap-1.5 font-mono text-[11px]">
+                            <Phone className="w-3 h-3 text-[#D6A64B] shrink-0" />
+                            {c.phone}
+                          </span>
+                        )}
+                        {c.email && (
+                          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-stone-500">
+                            <Mail className="w-3 h-3 text-[#D6A64B] shrink-0" />
+                            {c.email}
+                          </span>
+                        )}
+                        {!c.phone && !c.email && <span className="text-stone-400">—</span>}
+                      </div>
+                    </td>
+
+                    <td className="py-3.5 px-4 text-stone-600">
+                      {c.address ? (
+                        <span className="inline-flex items-center gap-1.5">
+                          <MapPin className="w-3 h-3 text-[#D6A64B] shrink-0" />
+                          <span>{c.address}</span>
+                        </span>
+                      ) : (
+                        <span className="text-stone-400">—</span>
+                      )}
+                    </td>
+
+                    <td className="py-3.5 px-4 text-stone-500 max-w-xs">
+                      {c.notes ? (
+                        <span className="inline-flex items-start gap-1.5 italic">
+                          <FileText className="w-3 h-3 text-[#D6A64B] shrink-0 mt-0.5" />
+                          <span className="line-clamp-2">{c.notes}</span>
+                        </span>
+                      ) : (
+                        <span className="text-stone-400">—</span>
+                      )}
+                    </td>
+
+                    <td className="py-3.5 px-4 whitespace-nowrap">
+                      <span className="inline-block text-[10px] uppercase font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        {c.status}
+                      </span>
+                    </td>
+
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        <button
+                          onClick={() => handleArchiveClient(c._id)}
+                          className="text-xs font-medium text-stone-500 hover:text-amber-700 px-2.5 py-1 rounded-lg hover:bg-amber-50 transition cursor-pointer"
+                          title="Archive Family"
+                        >
+                          Archive
+                        </button>
+                        <button
+                          onClick={() => handleDeleteClient(c._id, c.name)}
+                          className="p-1.5 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer"
+                          title="Delete Family Permanently"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
       {/* Pagination Controls */}
       {totalPages > 1 && (
-        <div className="bg-white rounded-xl border border-gray-200 px-4 py-3 flex items-center justify-between text-xs text-gray-500 shadow-xs">
+        <div className="bg-white rounded-xl border border-[#EADBCE] px-4 py-3 flex items-center justify-between text-xs text-stone-500 shadow-xs">
           <span>
-            Showing <span className="font-semibold text-gray-800">{startRecord}</span> to{" "}
-            <span className="font-semibold text-gray-800">{endRecord}</span> of{" "}
-            <span className="font-semibold text-gray-800">{totalRecords}</span> clients
+            Showing <span className="font-semibold text-stone-800">{startRecord}</span> to{" "}
+            <span className="font-semibold text-stone-800">{endRecord}</span> of{" "}
+            <span className="font-semibold text-stone-800">{totalRecords}</span> families
           </span>
           <div className="flex items-center gap-2">
             <button
@@ -262,44 +355,44 @@ export default function ClientsPage() {
         </div>
       )}
 
-      {/* Add Client Modal */}
+      {/* Add Family Modal */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-gray-100 space-y-4">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-              <h2 className="text-lg font-bold text-gray-900">Add New Client</h2>
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-[#EADBCE] space-y-4">
+            <div className="flex items-center justify-between border-b border-[#EADBCE]/70 pb-3">
+              <h2 className="text-lg font-semibold text-[#6B0D14]">Add New Family</h2>
               <button
                 onClick={() => setShowAddModal(false)}
-                className="text-gray-400 hover:text-gray-600 p-1 rounded-lg"
+                className="text-stone-400 hover:text-stone-600 p-1 rounded-lg cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {error && (
-              <div className="p-3 text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg">
+              <div className="p-3 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg">
                 {error}
               </div>
             )}
 
             <form onSubmit={handleCreateClient} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
-                  Client / Family Name *
+                <label className="block text-xs font-semibold text-stone-700 uppercase mb-1">
+                  Family Name *
                 </label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Verma Family / Diya Sharma"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+                  placeholder="e.g. Verma Family / Sharma Family"
+                  className="w-full px-3 py-2 border border-[#EADBCE] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6B0D14]/15 focus:border-[#6B0D14]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                  <label className="block text-xs font-semibold text-stone-700 uppercase mb-1">
                     Phone Number
                   </label>
                   <input
@@ -307,26 +400,26 @@ export default function ClientsPage() {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+91 98260 00000"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+                    className="w-full px-3 py-2 border border-[#EADBCE] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6B0D14]/15 focus:border-[#6B0D14]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                  <label className="block text-xs font-semibold text-stone-700 uppercase mb-1">
                     Email
                   </label>
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="client@gmail.com"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+                    placeholder="family@gmail.com"
+                    className="w-full px-3 py-2 border border-[#EADBCE] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6B0D14]/15 focus:border-[#6B0D14]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                <label className="block text-xs font-semibold text-stone-700 uppercase mb-1">
                   City / Address
                 </label>
                 <input
@@ -334,38 +427,38 @@ export default function ClientsPage() {
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder="e.g. Vijay Nagar, Indore"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+                  className="w-full px-3 py-2 border border-[#EADBCE] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6B0D14]/15 focus:border-[#6B0D14]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                <label className="block text-xs font-semibold text-stone-700 uppercase mb-1">
                   Internal Notes
                 </label>
                 <textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   rows={2}
-                  placeholder="Preferences, budget, referral source..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+                  placeholder="Preferences, details..."
+                  className="w-full px-3 py-2 border border-[#EADBCE] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#6B0D14]/15 focus:border-[#6B0D14]"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-gray-100">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#EADBCE]/70">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg"
+                  className="px-4 py-2 text-xs sm:text-sm font-medium text-stone-600 hover:bg-[#FAF4EB] rounded-full cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-lg shadow-sm flex items-center gap-2"
+                  className="px-5 py-2 text-xs sm:text-sm font-semibold text-[#FFF3DA] bg-[#6B0D14] hover:bg-[#5A0A10] border border-[#D6A64B]/50 rounded-full shadow-sm flex items-center gap-2 cursor-pointer"
                 >
                   {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-                  <span>Save Client</span>
+                  <span>Save Family</span>
                 </button>
               </div>
             </form>

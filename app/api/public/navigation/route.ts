@@ -6,9 +6,23 @@ export async function GET() {
   try {
     await dbConnect();
 
-    const navItems = await NavItem.find({ status: "active" })
+    const rawNavItems = await NavItem.find({
+      status: "active",
+      href: { $nin: ["/pricing", "/pricing/"] },
+    })
       .sort({ order: 1, createdAt: 1 })
       .lean();
+
+    const navItems = rawNavItems.map((item: any) =>
+      Array.isArray(item.dropdownItems)
+        ? {
+            ...item,
+            dropdownItems: item.dropdownItems.filter(
+              (sub: { href?: string }) => sub.href !== "/pricing" && sub.href !== "/pricing/"
+            ),
+          }
+        : item
+    );
 
     return NextResponse.json({
       success: true,

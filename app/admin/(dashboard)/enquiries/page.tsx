@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState, useCallback } from "react";
 import {
@@ -276,147 +276,175 @@ export default function SuperAdminEnquiriesPage() {
         </div>
       </div>
 
-      {/* Enquiries List */}
-      <div className="space-y-3">
+      {/* Enquiries Table */}
+      <div className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
         {loading ? (
           <div className="p-16 flex flex-col items-center justify-center gap-3">
             <Loader2 className="w-6 h-6 animate-spin text-amber-500" />
             <p className="text-xs text-zinc-400">Loading enquiries...</p>
           </div>
         ) : enquiries.length === 0 ? (
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-12 text-center text-zinc-500 text-xs flex flex-col items-center justify-center gap-2">
+          <div className="p-12 text-center text-zinc-500 text-xs flex flex-col items-center justify-center gap-2">
             <Inbox className="w-8 h-8 text-zinc-600" />
             <p>No enquiries found for the selected filter.</p>
           </div>
         ) : (
           <>
-            {enquiries.map((item) => {
-              const currentStatus = item.status || "unread";
-              const waNumber = cleanPhoneForWa(item.phone);
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-zinc-950/70 border-b border-zinc-800 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                    <th className="py-3 px-4">Client</th>
+                    <th className="py-3 px-4">Contact</th>
+                    <th className="py-3 px-4">Message</th>
+                    <th className="py-3 px-4 whitespace-nowrap">Received</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-800/80 text-xs">
+                  {enquiries.map((item) => {
+                    const currentStatus = item.status || "unread";
+                    const waNumber = cleanPhoneForWa(item.phone);
 
-              return (
-                <div
-                  key={item._id}
-                  className={`bg-zinc-900 border rounded-2xl p-5 space-y-3 transition ${
-                    currentStatus === "unread"
-                      ? "border-amber-500/40 bg-zinc-900/90 shadow-sm"
-                      : "border-zinc-800 hover:border-zinc-700"
-                  }`}
-                >
-                  {/* Header Row: Client Info, Role, Time, Status */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-800/80 pb-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold text-white text-sm sm:text-base">
-                        {item.name}
-                      </span>
-                      {item.role && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-800 text-amber-400 border border-zinc-700 capitalize">
-                          {item.role}
-                        </span>
-                      )}
-                      {item.eventDate && (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400 bg-zinc-950 px-2 py-0.5 rounded-md border border-zinc-800">
-                          <Calendar className="w-3 h-3 text-amber-500" />
-                          <span>Event: {item.eventDate}</span>
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <span className="text-[11px] text-zinc-500 flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
-                        <span>{formatDate(item.createdAt)}</span>
-                      </span>
-
-                      {/* Status Select */}
-                      <select
-                        value={currentStatus}
-                        onChange={(e) =>
-                          handleUpdateStatus(
-                            item._id,
-                            e.target.value as "unread" | "read" | "replied"
-                          )
-                        }
-                        className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border cursor-pointer focus:outline-hidden ${
+                    return (
+                      <tr
+                        key={item._id}
+                        className={`transition ${
                           currentStatus === "unread"
-                            ? "bg-rose-950 text-rose-300 border-rose-800"
-                            : currentStatus === "replied"
-                            ? "bg-emerald-950 text-emerald-300 border-emerald-800"
-                            : "bg-zinc-800 text-zinc-300 border-zinc-700"
+                            ? "bg-amber-500/[0.04] hover:bg-amber-500/[0.07]"
+                            : "hover:bg-zinc-800/40"
                         }`}
                       >
-                        <option value="unread" className="bg-zinc-900">
-                          Unread
-                        </option>
-                        <option value="read" className="bg-zinc-900">
-                          Read
-                        </option>
-                        <option value="replied" className="bg-zinc-900">
-                          Replied
-                        </option>
-                      </select>
+                        {/* Client */}
+                        <td className="py-3.5 px-4 align-top">
+                          <div className="flex flex-col gap-1 min-w-[140px]">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="font-semibold text-white text-xs sm:text-sm">
+                                {item.name}
+                              </span>
+                              {item.role && (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-800 text-amber-400 border border-zinc-700 capitalize">
+                                  {item.role}
+                                </span>
+                              )}
+                            </div>
+                            {item.eventDate && (
+                              <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400">
+                                <Calendar className="w-3 h-3 text-amber-500 shrink-0" />
+                                <span>Event: {item.eventDate}</span>
+                              </span>
+                            )}
+                          </div>
+                        </td>
 
-                      {/* Delete */}
-                      <button
-                        onClick={() => handleDelete(item._id, item.name)}
-                        className="p-1.5 text-zinc-500 hover:text-rose-400 hover:bg-rose-950/40 rounded-lg transition"
-                        title="Delete enquiry"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
+                        {/* Contact */}
+                        <td className="py-3.5 px-4 align-top">
+                          <div className="flex flex-col gap-1 min-w-[150px] text-zinc-300">
+                            <span className="inline-flex items-center gap-1.5 font-mono text-[11px]">
+                              <Phone className="w-3 h-3 text-amber-500 shrink-0" />
+                              {item.phone}
+                            </span>
+                            {item.email && (
+                              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-zinc-400 break-all">
+                                <Mail className="w-3 h-3 text-zinc-500 shrink-0" />
+                                {item.email}
+                              </span>
+                            )}
+                          </div>
+                        </td>
 
-                  {/* Message Body */}
-                  <p className="text-xs text-zinc-300 leading-relaxed whitespace-pre-wrap bg-zinc-950/60 p-3.5 rounded-xl border border-zinc-800/80">
-                    {item.message}
-                  </p>
+                        {/* Message */}
+                        <td className="py-3.5 px-4 align-top max-w-sm">
+                          <p
+                            title={item.message}
+                            className="text-zinc-300 leading-relaxed whitespace-pre-wrap line-clamp-3 min-w-[200px]"
+                          >
+                            {item.message}
+                          </p>
+                        </td>
 
-                  {/* Footer Action Row: Contacts & Instant WhatsApp / Call */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
-                    <div className="flex flex-wrap items-center gap-4 text-zinc-400 text-xs">
-                      <span className="flex items-center gap-1.5 font-mono">
-                        <Phone className="w-3.5 h-3.5 text-amber-500" />
-                        {item.phone}
-                      </span>
-                      {item.email && (
-                        <span className="flex items-center gap-1.5 font-mono">
-                          <Mail className="w-3.5 h-3.5 text-zinc-400" />
-                          {item.email}
-                        </span>
-                      )}
-                    </div>
+                        {/* Received */}
+                        <td className="py-3.5 px-4 align-top whitespace-nowrap text-[11px] text-zinc-400">
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="w-3 h-3 text-zinc-500 shrink-0" />
+                            <span>{formatDate(item.createdAt)}</span>
+                          </span>
+                        </td>
 
-                    <div className="flex items-center gap-2">
-                      {/* WhatsApp Button */}
-                      <a
-                        href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
-                          `Namaste ${item.name}, thank you for reaching out to Mangal Patrika regarding your wedding invitation inquiry.`
-                        )}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 text-xs font-medium transition cursor-pointer"
-                      >
-                        <MessageSquare className="w-3.5 h-3.5" />
-                        <span>WhatsApp Reply</span>
-                      </a>
+                        {/* Status */}
+                        <td className="py-3.5 px-4 align-top">
+                          <select
+                            value={currentStatus}
+                            onChange={(e) =>
+                              handleUpdateStatus(
+                                item._id,
+                                e.target.value as "unread" | "read" | "replied"
+                              )
+                            }
+                            className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border cursor-pointer focus:outline-hidden ${
+                              currentStatus === "unread"
+                                ? "bg-rose-950 text-rose-300 border-rose-800"
+                                : currentStatus === "replied"
+                                ? "bg-emerald-950 text-emerald-300 border-emerald-800"
+                                : "bg-zinc-800 text-zinc-300 border-zinc-700"
+                            }`}
+                          >
+                            <option value="unread" className="bg-zinc-900">
+                              Unread
+                            </option>
+                            <option value="read" className="bg-zinc-900">
+                              Read
+                            </option>
+                            <option value="replied" className="bg-zinc-900">
+                              Replied
+                            </option>
+                          </select>
+                        </td>
 
-                      {/* Call Button */}
-                      <a
-                        href={`tel:${item.phone}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 text-xs font-medium transition cursor-pointer"
-                      >
-                        <Phone className="w-3.5 h-3.5" />
-                        <span>Call</span>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+                        {/* Actions */}
+                        <td className="py-3.5 px-4 align-top text-right">
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            <a
+                              href={`https://wa.me/${waNumber}?text=${encodeURIComponent(
+                                `Namaste ${item.name}, thank you for reaching out to Mangal Patrika regarding your wedding invitation inquiry.`
+                              )}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title="WhatsApp Reply"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 text-[11px] font-medium transition"
+                            >
+                              <MessageSquare className="w-3.5 h-3.5" />
+                              <span className="hidden xl:inline">WhatsApp</span>
+                            </a>
+
+                            <a
+                              href={`tel:${item.phone}`}
+                              title="Call"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 text-[11px] font-medium transition"
+                            >
+                              <Phone className="w-3.5 h-3.5" />
+                              <span className="hidden xl:inline">Call</span>
+                            </a>
+
+                            <button
+                              onClick={() => handleDelete(item._id, item.name)}
+                              className="p-1.5 text-zinc-500 hover:text-rose-400 hover:bg-rose-950/40 rounded-lg transition cursor-pointer"
+                              title="Delete enquiry"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
 
             {/* Pagination Controls */}
-            <div className="p-4 rounded-xl border border-zinc-800 flex items-center justify-between text-xs text-zinc-400 bg-zinc-900">
+            <div className="p-4 border-t border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400 bg-zinc-950/40">
               <span>
                 Showing <span className="font-semibold text-white">{startRecord}</span> to{" "}
                 <span className="font-semibold text-white">{endRecord}</span> of{" "}

@@ -30,7 +30,8 @@ export default function FloatingWhatsApp() {
     !pathname ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/dashboard") ||
-    pathname.startsWith("/w/")
+    pathname.startsWith("/w/") ||
+    pathname.startsWith("/preview")
   ) {
     return null;
   }

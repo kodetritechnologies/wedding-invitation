@@ -84,36 +84,56 @@ body {
   letter-spacing: -0.03em;
 }
 
-/* H1 (Page Title): Desktop 40px–44px, Mobile 28px–32px | 700 | 1.18 | -0.025em */
-.typography-h1,
-h1 {
-  font-size: clamp(1.75rem, 3.5vw, 2.75rem); /* 28px - 44px */
+@layer base {
+  /* H1 (Page Title): Desktop 40px–44px, Mobile 28px–32px | 700 | 1.18 | -0.025em */
+  h1 {
+    font-size: clamp(1.75rem, 3.5vw, 2.75rem); /* 28px - 44px */
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+  }
+
+  /* H2 (Section Heading): Desktop 28px–32px, Mobile 22px–24px | 600 | 1.25 | -0.02em */
+  h2 {
+    font-size: clamp(1.375rem, 2.5vw, 2rem); /* 22px - 32px */
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  /* H3 (Card / Sub-heading): Desktop 20px–22px, Mobile 18px | 600 | 1.35 | -0.01em */
+  h3 {
+    font-size: clamp(1.125rem, 1.8vw, 1.375rem); /* 18px - 22px */
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+
+  h4, h5, h6 {
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+}
+
+.typography-h1 {
+  font-size: clamp(1.75rem, 3.5vw, 2.75rem);
   font-weight: 700;
   line-height: 1.18;
   letter-spacing: -0.025em;
 }
 
-/* H2 (Section Heading): Desktop 28px–32px, Mobile 22px–24px | 600 | 1.25 | -0.02em */
-.typography-h2,
-h2 {
-  font-size: clamp(1.375rem, 2.5vw, 2rem); /* 22px - 32px */
+.typography-h2 {
+  font-size: clamp(1.375rem, 2.5vw, 2rem);
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.02em;
 }
 
-/* H3 (Card / Sub-heading): Desktop 20px–22px, Mobile 18px | 600 | 1.35 | -0.01em */
-.typography-h3,
-h3 {
-  font-size: clamp(1.125rem, 1.8vw, 1.375rem); /* 18px - 22px */
+.typography-h3 {
+  font-size: clamp(1.125rem, 1.8vw, 1.375rem);
   font-weight: 600;
   line-height: 1.35;
-  letter-spacing: -0.01em;
-}
-
-h4, h5, h6 {
-  font-weight: 600;
-  line-height: 1.4;
   letter-spacing: -0.01em;
 }
 

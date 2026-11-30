@@ -56,7 +56,7 @@ export default function WebsiteSettingsPage() {
     logoText: "Mangal Patrika",
     faviconUrl: "/favicon.ico",
     address: {
-      formattedAddress: "Vijay Nagar, Indore, Madhya Pradesh â€¢ 452010",
+      formattedAddress: "Vijay Nagar, Indore, Madhya Pradesh • 452010",
       city: "Indore",
       state: "Madhya Pradesh",
       pincode: "452010",
@@ -75,12 +75,12 @@ export default function WebsiteSettingsPage() {
       twitter: "",
     },
     footer: {
-      copyrightText: "Â© 2026 Mangal Patrika. All rights reserved.",
-      tagline: "à¤¹à¤° à¤¶à¤¾à¤¦à¥€ à¤•à¥€ à¤¶à¥à¤°à¥à¤†à¤¤, à¤à¤• à¤–à¥‚à¤¬à¤¸à¥‚à¤°à¤¤ à¤¨à¤¿à¤®à¤‚à¤¤à¥à¤°à¤£",
+      copyrightText: "© 2026 Mangal Patrika. All rights reserved.",
+      tagline: "हर शादी की शुरुआत, एक खूबसूरत निमंत्रण",
     },
     announcementBar: {
       enabled: true,
-      text: "âœ¦ à¤µà¤¿à¤µà¤¾à¤¹à¤µà¤¾à¤£à¥€ â€¢ à¤¹à¤° à¤¶à¤¾à¤¦à¥€ à¤•à¥€ à¤¶à¥à¤°à¥à¤†à¤¤, à¤à¤• à¤–à¥‚à¤¬à¤¸à¥‚à¤°à¤¤ à¤¨à¤¿à¤®à¤‚à¤¤à¥à¤°à¤£ âœ¦",
+      text: "✦ विवाहवाणी • हर शादी की शुरुआत, एक खूबसूरत निमंत्रण ✦",
     },
   });
 
@@ -320,7 +320,7 @@ export default function WebsiteSettingsPage() {
                     address: { ...siteSettings.address, formattedAddress: e.target.value },
                   })
                 }
-                placeholder="Vijay Nagar, Indore, Madhya Pradesh â€¢ 452010"
+                placeholder="Vijay Nagar, Indore, Madhya Pradesh • 452010"
                 className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-xs focus:outline-none focus:border-amber-500"
               />
             </div>
@@ -533,7 +533,7 @@ export default function WebsiteSettingsPage() {
                     },
                   })
                 }
-                placeholder="âœ¦ à¤¶à¥à¤­ à¤µà¤¿à¤µà¤¾à¤¹ â€¢ Royal Digital Wedding Patrika & Guest Management âœ¦"
+                placeholder="✦ शुभ विवाह • Royal Digital Wedding Patrika & Guest Management ✦"
                 className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-xs focus:outline-none focus:border-amber-500"
               />
             </div>
@@ -551,7 +551,7 @@ export default function WebsiteSettingsPage() {
                     footer: { ...siteSettings.footer, tagline: e.target.value },
                   })
                 }
-                placeholder="â€œKalyanam, Mangalyam, Shubham.â€ Reimagining Indian wedding invitations..."
+                placeholder="“Kalyanam, Mangalyam, Shubham.” Reimagining Indian wedding invitations..."
                 className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-xs focus:outline-none focus:border-amber-500"
               />
             </div>
@@ -569,7 +569,7 @@ export default function WebsiteSettingsPage() {
                     footer: { ...siteSettings.footer, copyrightText: e.target.value },
                   })
                 }
-                placeholder="Â© 2026 Mangal Patrika. All rights reserved."
+                placeholder="© 2026 Mangal Patrika. All rights reserved."
                 className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-xs focus:outline-none focus:border-amber-500"
               />
             </div>

@@ -17,7 +17,7 @@ export async function GET() {
         logoText: "Mangal Patrika",
         faviconUrl: "/favicon.ico",
         address: {
-          formattedAddress: "Vijay Nagar, Indore, Madhya Pradesh â€¢ 452010",
+          formattedAddress: "Vijay Nagar, Indore, Madhya Pradesh • 452010",
           city: "Indore",
           state: "Madhya Pradesh",
           pincode: "452010",
@@ -37,13 +37,13 @@ export async function GET() {
         },
         footer: {
           copyrightText:
-            "Â© 2026 Mangal Patrika. Partner by Kodetri Technologies.",
+            "© 2026 Mangal Patrika. Partner by Kodetri Technologies.",
           tagline:
-            "â€œKalyanam, Mangalyam, Shubham.â€ Reimagining Indian wedding invitations into timeless, interactive digital patrika experiences.",
+            "“Kalyanam, Mangalyam, Shubham.” Reimagining Indian wedding invitations into timeless, interactive digital patrika experiences.",
         },
         announcementBar: {
           enabled: true,
-          text: "âœ¦ à¤¶à¥à¤­ à¤µà¤¿à¤µà¤¾à¤¹ â€¢ Royal Digital Wedding Patrika & Guest Management âœ¦",
+          text: "✦ शुभ विवाह • Royal Digital Wedding Patrika & Guest Management ✦",
         },
       });
     }

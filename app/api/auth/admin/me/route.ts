@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
     }
 
     await dbConnect();
-    const admin = await Admin.findById(auth.userId).select("-password");
+    const admin = await Admin.findById(auth.userId).select("-password").lean<any>();
 
     if (!admin) {
       return NextResponse.json(
@@ -66,17 +66,19 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
+    const updateFields: Record<string, any> = {};
+
     if (typeof name === "string" && name.trim()) {
-      admin.name = name.trim();
+      updateFields.name = name.trim();
     }
     if (typeof phone === "string") {
-      admin.phone = phone.trim();
+      updateFields.phone = phone.trim();
     }
     if (typeof businessName === "string") {
-      admin.businessName = businessName.trim();
+      updateFields.businessName = businessName.trim();
     }
     if (typeof avatar === "string") {
-      admin.avatar = avatar.trim();
+      updateFields.avatar = avatar.trim();
     }
 
     // Password change if requested
@@ -100,22 +102,29 @@ export async function PATCH(req: NextRequest) {
           { status: 400 }
         );
       }
-      admin.password = await bcrypt.hash(String(newPassword), 10);
+      updateFields.password = await bcrypt.hash(String(newPassword), 10);
     }
 
-    await admin.save();
+    if (Object.keys(updateFields).length > 0) {
+      await Admin.collection.updateOne(
+        { _id: admin._id },
+        { $set: { ...updateFields, updatedAt: new Date() } }
+      );
+    }
+
+    const updated = await Admin.findById(admin._id).select("-password").lean<any>();
 
     return NextResponse.json({
       success: true,
       message: newPassword ? "Password & profile updated" : "Profile updated successfully",
       user: {
         id: admin._id.toString(),
-        name: admin.name,
-        email: admin.email,
-        phone: admin.phone,
-        avatar: admin.avatar || "",
+        name: updated?.name || admin.name,
+        email: updated?.email || admin.email,
+        phone: updated?.phone || "",
+        avatar: updated?.avatar || "",
         role: "admin",
-        businessName: admin.businessName,
+        businessName: updated?.businessName || "",
       },
     });
   } catch (error: unknown) {

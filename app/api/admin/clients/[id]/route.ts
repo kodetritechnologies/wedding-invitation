@@ -106,13 +106,23 @@ export async function DELETE(req: NextRequest, context: RouteContext) {
       );
     }
 
-    // Instead of hard deleting, we archive to protect wedding history
+    const permanent = req.nextUrl.searchParams.get("permanent") === "true";
+
+    if (permanent) {
+      await Client.deleteOne({ _id: id, adminId: auth.userId });
+      return NextResponse.json({
+        success: true,
+        message: "Family deleted permanently",
+      });
+    }
+
+    // Soft-archive by default to protect wedding history
     client.status = "archived";
     await client.save();
 
     return NextResponse.json({
       success: true,
-      message: "Client archived successfully",
+      message: "Family archived successfully",
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Failed to delete client";

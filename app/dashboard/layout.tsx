@@ -24,6 +24,7 @@ interface UserProfile {
   id: string;
   name: string;
   email: string;
+  avatar?: string;
   role: string;
   businessName?: string;
   businessTypes?: string[];
@@ -35,7 +36,7 @@ function NavLinks() {
   const navLinks = [
     { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
     { href: "/dashboard/weddings", label: "My Wedding Cards", icon: CalendarHeart },
-    { href: "/dashboard/clients", label: "Clients & Families", icon: Users },
+    { href: "/dashboard/clients", label: "Families", icon: Users },
     { href: "/dashboard/orders", label: "Orders & Receipts", icon: Receipt },
     { href: "/dashboard/profile", label: "Profile", icon: UserCog },
   ];
@@ -85,20 +86,23 @@ function HeaderTitle() {
   );
 }
 
+function MobileMenuRouteReset({ onClose }: { onClose: () => void }) {
+  const pathname = usePathname();
+  useEffect(() => {
+    onClose();
+  }, [pathname, onClose]);
+  return null;
+}
+
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const pathname = usePathname();
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [pathname]);
 
   useEffect(() => {
     async function loadUser() {
@@ -136,6 +140,9 @@ export default function DashboardLayout({
     }
 
     loadUser();
+    const onProfileUpdated = () => loadUser();
+    window.addEventListener("profile-updated", onProfileUpdated);
+    return () => window.removeEventListener("profile-updated", onProfileUpdated);
   }, [router]);
 
   const handleLogout = async () => {
@@ -162,7 +169,10 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="min-h-dvh flex bg-[#FAF6EE] text-stone-900">
+    <div className="min-h-dvh flex bg-[#FAF6EE] text-stone-900 font-['Poppins',sans-serif]">
+      <Suspense fallback={null}>
+        <MobileMenuRouteReset onClose={() => setMobileMenuOpen(false)} />
+      </Suspense>
       {/* Mobile Drawer Backdrop */}
       {mobileMenuOpen && (
         <div
@@ -174,7 +184,7 @@ export default function DashboardLayout({
 
       {/* Sidebar (Royal Maroon with Palace Artwork) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-gradient-to-b from-[#6B0D14] via-[#5A0A10] to-[#4A070C] text-[#FFF8EA] border-r border-[#D6A64B]/25 flex flex-col justify-between shrink-0 overflow-hidden transform transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-gradient-to-b from-[#6B0D14] via-[#5A0A10] to-[#4A070C] text-[#FFF8EA] border-r border-[#D6A64B]/25 flex flex-col justify-between shrink-0 overflow-hidden transform transition-transform duration-200 lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0 ${
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -187,11 +197,11 @@ export default function DashboardLayout({
 
         <div className="relative z-10">
           {/* Brand */}
-          <div className="h-20 flex items-center justify-between px-5 border-b border-[#D6A64B]/20 gap-2.5">
-            <Link href="/" className="flex items-center gap-2.5">
+          <div className="relative h-20 flex items-center justify-center px-5 border-b border-[#D6A64B]/20">
+            <Link href="/" className="flex items-center justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/logo-dark.png"
+                src="/uploads/templates/footer-logo.png"
                 alt="Mangal Patrika"
                 className="h-12 w-auto max-w-[170px] object-contain drop-shadow-[0_2px_10px_rgba(214,166,75,0.3)]"
               />
@@ -199,7 +209,7 @@ export default function DashboardLayout({
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="lg:hidden p-2 rounded-lg text-[#FFF3DA]/80 hover:bg-[#42050A] touch-target flex items-center justify-center"
+              className="lg:hidden absolute right-3 p-2 rounded-lg text-[#FFF3DA]/80 hover:bg-[#42050A] touch-target flex items-center justify-center"
               aria-label="Close menu"
             >
               <X className="w-5 h-5" />
@@ -270,8 +280,13 @@ export default function DashboardLayout({
                 href="/dashboard/profile"
                 className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full hover:bg-[#F3E6D3] transition"
               >
-                <span className="w-8 h-8 rounded-full bg-[#6B0D14] text-[#FFF8EA] text-xs font-bold flex items-center justify-center">
-                  {(user?.name || "U").split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()}
+                <span className="w-8 h-8 rounded-full overflow-hidden bg-[#6B0D14] text-[#FFF8EA] border border-[#D6A64B]/60 text-xs font-bold flex items-center justify-center shrink-0">
+                  {user?.avatar ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={user.avatar} alt={user.name || "Profile"} className="w-full h-full object-cover" />
+                  ) : (
+                    (user?.name || "U").split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()
+                  )}
                 </span>
                 <span className="hidden sm:inline text-sm font-semibold text-stone-800">
                   {user?.name}

@@ -137,9 +137,9 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen lg:h-screen lg:overflow-hidden w-full bg-[#FAF7F2] flex flex-col lg:flex-row selection:bg-rose-100 selection:text-rose-900 overflow-x-hidden no-scrollbar">
 
-      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-          LEFT COLUMN â€” Royal Wedding Showcase (Full Height)
-      â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+      {/* ═════════════════════════════════════════════════════════
+          LEFT COLUMN — Royal Wedding Showcase (Full Height)
+      ═════════════════════════════════════════════════════════ */}
       <div className="relative w-full lg:w-[48%] xl:w-[45%] h-full shrink-0 flex flex-col justify-between p-5 sm:p-7 lg:p-8 xl:p-10 text-white overflow-hidden bg-[#2D0308]">
         {/* Background Wedding Image */}
         <div
@@ -190,7 +190,7 @@ export default function RegisterPage() {
             />
           </Link>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-[11px] font-semibold tracking-wider uppercase backdrop-blur-md">
-            âœ¦ Royal Edition
+            ✦ Royal Edition
           </span>
         </div>
 
@@ -202,11 +202,11 @@ export default function RegisterPage() {
               Shubh Vivaah Nimantran
             </p>
             <h2 className="text-white text-xl sm:text-2xl xl:text-3xl font-bold leading-tight">
-              à¤¹à¤° à¤¶à¤¾à¤¦à¥€ à¤•à¥€ à¤¶à¥à¤°à¥à¤†à¤¤,
+              हर शादी की शुरुआत,
               <br />
-              <span className="text-amber-300 font-extrabold">à¤à¤• à¤–à¥‚à¤¬à¤¸à¥‚à¤°à¤¤</span>
+              <span className="text-amber-300 font-extrabold">एक खूबसूरत</span>
               <br />
-              à¤¨à¤¿à¤®à¤‚à¤¤à¥à¤°à¤£ à¤¸à¥‡ à¤¹à¥‹à¤¤à¥€ à¤¹à¥ˆà¥¤
+              निमंत्रण से होती है।
             </h2>
             <p className="text-white/80 text-[11.5px] leading-relaxed max-w-sm">
               Mangal Patrika ke sath banayein apni shaadi ka shandar interactive digital nimantran patrika aur mehmano ko aadar-poorvak bhejein.
@@ -241,7 +241,7 @@ export default function RegisterPage() {
             <p className="text-white/85 text-[10.5px] italic leading-tight">
               &ldquo;Hamare sabhi rishtedaron ko patrika behad pasand aayi!&rdquo;
               <span className="block not-italic font-semibold text-amber-200 text-[9.5px] mt-0.5">
-                â€” Priya &amp; Rohit (Jaipur)
+                — Priya &amp; Rohit (Jaipur)
               </span>
             </p>
           </div>
@@ -261,9 +261,9 @@ export default function RegisterPage() {
         </div>
       </div>
 
-      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-          RIGHT COLUMN â€” Centered Register Form Canvas (Zero Scroll)
-      â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+      {/* ═════════════════════════════════════════════════════════
+          RIGHT COLUMN — Centered Register Form Canvas (Zero Scroll)
+      ═════════════════════════════════════════════════════════ */}
       <div className="relative w-full lg:w-[52%] xl:w-[55%] h-full flex flex-col justify-between items-center bg-[#FFFDFB] no-scrollbar overflow-hidden">
 
         {/* Subtle Ambient Radial Glows */}
@@ -278,7 +278,7 @@ export default function RegisterPage() {
           aria-hidden="true"
         />
 
-        {/* â”€â”€ TOP COMPACT NAV BAR â”€â”€ */}
+        {/* ── TOP COMPACT NAV BAR ── */}
         <header className="relative z-10 w-full px-5 sm:px-8 lg:px-10 py-2 sm:py-3 flex items-center justify-between shrink-0">
           <Link
             href="/"
@@ -300,7 +300,7 @@ export default function RegisterPage() {
           </div>
         </header>
 
-        {/* â”€â”€ CENTER REGISTRATION FORM AREA (Centered Horizontally & Vertically) â”€â”€ */}
+        {/* ── CENTER REGISTRATION FORM AREA (Centered Horizontally & Vertically) ── */}
         <main className="relative z-10 flex-1 flex flex-col justify-center items-center px-5 sm:px-8 lg:px-10 py-1 my-auto w-full">
           <div className="w-full max-w-[430px] mx-auto">
 
@@ -309,7 +309,7 @@ export default function RegisterPage() {
               <div className="flex items-center justify-center gap-1.5 mb-1">
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200/70 text-[#7A0E1A] text-[10px] font-bold uppercase tracking-wider">
                   <Sparkles className="w-3 h-3 text-amber-500" />
-                  âœ¦ Shubh Aarambh âœ¦
+                  ✦ Shubh Aarambh ✦
                 </span>
                 <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
                   100% Free Card
@@ -319,7 +319,7 @@ export default function RegisterPage() {
                 Apna Free Account Banayein
               </h1>
               <p className="text-stone-500 text-[11px] sm:text-xs mt-0.5">
-                Sirf 1 minute me digital card create karein â€” koi payment zaroori nahi.
+                Sirf 1 minute me digital card create karein — koi payment zaroori nahi.
               </p>
             </div>
 
@@ -504,7 +504,7 @@ export default function RegisterPage() {
                 onClick={() => setLoginModalOpen(true)}
                 className="text-[#7A0E1A] font-bold hover:underline cursor-pointer ml-0.5"
               >
-                Sign In karein â†’
+                Sign In karein →
               </button>
             </p>
 
@@ -523,10 +523,10 @@ export default function RegisterPage() {
           </div>
         </main>
 
-        {/* â”€â”€ FOOTER COPYRIGHT â”€â”€ */}
+        {/* ── FOOTER COPYRIGHT ── */}
         <footer className="relative z-10 w-full px-5 py-1.5 text-center shrink-0">
           <p className="text-[10px] text-stone-400">
-            Â© 2026 Mangal Patrika. Sampoorna Digital Nimantran Patrika Portal.
+            © 2026 Mangal Patrika. Sampoorna Digital Nimantran Patrika Portal.
           </p>
         </footer>
       </div>
