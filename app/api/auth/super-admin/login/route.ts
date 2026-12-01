@@ -1,13 +1,12 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { dbConnect } from "@/lib/dbConnect";
 import SuperAdmin from "@/models/SuperAdmin";
 import {
   ALLOWED_ADMIN_EMAIL,
   hashPassword,
-  isOtpTestMode,
   signToken,
-  TEST_OTP,
+  verifyLoginOtp,
   verifyPassword,
 } from "@/lib/auth";
 
@@ -48,9 +47,10 @@ export async function POST(req: NextRequest) {
     let superAdmin = await SuperAdmin.findOne({ email: ALLOWED_ADMIN_EMAIL });
 
     if (otp) {
-      if (!isOtpTestMode() || otp !== TEST_OTP) {
+      const otpCheck = await verifyLoginOtp(ALLOWED_ADMIN_EMAIL, "admin", otp);
+      if (!otpCheck.valid) {
         return NextResponse.json(
-          { success: false, error: "Galat OTP! Test mode me 1234 enter karein." },
+          { success: false, error: otpCheck.error || "Invalid OTP" },
           { status: 401 }
         );
       }

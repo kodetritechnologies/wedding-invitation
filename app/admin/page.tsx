@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -105,7 +105,7 @@ export default function SuperAdminLoginPage() {
       if (!res.ok || !data.success) {
         throw new Error(data.error || "OTP send failed");
       }
-      setTestModeHint(data.message || "Test Mode: OTP 1234 enter karein.");
+      setTestModeHint(data.message || "OTP aapke email par bhej diya gaya hai.");
       setStep("otp");
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to send OTP");
@@ -302,7 +302,7 @@ export default function SuperAdminLoginPage() {
                       setFieldErrors((prev) => ({ ...prev, otp: undefined }));
                     }
                   }}
-                  placeholder="1234"
+                  placeholder="Enter 4-digit OTP"
                   className={`w-full pl-9 pr-4 py-2.5 bg-zinc-950 rounded-xl border text-white placeholder-zinc-500 text-sm tracking-widest font-bold focus:outline-none transition ${
                     fieldErrors.otp
                       ? "border-red-500 focus:border-red-400"

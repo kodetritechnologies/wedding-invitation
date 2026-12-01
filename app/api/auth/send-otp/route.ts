@@ -1,5 +1,10 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { ALLOWED_ADMIN_EMAIL, isOtpTestMode, TEST_OTP } from "@/lib/auth";
+import { dbConnect } from "@/lib/dbConnect";
+import Admin from "@/models/Admin";
+import Otp from "@/models/Otp";
+import { ALLOWED_ADMIN_EMAIL, isOtpTestMode, normalizeOtpKey } from "@/lib/auth";
+import { sendOtpEmail } from "@/lib/mailer";
 
 export async function POST(req: NextRequest) {
   try {
@@ -42,12 +47,50 @@ export async function POST(req: NextRequest) {
 
     const testMode = isOtpTestMode();
 
+    if (!testMode) {
+      await dbConnect();
+      const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized);
+      let targetEmail = isEmail ? normalized : "";
+
+      if (!targetEmail && role === "client") {
+        const digits = identifier.replace(/[^0-9]/g, "");
+        const existing = await Admin.findOne({
+          $or: [{ phone: identifier }, ...(digits ? [{ phone: digits }] : [])],
+        })
+          .select("email")
+          .lean<{ email?: string } | null>();
+
+        if (existing?.email && !existing.email.startsWith("guest_")) {
+          targetEmail = existing.email;
+        }
+      }
+
+      if (!targetEmail) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "OTP ke liye kripya apna valid Email address enter karein.",
+          },
+          { status: 400 }
+        );
+      }
+
+      const randomOtp = crypto.randomInt(1000, 10000).toString();
+      const key = normalizeOtpKey(identifier);
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+      await Otp.findOneAndUpdate(
+        { key, role },
+        { otp: randomOtp, expiresAt },
+        { upsert: true, new: true }
+      );
+
+      await sendOtpEmail(targetEmail, randomOtp);
+    }
+
     return NextResponse.json({
       success: true,
-      testMode,
-      message: testMode
-        ? `Test Mode active hai — OTP ${TEST_OTP} enter karein.`
-        : "OTP bheja gaya hai.",
+      message: "OTP aapke email par bhej diya gaya hai.",
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Failed to send OTP";

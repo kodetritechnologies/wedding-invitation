@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { NextRequest } from "next/server";
+import Otp from "@/models/Otp";
 
 export type UserRole = "super_admin" | "admin";
 
@@ -8,7 +9,37 @@ export const ALLOWED_ADMIN_EMAIL = "againnn94@gmail.com";
 export const TEST_OTP = "1234";
 
 export function isOtpTestMode(): boolean {
-  return process.env.OTP_TEST_MODE !== "false";
+  return process.env.NODE_ENV !== "production";
+}
+
+export function normalizeOtpKey(identifier: string): string {
+  const trimmed = identifier.trim().toLowerCase();
+  if (trimmed.includes("@")) return trimmed;
+  const digits = trimmed.replace(/[^0-9]/g, "");
+  return digits || trimmed;
+}
+
+export async function verifyLoginOtp(
+  identifier: string,
+  role: "admin" | "client",
+  otp: string
+): Promise<{ valid: boolean; error?: string }> {
+  if (isOtpTestMode()) {
+    if (otp === TEST_OTP) return { valid: true };
+    return { valid: false, error: "Galat OTP! Kripya sahi OTP enter karein." };
+  }
+
+  const key = normalizeOtpKey(identifier);
+  const record = await Otp.findOne({ key, role });
+  if (!record || record.expiresAt.getTime() < Date.now()) {
+    return { valid: false, error: "OTP expire ho gaya hai ya invalid hai. Naya OTP mangwayein." };
+  }
+  if (record.otp !== otp) {
+    return { valid: false, error: "Galat OTP! Kripya sahi OTP enter karein." };
+  }
+
+  await Otp.deleteOne({ _id: record._id });
+  return { valid: true };
 }
 
 const JWT_SECRET = process.env.JWT_SECRET || "vivahvaani_jwt_secret_dev_key";

@@ -178,7 +178,7 @@ export default function ClientsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
           <h1 className="text-xl sm:text-2xl font-semibold text-[#6B0D14] tracking-tight">
-            Families
+            Family &amp; Guests
           </h1>
           <div className="hidden sm:block h-[1.5px] w-16 bg-gradient-to-r from-[#D6A64B] to-transparent" />
         </div>

@@ -1,9 +1,9 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { dbConnect } from "@/lib/dbConnect";
 import Admin from "@/models/Admin";
 import Order from "@/models/Order";
-import { hashPassword, isOtpTestMode, signToken, TEST_OTP, verifyPassword } from "@/lib/auth";
+import { hashPassword, signToken, verifyLoginOtp, verifyPassword } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
   try {
@@ -48,9 +48,10 @@ export async function POST(req: NextRequest) {
     let admin = await Admin.findOne({ $or: lookupOr });
 
     if (otp) {
-      if (!isOtpTestMode() || otp !== TEST_OTP) {
+      const otpCheck = await verifyLoginOtp(rawIdentifier, "client", otp);
+      if (!otpCheck.valid) {
         return NextResponse.json(
-          { success: false, error: "Galat OTP! Test mode me 1234 enter karein." },
+          { success: false, error: otpCheck.error || "Invalid OTP" },
           { status: 401 }
         );
       }

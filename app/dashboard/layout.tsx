@@ -36,7 +36,7 @@ function NavLinks() {
   const navLinks = [
     { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
     { href: "/dashboard/weddings", label: "My Wedding Cards", icon: CalendarHeart },
-    { href: "/dashboard/clients", label: "Families", icon: Users },
+    { href: "/dashboard/family-guests", label: "Family & Guests", icon: Users },
     { href: "/dashboard/orders", label: "Orders & Receipts", icon: Receipt },
     { href: "/dashboard/profile", label: "Profile", icon: UserCog },
   ];
