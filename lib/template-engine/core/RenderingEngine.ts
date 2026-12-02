@@ -148,8 +148,23 @@ export async function renderTemplateHtml(options: RenderTemplateOptions): Promis
     );
   }
 
+  const safeCustomerJson = JSON.stringify({
+    slug: customerData.slug || "",
+    rsvpEnabled: customerData.rsvp?.enabled !== false,
+    events: Array.isArray(customerData.events) ? customerData.events : [],
+    couplePhotos: customerData.couplePhotos || { groomPhoto: "", bridePhoto: "" },
+    galleryPhotos: Array.isArray(customerData.galleryPhotos) ? customerData.galleryPhotos : [],
+    groomName: customerData.groomName || "",
+    brideName: customerData.brideName || "",
+    weddingDate: customerData.weddingDate || "",
+    venue: customerData.venue || "",
+    city: customerData.city || "",
+  }).replace(/</g, "\\u003c");
+  const customerDataScript = `<script>window.__MANGAL_CUSTOMER_DATA__ = ${safeCustomerJson};</script>`;
+
   // 5. Inject subtle sleek scrollbars so inside preview frames it never shows chunky 17px Windows default scrollbars
   const sleekScrollbarCss = `
+  ${customerDataScript}
   <style>
     ::-webkit-scrollbar { width: 4px; height: 4px; }
     ::-webkit-scrollbar-track { background: transparent; }

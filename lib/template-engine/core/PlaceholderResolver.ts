@@ -82,8 +82,22 @@ export function resolvePlaceholders(
   const shouldEscape = options.escape !== false;
   const fallbacks = options.fallbacks || {};
 
+  // 0. Resolve conditional blocks {{#if key}}...{{/if}}
+  let result = html.replace(
+    /\{\{#if\s+([a-zA-Z0-9_.-]+)\s*\}\}([\s\S]*?)\{\{\/if\}\}/g,
+    (_match, key, inner) => {
+      const val = getValueByPath(data, key);
+      const hasValue =
+        val !== undefined &&
+        val !== null &&
+        String(val).trim() !== "" &&
+        val !== false;
+      return hasValue ? inner : "";
+    }
+  );
+
   // 1. First replace {{{rawKey}}} (unescaped if explicitly requested, but sanitized)
-  let result = html.replace(/\{\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}\}/g, (_match, key) => {
+  result = result.replace(/\{\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}\}/g, (_match, key) => {
     const rawVal = getValueByPath(data, key);
     if (rawVal !== undefined && rawVal !== null) {
       // Basic sanitize to strip <script> tags even for raw

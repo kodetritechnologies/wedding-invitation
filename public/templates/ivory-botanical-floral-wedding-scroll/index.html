@@ -90,12 +90,12 @@
         <article>
           <img src="assets/images/groom.webp" alt="Groom portrait">
           <h3>{{groomName}}</h3>
-          <p>Son of {{groomParents}}</p>
+          {{#if groomParents}}<p>Son of {{groomParents}}</p>{{/if}}
         </article>
         <article>
           <img src="assets/images/bride.webp" alt="Bride portrait">
           <h3>{{brideName}}</h3>
-          <p>Daughter of {{brideParents}}</p>
+          {{#if brideParents}}<p>Daughter of {{brideParents}}</p>{{/if}}
         </article>
       </div>
     </section>
@@ -104,7 +104,13 @@
       <h2>Wedding Celebrations</h2>
       <div class="ornament"><span>❧</span></div>
       <p>Join us for a series of joyful celebrations<br>filled with love, music and togetherness.</p>
-      <div id="eventList" class="event-list"></div>
+      <div class="events-slider-wrap">
+        <div id="eventList" class="event-list"></div>
+        <div class="slider-controls">
+          <button type="button" class="slider-nav" id="eventsPrev" aria-label="Previous event">‹</button>
+          <button type="button" class="slider-nav" id="eventsNext" aria-label="Next event">›</button>
+        </div>
+      </div>
     </section>
 
     <section class="section venue reveal" id="venue">

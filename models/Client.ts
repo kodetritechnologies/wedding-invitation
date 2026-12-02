@@ -1,5 +1,7 @@
 import mongoose, { Schema, Document, Model, Types } from "mongoose";
 
+export type ShagunType = "cash" | "upi" | "gift" | "both";
+
 export interface IClient extends Document {
   adminId: Types.ObjectId;
   name: string;
@@ -7,6 +9,10 @@ export interface IClient extends Document {
   phone?: string;
   address?: string;
   notes?: string;
+  shagunAmount?: number;
+  shagunType?: ShagunType;
+  shagunNote?: string;
+  shagunReceivedAt?: Date;
   status: "active" | "archived";
   createdAt: Date;
   updatedAt: Date;
@@ -41,6 +47,23 @@ const ClientSchema = new Schema<IClient>(
     notes: {
       type: String,
       trim: true,
+    },
+    shagunAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    shagunType: {
+      type: String,
+      enum: ["cash", "upi", "gift", "both"],
+      default: "cash",
+    },
+    shagunNote: {
+      type: String,
+      trim: true,
+    },
+    shagunReceivedAt: {
+      type: Date,
     },
     status: {
       type: String,

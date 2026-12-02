@@ -55,7 +55,18 @@ export async function PUT(req: NextRequest, context: RouteContext) {
 
     const { id } = await context.params;
     const body = await req.json();
-    const { name, email, phone, address, notes, status } = body;
+    const {
+      name,
+      email,
+      phone,
+      address,
+      notes,
+      status,
+      shagunAmount,
+      shagunType,
+      shagunNote,
+      shagunReceivedAt,
+    } = body;
 
     await dbConnect();
 
@@ -72,6 +83,25 @@ export async function PUT(req: NextRequest, context: RouteContext) {
     if (phone !== undefined) client.phone = phone ? phone.trim() : undefined;
     if (address !== undefined) client.address = address ? address.trim() : undefined;
     if (notes !== undefined) client.notes = notes ? notes.trim() : undefined;
+    if (shagunAmount !== undefined) {
+      client.shagunAmount = Math.max(0, Number(shagunAmount) || 0);
+    }
+    if (shagunType && ["cash", "upi", "gift", "both"].includes(shagunType)) {
+      client.shagunType = shagunType;
+    }
+    if (shagunNote !== undefined) {
+      client.shagunNote = shagunNote ? String(shagunNote).trim() : undefined;
+    }
+    if (shagunReceivedAt !== undefined) {
+      client.shagunReceivedAt = shagunReceivedAt ? new Date(shagunReceivedAt) : undefined;
+    } else if (
+      (shagunAmount !== undefined && Number(shagunAmount) > 0) ||
+      (shagunNote && String(shagunNote).trim())
+    ) {
+      if (!client.shagunReceivedAt) {
+        client.shagunReceivedAt = new Date();
+      }
+    }
     if (status && ["active", "archived"].includes(status)) client.status = status;
 
     await client.save();

@@ -16,6 +16,7 @@ export async function POST(req: NextRequest) {
       customerName,
       customerEmail,
       customerPhone,
+      useDemo,
     } = body;
 
     if (!templateSlug || !customerName) {
@@ -59,9 +60,9 @@ export async function POST(req: NextRequest) {
     const internalOrderId = `ORD-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
     const auth = getAuthAdmin(req);
 
-    // Demo fallback when in test mode (or gateway inactive/unconfigured in non-live mode)
+    // Demo fallback when in test mode (explicitly requested or gateway inactive/unconfigured in non-live mode)
     const shouldUseDemoMode =
-      !isLive && (!settings || !settings.isActive || !keyId || !keySecret);
+      !isLive && (Boolean(useDemo) || !settings || !settings.isActive || !keyId || !keySecret);
 
     if (shouldUseDemoMode) {
       const demoOrderId = `demo_order_${Date.now()}`;

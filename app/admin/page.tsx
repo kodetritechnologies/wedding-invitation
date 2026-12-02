@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
+import OtpInputBoxes from "@/components/auth/OtpInputBoxes";
 
 export default function SuperAdminLoginPage() {
   const router = useRouter();
@@ -286,32 +287,21 @@ export default function SuperAdminLoginPage() {
 
             <div>
               <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                Enter OTP
+                Enter 4-Digit OTP
               </label>
-              <div className="relative">
-                <KeyRound className={`w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 ${fieldErrors.otp ? "text-red-400" : "text-zinc-500"}`} />
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  autoFocus
-                  value={otp}
-                  onChange={(e) => {
-                    setOtp(e.target.value);
-                    if (fieldErrors.otp) {
-                      setFieldErrors((prev) => ({ ...prev, otp: undefined }));
-                    }
-                  }}
-                  placeholder="Enter 4-digit OTP"
-                  className={`w-full pl-9 pr-4 py-2.5 bg-zinc-950 rounded-xl border text-white placeholder-zinc-500 text-sm tracking-widest font-bold focus:outline-none transition ${
-                    fieldErrors.otp
-                      ? "border-red-500 focus:border-red-400"
-                      : "border-zinc-800 focus:border-amber-500"
-                  }`}
-                />
-              </div>
+              <OtpInputBoxes
+                value={otp}
+                onChange={(val) => {
+                  setOtp(val);
+                  if (fieldErrors.otp) {
+                    setFieldErrors((prev) => ({ ...prev, otp: undefined }));
+                  }
+                }}
+                hasError={Boolean(fieldErrors.otp)}
+                variant="dark"
+              />
               {fieldErrors.otp && (
-                <p className="mt-1 text-xs text-red-400 flex items-center gap-1">
+                <p className="mt-1.5 text-xs text-red-400 flex items-center gap-1">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                   <span>{fieldErrors.otp}</span>
                 </p>

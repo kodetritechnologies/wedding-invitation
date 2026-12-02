@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
-  KeyRound,
   Mail,
   ArrowRight,
   Loader2,
@@ -11,6 +10,7 @@ import {
   AlertCircle,
   CheckCircle2,
 } from "lucide-react";
+import OtpInputBoxes from "@/components/auth/OtpInputBoxes";
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -112,7 +112,8 @@ export default function LoginModal({
     e.preventDefault();
     setError("");
 
-    if (!otp.trim()) {
+    const cleanOtp = otp.replace(/\D/g, "");
+    if (cleanOtp.length !== 4) {
       setFieldErrors({ otp: "Kripya 4-digit OTP enter karein." });
       return;
     }
@@ -167,9 +168,6 @@ export default function LoginModal({
         aria-modal="true"
         aria-labelledby="modal-login-title"
       >
-        {/* Top subtle decorative pattern */}
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-700 via-rose-800 to-amber-700" />
-
         {/* Close Button */}
         <button
           type="button"
@@ -181,24 +179,17 @@ export default function LoginModal({
         </button>
 
         {/* Header */}
-        <div className="text-center space-y-2 pt-2">
+        <div className="text-center space-y-2 pt-1">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/logo.png"
+            src="/uploads/templates/header-logo.png"
             alt="Mangal Patrika"
             className="h-12 w-auto mx-auto object-contain"
           />
 
-          <div className="inline-block px-3 py-0.5 rounded-full bg-rose-50 border border-rose-200/80 text-rose-900 text-[11px]  font-semibold">
-            ✦ Client Login &bull; Wedding Portal ✦
-          </div>
-
-          <h2 id="modal-login-title" className="text-xl sm:text-2xl font-bold  text-stone-900 tracking-tight">
+          <h2 id="modal-login-title" className="text-xl font-semibold text-stone-900 tracking-normal">
             Apne Account Me Login Karein
           </h2>
-          <p className="text-xs text-stone-600 font-sans leading-relaxed">
-            Apna wedding card, event schedule aur live RSVP headcount manage karein.
-          </p>
         </div>
 
         {/* Error Alert */}
@@ -211,9 +202,9 @@ export default function LoginModal({
 
         {/* Form */}
         {step === "identifier" ? (
-          <form onSubmit={handleSendOtp} noValidate className="space-y-4 text-xs font-sans">
+          <form onSubmit={handleSendOtp} noValidate className="space-y-4 text-xs">
             <div>
-              <label className="block text-[11px] font-bold text-stone-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-semibold text-stone-700 uppercase tracking-wider mb-1.5">
                 Email ya Mobile Number
               </label>
               <div className="relative">
@@ -263,7 +254,7 @@ export default function LoginModal({
             </button>
           </form>
         ) : (
-          <form onSubmit={handleVerifyOtp} noValidate className="space-y-4 text-xs font-sans">
+          <form onSubmit={handleVerifyOtp} noValidate className="space-y-4 text-xs">
             {testModeHint && (
               <div className="p-2.5 text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-xl flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0 text-amber-700" />
@@ -287,33 +278,22 @@ export default function LoginModal({
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-stone-700 uppercase tracking-wider mb-1">
-                Enter OTP
+              <label className="block text-xs font-semibold text-stone-700 uppercase tracking-wider mb-1.5">
+                Enter 4-Digit OTP
               </label>
-              <div className="relative">
-                <KeyRound className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 ${fieldErrors.otp ? "text-red-500" : "text-stone-400"}`} />
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  autoFocus
-                  value={otp}
-                  onChange={(e) => {
-                    setOtp(e.target.value);
-                    if (fieldErrors.otp) {
-                      setFieldErrors((prev) => ({ ...prev, otp: undefined }));
-                    }
-                  }}
-                  placeholder="Enter 4-digit OTP"
-                  className={`w-full pl-10 pr-4 py-2.5 rounded-xl border bg-white focus:outline-none text-stone-800 tracking-widest font-bold text-sm transition ${
-                    fieldErrors.otp
-                      ? "border-red-400 focus:ring-2 focus:ring-red-400/30 focus:border-red-500 bg-red-50/20"
-                      : "border-stone-200 focus:ring-2 focus:ring-rose-500/30 focus:border-rose-600"
-                  }`}
-                />
-              </div>
+              <OtpInputBoxes
+                value={otp}
+                onChange={(val) => {
+                  setOtp(val);
+                  if (fieldErrors.otp) {
+                    setFieldErrors((prev) => ({ ...prev, otp: undefined }));
+                  }
+                }}
+                hasError={Boolean(fieldErrors.otp)}
+                variant="light"
+              />
               {fieldErrors.otp && (
-                <p className="mt-1 text-[11px] text-red-600 font-medium flex items-center gap-1 animate-in fade-in duration-150">
+                <p className="mt-1.5 text-[11px] text-red-600 font-medium flex items-center gap-1 animate-in fade-in duration-150">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                   <span>{fieldErrors.otp}</span>
                 </p>
@@ -341,25 +321,15 @@ export default function LoginModal({
         )}
 
         {/* Footer links */}
-        <div className="pt-2 border-t border-stone-200 text-center space-y-1.5 text-xs text-stone-500">
+        <div className="pt-3 border-t border-stone-200 text-center text-xs text-stone-500">
           <p>
             Naya account banana chahte hain?{" "}
             <Link
               href="/register"
               onClick={onClose}
-              className="text-rose-700 font-bold hover:underline"
+              className="text-rose-700 font-semibold hover:underline"
             >
-              Register Workspace
-            </Link>
-          </p>
-          <p className="text-[11px] text-stone-400">
-            Super Admin Access:{" "}
-            <Link
-              href="/admin"
-              onClick={onClose}
-              className="text-stone-600 hover:underline"
-            >
-              Super Admin Login (/admin)
+              Register
             </Link>
           </p>
         </div>

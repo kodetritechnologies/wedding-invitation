@@ -19,8 +19,6 @@ import {
   Loader2,
   Plus,
   X,
-  Smartphone,
-  Monitor,
 } from "lucide-react";
 import PublicHeader from "@/components/public/Header";
 import PublicFooter from "@/components/public/Footer";
@@ -154,12 +152,26 @@ function CustomizeContent({ slug }: { slug: string }) {
         if (parsed.backgroundMusic) setBackgroundMusic((prev) => ({ ...prev, ...parsed.backgroundMusic }));
         if (parsed.rsvpInfo) setRsvpInfo((prev) => ({ ...prev, ...parsed.rsvpInfo }));
       }
+      const savedStep = localStorage.getItem(`mangal_step_${slug}`);
+      if (savedStep && ACCORDION_ITEMS.some((item) => item.id === savedStep)) {
+        setOpenSection(savedStep as AccordionId);
+      }
     } catch {
       // ignore corrupt draft
     } finally {
       setDraftRestored(true);
     }
   }, [slug]);
+
+  // Persist active step immediately on step change
+  useEffect(() => {
+    if (!draftRestored || !openSection) return;
+    try {
+      localStorage.setItem(`mangal_step_${slug}`, openSection);
+    } catch {
+      // ignore storage errors
+    }
+  }, [draftRestored, slug, openSection]);
 
   // Auto-save draft to localStorage on any change
   useEffect(() => {
@@ -190,10 +202,16 @@ function CustomizeContent({ slug }: { slug: string }) {
   const [publishing, setPublishing] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
   const [publishedUrl, setPublishedUrl] = useState<string | null>(null);
-  const [showPreviewModal, setShowPreviewModal] = useState(false);
-  const [previewHtml, setPreviewHtml] = useState("");
-  const [previewLoading, setPreviewLoading] = useState(false);
-  const [previewDevice, setPreviewDevice] = useState<"mobile" | "desktop">("mobile");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const clearError = (key: string) => {
+    setErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
 
   // Load template metadata & saved draft
   useEffect(() => {
@@ -268,6 +286,7 @@ function CustomizeContent({ slug }: { slug: string }) {
 
   // Auto-save draft to localStorage
   const updateBasicInfo = (patch: Partial<BasicInfoData>) => {
+    Object.keys(patch).forEach((field) => clearError(field));
     setSavedStatus("saving");
     setBasicInfo((prev) => {
       const next = { ...prev, ...patch };
@@ -286,6 +305,7 @@ function CustomizeContent({ slug }: { slug: string }) {
   };
 
   const updateParentsInfo = (patch: Partial<ParentsInfoData>) => {
+    Object.keys(patch).forEach((field) => clearError(field));
     setSavedStatus("saving");
     setParentsInfo((prev) => {
       const next = { ...prev, ...patch };
@@ -308,6 +328,7 @@ function CustomizeContent({ slug }: { slug: string }) {
     file: File | undefined
   ) => {
     if (!file) return;
+    clearError(role);
     setSavedStatus("saving");
     const reader = new FileReader();
     reader.onload = () => {
@@ -328,6 +349,24 @@ function CustomizeContent({ slug }: { slug: string }) {
       setTimeout(() => setSavedStatus("saved"), 300);
     };
     reader.readAsDataURL(file);
+  };
+
+  const removeCouplePhoto = (role: "groomPhoto" | "bridePhoto") => {
+    setSavedStatus("saving");
+    setCouplePhotos((prev) => {
+      const next = { ...prev, [role]: "" };
+      try {
+        const existing = JSON.parse(localStorage.getItem(`shaadi_draft_${slug}`) || "{}");
+        localStorage.setItem(
+          `shaadi_draft_${slug}`,
+          JSON.stringify({ ...existing, couplePhotos: next })
+        );
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+    setTimeout(() => setSavedStatus("saved"), 300);
   };
 
   const handleGalleryUpload = (files: FileList | null) => {
@@ -403,6 +442,7 @@ function CustomizeContent({ slug }: { slug: string }) {
   };
 
   const addEvent = () => {
+    clearError("events");
     saveEvents([
       ...eventsList,
       {
@@ -417,16 +457,29 @@ function CustomizeContent({ slug }: { slug: string }) {
   };
 
   const updateEvent = (id: string, patch: Partial<EventItem>) => {
+    Object.keys(patch).forEach((field) => clearError(`event_${id}_${field}`));
     saveEvents(eventsList.map((e) => (e.id === id ? { ...e, ...patch } : e)));
   };
 
   const removeEvent = (id: string) => {
+    setErrors((prev) => {
+      const next = { ...prev };
+      delete next[`event_${id}_name`];
+      delete next[`event_${id}_date`];
+      delete next[`event_${id}_time`];
+      delete next[`event_${id}_venue`];
+      delete next[`event_${id}_mapLink`];
+      return next;
+    });
     saveEvents(eventsList.filter((e) => e.id !== id));
   };
 
   const updateBackgroundMusic = (
     patch: Partial<{ mode: "default" | "custom" | "none"; fileName: string; fileUrl: string }>
   ) => {
+    if (patch.mode !== "custom" || patch.fileUrl) {
+      clearError("customMusic");
+    }
     setSavedStatus("saving");
     setBackgroundMusic((prev) => {
       const next = { ...prev, ...patch };
@@ -476,42 +529,150 @@ function CustomizeContent({ slug }: { slug: string }) {
     setTimeout(() => setSavedStatus("saved"), 300);
   };
 
-  const handleOpenPreview = async () => {
-    setShowPreviewModal(true);
-    setPreviewLoading(true);
+  const handleOpenPreview = () => {
     try {
-      const payload = {
-        customerData: {
-          ...basicInfo,
-          ...parentsInfo,
+      localStorage.setItem(
+        `mangal_draft_${slug}`,
+        JSON.stringify({
+          basicInfo,
+          parentsInfo,
           couplePhotos,
           galleryPhotos,
-          events: eventsList,
+          eventsList,
           backgroundMusic,
-          rsvp: rsvpInfo,
-          groom_name: basicInfo.groomName,
-          bride_name: basicInfo.brideName,
-          hashtag: basicInfo.weddingHashtag,
-        },
-      };
-      let res = await fetch(`/api/public/templates/${encodeURIComponent(slug)}/preview`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) {
-        res = await fetch(`/api/public/templates/${encodeURIComponent(slug)}/preview`);
-      }
-      const html = await res.text();
-      setPreviewHtml(html);
+          rsvpInfo,
+        })
+      );
     } catch {
-      setPreviewHtml("");
-    } finally {
-      setPreviewLoading(false);
+      // ignore storage quota errors
     }
+    window.open(`/preview/${encodeURIComponent(slug)}?draft=1`, "_blank", "noopener,noreferrer");
+  };
+
+  const validateMinLength = (value: string, label: string, min = 3): string | null => {
+    const trimmed = value.trim();
+    if (!trimmed) return `${label} is required.`;
+    if (trimmed.length < min) return `${label} must be at least ${min} characters.`;
+    return null;
+  };
+
+  const validateStep = (stepId: AccordionId): Record<string, string> => {
+    const stepErrors: Record<string, string> = {};
+
+    if (stepId === "basic") {
+      const groomErr = validateMinLength(basicInfo.groomName, "Groom's name");
+      if (groomErr) stepErrors.groomName = groomErr;
+
+      const brideErr = validateMinLength(basicInfo.brideName, "Bride's name");
+      if (brideErr) stepErrors.brideName = brideErr;
+    }
+
+    if (stepId === "parents") {
+      const brideParentsErr = validateMinLength(
+        parentsInfo.brideParentsName,
+        "Bride's parents' name"
+      );
+      if (brideParentsErr) stepErrors.brideParentsName = brideParentsErr;
+
+      const groomParentsErr = validateMinLength(
+        parentsInfo.groomParentsName,
+        "Groom's parents' name"
+      );
+      if (groomParentsErr) stepErrors.groomParentsName = groomParentsErr;
+    }
+
+    if (stepId === "couplePhotos") {
+      if (!couplePhotos.groomPhoto) {
+        stepErrors.groomPhoto = "Groom's photo is required.";
+      }
+      if (!couplePhotos.bridePhoto) {
+        stepErrors.bridePhoto = "Bride's photo is required.";
+      }
+    }
+
+    if (stepId === "events") {
+      if (eventsList.length === 0) {
+        stepErrors.events = "Please add at least one event.";
+      } else {
+        eventsList.forEach((evt) => {
+          const nameErr = validateMinLength(evt.name, "Event name");
+          if (nameErr) stepErrors[`event_${evt.id}_name`] = nameErr;
+
+          if (!evt.date.trim()) {
+            stepErrors[`event_${evt.id}_date`] = "Event date is required.";
+          }
+
+          if (!evt.time.trim()) {
+            stepErrors[`event_${evt.id}_time`] = "Event time is required.";
+          }
+
+          if (!evt.venue.trim()) {
+            stepErrors[`event_${evt.id}_venue`] = "Venue / address is required.";
+          }
+
+          if (evt.mapLink.trim() && !/^https?:\/\/\S+/i.test(evt.mapLink.trim())) {
+            stepErrors[`event_${evt.id}_mapLink`] =
+              "Please enter a valid URL starting with http:// or https://.";
+          }
+        });
+      }
+    }
+
+    if (stepId === "music") {
+      if (backgroundMusic.mode === "custom" && !backgroundMusic.fileUrl) {
+        stepErrors.customMusic = "Please upload a custom audio file.";
+      }
+    }
+
+    return stepErrors;
+  };
+
+  const validateAllSteps = (): {
+    isValid: boolean;
+    firstInvalidStep: AccordionId | null;
+    firstStepErrors: Record<string, string>;
+  } => {
+    const allErrors: Record<string, string> = {};
+    let firstInvalidStep: AccordionId | null = null;
+    let firstStepErrors: Record<string, string> = {};
+
+    for (const item of ACCORDION_ITEMS) {
+      const stepErrs = validateStep(item.id);
+      if (Object.keys(stepErrs).length > 0) {
+        if (!firstInvalidStep) {
+          firstInvalidStep = item.id;
+          firstStepErrors = stepErrs;
+        }
+        Object.assign(allErrors, stepErrs);
+      }
+    }
+
+    setErrors(allErrors);
+    return { isValid: !firstInvalidStep, firstInvalidStep, firstStepErrors };
+  };
+
+  const focusFirstError = (stepErrors: Record<string, string>) => {
+    const firstKey = Object.keys(stepErrors)[0];
+    if (!firstKey || typeof document === "undefined") return;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const el = document.querySelector<HTMLElement>(`[data-field="${firstKey}"]`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.focus({ preventScroll: true });
+        }
+      });
+    });
   };
 
   const handlePublishCard = async () => {
+    const { isValid, firstInvalidStep, firstStepErrors } = validateAllSteps();
+    if (!isValid && firstInvalidStep) {
+      setOpenSection(firstInvalidStep);
+      focusFirstError(firstStepErrors);
+      return;
+    }
+
     setPublishError(null);
     setPublishing(true);
     try {
@@ -540,6 +701,8 @@ function CustomizeContent({ slug }: { slug: string }) {
             rsvp: rsvpInfo,
             groom_name: basicInfo.groomName,
             bride_name: basicInfo.brideName,
+            groomParents: parentsInfo.groomParentsName,
+            brideParents: parentsInfo.brideParentsName,
             hashtag: basicInfo.weddingHashtag,
           },
         }),
@@ -565,6 +728,20 @@ function CustomizeContent({ slug }: { slug: string }) {
   const CurrentStepIcon = currentStepItem.icon;
 
   const goToStep = (id: AccordionId) => {
+    const targetIndex = ACCORDION_ITEMS.findIndex((item) => item.id === id);
+    if (targetIndex > activeStepIndex) {
+      for (let i = activeStepIndex; i < targetIndex; i++) {
+        const stepId = ACCORDION_ITEMS[i].id;
+        const stepErrors = validateStep(stepId);
+        if (Object.keys(stepErrors).length > 0) {
+          setErrors((prev) => ({ ...prev, ...stepErrors }));
+          setOpenSection(stepId);
+          focusFirstError(stepErrors);
+          return;
+        }
+      }
+    }
+
     setOpenSection(id);
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -578,10 +755,33 @@ function CustomizeContent({ slug }: { slug: string }) {
   };
 
   const handleNextStep = () => {
+    const stepErrors = validateStep(activeStep);
+    if (Object.keys(stepErrors).length > 0) {
+      setErrors((prev) => ({ ...prev, ...stepErrors }));
+      focusFirstError(stepErrors);
+      return;
+    }
     if (activeStepIndex < ACCORDION_ITEMS.length - 1) {
-      goToStep(ACCORDION_ITEMS[activeStepIndex + 1].id);
+      setOpenSection(ACCORDION_ITEMS[activeStepIndex + 1].id);
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     }
   };
+
+  const inputClass = (hasError: boolean, extra = "px-4 py-3") =>
+    `w-full ${extra} rounded-xl border bg-white text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 transition ${
+      hasError
+        ? "border-rose-500 focus:ring-rose-500/20 focus:border-rose-500"
+        : "border-[#EADBCE] focus:ring-[#720E16]/20 focus:border-[#720E16]"
+    }`;
+
+  const renderError = (key: string) =>
+    errors[key] ? (
+      <p className="mt-1.5 text-xs font-medium text-rose-600" role="alert">
+        {errors[key]}
+      </p>
+    ) : null;
 
   const groomFields = (
     <div className="space-y-4">
@@ -594,11 +794,14 @@ function CustomizeContent({ slug }: { slug: string }) {
         </label>
         <input
           type="text"
+          data-field="groomName"
           value={basicInfo.groomName}
           onChange={(e) => updateBasicInfo({ groomName: e.target.value })}
           placeholder="e.g. Aarav Sharma"
-          className="w-full px-4 py-3 rounded-xl border border-[#EADBCE] bg-white text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#720E16]/20 focus:border-[#720E16] transition"
+          aria-invalid={Boolean(errors.groomName)}
+          className={inputClass(Boolean(errors.groomName))}
         />
+        {renderError("groomName")}
       </div>
       <div>
         <label className="block text-sm font-semibold text-stone-800 mb-1.5">
@@ -626,11 +829,14 @@ function CustomizeContent({ slug }: { slug: string }) {
         </label>
         <input
           type="text"
+          data-field="brideName"
           value={basicInfo.brideName}
           onChange={(e) => updateBasicInfo({ brideName: e.target.value })}
           placeholder="e.g. Ananya Verma"
-          className="w-full px-4 py-3 rounded-xl border border-[#EADBCE] bg-white text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#720E16]/20 focus:border-[#720E16] transition"
+          aria-invalid={Boolean(errors.brideName)}
+          className={inputClass(Boolean(errors.brideName))}
         />
+        {renderError("brideName")}
       </div>
       <div>
         <label className="block text-sm font-semibold text-stone-800 mb-1.5">
@@ -870,14 +1076,17 @@ function CustomizeContent({ slug }: { slug: string }) {
                               </select>
                               <input
                                 type="text"
+                                data-field="brideParentsName"
                                 value={parentsInfo.brideParentsName}
                                 onChange={(e) =>
                                   updateParentsInfo({ brideParentsName: e.target.value })
                                 }
                                 placeholder="e.g. Mrs. & Mr. Sharma"
-                                className="flex-1 px-4 py-3 rounded-xl border border-[#EADBCE] bg-white text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#720E16]/20 focus:border-[#720E16] transition"
+                                aria-invalid={Boolean(errors.brideParentsName)}
+                                className={`flex-1 ${inputClass(Boolean(errors.brideParentsName))}`}
                               />
                             </div>
+                            {renderError("brideParentsName")}
                           </div>
 
                           <div>
@@ -935,14 +1144,17 @@ function CustomizeContent({ slug }: { slug: string }) {
                               </select>
                               <input
                                 type="text"
+                                data-field="groomParentsName"
                                 value={parentsInfo.groomParentsName}
                                 onChange={(e) =>
                                   updateParentsInfo({ groomParentsName: e.target.value })
                                 }
                                 placeholder="e.g. Mrs. & Mr. Verma"
-                                className="flex-1 px-4 py-3 rounded-xl border border-[#EADBCE] bg-white text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#720E16]/20 focus:border-[#720E16] transition"
+                                aria-invalid={Boolean(errors.groomParentsName)}
+                                className={`flex-1 ${inputClass(Boolean(errors.groomParentsName))}`}
                               />
                             </div>
+                            {renderError("groomParentsName")}
                           </div>
 
                           <div>
@@ -998,17 +1210,34 @@ function CustomizeContent({ slug }: { slug: string }) {
                                 className="flex flex-col items-center text-center space-y-3"
                               >
                                 <div className="text-sm font-bold text-stone-800">
-                                  {slot.label}
+                                  {slot.label} <span className="text-[#720E16]">*</span>
                                 </div>
 
-                                <div className="w-36 h-36 rounded-2xl border border-dashed border-stone-200 bg-stone-50/70 flex items-center justify-center overflow-hidden relative">
+                                <div
+                                  data-field={slot.key}
+                                  tabIndex={-1}
+                                  className={`w-36 h-36 rounded-2xl border border-dashed bg-stone-50/70 flex items-center justify-center overflow-hidden relative outline-none ${
+                                    errors[slot.key] ? "border-rose-500" : "border-stone-200"
+                                  }`}
+                                >
                                   {photoUrl ? (
-                                    // eslint-disable-next-line @next/next/no-img-element
-                                    <img
-                                      src={photoUrl}
-                                      alt={slot.label}
-                                      className="w-full h-full object-cover"
-                                    />
+                                    <>
+                                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                                      <img
+                                        src={photoUrl}
+                                        alt={slot.label}
+                                        className="w-full h-full object-cover"
+                                      />
+                                      <button
+                                        type="button"
+                                        onClick={() => removeCouplePhoto(slot.key)}
+                                        aria-label={`Remove ${slot.label}`}
+                                        title="Remove photo"
+                                        className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/60 hover:bg-[#720E16] text-white flex items-center justify-center transition cursor-pointer shadow-xs"
+                                      >
+                                        <X className="w-3.5 h-3.5" />
+                                      </button>
+                                    </>
                                   ) : (
                                     <ImageIcon className="w-8 h-8 text-stone-400" />
                                   )}
@@ -1020,14 +1249,17 @@ function CustomizeContent({ slug }: { slug: string }) {
                                     type="file"
                                     accept="image/*,.heic"
                                     className="hidden"
-                                    onChange={(e) =>
+                                    onChange={(e) => {
                                       handleCouplePhotoUpload(
                                         slot.key,
                                         e.target.files?.[0]
-                                      )
-                                    }
+                                      );
+                                      e.target.value = "";
+                                    }}
                                   />
                                 </label>
+
+                                {renderError(slot.key)}
 
                                 <p className="text-xs text-stone-400">
                                   JPG, PNG, GIF, WebP, HEIC
@@ -1061,7 +1293,8 @@ function CustomizeContent({ slug }: { slug: string }) {
                               <button
                                 type="button"
                                 onClick={() => removeGalleryPhoto(idx)}
-                                className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/60 hover:bg-[#720E16] text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition cursor-pointer"
+                                aria-label={`Remove gallery photo ${idx + 1}`}
+                                className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/60 hover:bg-[#720E16] text-white flex items-center justify-center transition cursor-pointer shadow-xs"
                                 title="Remove photo"
                               >
                                 <X className="w-3.5 h-3.5" />
@@ -1101,8 +1334,19 @@ function CustomizeContent({ slug }: { slug: string }) {
                         </p>
 
                         {eventsList.length === 0 ? (
-                          <div className="rounded-2xl border border-dashed border-[#EADBCE] bg-stone-50/40 py-10 text-center text-sm text-stone-500">
-                            No events added yet
+                          <div>
+                            <div
+                              data-field="events"
+                              tabIndex={-1}
+                              className={`rounded-2xl border border-dashed py-10 text-center text-sm outline-none ${
+                                errors.events
+                                  ? "border-rose-400 bg-rose-50/40 text-rose-700"
+                                  : "border-[#EADBCE] bg-stone-50/40 text-stone-500"
+                              }`}
+                            >
+                              No events added yet
+                            </div>
+                            {renderError("events")}
                           </div>
                         ) : (
                           <div className="space-y-4">
@@ -1126,52 +1370,107 @@ function CustomizeContent({ slug }: { slug: string }) {
                                 </div>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                  <input
-                                    type="text"
-                                    value={evt.name}
-                                    onChange={(e) =>
-                                      updateEvent(evt.id, { name: e.target.value })
-                                    }
-                                    placeholder="Event Name (e.g. Haldi, Sangeet)"
-                                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#EADBCE] bg-white text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#720E16]/20 focus:border-[#720E16]"
-                                  />
-                                  <input
-                                    type="date"
-                                    value={evt.date}
-                                    onChange={(e) =>
-                                      updateEvent(evt.id, { date: e.target.value })
-                                    }
-                                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#EADBCE] bg-white text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#720E16]/20 focus:border-[#720E16]"
-                                  />
-                                  <input
-                                    type="text"
-                                    value={evt.time}
-                                    onChange={(e) =>
-                                      updateEvent(evt.id, { time: e.target.value })
-                                    }
-                                    placeholder="Time (e.g. 7:00 PM onwards)"
-                                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#EADBCE] bg-white text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#720E16]/20 focus:border-[#720E16]"
-                                  />
-                                  <input
-                                    type="text"
-                                    value={evt.venue}
-                                    onChange={(e) =>
-                                      updateEvent(evt.id, { venue: e.target.value })
-                                    }
-                                    placeholder="Venue / Address"
-                                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#EADBCE] bg-white text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#720E16]/20 focus:border-[#720E16]"
-                                  />
+                                  <div>
+                                    <label className="block text-xs font-semibold text-stone-700 mb-1">
+                                      Event Name <span className="text-[#720E16]">*</span>
+                                    </label>
+                                    <input
+                                      type="text"
+                                      data-field={`event_${evt.id}_name`}
+                                      value={evt.name}
+                                      onChange={(e) =>
+                                        updateEvent(evt.id, { name: e.target.value })
+                                      }
+                                      placeholder="Event Name (e.g. Haldi, Sangeet)"
+                                      aria-invalid={Boolean(errors[`event_${evt.id}_name`])}
+                                      className={inputClass(
+                                        Boolean(errors[`event_${evt.id}_name`]),
+                                        "px-3.5 py-2.5"
+                                      )}
+                                    />
+                                    {renderError(`event_${evt.id}_name`)}
+                                  </div>
+                                  <div>
+                                    <label className="block text-xs font-semibold text-stone-700 mb-1">
+                                      Event Date <span className="text-[#720E16]">*</span>
+                                    </label>
+                                    <input
+                                      type="date"
+                                      data-field={`event_${evt.id}_date`}
+                                      value={evt.date}
+                                      onChange={(e) =>
+                                        updateEvent(evt.id, { date: e.target.value })
+                                      }
+                                      aria-invalid={Boolean(errors[`event_${evt.id}_date`])}
+                                      className={inputClass(
+                                        Boolean(errors[`event_${evt.id}_date`]),
+                                        "px-3.5 py-2.5"
+                                      )}
+                                    />
+                                    {renderError(`event_${evt.id}_date`)}
+                                  </div>
+                                  <div>
+                                    <label className="block text-xs font-semibold text-stone-700 mb-1">
+                                      Event Time <span className="text-[#720E16]">*</span>
+                                    </label>
+                                    <input
+                                      type="time"
+                                      data-field={`event_${evt.id}_time`}
+                                      value={evt.time}
+                                      onChange={(e) =>
+                                        updateEvent(evt.id, { time: e.target.value })
+                                      }
+                                      aria-invalid={Boolean(errors[`event_${evt.id}_time`])}
+                                      className={inputClass(
+                                        Boolean(errors[`event_${evt.id}_time`]),
+                                        "px-3.5 py-2.5"
+                                      )}
+                                    />
+                                    {renderError(`event_${evt.id}_time`)}
+                                  </div>
+                                  <div>
+                                    <label className="block text-xs font-semibold text-stone-700 mb-1">
+                                      Venue / Address <span className="text-[#720E16]">*</span>
+                                    </label>
+                                    <input
+                                      type="text"
+                                      data-field={`event_${evt.id}_venue`}
+                                      value={evt.venue}
+                                      onChange={(e) =>
+                                        updateEvent(evt.id, { venue: e.target.value })
+                                      }
+                                      placeholder="Venue / Address"
+                                      aria-invalid={Boolean(errors[`event_${evt.id}_venue`])}
+                                      className={inputClass(
+                                        Boolean(errors[`event_${evt.id}_venue`]),
+                                        "px-3.5 py-2.5"
+                                      )}
+                                    />
+                                    {renderError(`event_${evt.id}_venue`)}
+                                  </div>
                                 </div>
 
-                                <input
-                                  type="url"
-                                  value={evt.mapLink}
-                                  onChange={(e) =>
-                                    updateEvent(evt.id, { mapLink: e.target.value })
-                                  }
-                                  placeholder="Google Maps Link (Optional)"
-                                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#EADBCE] bg-white text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#720E16]/20 focus:border-[#720E16]"
-                                />
+                                <div>
+                                  <label className="block text-xs font-semibold text-stone-700 mb-1">
+                                    Google Maps Link{" "}
+                                    <span className="text-stone-400 font-normal">(Optional)</span>
+                                  </label>
+                                  <input
+                                    type="url"
+                                    data-field={`event_${evt.id}_mapLink`}
+                                    value={evt.mapLink}
+                                    onChange={(e) =>
+                                      updateEvent(evt.id, { mapLink: e.target.value })
+                                    }
+                                    placeholder="Google Maps Link (Optional)"
+                                    aria-invalid={Boolean(errors[`event_${evt.id}_mapLink`])}
+                                    className={inputClass(
+                                      Boolean(errors[`event_${evt.id}_mapLink`]),
+                                      "px-3.5 py-2.5"
+                                    )}
+                                  />
+                                  {renderError(`event_${evt.id}_mapLink`)}
+                                </div>
                               </div>
                             ))}
                           </div>
@@ -1221,53 +1520,62 @@ function CustomizeContent({ slug }: { slug: string }) {
                         </div>
 
                         {backgroundMusic.mode === "custom" && (
-                          <div className="p-4 rounded-2xl border border-dashed border-[#720E16]/40 bg-[#FAF4EB]/40 space-y-3">
-                            {backgroundMusic.fileUrl ? (
-                              <div className="space-y-3">
-                                <div className="flex items-center justify-between gap-3">
-                                  <div className="flex items-center gap-2 min-w-0">
-                                    <Music className="w-4 h-4 text-[#720E16] shrink-0" />
-                                    <span className="text-sm font-semibold text-stone-800 truncate">
-                                      {backgroundMusic.fileName}
-                                    </span>
+                          <div>
+                            <div
+                              data-field="customMusic"
+                              tabIndex={-1}
+                              className={`p-4 rounded-2xl border border-dashed bg-[#FAF4EB]/40 space-y-3 outline-none ${
+                                errors.customMusic ? "border-rose-500" : "border-[#720E16]/40"
+                              }`}
+                            >
+                              {backgroundMusic.fileUrl ? (
+                                <div className="space-y-3">
+                                  <div className="flex items-center justify-between gap-3">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                      <Music className="w-4 h-4 text-[#720E16] shrink-0" />
+                                      <span className="text-sm font-semibold text-stone-800 truncate">
+                                        {backgroundMusic.fileName}
+                                      </span>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        updateBackgroundMusic({ fileName: "", fileUrl: "" })
+                                      }
+                                      className="text-xs text-stone-500 hover:text-[#720E16] flex items-center gap-1 shrink-0 cursor-pointer"
+                                    >
+                                      <X className="w-3.5 h-3.5" />
+                                      Remove
+                                    </button>
                                   </div>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      updateBackgroundMusic({ fileName: "", fileUrl: "" })
-                                    }
-                                    className="text-xs text-stone-500 hover:text-[#720E16] flex items-center gap-1 shrink-0 cursor-pointer"
-                                  >
-                                    <X className="w-3.5 h-3.5" />
-                                    Remove
-                                  </button>
-                                </div>
-                                <audio
-                                  controls
-                                  src={backgroundMusic.fileUrl}
-                                  className="w-full h-10"
-                                />
-                              </div>
-                            ) : (
-                              <div className="text-center py-4 space-y-2">
-                                <Music className="w-7 h-7 text-[#720E16] mx-auto" />
-                                <p className="text-sm font-medium text-stone-700">
-                                  Upload your wedding song
-                                </p>
-                                <label className="inline-flex items-center justify-center px-5 py-2 rounded-full border border-[#720E16]/40 text-[#720E16] hover:bg-white text-sm font-semibold transition cursor-pointer">
-                                  <span>Choose Audio File</span>
-                                  <input
-                                    type="file"
-                                    accept="audio/*,.mp3,.wav,.m4a"
-                                    className="hidden"
-                                    onChange={(e) => handleMusicUpload(e.target.files?.[0])}
+                                  <audio
+                                    controls
+                                    src={backgroundMusic.fileUrl}
+                                    className="w-full h-10"
                                   />
-                                </label>
-                                <p className="text-xs text-stone-400">
-                                  MP3, WAV, M4A supported
-                                </p>
-                              </div>
-                            )}
+                                </div>
+                              ) : (
+                                <div className="text-center py-4 space-y-2">
+                                  <Music className="w-7 h-7 text-[#720E16] mx-auto" />
+                                  <p className="text-sm font-medium text-stone-700">
+                                    Upload your wedding song
+                                  </p>
+                                  <label className="inline-flex items-center justify-center px-5 py-2 rounded-full border border-[#720E16]/40 text-[#720E16] hover:bg-white text-sm font-semibold transition cursor-pointer">
+                                    <span>Choose Audio File</span>
+                                    <input
+                                      type="file"
+                                      accept="audio/*,.mp3,.wav,.m4a"
+                                      className="hidden"
+                                      onChange={(e) => handleMusicUpload(e.target.files?.[0])}
+                                    />
+                                  </label>
+                                  <p className="text-xs text-stone-400">
+                                    MP3, WAV, M4A supported
+                                  </p>
+                                </div>
+                              )}
+                            </div>
+                            {renderError("customMusic")}
                           </div>
                         )}
                       </div>
@@ -1398,7 +1706,15 @@ function CustomizeContent({ slug }: { slug: string }) {
                   ) : (
                     <button
                       type="button"
-                      onClick={() => setShowBuyModal(true)}
+                      onClick={() => {
+                        const { isValid, firstInvalidStep, firstStepErrors } = validateAllSteps();
+                        if (!isValid && firstInvalidStep) {
+                          setOpenSection(firstInvalidStep);
+                          focusFirstError(firstStepErrors);
+                          return;
+                        }
+                        setShowBuyModal(true);
+                      }}
                       className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#DFB76C] via-[#EDD08D] to-[#D5A958] hover:brightness-105 text-[#42050D] text-xs sm:text-sm font-bold shadow-md transition cursor-pointer"
                     >
                       Buy &amp; Publish (₹{template?.price || 399})
@@ -1443,97 +1759,6 @@ function CustomizeContent({ slug }: { slug: string }) {
       </main>
 
       <PublicFooter />
-
-      {/* Live Preview Modal */}
-      {showPreviewModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
-          <div className="bg-white rounded-3xl w-full max-w-5xl h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#EADBCE]">
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#EADBCE] bg-[#FAF4EB]">
-              <div className="flex items-center gap-2">
-                <Eye className="w-4 h-4 text-[#720E16]" />
-                <span className="font-bold text-sm text-stone-900">
-                  Live Theme Preview
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPreviewDevice("mobile")}
-                  className={`p-2 rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer ${
-                    previewDevice === "mobile"
-                      ? "bg-[#720E16] text-white"
-                      : "bg-white text-stone-600 border border-[#EADBCE]"
-                  }`}
-                >
-                  <Smartphone className="w-3.5 h-3.5" />
-                  Mobile
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPreviewDevice("desktop")}
-                  className={`p-2 rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer ${
-                    previewDevice === "desktop"
-                      ? "bg-[#720E16] text-white"
-                      : "bg-white text-stone-600 border border-[#EADBCE]"
-                  }`}
-                >
-                  <Monitor className="w-3.5 h-3.5" />
-                  Desktop
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowPreviewModal(false)}
-                  className="p-2 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-white cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
-            <div className="flex-1 bg-stone-100 flex items-center justify-center p-4 overflow-hidden">
-              {previewLoading ? (
-                <div className="text-center">
-                  <Loader2 className="w-7 h-7 animate-spin text-[#720E16] mx-auto mb-2" />
-                  <p className="text-xs text-stone-500">Generating preview with your details...</p>
-                </div>
-              ) : (
-                <iframe
-                  title="Theme Live Preview"
-                  srcDoc={previewHtml}
-                  onLoad={(e) => {
-                    try {
-                      const doc = e.currentTarget.contentDocument;
-                      if (!doc || doc.getElementById("preview-scrollbar-style")) return;
-                      const style = doc.createElement("style");
-                      style.id = "preview-scrollbar-style";
-                      style.textContent = `
-                        html, body {
-                          scrollbar-width: none !important;
-                          -ms-overflow-style: none !important;
-                          overflow-x: hidden !important;
-                        }
-                        html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar {
-                          display: none !important;
-                          width: 0 !important;
-                          height: 0 !important;
-                        }
-                      `;
-                      doc.head?.appendChild(style);
-                    } catch {
-                      // Ignore if cross-origin
-                    }
-                  }}
-                  className={`bg-white shadow-xl border border-stone-200 transition-all duration-300 ${
-                    previewDevice === "mobile"
-                      ? "w-[375px] h-full rounded-[28px]"
-                      : "w-full h-full rounded-xl"
-                  }`}
-                />
-              )}
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Buy Now / Publish Modal */}
       <RazorpayCheckoutModal

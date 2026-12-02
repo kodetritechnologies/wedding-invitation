@@ -1,8 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, Monitor, Smartphone, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
 
 interface TemplatePreviewShellProps {
   slug: string;
@@ -10,8 +8,59 @@ interface TemplatePreviewShellProps {
 }
 
 export default function TemplatePreviewShell({ slug, title }: TemplatePreviewShellProps) {
-  const [viewport, setViewport] = useState<"desktop" | "mobile">("desktop");
   const encodedSlug = encodeURIComponent(slug);
+  const [draftHtml, setDraftHtml] = useState<string | null>(null);
+  const [loadingDraft, setLoadingDraft] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("draft") !== "1") return;
+
+    const raw = localStorage.getItem(`mangal_draft_${slug}`);
+    if (!raw) return;
+
+    let cancelled = false;
+    setLoadingDraft(true);
+
+    (async () => {
+      try {
+        const parsed = JSON.parse(raw);
+        const payload = {
+          customerData: {
+            ...(parsed.basicInfo || {}),
+            ...(parsed.parentsInfo || {}),
+            couplePhotos: parsed.couplePhotos || {},
+            galleryPhotos: parsed.galleryPhotos || [],
+            events: parsed.eventsList || [],
+            backgroundMusic: parsed.backgroundMusic || {},
+            rsvp: parsed.rsvpInfo || {},
+            groom_name: parsed.basicInfo?.groomName || "",
+            bride_name: parsed.basicInfo?.brideName || "",
+            groomParents: parsed.parentsInfo?.groomParentsName || "",
+            brideParents: parsed.parentsInfo?.brideParentsName || "",
+            hashtag: parsed.basicInfo?.weddingHashtag || "",
+          },
+        };
+        const res = await fetch(`/api/public/templates/${encodedSlug}/preview`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (res.ok && !cancelled) {
+          const html = await res.text();
+          setDraftHtml(html);
+        }
+      } catch {
+        // Fallback to default preview URL
+      } finally {
+        if (!cancelled) setLoadingDraft(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, encodedSlug]);
 
   const handleIframeLoad = (e: React.SyntheticEvent<HTMLIFrameElement>) => {
     try {
@@ -38,82 +87,23 @@ export default function TemplatePreviewShell({ slug, title }: TemplatePreviewShe
     }
   };
 
-  return (
-    <div className="h-[100dvh] flex flex-col bg-stone-950 font-['Poppins',sans-serif] overflow-hidden">
-      {/* Compact Royal Top Bar */}
-      <header className="h-14 shrink-0 bg-[#50080E] border-b border-[#D6A64B]/30 px-2.5 sm:px-6 flex items-center justify-between gap-2 sm:gap-3 text-[#FDFBF7]">
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <Link
-            href="/templates"
-            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium transition shrink-0"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Back</span>
-          </Link>
-          <span className="text-xs sm:text-sm font-medium tracking-wide truncate text-[#FDF2D0]">
-            {title}
-          </span>
-        </div>
-
-        {/* Viewport Switcher */}
-        <div className="hidden md:flex items-center gap-1 bg-black/30 p-1 rounded-full border border-[#D6A64B]/25">
-          <button
-            type="button"
-            onClick={() => setViewport("desktop")}
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
-              viewport === "desktop"
-                ? "bg-[#D6A64B] text-[#42050D]"
-                : "text-[#FDFBF7]/80 hover:text-white"
-            }`}
-          >
-            <Monitor className="w-3.5 h-3.5" />
-            Desktop
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewport("mobile")}
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
-              viewport === "mobile"
-                ? "bg-[#D6A64B] text-[#42050D]"
-                : "text-[#FDFBF7]/80 hover:text-white"
-            }`}
-          >
-            <Smartphone className="w-3.5 h-3.5" />
-            Mobile
-          </button>
-        </div>
-
-        <Link
-          href={`/customize/${encodedSlug}`}
-          className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full bg-gradient-to-r from-[#DFB76C] via-[#EDD08D] to-[#D5A958] hover:brightness-105 text-[#42050D] text-xs sm:text-sm font-bold shadow-md transition shrink-0"
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          <span className="sm:hidden">Edit</span>
-          <span className="hidden sm:inline">Edit This Template</span>
-        </Link>
-      </header>
-
-      {/* Live Preview Iframe */}
-      <div
-        className={`flex-1 min-h-0 flex items-center justify-center bg-stone-900 overflow-hidden ${
-          viewport === "mobile" ? "p-0 md:p-4" : "p-0"
-        }`}
-      >
-        <div
-          className={`transition-all duration-300 bg-white shadow-2xl overflow-hidden ${
-            viewport === "mobile"
-              ? "w-full h-full md:w-[390px] md:max-h-[844px] md:rounded-3xl md:border-4 md:border-stone-800"
-              : "w-full h-full"
-          }`}
-        >
-          <iframe
-            src={`/api/public/templates/${encodedSlug}/preview`}
-            title={`${title} Live Preview`}
-            onLoad={handleIframeLoad}
-            className="w-full h-full border-0"
-          />
-        </div>
+  if (loadingDraft) {
+    return (
+      <div className="h-[100dvh] w-full flex items-center justify-center bg-white text-stone-600 text-sm">
+        Loading preview...
       </div>
+    );
+  }
+
+  return (
+    <div className="h-[100dvh] w-full bg-white overflow-hidden">
+      <iframe
+        src={draftHtml === null ? `/api/public/templates/${encodedSlug}/preview` : undefined}
+        srcDoc={draftHtml !== null ? draftHtml : undefined}
+        title={`${title} Live Preview`}
+        onLoad={handleIframeLoad}
+        className="w-full h-full border-0"
+      />
     </div>
   );
 }

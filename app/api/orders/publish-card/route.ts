@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Order from "@/models/Order";
 import Admin from "@/models/Admin";
@@ -14,6 +14,23 @@ function generateSlug(text: string): string {
     .replace(/[^\w\s-]/g, "")
     .replace(/[\s_-]+/g, "-")
     .replace(/^-+|-+$/g, "");
+}
+
+function resolveEventType(
+  name: string
+): "Haldi" | "Mehendi" | "Sangeet" | "Wedding" | "Reception" | "Engagement" | "Custom" {
+  const lower = name.toLowerCase();
+  if (lower.includes("haldi")) return "Haldi";
+  if (lower.includes("mehendi") || lower.includes("mehndi")) return "Mehendi";
+  if (lower.includes("sangeet")) return "Sangeet";
+  if (lower.includes("reception")) return "Reception";
+  if (lower.includes("engagement") || lower.includes("roka") || lower.includes("ring")) {
+    return "Engagement";
+  }
+  if (lower.includes("wedding") || lower.includes("vivah") || lower.includes("phera")) {
+    return "Wedding";
+  }
+  return "Custom";
 }
 
 // POST /api/orders/publish-card - Save customized details and publish a live /w/[slug] wedding card
@@ -55,7 +72,11 @@ export async function POST(req: NextRequest) {
     // Verify user has purchased this template
     const account = await Admin.findById(auth.userId).select("email phone").lean();
     const matchConditions: Record<string, unknown>[] = [{ userId: auth.userId }];
-    if (account?.email && !account.email.endsWith("@guest.Mangal Patrika.in")) {
+    if (
+      account?.email &&
+      !account.email.endsWith("@guest.vivahvaani.in") &&
+      !account.email.endsWith("@guest.Mangal Patrika.in")
+    ) {
       matchConditions.push({ customerEmail: account.email.toLowerCase().trim() });
     }
     if (account?.phone) {
@@ -149,10 +170,12 @@ export async function POST(req: NextRequest) {
         .filter((ev: any) => ev && ev.name)
         .map((ev: any, idx: number) => {
           const evDate = ev.date ? new Date(ev.date) : weddingDate;
+          const evName = String(ev.name).trim();
           return {
             weddingId: wedding!._id,
-            eventType: String(ev.name).trim(),
-            title: String(ev.name).trim(),
+            adminId: auth.userId,
+            eventType: resolveEventType(evName),
+            title: evName,
             date: isNaN(evDate.getTime()) ? weddingDate : evDate,
             startTime: String(ev.time || "07:00 PM").trim(),
             venueName: String(ev.venue || venue).trim(),

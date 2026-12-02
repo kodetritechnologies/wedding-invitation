@@ -110,22 +110,27 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
   const loadWeddingData = async () => {
     try {
       setLoading(true);
-      const [resW, resG, resT] = await Promise.all([
+      const [resW, resG, resT, resO] = await Promise.all([
         fetch(`/api/admin/weddings/${weddingId}`),
         fetch(`/api/admin/weddings/${weddingId}/guests`),
         fetch("/api/templates"),
+        fetch("/api/orders/my-orders"),
       ]);
 
       const dataW = await resW.json();
       const dataG = await resG.json();
       const dataT = await resT.json();
+      const dataO = await resO.json();
+
+      const currentTmplId = dataW.success
+        ? String(dataW.wedding.templateId?._id || dataW.wedding.templateId || "")
+        : "";
 
       if (dataW.success) {
         setWedding(dataW.wedding);
         setEvents(dataW.events || []);
         setRsvpStats(dataW.rsvpStats || null);
 
-        const currentTmplId = dataW.wedding.templateId?._id || dataW.wedding.templateId || "";
         setSelectedTemplateId(currentTmplId);
         setTemplateContent(dataW.wedding.templateContent || {});
       }
@@ -135,7 +140,20 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
       }
 
       if (dataT.success) {
-        setAvailableTemplates(dataT.templates || []);
+        const paidOrders = dataO.success && Array.isArray(dataO.orders) ? dataO.orders : [];
+        const purchasedIds = new Set(
+          paidOrders.map((o: any) => String(o.templateId || "")).filter(Boolean)
+        );
+        const purchasedSlugs = new Set(
+          paidOrders.map((o: any) => String(o.templateSlug || "").trim()).filter(Boolean)
+        );
+
+        const purchasedTemplates = (dataT.templates || []).filter(
+          (tmpl: any) =>
+            purchasedIds.has(String(tmpl._id)) ||
+            purchasedSlugs.has(String(tmpl.slug || "").trim())
+        );
+        setAvailableTemplates(purchasedTemplates);
       }
     } catch (err) {
       console.error("Failed to load wedding details", err);
@@ -685,61 +703,16 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
               <div className="flex items-center justify-between">
                 <div className="text-sm font-semibold text-[#6B0D14]">Choose Theme</div>
                 <span className="text-[11px] text-stone-500">
-                  {availableTemplates.length + 1} themes available
+                  {availableTemplates.length} theme{availableTemplates.length === 1 ? "" : "s"} available
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {/* Option: Default Built-in React Patrika */}
-                <div
-                  onClick={() => setSelectedTemplateId("")}
-                  className={`rounded-2xl overflow-hidden border-2 cursor-pointer transition-all flex flex-col justify-between group ${
-                    !selectedTemplateId
-                      ? "border-[#6B0D14] shadow-md ring-2 ring-[#D6A64B]/30"
-                      : "border-[#EADBCE] hover:border-[#D6A64B] hover:shadow-sm"
-                  }`}
-                >
-                  <div className="relative aspect-[4/3] bg-gradient-to-br from-[#50080E] via-[#720E16] to-[#3A0509] flex flex-col items-center justify-center p-4 text-center overflow-hidden">
-                    <Sparkles className="w-7 h-7 text-[#EDD08D] mb-2" />
-                    <span className="text-xs font-semibold text-[#FDF2D0] tracking-wide">
-                      Standard Royal Patrika
-                    </span>
-                    <span className="text-[10px] text-[#EDD08D]/80 mt-0.5">
-                      Classic Gold &amp; Maroon
-                    </span>
-
-                    <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-white/95 text-[#6B0D14] text-[10px] font-bold uppercase shadow-xs">
-                      Default
-                    </span>
-                    {!selectedTemplateId && (
-                      <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-[#D6A64B] text-[#42050D] text-[10px] font-bold uppercase shadow-xs inline-flex items-center gap-1">
-                        <Check className="w-3 h-3" />
-                        Active
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="p-4 bg-white flex-1 flex flex-col justify-between gap-3">
-                    <div>
-                      <div className="text-sm font-semibold text-[#6B0D14] line-clamp-1">
-                        Standard Royal Patrika
-                      </div>
-                      <p className="text-xs text-stone-500 mt-1 line-clamp-2 leading-relaxed">
-                        Classic Vedic gold-bordered card with RSVP and Google Maps.
-                      </p>
-                    </div>
-
-                    <div
-                      className={`w-full py-2 rounded-full text-center text-xs font-semibold transition ${
-                        !selectedTemplateId
-                          ? "bg-[#6B0D14] text-[#FFF3DA]"
-                          : "bg-[#FAF4EB] text-[#6B0D14] border border-[#EADBCE] group-hover:bg-[#6B0D14] group-hover:text-[#FFF3DA]"
-                      }`}
-                    >
-                      {!selectedTemplateId ? "Selected" : "Select Theme"}
-                    </div>
-                  </div>
+              {availableTemplates.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-[#EADBCE] bg-[#FAF4EB]/40 py-10 px-4 text-center text-sm text-stone-500">
+                  No purchased themes found. Purchase a template first to use it here.
                 </div>
+              ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
 
                 {/* Master Templates from Template Engine */}
                 {availableTemplates.map((tmpl) => {
@@ -798,6 +771,7 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
                   );
                 })}
               </div>
+              )}
             </div>
           </div>
 

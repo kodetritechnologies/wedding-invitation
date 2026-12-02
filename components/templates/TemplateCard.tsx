@@ -1,7 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { Eye } from "lucide-react";
+import { Eye, Check } from "lucide-react";
+
+export async function fetchPurchasedTemplateSlugs(): Promise<Set<string>> {
+  try {
+    const token =
+      typeof window !== "undefined"
+        ? localStorage.getItem("shaadi_auth_token") || localStorage.getItem("token")
+        : null;
+    const headers: Record<string, string> = {};
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+
+    const res = await fetch("/api/orders/my-orders", {
+      headers,
+      credentials: "include",
+    });
+    if (!res.ok) return new Set();
+    const data = await res.json();
+    if (!data.success || !Array.isArray(data.orders)) return new Set();
+    return new Set(
+      data.orders
+        .map((o: { templateSlug?: string }) => String(o.templateSlug || "").trim())
+        .filter(Boolean)
+    );
+  } catch {
+    return new Set();
+  }
+}
 
 export interface TemplateCardProps {
   slug: string;
@@ -12,6 +38,7 @@ export interface TemplateCardProps {
   price: number | string;
   previewUrl?: string;
   customizeUrl?: string;
+  isPurchased?: boolean;
 }
 
 export default function TemplateCard({
@@ -23,6 +50,7 @@ export default function TemplateCard({
   price,
   previewUrl,
   customizeUrl,
+  isPurchased = false,
 }: TemplateCardProps) {
   const editHref = customizeUrl || `/customize/${encodeURIComponent(slug)}`;
   const normalizedFormat = format.toLowerCase();
@@ -87,9 +115,20 @@ export default function TemplateCard({
 
         <Link
           href={editHref}
-          className="w-full py-2 rounded-full bg-gradient-to-r from-[#720E16] to-[#5A0910] hover:from-[#5A0910] hover:to-[#42060B] text-white font-bold text-xs sm:text-sm shadow-sm hover:shadow-md transition cursor-pointer flex items-center justify-center"
+          className={`w-full py-2 rounded-full font-bold text-xs sm:text-sm shadow-sm hover:shadow-md transition cursor-pointer flex items-center justify-center gap-1.5 ${
+            isPurchased
+              ? "bg-emerald-700 hover:bg-emerald-800 text-white"
+              : "bg-gradient-to-r from-[#720E16] to-[#5A0910] hover:from-[#5A0910] hover:to-[#42060B] text-white"
+          }`}
         >
-          Edit This Template
+          {isPurchased ? (
+            <>
+              <Check className="w-3.5 h-3.5" />
+              <span>Customize &amp; Publish</span>
+            </>
+          ) : (
+            <span>Edit This Template</span>
+          )}
         </Link>
       </div>
     </div>

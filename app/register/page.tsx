@@ -1,22 +1,17 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import {
-  Lock,
   Mail,
   User,
   Phone,
   ArrowRight,
   ArrowLeft,
   Loader2,
-  Eye,
-  EyeOff,
   AlertCircle,
   CheckCircle2,
-  Sparkles,
   MapPin,
-  Star,
 } from "lucide-react";
 import { MdShare, MdGroup, MdAutoAwesome } from "react-icons/md";
 import LoginModal from "@/components/auth/LoginModal";
@@ -48,8 +43,6 @@ export default function RegisterPage() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
@@ -58,26 +51,25 @@ export default function RegisterPage() {
     name?: string;
     phone?: string;
     email?: string;
-    password?: string;
   }>({});
 
   const validate = (): boolean => {
-    const errs: { name?: string; phone?: string; email?: string; password?: string } = {};
+    const errs: { name?: string; phone?: string; email?: string } = {};
     const nameTrimmed = name.trim();
-    const phoneDigits = phone.replace(/[^0-9]/g, "");
+    const phoneDigits = phone.replace(/\D/g, "");
     const emailTrimmed = email.trim();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!nameTrimmed) {
       errs.name = "Kripya apna shubh naam enter karein.";
-    } else if (nameTrimmed.length < 2) {
-      errs.name = "Naam kam se kam 2 aksharon ka hona chahiye.";
+    } else if (nameTrimmed.length < 3) {
+      errs.name = "Naam kam se kam 3 aksharon ka hona chahiye.";
     }
 
-    if (!phone.trim()) {
-      errs.phone = "Kripya WhatsApp number enter karein.";
-    } else if (phoneDigits.length < 10) {
-      errs.phone = "10 ankon ka valid mobile number enter karein.";
+    if (!phoneDigits) {
+      errs.phone = "Kripya WhatsApp mobile number enter karein.";
+    } else if (phoneDigits.length !== 10) {
+      errs.phone = "Sirf 10 ankon ka valid mobile number enter karein.";
     }
 
     if (!emailTrimmed) {
@@ -86,13 +78,15 @@ export default function RegisterPage() {
       errs.email = "Valid email enter karein (jaise name@gmail.com).";
     }
 
-    if (!password) {
-      errs.password = "Kripya password enter karein.";
-    } else if (password.length < 6) {
-      errs.password = "Password kam se kam 6 characters ka hona chahiye.";
-    }
-
     setFieldErrors(errs);
+    const firstKey = Object.keys(errs)[0];
+    if (firstKey && typeof document !== "undefined") {
+      const el = document.querySelector<HTMLElement>(`[data-register-field="${firstKey}"]`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.focus({ preventScroll: true });
+      }
+    }
     return Object.keys(errs).length === 0;
   };
 
@@ -106,7 +100,11 @@ export default function RegisterPage() {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password, phone }),
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.replace(/\D/g, ""),
+        }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -135,7 +133,7 @@ export default function RegisterPage() {
     }`;
 
   return (
-    <div className="min-h-screen lg:h-screen lg:overflow-hidden w-full bg-[#FAF7F2] flex flex-col lg:flex-row selection:bg-rose-100 selection:text-rose-900 overflow-x-hidden no-scrollbar">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden w-full bg-[#FAF7F2] flex flex-col lg:flex-row selection:bg-rose-100 selection:text-rose-900 overflow-x-hidden no-scrollbar font-sans">
 
       {/* ═════════════════════════════════════════════════════════
           LEFT COLUMN — Royal Wedding Showcase (Full Height)
@@ -179,85 +177,47 @@ export default function RegisterPage() {
           className="absolute -bottom-24 -left-24 w-72 opacity-20 pointer-events-none select-none"
         />
 
-        {/* Top Brand & Badge */}
+        {/* Top Brand */}
         <div className="relative z-10 flex items-center justify-between shrink-0">
           <Link href="/" className="inline-block transition-transform hover:scale-105">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/logo-dark.png"
+              src="/uploads/templates/footer-logo.png"
               alt="Mangal Patrika"
               className="h-8 sm:h-9 w-auto object-contain drop-shadow-[0_2px_12px_rgba(212,163,69,0.5)]"
             />
           </Link>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-[11px] font-semibold tracking-wider uppercase backdrop-blur-md">
-            ✦ Royal Edition
-          </span>
         </div>
 
-        {/* Middle Headline, Slogan & Highlights */}
-        <div className="relative z-10 my-auto py-3 sm:py-4 space-y-3.5">
-          <div className="space-y-1.5">
-            <p className="text-amber-300/95 text-[11px] font-bold uppercase tracking-[0.2em] flex items-center gap-1.5">
-              <Sparkles className="w-3 h-3 text-amber-300" />
-              Shubh Vivaah Nimantran
-            </p>
-            <h2 className="text-white text-xl sm:text-2xl xl:text-3xl font-bold leading-tight">
+        {/* Middle Headline & Highlights */}
+        <div className="relative z-10 my-auto py-3 sm:py-4 space-y-4">
+          <div className="space-y-2">
+            <h2 className="text-white text-xl sm:text-2xl xl:text-3xl font-semibold leading-tight">
               हर शादी की शुरुआत,
               <br />
-              <span className="text-amber-300 font-extrabold">एक खूबसूरत</span>
+              <span className="text-amber-300 font-bold">एक खूबसूरत</span>
               <br />
               निमंत्रण से होती है।
             </h2>
-            <p className="text-white/80 text-[11.5px] leading-relaxed max-w-sm">
-              Mangal Patrika ke sath banayein apni shaadi ka shandar interactive digital nimantran patrika aur mehmano ko aadar-poorvak bhejein.
-            </p>
           </div>
 
           {/* 4 Feature Highlights */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             {HIGHLIGHTS.map((item) => (
               <div
                 key={item.title}
-                className="flex items-start gap-2 bg-white/[0.08] hover:bg-white/[0.13] backdrop-blur-md border border-white/15 rounded-xl p-2 transition-colors"
+                className="flex items-start gap-2.5 bg-white/[0.08] hover:bg-white/[0.13] backdrop-blur-md border border-white/15 rounded-xl p-3 transition-colors"
               >
-                <div className="w-6 h-6 rounded-lg bg-amber-400/20 border border-amber-300/30 flex items-center justify-center text-amber-300 shrink-0 mt-0.5">
-                  <item.icon className="w-3.5 h-3.5" />
+                <div className="w-7 h-7 rounded-lg bg-amber-400/20 border border-amber-300/30 flex items-center justify-center text-amber-300 shrink-0 mt-0.5">
+                  <item.icon className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-amber-100 text-[11px] font-semibold leading-tight">{item.title}</p>
-                  <p className="text-white/65 text-[10px] leading-snug mt-0.5 line-clamp-1">{item.desc}</p>
+                  <p className="text-amber-100 text-xs font-semibold leading-snug">{item.title}</p>
+                  <p className="text-white/75 text-[10px] leading-snug mt-0.5">{item.desc}</p>
                 </div>
               </div>
             ))}
           </div>
-
-          {/* Testimonial Snippet */}
-          <div className="bg-black/25 backdrop-blur-md border border-amber-400/20 rounded-xl px-3 py-2 flex items-center gap-2.5">
-            <div className="flex text-amber-300 shrink-0">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-2.5 h-2.5 fill-amber-300" />
-              ))}
-            </div>
-            <p className="text-white/85 text-[10.5px] italic leading-tight">
-              &ldquo;Hamare sabhi rishtedaron ko patrika behad pasand aayi!&rdquo;
-              <span className="block not-italic font-semibold text-amber-200 text-[9.5px] mt-0.5">
-                — Priya &amp; Rohit (Jaipur)
-              </span>
-            </p>
-          </div>
-        </div>
-
-        {/* Bottom Trust Badges */}
-        <div className="relative z-10 pt-1 flex items-center gap-1.5 flex-wrap shrink-0">
-          {["100% Free Setup", "No Card Required", "Private & Encrypted"].map((badge) => (
-            <span
-              key={badge}
-              className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-black/30 border border-white/10 text-white/80 text-[10px] font-medium"
-            >
-              <CheckCircle2 className="w-2.5 h-2.5 text-amber-400" />
-              {badge}
-            </span>
-          ))}
         </div>
       </div>
 
@@ -304,23 +264,11 @@ export default function RegisterPage() {
         <main className="relative z-10 flex-1 flex flex-col justify-center items-center px-5 sm:px-8 lg:px-10 py-1 my-auto w-full">
           <div className="w-full max-w-[430px] mx-auto">
 
-            {/* Form Header (Nicely Centered) */}
-            <div className="mb-2 sm:mb-2.5 text-center">
-              <div className="flex items-center justify-center gap-1.5 mb-1">
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200/70 text-[#7A0E1A] text-[10px] font-bold uppercase tracking-wider">
-                  <Sparkles className="w-3 h-3 text-amber-500" />
-                  ✦ Shubh Aarambh ✦
-                </span>
-                <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                  100% Free Card
-                </span>
-              </div>
-              <h1 className="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight leading-tight">
+            {/* Form Header */}
+            <div className="mb-4 text-center">
+              <h1 className="text-xl sm:text-2xl font-semibold text-stone-900 tracking-normal leading-tight">
                 Apna Free Account Banayein
               </h1>
-              <p className="text-stone-500 text-[11px] sm:text-xs mt-0.5">
-                Sirf 1 minute me digital card create karein — koi payment zaroori nahi.
-              </p>
             </div>
 
             {/* Error Banner */}
@@ -355,12 +303,14 @@ export default function RegisterPage() {
                   />
                   <input
                     type="text"
+                    data-register-field="name"
                     value={name}
                     onChange={(e) => {
                       setName(e.target.value);
                       if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: undefined }));
                     }}
                     placeholder="e.g. Rahul Sharma"
+                    aria-invalid={Boolean(fieldErrors.name)}
                     className={inputClass(fieldErrors.name)}
                     autoFocus
                   />
@@ -386,12 +336,17 @@ export default function RegisterPage() {
                   />
                   <input
                     type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    data-register-field="phone"
                     value={phone}
                     onChange={(e) => {
-                      setPhone(e.target.value);
+                      const digitsOnly = e.target.value.replace(/\D/g, "").slice(0, 10);
+                      setPhone(digitsOnly);
                       if (fieldErrors.phone) setFieldErrors((p) => ({ ...p, phone: undefined }));
                     }}
-                    placeholder="+91 98260 00000"
+                    placeholder="e.g. 9826012345"
+                    aria-invalid={Boolean(fieldErrors.phone)}
                     className={inputClass(fieldErrors.phone)}
                   />
                 </div>
@@ -416,12 +371,14 @@ export default function RegisterPage() {
                   />
                   <input
                     type="email"
+                    data-register-field="email"
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value);
                       if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: undefined }));
                     }}
                     placeholder="name@gmail.com"
+                    aria-invalid={Boolean(fieldErrors.email)}
                     className={inputClass(fieldErrors.email)}
                   />
                 </div>
@@ -429,44 +386,6 @@ export default function RegisterPage() {
                   <p className="mt-0.5 text-[10px] text-red-500 font-medium flex items-center gap-1">
                     <AlertCircle className="w-3 h-3 shrink-0" />
                     {fieldErrors.email}
-                  </p>
-                )}
-              </div>
-
-              {/* Password Field */}
-              <div>
-                <label className="block text-[10.5px] font-bold text-stone-700 uppercase tracking-wider mb-0.5">
-                  Password (Min 6 Characters) <span className="text-rose-600">*</span>
-                </label>
-                <div className="relative">
-                  <Lock
-                    className={`w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 transition-colors ${
-                      fieldErrors.password ? "text-red-400" : "text-stone-400"
-                    }`}
-                  />
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => {
-                      setPassword(e.target.value);
-                      if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: undefined }));
-                    }}
-                    placeholder="Minimum 6 characters"
-                    className={`${inputClass(fieldErrors.password)} pr-9`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-1 transition cursor-pointer"
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                  >
-                    {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                  </button>
-                </div>
-                {fieldErrors.password && (
-                  <p className="mt-0.5 text-[10px] text-red-500 font-medium flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3 shrink-0" />
-                    {fieldErrors.password}
                   </p>
                 )}
               </div>
@@ -522,13 +441,6 @@ export default function RegisterPage() {
             </p>
           </div>
         </main>
-
-        {/* ── FOOTER COPYRIGHT ── */}
-        <footer className="relative z-10 w-full px-5 py-1.5 text-center shrink-0">
-          <p className="text-[10px] text-stone-400">
-            © 2026 Mangal Patrika. Sampoorna Digital Nimantran Patrika Portal.
-          </p>
-        </footer>
       </div>
 
       {/* Login Modal */}

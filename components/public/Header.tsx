@@ -436,22 +436,13 @@ export default function PublicHeader() {
                 )}
               </div>
             ) : (
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setLoginModalOpen(true)}
-                  className="px-3 py-2 text-xs font-semibold text-stone-700 hover:text-[#5C0612] hover:bg-stone-100 rounded-xl transition min-h-[42px] flex items-center justify-center cursor-pointer"
-                >
-                  Login
-                </button>
-
-                <Link
-                  href="/register"
-                  className="px-4 py-2 rounded-xl bg-[#5C0612] hover:bg-[#48050e] text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm min-h-[42px]"
-                >
-                  <span>Sign Up</span>
-                </Link>
-              </div>
+              <button
+                type="button"
+                onClick={() => setLoginModalOpen(true)}
+                className="px-4 py-2 rounded-xl bg-[#5C0612] hover:bg-[#48050e] text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-sm min-h-[42px] cursor-pointer"
+              >
+                Login
+              </button>
             )}
 
             {/* Mobile Hamburger Drawer Trigger */}
@@ -624,26 +615,16 @@ export default function PublicHeader() {
                     </button>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileMenuOpen(false);
-                        setLoginModalOpen(true);
-                      }}
-                      className="w-full text-center py-2.5 text-xs font-bold text-stone-800 bg-stone-100 hover:bg-stone-200 rounded-xl min-h-[42px] flex items-center justify-center cursor-pointer transition"
-                    >
-                      Login
-                    </button>
-
-                    <Link
-                      href="/register"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="w-full text-center py-2.5 text-xs font-bold text-white bg-[#5C0612] hover:bg-[#48050e] rounded-xl min-h-[42px] flex items-center justify-center shadow-xs transition"
-                    >
-                      Sign Up
-                    </Link>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setLoginModalOpen(true);
+                    }}
+                    className="w-full text-center py-2.5 text-xs font-bold text-white bg-[#5C0612] hover:bg-[#48050e] rounded-xl min-h-[42px] flex items-center justify-center shadow-xs cursor-pointer transition"
+                  >
+                    Login
+                  </button>
                 )}
               </div>
             </aside>

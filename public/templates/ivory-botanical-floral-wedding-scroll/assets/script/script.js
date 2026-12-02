@@ -34,7 +34,62 @@
     return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   }
 
-  const events = [
+  const customData = window.__MANGAL_CUSTOMER_DATA__ || {};
+  const customCouplePhotos = customData.couplePhotos || {};
+  if (customCouplePhotos.groomPhoto) {
+    const groomImg = document.querySelector('img[alt="Groom portrait"]');
+    if (groomImg) {
+      groomImg.src = customCouplePhotos.groomPhoto;
+      groomImg.alt = groomName;
+    }
+  }
+  if (customCouplePhotos.bridePhoto) {
+    const brideImg = document.querySelector('img[alt="Bride portrait"]');
+    if (brideImg) {
+      brideImg.src = customCouplePhotos.bridePhoto;
+      brideImg.alt = brideName;
+    }
+  }
+
+  const customEvents =
+    Array.isArray(customData.events)
+      ? customData.events
+      : [];
+
+  function formatDisplayDate(dStr) {
+    if (!dStr) return '';
+    const d = new Date(dStr);
+    if (Number.isNaN(d.getTime())) return String(dStr);
+    return d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function formatDisplayTime(tStr) {
+    if (!tStr) return '';
+    const m = String(tStr).match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return String(tStr);
+    let h = parseInt(m[1], 10);
+    const min = m[2];
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h}:${min} ${ampm} onwards`;
+  }
+
+  const events =
+    customEvents.length > 0
+      ? customEvents.map((ev, idx) => {
+          const evDate = ev.date || rawDate;
+          const evTime = ev.time && /^\d{1,2}:\d{2}$/.test(ev.time) ? ev.time : '19:00';
+          return {
+            key: `custom-${idx}`,
+            title: ev.name || 'Celebration',
+            date: formatDisplayDate(ev.date),
+            time: formatDisplayTime(ev.time),
+            venue: ev.venue || cfg.venueName || venueCity,
+            startUtc: toCompactUtc(evDate, evTime),
+            endUtc: addHoursCompact(evDate, evTime, 3),
+          };
+        })
+      : [
     {
       key: 'haldi',
       title: 'Haldi',
@@ -188,6 +243,18 @@
       eventList.append(btn);
     }
 
+    const prevBtn = $('eventsPrev');
+    const nextBtn = $('eventsNext');
+    if (prevBtn && nextBtn) {
+      const scrollByCard = (dir) => {
+        const card = eventList.firstElementChild;
+        const step = card ? card.getBoundingClientRect().width + 14 : 260;
+        eventList.scrollBy({ left: dir * step, behavior: 'smooth' });
+      };
+      prevBtn.addEventListener('click', () => scrollByCard(-1));
+      nextBtn.addEventListener('click', () => scrollByCard(1));
+    }
+
     dialog.querySelector('.close').addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', (e) => {
       if (e.target === dialog) dialog.close();
@@ -204,26 +271,64 @@
     });
   }
 
+  if (customData.rsvpEnabled === false) {
+    const rsvpSection = $('rsvp');
+    if (rsvpSection) rsvpSection.style.display = 'none';
+  }
   const rsvpForm = $('rsvpForm');
   if (rsvpForm) {
-    rsvpForm.addEventListener('submit', (e) => {
+    rsvpForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const data = Object.fromEntries(new FormData(e.target));
-      let saved = false;
-      try {
-        const entries = JSON.parse(localStorage.getItem('ivory-botanical-rsvps') || '[]');
-        entries.push({ ...data, createdAt: new Date().toISOString() });
-        localStorage.setItem('ivory-botanical-rsvps', JSON.stringify(entries));
-        saved = true;
-      } catch (err) {
-        // Ignore storage restrictions in embedded iframes
-      }
+      const form = e.currentTarget;
+      const data = Object.fromEntries(new FormData(form));
+      const guestName = String(data.name || '').trim();
+      const phone = String(data.phone || '').trim();
+      const attendees = Math.max(1, parseInt(String(data.guests || '1'), 10) || 1);
+      const message = String(data.message || '').trim();
       const status = $('status');
-      if (status) {
-        status.hidden = false;
-        status.textContent = saved
-          ? `Thank you, ${data.name}! Your RSVP has been recorded.`
-          : `Thank you, ${data.name}! Your RSVP has been received.`;
+      const weddingSlug = String(customData.slug || '').trim();
+
+      if (!weddingSlug) {
+        try {
+          const entries = JSON.parse(localStorage.getItem('ivory-botanical-rsvps') || '[]');
+          entries.push({ ...data, createdAt: new Date().toISOString() });
+          localStorage.setItem('ivory-botanical-rsvps', JSON.stringify(entries));
+        } catch {}
+        if (status) {
+          status.hidden = false;
+          status.textContent = `Thank you, ${guestName}! (Preview mode — live card saves to dashboard)`;
+        }
+        form.reset();
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/public/wedding/${encodeURIComponent(weddingSlug)}/rsvp`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: guestName,
+            phone: phone || undefined,
+            rsvpStatus: 'attending',
+            attendeeCount: attendees,
+            guestMessage: message || undefined,
+          }),
+        });
+        const result = await res.json();
+        if (!res.ok || !result.success) {
+          throw new Error(result.error || 'Could not save RSVP.');
+        }
+        if (status) {
+          status.hidden = false;
+          status.textContent = `Thank you, ${guestName}! Your RSVP has been recorded.`;
+        }
+        form.reset();
+      } catch (err) {
+        if (status) {
+          status.hidden = false;
+          status.textContent =
+            err && err.message ? err.message : 'Unable to submit RSVP right now.';
+        }
       }
     });
   }

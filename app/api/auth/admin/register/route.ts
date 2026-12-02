@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import crypto from "crypto";
 import { dbConnect } from "@/lib/dbConnect";
 import Admin, { BusinessType } from "@/models/Admin";
 import Order from "@/models/Order";
@@ -9,25 +10,41 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { name, email, password, phone, businessName, businessTypes } = body;
 
-    if (!name || typeof name !== "string" || !name.trim()) {
+    if (!name || typeof name !== "string" || name.trim().length < 3) {
       return NextResponse.json(
-        { success: false, error: "Full name is required" },
+        { success: false, error: "Full name must be at least 3 characters" },
         { status: 400 }
       );
     }
 
-    if (!email || typeof email !== "string" || !email.includes("@")) {
+    if (
+      !email ||
+      typeof email !== "string" ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+    ) {
       return NextResponse.json(
         { success: false, error: "A valid email address is required" },
         { status: 400 }
       );
     }
 
-    if (!password || typeof password !== "string" || password.length < 6) {
-      return NextResponse.json(
-        { success: false, error: "Password must be at least 6 characters" },
-        { status: 400 }
-      );
+    if (phone !== undefined && phone !== null && String(phone).trim() !== "") {
+      const phoneDigits = String(phone).replace(/\D/g, "");
+      if (phoneDigits.length !== 10) {
+        return NextResponse.json(
+          { success: false, error: "Mobile number must be 10 digits" },
+          { status: 400 }
+        );
+      }
+    }
+
+    if (password !== undefined && password !== null && String(password) !== "") {
+      if (typeof password !== "string" || password.length < 6) {
+        return NextResponse.json(
+          { success: false, error: "Password must be at least 6 characters" },
+          { status: 400 }
+        );
+      }
     }
 
     await dbConnect();
@@ -42,7 +59,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const hashedPassword = await hashPassword(password);
+    const rawPassword =
+      typeof password === "string" && password.length >= 6
+        ? password
+        : crypto.randomBytes(16).toString("hex");
+    const hashedPassword = await hashPassword(rawPassword);
 
     const validBusinessTypes: BusinessType[] = Array.isArray(businessTypes)
       ? (businessTypes.filter((bt) =>

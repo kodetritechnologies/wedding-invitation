@@ -71,12 +71,23 @@ export default function RazorpayCheckoutModal({
 
   const [processing, setProcessing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [completedOrder, setCompletedOrder] = useState<any | null>(null);
+
+  const clearFieldError = (field: string) => {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
 
   // Load gateway status when modal opens
   useEffect(() => {
     if (isOpen) {
       setErrorMessage(null);
+      setFieldErrors({});
       setCompletedOrder(null);
       setLoadingConfig(true);
       fetch("/api/payment/config")
@@ -117,7 +128,11 @@ export default function RazorpayCheckoutModal({
           if (u) {
             if (u.name) setCustomerName((prev) => prev || u.name);
             if (u.phone) setCustomerPhone((prev) => prev || u.phone);
-            if (u.email && !String(u.email).endsWith("@guest.Mangal Patrika.in")) {
+            if (
+              u.email &&
+              !String(u.email).endsWith("@guest.vivahvaani.in") &&
+              !String(u.email).endsWith("@guest.Mangal Patrika.in")
+            ) {
               setCustomerEmail((prev) => prev || u.email);
             }
           }
@@ -126,22 +141,60 @@ export default function RazorpayCheckoutModal({
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevBody = document.body.style.overflow;
+    const prevHtml = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevBody;
+      document.documentElement.style.overflow = prevHtml;
+    };
+  }, [isOpen]);
+
   if (!isOpen || !template) return null;
 
   const price = template.price || 499;
 
-  const handlePayNow = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const processPayment = async (useDemo = false) => {
     setErrorMessage(null);
 
-    if (!customerName.trim()) {
-      setErrorMessage("Please enter your name / couple name");
+    const nextErrors: Record<string, string> = {};
+    const trimmedName = customerName.trim();
+    const digitsPhone = customerPhone.replace(/\D/g, "");
+    const trimmedEmail = customerEmail.trim();
+
+    if (!trimmedName) {
+      nextErrors.customerName = "Please enter your name / couple name.";
+    } else if (trimmedName.length < 3) {
+      nextErrors.customerName = "Name must be at least 3 characters.";
+    }
+
+    if (!digitsPhone) {
+      nextErrors.customerPhone = "WhatsApp mobile number is required.";
+    } else if (digitsPhone.length !== 10) {
+      nextErrors.customerPhone = "Please enter a valid 10-digit mobile number.";
+    }
+
+    if (!trimmedEmail) {
+      nextErrors.customerEmail = "Email address is required.";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      nextErrors.customerEmail = "Please enter a valid email address.";
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      const firstKey = Object.keys(nextErrors)[0];
+      const el = document.querySelector<HTMLElement>(`[data-checkout-field="${firstKey}"]`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.focus({ preventScroll: true });
+      }
       return;
     }
-    if (!customerPhone.trim() || customerPhone.trim().length < 10) {
-      setErrorMessage("Please enter a valid 10-digit WhatsApp phone number");
-      return;
-    }
+
+    setFieldErrors({});
 
     try {
       setProcessing(true);
@@ -169,6 +222,7 @@ export default function RazorpayCheckoutModal({
           customerName: customerName.trim(),
           customerPhone: customerPhone.trim(),
           customerEmail: customerEmail.trim(),
+          useDemo,
         }),
       });
 
@@ -324,17 +378,10 @@ export default function RazorpayCheckoutModal({
     }
   };
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const prevBody = document.body.style.overflow;
-    const prevHtml = document.documentElement.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prevBody;
-      document.documentElement.style.overflow = prevHtml;
-    };
-  }, [isOpen]);
+  const handlePayNow = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await processPayment(false);
+  };
 
   return (
     <div className="fixed inset-0 h-dvh overflow-hidden z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200 font-sans">
@@ -425,51 +472,25 @@ export default function RazorpayCheckoutModal({
           /* ----------------------------------------------------
              CHECKOUT FORM
              ---------------------------------------------------- */
-          <form onSubmit={handlePayNow} className="space-y-4">
+          <form onSubmit={handlePayNow} noValidate className="space-y-4">
             {/* Header */}
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                  Razorpay Secure Checkout
-                </span>
-                {paymentConfig?.mode === "test" && (
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-amber-700 bg-amber-100/70 px-2 py-0.5 rounded border border-amber-300">
-                    🧪 Test Mode
-                  </span>
-                )}
-                {paymentConfig?.mode === "live" && (
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-300">
-                    Live
-                  </span>
-                )}
-              </div>
-              <h3 className="text-lg  font-bold text-stone-900 mt-1">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                Razorpay Secure Checkout
+              </span>
+              <h3 className="text-lg font-bold text-stone-900 mt-1.5">
                 {template.title}
               </h3>
-              <p className="text-xs text-stone-500 mt-0.5">
-                Instant delivery &bull; Lifetime active hosting &bull; No recurring fee
-              </p>
             </div>
 
-            {/* Price & Summary Box */}
+            {/* Price Box */}
             <div className="p-3.5 rounded-2xl bg-amber-50/50 border border-amber-200/80 flex items-center justify-between">
-              <div>
-                <span className="text-[11px] font-semibold text-stone-500 block">
-                  Total Payable Amount
-                </span>
-                <span className="text-2xl  font-bold text-[#720E16]">
-                  ₹{price}
-                </span>
-                <span className="text-[11px] text-stone-500 ml-1">all taxes incl.</span>
-              </div>
-              <div className="text-right">
-                <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-full border border-emerald-300 block">
-                  100% Lifetime Valid
-                </span>
-                <span className="text-[11px] text-stone-500 block mt-1">
-                  Single Event License
-                </span>
-              </div>
+              <span className="text-xs font-semibold text-stone-600">
+                Total Payable Amount
+              </span>
+              <span className="text-2xl font-bold text-[#720E16]">
+                ₹{price}
+              </span>
             </div>
 
             {/* Error Message Alert */}
@@ -481,19 +502,32 @@ export default function RazorpayCheckoutModal({
             )}
 
             {/* Customer Inputs */}
-            <div className="space-y-3 pt-1">
+            <div className="space-y-3">
               <div>
                 <label className="text-[11px] font-bold text-stone-700 block mb-1">
                   Your Name / Groom &amp; Bride <span className="text-rose-600">*</span>
                 </label>
                 <input
                   type="text"
-                  required
+                  data-checkout-field="customerName"
                   placeholder="e.g. Rahul Sharma"
                   value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-stone-200 bg-stone-50/50 focus:bg-white focus:outline-none focus:border-[#720E16] focus:ring-1 focus:ring-[#720E16] transition"
+                  onChange={(e) => {
+                    setCustomerName(e.target.value);
+                    clearFieldError("customerName");
+                  }}
+                  aria-invalid={Boolean(fieldErrors.customerName)}
+                  className={`w-full px-3.5 py-2.5 text-xs rounded-xl border bg-stone-50/50 focus:bg-white focus:outline-none focus:ring-1 transition ${
+                    fieldErrors.customerName
+                      ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500"
+                      : "border-stone-200 focus:border-[#720E16] focus:ring-[#720E16]"
+                  }`}
                 />
+                {fieldErrors.customerName && (
+                  <p className="mt-1 text-[11px] font-medium text-rose-600" role="alert">
+                    {fieldErrors.customerName}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -502,45 +536,68 @@ export default function RazorpayCheckoutModal({
                 </label>
                 <input
                   type="tel"
-                  required
+                  inputMode="numeric"
+                  maxLength={10}
+                  data-checkout-field="customerPhone"
                   placeholder="e.g. 9826012345"
                   value={customerPhone}
-                  onChange={(e) => setCustomerPhone(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-stone-200 bg-stone-50/50 focus:bg-white focus:outline-none focus:border-[#720E16] focus:ring-1 focus:ring-[#720E16] transition"
+                  onChange={(e) => {
+                    const digitsOnly = e.target.value.replace(/\D/g, "").slice(0, 10);
+                    setCustomerPhone(digitsOnly);
+                    clearFieldError("customerPhone");
+                  }}
+                  aria-invalid={Boolean(fieldErrors.customerPhone)}
+                  className={`w-full px-3.5 py-2.5 text-xs rounded-xl border bg-stone-50/50 focus:bg-white focus:outline-none focus:ring-1 transition ${
+                    fieldErrors.customerPhone
+                      ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500"
+                      : "border-stone-200 focus:border-[#720E16] focus:ring-[#720E16]"
+                  }`}
                 />
-                <p className="text-[10px] text-stone-400 mt-1">
-                  Your customized invitation card link will be sent here
-                </p>
+                {fieldErrors.customerPhone && (
+                  <p className="mt-1 text-[11px] font-medium text-rose-600" role="alert">
+                    {fieldErrors.customerPhone}
+                  </p>
+                )}
               </div>
 
               <div>
                 <label className="text-[11px] font-bold text-stone-700 block mb-1">
-                  Email Address <span className="text-stone-400 font-normal">(optional for receipt)</span>
+                  Email Address <span className="text-rose-600">*</span>
                 </label>
                 <input
                   type="email"
+                  data-checkout-field="customerEmail"
                   placeholder="e.g. rahul@example.com"
                   value={customerEmail}
-                  onChange={(e) => setCustomerEmail(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-stone-200 bg-stone-50/50 focus:bg-white focus:outline-none focus:border-[#720E16] focus:ring-1 focus:ring-[#720E16] transition"
+                  onChange={(e) => {
+                    setCustomerEmail(e.target.value);
+                    clearFieldError("customerEmail");
+                  }}
+                  aria-invalid={Boolean(fieldErrors.customerEmail)}
+                  className={`w-full px-3.5 py-2.5 text-xs rounded-xl border bg-stone-50/50 focus:bg-white focus:outline-none focus:ring-1 transition ${
+                    fieldErrors.customerEmail
+                      ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500"
+                      : "border-stone-200 focus:border-[#720E16] focus:ring-[#720E16]"
+                  }`}
                 />
+                {fieldErrors.customerEmail && (
+                  <p className="mt-1 text-[11px] font-medium text-rose-600" role="alert">
+                    {fieldErrors.customerEmail}
+                  </p>
+                )}
               </div>
             </div>
 
-            {/* Gateway Inactive / Demo Mode Alert */}
-            {paymentConfig && !paymentConfig.isActive && (
+            {/* Gateway Inactive Alert */}
+            {paymentConfig && !paymentConfig.isActive && !paymentConfig.demoAvailable && (
               <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
-                <span>
-                  {paymentConfig.demoAvailable
-                    ? "Razorpay Test Keys abhi configured nahi hain — Demo Test Mode active hai (instant test checkout)."
-                    : "Razorpay gateway is currently disabled by admin."}
-                </span>
+                <span>Payment gateway is currently unavailable.</span>
               </div>
             )}
 
             {/* Pay Button */}
-            <div className="pt-2">
+            <div className="pt-1">
               <button
                 type="submit"
                 disabled={processing || loadingConfig}
@@ -549,26 +606,15 @@ export default function RazorpayCheckoutModal({
                 {processing ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin text-amber-200" />
-                    <span>Opening Razorpay Secure Gateway...</span>
+                    <span>Opening Payment Gateway...</span>
                   </>
                 ) : (
                   <>
                     <Lock className="w-4 h-4 text-amber-300" />
-                    <span>
-                      Pay ₹{price} via Razorpay {paymentConfig?.mode === "test" ? "(Test Mode)" : ""}
-                    </span>
+                    <span>Pay ₹{price}</span>
                   </>
                 )}
               </button>
-
-              <div className="flex items-center justify-center gap-3 text-[10px] text-stone-400 text-center mt-2.5">
-                <span className="flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>256-bit SSL Encrypted</span>
-                </span>
-                <span>&bull;</span>
-                <span>UPI / Cards / NetBanking</span>
-              </div>
             </div>
           </form>
         )}

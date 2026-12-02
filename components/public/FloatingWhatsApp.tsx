@@ -7,6 +7,7 @@ import { BRAND } from "@/lib/brand";
 export default function FloatingWhatsApp() {
   const pathname = usePathname();
   const [whatsappNumber, setWhatsappNumber] = useState<string>(BRAND.whatsapp);
+  const [isFooterVisible, setIsFooterVisible] = useState(false);
 
   useEffect(() => {
     async function fetchSettings() {
@@ -24,6 +25,36 @@ export default function FloatingWhatsApp() {
     }
     fetchSettings();
   }, []);
+
+  useEffect(() => {
+    setIsFooterVisible(false);
+    let observer: IntersectionObserver | null = null;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const attachObserver = () => {
+      const footerEl = document.querySelector("footer");
+      if (!footerEl) return false;
+
+      observer = new IntersectionObserver(
+        (entries) => {
+          const anyVisible = entries.some((entry) => entry.isIntersecting);
+          setIsFooterVisible(anyVisible);
+        },
+        { threshold: 0.05 }
+      );
+      observer.observe(footerEl);
+      return true;
+    };
+
+    if (!attachObserver()) {
+      retryTimer = setTimeout(attachObserver, 300);
+    }
+
+    return () => {
+      if (retryTimer) clearTimeout(retryTimer);
+      if (observer) observer.disconnect();
+    };
+  }, [pathname]);
 
   // Do not show on admin panel, user dashboard, or live wedding card previews
   if (
@@ -46,7 +77,14 @@ export default function FloatingWhatsApp() {
   );
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex items-center group select-none">
+    <div
+      aria-hidden={isFooterVisible}
+      className={`fixed bottom-6 right-6 z-50 flex items-center group select-none transition-all duration-300 ${
+        isFooterVisible
+          ? "opacity-0 scale-75 pointer-events-none"
+          : "opacity-100 scale-100"
+      }`}
+    >
       {/* Tooltip / Prompt Label (desktop only on hover) */}
       <div className="hidden sm:flex items-center gap-2 mr-3 px-3.5 py-1.5 rounded-full bg-stone-900/95 text-amber-50 text-xs font-medium shadow-xl backdrop-blur-md border border-stone-800 opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none whitespace-nowrap -translate-x-2 group-hover:translate-x-0">
         <span className="w-2 h-2 rounded-full bg-[#25D366] animate-pulse" />

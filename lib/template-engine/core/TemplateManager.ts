@@ -166,6 +166,12 @@ export class TemplateManager {
       story: "Two hearts united in friendship, blessed by families and destiny.",
       familyMessage: "With heartfelt joy, we invite you and your family to celebrate our special day with us.",
       ...sampleOverrides,
+      ...(sampleOverrides.groomParentsName && !sampleOverrides.groomParents
+        ? { groomParents: sampleOverrides.groomParentsName }
+        : {}),
+      ...(sampleOverrides.brideParentsName && !sampleOverrides.brideParents
+        ? { brideParents: sampleOverrides.brideParentsName }
+        : {}),
     };
 
     if (template.manifest.customerFields) {
@@ -200,6 +206,7 @@ export class TemplateManager {
     const templateRootPath = path.join(PUBLIC_TEMPLATES_DIR, template.slug);
 
     // Merge wedding core fields with custom templateContent
+    const tc = wedding.templateContent || {};
     const customerData: Record<string, any> = {
       title: wedding.title || `${wedding.brideName} & ${wedding.groomName}'s Wedding`,
       groomName: wedding.groomName || "",
@@ -211,7 +218,12 @@ export class TemplateManager {
       story: wedding.story || "",
       familyMessage: wedding.familyMessage || "",
       slug: wedding.slug,
-      ...(wedding.templateContent || {}),
+      ...tc,
+      groomParents: tc.groomParents || tc.groomParentsName || "",
+      brideParents: tc.brideParents || tc.brideParentsName || "",
+      groom_name: tc.groom_name || wedding.groomName || "",
+      bride_name: tc.bride_name || wedding.brideName || "",
+      hashtag: tc.hashtag || tc.weddingHashtag || "",
     };
 
     return renderTemplateHtml({

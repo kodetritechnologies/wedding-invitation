@@ -25,7 +25,7 @@ import {
 import PublicHeader from "@/components/public/Header";
 import PublicFooter from "@/components/public/Footer";
 import WishlistButton from "@/components/templates/WishlistButton";
-import TemplateCard from "@/components/templates/TemplateCard";
+import TemplateCard, { fetchPurchasedTemplateSlugs } from "@/components/templates/TemplateCard";
 import RazorpayCheckoutModal from "@/components/payment/RazorpayCheckoutModal";
 
 interface CategoryTab {
@@ -169,6 +169,7 @@ function TemplatesContent() {
   const [categoryTabs, setCategoryTabs] = useState<CategoryTab[]>(DEFAULT_CATEGORIES);
   const [dbTemplates, setDbTemplates] = useState<TemplateCardItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [purchasedSlugs, setPurchasedSlugs] = useState<Set<string>>(new Set());
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [buyModalTemplate, setBuyModalTemplate] = useState<TemplateCardItem | null>(null);
 
@@ -202,6 +203,7 @@ function TemplatesContent() {
   }, []);
 
   useEffect(() => {
+    fetchPurchasedTemplateSlugs().then(setPurchasedSlugs);
     async function loadDb() {
       try {
         setLoading(true);
@@ -731,6 +733,7 @@ function TemplatesContent() {
                       category={item.category}
                       price={item.price}
                       previewUrl={item.previewUrl}
+                      isPurchased={purchasedSlugs.has(item.slug)}
                     />
                   ))}
                 </div>

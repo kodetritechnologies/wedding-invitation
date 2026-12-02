@@ -3,6 +3,9 @@ import { dbConnect } from "@/lib/dbConnect";
 import Wedding from "@/models/Wedding";
 import WeddingEvent from "@/models/WeddingEvent";
 import Guest from "@/models/Guest";
+import Order from "@/models/Order";
+import Admin from "@/models/Admin";
+import InvitationTemplate from "@/models/InvitationTemplate";
 import { getAuthUser } from "@/lib/auth";
 
 type RouteContext = {
@@ -81,6 +84,61 @@ export async function PUT(req: NextRequest, context: RouteContext) {
         { success: false, error: "Wedding not found or unauthorized" },
         { status: 404 }
       );
+    }
+
+    if (
+      body.templateId &&
+      String(body.templateId) !== String(wedding.templateId || "") &&
+      auth.role !== "super_admin"
+    ) {
+      const targetTemplate = await InvitationTemplate.findById(body.templateId)
+        .select("_id slug")
+        .lean();
+
+      if (!targetTemplate) {
+        return NextResponse.json(
+          { success: false, error: "Selected template not found" },
+          { status: 404 }
+        );
+      }
+
+      const account = await Admin.findById(auth.userId).select("email phone").lean();
+      const userMatch: Record<string, unknown>[] = [{ userId: auth.userId }];
+      if (
+        account?.email &&
+        !account.email.endsWith("@guest.vivahvaani.in") &&
+        !account.email.endsWith("@guest.Mangal Patrika.in")
+      ) {
+        userMatch.push({ customerEmail: account.email.toLowerCase().trim() });
+      }
+      if (account?.phone) {
+        userMatch.push({ customerPhone: account.phone.trim() });
+      }
+
+      const paidOrder = await Order.findOne({
+        status: "paid",
+        $and: [
+          { $or: userMatch },
+          {
+            $or: [
+              { templateId: targetTemplate._id },
+              { templateSlug: targetTemplate.slug },
+            ],
+          },
+        ],
+      })
+        .select("_id")
+        .lean();
+
+      if (!paidOrder) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Please purchase this template before selecting it.",
+          },
+          { status: 403 }
+        );
+      }
     }
 
     const allowedFields = [

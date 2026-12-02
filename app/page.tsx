@@ -27,7 +27,7 @@ import { MdBolt, MdDescription, MdLink } from "react-icons/md";
 import PublicHeader from "@/components/public/Header";
 import PublicFooter from "@/components/public/Footer";
 import WishlistButton from "@/components/templates/WishlistButton";
-import TemplateCard from "@/components/templates/TemplateCard";
+import TemplateCard, { fetchPurchasedTemplateSlugs } from "@/components/templates/TemplateCard";
 import RazorpayCheckoutModal from "@/components/payment/RazorpayCheckoutModal";
 import { BRAND } from "@/lib/brand";
 import { PRICES } from "@/lib/catalog";
@@ -396,6 +396,7 @@ export default function HomePage() {
   const [dynamicTemplates, setDynamicTemplates] = useState<DynamicTemplateItem[]>([]);
   const [defaultTemplate, setDefaultTemplate] = useState<DynamicTemplateItem | null>(null);
   const [templatesLoading, setTemplatesLoading] = useState(true);
+  const [purchasedSlugs, setPurchasedSlugs] = useState<Set<string>>(new Set());
   const [buyModalTemplate, setBuyModalTemplate] = useState<{ title: string; slug: string; price: number; format?: string; thumbnail?: string } | null>(null);
 
   // Fetch templates dynamically from public API (strictly MongoDB, no mock fallback)
@@ -434,6 +435,7 @@ export default function HomePage() {
       }
     }
     loadTemplates();
+    fetchPurchasedTemplateSlugs().then(setPurchasedSlugs);
   }, []);
 
   const filteredTemplates = dynamicTemplates.filter((t) => {
@@ -1265,6 +1267,7 @@ export default function HomePage() {
                       category={template.category || "wedding"}
                       price={price}
                       previewUrl={`/preview/${encodeURIComponent(template.slug)}`}
+                      isPurchased={purchasedSlugs.has(template.slug)}
                     />
                   );
                 })

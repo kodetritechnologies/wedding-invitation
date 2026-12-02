@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Client from "@/models/Client";
@@ -16,6 +17,7 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const search = searchParams.get("search");
     const status = searchParams.get("status") || "active";
+    const shagunFilter = searchParams.get("shagunFilter") || "all";
     const pageParam = searchParams.get("page");
     const limitParam = searchParams.get("limit");
 
@@ -28,13 +30,74 @@ export async function GET(req: NextRequest) {
       query.status = status;
     }
 
-    if (search) {
+    if (shagunFilter === "received") {
       query.$or = [
+        { shagunAmount: { $gt: 0 } },
+        { shagunNote: { $exists: true, $ne: "" } },
+      ];
+    } else if (shagunFilter === "pending") {
+      query.$and = [
+        { $or: [{ shagunAmount: { $exists: false } }, { shagunAmount: { $lte: 0 } }] },
+        { $or: [{ shagunNote: { $exists: false } }, { shagunNote: "" }] },
+      ];
+    }
+
+    if (search) {
+      const searchOr = [
         { name: { $regex: search, $options: "i" } },
         { email: { $regex: search, $options: "i" } },
         { phone: { $regex: search, $options: "i" } },
+        { shagunNote: { $regex: search, $options: "i" } },
       ];
+      if (query.$and && Array.isArray(query.$and)) {
+        (query.$and as Record<string, unknown>[]).push({ $or: searchOr });
+      } else if (query.$or) {
+        query.$and = [{ $or: query.$or }, { $or: searchOr }];
+        delete query.$or;
+      } else {
+        query.$or = searchOr;
+      }
     }
+
+    // Aggregate Shagun summary across all active families for this user
+    const adminObjectId = mongoose.Types.ObjectId.isValid(auth.userId)
+      ? new mongoose.Types.ObjectId(auth.userId)
+      : auth.userId;
+
+    const [summaryAgg] = await Client.aggregate([
+      { $match: { adminId: adminObjectId, status: "active" } },
+      {
+        $group: {
+          _id: null,
+          totalAmount: { $sum: { $ifNull: ["$shagunAmount", 0] } },
+          totalFamilies: { $sum: 1 },
+          contributorsCount: {
+            $sum: {
+              $cond: [
+                {
+                  $or: [
+                    { $gt: [{ $ifNull: ["$shagunAmount", 0] }, 0] },
+                    {
+                      $and: [
+                        { $ne: [{ $ifNull: ["$shagunNote", ""] }, ""] },
+                      ],
+                    },
+                  ],
+                },
+                1,
+                0,
+              ],
+            },
+          },
+        },
+      },
+    ]);
+
+    const shagunSummary = {
+      totalAmount: summaryAgg?.totalAmount || 0,
+      totalFamilies: summaryAgg?.totalFamilies || 0,
+      contributorsCount: summaryAgg?.contributorsCount || 0,
+    };
 
     const total = await Client.countDocuments(query);
     let clientQuery = Client.find(query).sort({ createdAt: -1 });
@@ -50,6 +113,7 @@ export async function GET(req: NextRequest) {
         success: true,
         count: clients.length,
         clients,
+        shagunSummary,
         pagination: {
           total,
           page,
@@ -65,6 +129,7 @@ export async function GET(req: NextRequest) {
       success: true,
       count: clients.length,
       clients,
+      shagunSummary,
       pagination: {
         total,
         page: 1,
@@ -87,7 +152,17 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { name, email, phone, address, notes } = body;
+    const {
+      name,
+      email,
+      phone,
+      address,
+      notes,
+      shagunAmount,
+      shagunType,
+      shagunNote,
+      shagunReceivedAt,
+    } = body;
 
     if (!name || typeof name !== "string" || !name.trim()) {
       return NextResponse.json(
@@ -95,6 +170,14 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+
+    const parsedShagunAmount =
+      shagunAmount !== undefined && shagunAmount !== "" && shagunAmount !== null
+        ? Math.max(0, Number(shagunAmount) || 0)
+        : 0;
+    const validShagunType = ["cash", "upi", "gift", "both"].includes(shagunType)
+      ? shagunType
+      : "cash";
 
     await dbConnect();
 
@@ -106,6 +189,14 @@ export async function POST(req: NextRequest) {
       phone: phone?.trim() || undefined,
       address: address?.trim() || undefined,
       notes: notes?.trim() || undefined,
+      shagunAmount: parsedShagunAmount,
+      shagunType: validShagunType,
+      shagunNote: shagunNote?.trim() || undefined,
+      shagunReceivedAt: shagunReceivedAt
+        ? new Date(shagunReceivedAt)
+        : parsedShagunAmount > 0 || shagunNote?.trim()
+          ? new Date()
+          : undefined,
       status: "active",
     });
 
