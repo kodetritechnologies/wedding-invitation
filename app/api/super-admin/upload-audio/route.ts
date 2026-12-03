@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireSuperAdmin } from "@/lib/api-guard";
 import { saveUploadedAudio } from "@/lib/audioUpload";
+import { dbConnect } from "@/lib/dbConnect";
+import SiteSettings from "@/models/SiteSettings";
 
 export async function POST(req: NextRequest) {
   return requireSuperAdmin(req, async () => {
@@ -16,6 +18,13 @@ export async function POST(req: NextRequest) {
       }
 
       const saved = await saveUploadedAudio(file, "default");
+      await dbConnect();
+      await SiteSettings.findOneAndUpdate(
+        {},
+        { $set: { defaultMusic: saved } },
+        { upsert: true }
+      );
+
       return NextResponse.json({
         success: true,
         ...saved,
