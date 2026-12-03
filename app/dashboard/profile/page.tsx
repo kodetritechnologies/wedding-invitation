@@ -41,8 +41,6 @@ export default function DashboardProfilePage() {
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [businessName, setBusinessName] = useState("");
   const [avatar, setAvatar] = useState("");
 
   const [profileMsg, setProfileMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -71,8 +69,6 @@ export default function DashboardProfilePage() {
           if (data.success && data.user) {
             setName(data.user.name || "");
             setEmail(data.user.email || "");
-            setPhone(data.user.phone || "");
-            setBusinessName(data.user.businessName || "");
             setAvatar(data.user.avatar || "");
           }
         }
@@ -132,7 +128,7 @@ export default function DashboardProfilePage() {
         method: "PATCH",
         headers: getAuthHeaders(true),
         credentials: "include",
-        body: JSON.stringify({ name, phone, businessName, avatar }),
+        body: JSON.stringify({ name, avatar }),
       });
       const data = await res.json();
       if (res.ok && data.success) {
@@ -260,28 +256,6 @@ export default function DashboardProfilePage() {
                 value={email}
                 disabled
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#EADBCE] bg-[#FAF4EB]/50 text-stone-500 text-sm cursor-not-allowed"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-stone-700">Mobile Number</label>
-              <input
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+91 98765 43210"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EADBCE] bg-white text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#6B0D14]/15 focus:border-[#6B0D14] transition"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-stone-700">Business / Studio Name (Optional)</label>
-              <input
-                type="text"
-                value={businessName}
-                onChange={(e) => setBusinessName(e.target.value)}
-                placeholder="e.g. Royal Events"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EADBCE] bg-white text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#6B0D14]/15 focus:border-[#6B0D14] transition"
               />
             </div>
           </div>

@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
     try {
       await dbConnect();
       const testimonials = await Testimonial.find()
-        .sort({ order: 1, createdAt: -1 })
+        .sort({ createdAt: -1 })
         .lean();
 
       return NextResponse.json({
@@ -28,11 +28,11 @@ export async function POST(req: NextRequest) {
   return requireSuperAdmin(req, async () => {
     try {
       const body = await req.json();
-      const { name, role, city, rating, content, avatarUrl, status, order } = body;
+      const { name, role, city, rating, message, avatarUrl, status } = body;
 
-      if (!name || !content) {
+      if (!name || !message) {
         return NextResponse.json(
-          { success: false, error: "Name and testimonial content are required" },
+          { success: false, error: "Name and testimonial message are required" },
           { status: 400 }
         );
       }
@@ -44,10 +44,9 @@ export async function POST(req: NextRequest) {
         role: role || "Happy Couple",
         city: city || "Indore, MP",
         rating: Number(rating) || 5,
-        content,
+        message,
         avatarUrl: avatarUrl || "",
         status: status || "active",
-        order: Number(order) || 0,
       });
 
       return NextResponse.json({

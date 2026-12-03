@@ -12,19 +12,44 @@ function generateSlug(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-// GET all categories (active & inactive) for Super Admin
+// GET all categories with pagination & optional search for Super Admin
 export async function GET(req: NextRequest) {
   return requireSuperAdmin(req, async () => {
     try {
       await dbConnect();
 
-      const categories = await Category.find()
+      const { searchParams } = new URL(req.url);
+      const search = searchParams.get("search")?.trim() || "";
+      const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
+      const limit = Math.max(1, Math.min(100, parseInt(searchParams.get("limit") || "10", 10) || 10));
+
+      const query: Record<string, unknown> = {};
+      if (search) {
+        query.$or = [
+          { name: { $regex: search, $options: "i" } },
+          { slug: { $regex: search, $options: "i" } },
+          { subtitle: { $regex: search, $options: "i" } },
+        ];
+      }
+
+      const total = await Category.countDocuments(query);
+      const skip = (page - 1) * limit;
+
+      const categories = await Category.find(query)
         .sort({ order: 1, createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
         .lean();
 
       return NextResponse.json({
         success: true,
         categories,
+        pagination: {
+          total,
+          page,
+          limit,
+          totalPages: Math.ceil(total / limit) || 1,
+        },
       });
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "Failed to load categories";
@@ -38,7 +63,7 @@ export async function POST(req: NextRequest) {
   return requireSuperAdmin(req, async () => {
     try {
       const body = await req.json();
-      const { name, slug, subtitle, href, icon, imageUrl, status, order } = body;
+      const { name, slug, subtitle, icon, imageUrl, order } = body;
 
       if (!name || !name.trim()) {
         return NextResponse.json(
@@ -66,16 +91,12 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const finalHref = href && href.trim() ? href.trim() : `/${finalSlug}`;
-
       const category = await Category.create({
         name: name.trim(),
         slug: finalSlug,
         subtitle: subtitle ? subtitle.trim() : "",
-        href: finalHref,
-        icon: icon ? icon.trim() : "sparkles",
+        icon: icon ? icon.trim() : "",
         imageUrl: imageUrl ? imageUrl.trim() : "",
-        status: status === "inactive" ? "inactive" : "active",
         order: Number(order) || 0,
       });
 

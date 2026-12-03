@@ -18,17 +18,20 @@ import {
 interface OrderItem {
   _id: string;
   orderId: string;
-  razorpayOrderId?: string;
-  razorpayPaymentId?: string;
+  payment?: {
+    razorpayOrderId?: string;
+    razorpayPaymentId?: string;
+  };
   templateTitle: string;
   templateSlug: string;
   amount: number;
   currency: string;
   status: "created" | "paid" | "failed";
-  customerName: string;
-  customerPhone?: string;
-  customerEmail?: string;
-  mode: "test" | "live";
+  customer: {
+    name: string;
+    phone?: string;
+    email?: string;
+  };
   createdAt: string;
 }
 
@@ -46,7 +49,6 @@ export default function AdminOrdersPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [modeFilter, setModeFilter] = useState("all");
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const getAuthHeaders = () => {
@@ -70,7 +72,6 @@ export default function AdminOrdersPage() {
       const params = new URLSearchParams();
       if (search.trim()) params.set("search", search.trim());
       if (statusFilter !== "all") params.set("status", statusFilter);
-      if (modeFilter !== "all") params.set("mode", modeFilter);
 
       const res = await fetch(`/api/super-admin/orders?${params.toString()}`, {
         headers,
@@ -98,7 +99,7 @@ export default function AdminOrdersPage() {
     }, 300);
 
     return () => clearTimeout(debounceTimer);
-  }, [search, statusFilter, modeFilter]);
+  }, [search, statusFilter]);
 
   const handleDelete = async (id: string, orderId: string) => {
     if (!confirm(`Are you sure you want to delete order "${orderId}"?`)) {
@@ -247,16 +248,6 @@ export default function AdminOrdersPage() {
             <option value="failed">Failed</option>
           </select>
 
-          {/* Mode Filter */}
-          <select
-            value={modeFilter}
-            onChange={(e) => setModeFilter(e.target.value)}
-            className="w-full md:w-auto px-3 py-2 text-xs rounded-xl bg-zinc-950 border border-zinc-800 text-zinc-200 focus:outline-none focus:border-amber-500 transition cursor-pointer"
-          >
-            <option value="all">All Modes</option>
-            <option value="test">Test Mode</option>
-            <option value="live">Live Mode</option>
-          </select>
         </div>
       </div>
 
@@ -272,7 +263,7 @@ export default function AdminOrdersPage() {
             <ShoppingBag className="w-10 h-10 text-zinc-600 mx-auto stroke-[1.5]" />
             <p className="text-sm font-semibold text-zinc-300">No orders found</p>
             <p className="text-xs text-zinc-500 max-w-sm mx-auto">
-              {search || statusFilter !== "all" || modeFilter !== "all"
+              {search || statusFilter !== "all"
                 ? "Try clearing your filters or search keyword."
                 : "When customers purchase templates on the storefront, their orders will appear here."}
             </p>
@@ -286,7 +277,6 @@ export default function AdminOrdersPage() {
                   <th className="py-3.5 px-4 font-semibold">Customer</th>
                   <th className="py-3.5 px-4 font-semibold">Template</th>
                   <th className="py-3.5 px-4 font-semibold">Amount</th>
-                  <th className="py-3.5 px-4 font-semibold">Mode</th>
                   <th className="py-3.5 px-4 font-semibold">Status</th>
                   <th className="py-3.5 px-4 font-semibold">Razorpay Payment ID</th>
                   <th className="py-3.5 px-4 text-right font-semibold">Date &amp; Time</th>
@@ -303,13 +293,13 @@ export default function AdminOrdersPage() {
 
                     {/* Customer */}
                     <td className="py-3.5 px-4">
-                      <div className="font-semibold text-white">{ord.customerName}</div>
-                      {ord.customerPhone && (
-                        <div className="text-[11px] text-zinc-400">{ord.customerPhone}</div>
+                      <div className="font-semibold text-white">{ord.customer?.name}</div>
+                      {ord.customer?.phone && (
+                        <div className="text-[11px] text-zinc-400">{ord.customer.phone}</div>
                       )}
-                      {ord.customerEmail && (
+                      {ord.customer?.email && (
                         <div className="text-[10px] text-zinc-500 ">
-                          {ord.customerEmail}
+                          {ord.customer.email}
                         </div>
                       )}
                     </td>
@@ -322,19 +312,6 @@ export default function AdminOrdersPage() {
                     {/* Amount */}
                     <td className="py-3.5 px-4  font-bold text-amber-400">
                       ₹{ord.amount}
-                    </td>
-
-                    {/* Mode */}
-                    <td className="py-3.5 px-4">
-                      <span
-                        className={`text-[10px] font-semibold uppercase px-2 py-0.5 rounded ${
-                          ord.mode === "live"
-                            ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                            : "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-                        }`}
-                      >
-                        {ord.mode}
-                      </span>
                     </td>
 
                     {/* Status */}
@@ -363,7 +340,7 @@ export default function AdminOrdersPage() {
 
                     {/* Razorpay Payment ID */}
                     <td className="py-3.5 px-4  text-[11px] text-zinc-400">
-                      {ord.razorpayPaymentId || "—"}
+                      {ord.payment?.razorpayPaymentId || "—"}
                     </td>
 
                     {/* Date */}

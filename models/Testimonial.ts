@@ -5,10 +5,9 @@ export interface ITestimonial extends Document {
   role: string;
   city: string;
   rating: number;
-  content: string;
+  message: string;
   avatarUrl?: string;
   status: "active" | "inactive";
-  order: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -36,9 +35,9 @@ const TestimonialSchema = new Schema<ITestimonial>(
       min: 1,
       max: 5,
     },
-    content: {
+    message: {
       type: String,
-      required: [true, "Testimonial content is required"],
+      required: [true, "Testimonial message is required"],
       trim: true,
     },
     avatarUrl: {
@@ -51,10 +50,6 @@ const TestimonialSchema = new Schema<ITestimonial>(
       enum: ["active", "inactive"],
       default: "active",
       index: true,
-    },
-    order: {
-      type: Number,
-      default: 0,
     },
   },
   {

@@ -7,7 +7,7 @@ export async function GET() {
     await dbConnect();
 
     const testimonials = await Testimonial.find({ status: "active" })
-      .sort({ order: 1, createdAt: -1 })
+      .sort({ createdAt: -1 })
       .lean();
 
     return NextResponse.json({

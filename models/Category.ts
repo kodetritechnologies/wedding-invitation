@@ -4,10 +4,8 @@ export interface ICategory extends Document {
   name: string;
   slug: string;
   subtitle: string;
-  href: string;
   icon: string;
   imageUrl?: string;
-  status: "active" | "inactive";
   order: number;
   createdAt: Date;
   updatedAt: Date;
@@ -33,11 +31,6 @@ const CategorySchema = new Schema<ICategory>(
       default: "",
       trim: true,
     },
-    href: {
-      type: String,
-      default: "",
-      trim: true,
-    },
     icon: {
       type: String,
       default: "sparkles",
@@ -47,12 +40,6 @@ const CategorySchema = new Schema<ICategory>(
       type: String,
       default: "",
       trim: true,
-    },
-    status: {
-      type: String,
-      enum: ["active", "inactive"],
-      default: "active",
-      index: true,
     },
     order: {
       type: Number,

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Order from "@/models/Order";
-import Admin from "@/models/Admin";
+import Customer from "@/models/Customer";
 import Wedding from "@/models/Wedding";
 import WeddingEvent from "@/models/WeddingEvent";
 import InvitationTemplate from "@/models/InvitationTemplate";
@@ -70,17 +70,14 @@ export async function POST(req: NextRequest) {
     await dbConnect();
 
     // Verify user has purchased this template
-    const account = await Admin.findById(auth.userId).select("email phone").lean();
-    const matchConditions: Record<string, unknown>[] = [{ userId: auth.userId }];
+    const account = await Customer.findById(auth.userId).select("email").lean();
+    const matchConditions: Record<string, unknown>[] = [{ customerId: auth.userId }];
     if (
       account?.email &&
       !account.email.endsWith("@guest.vivahvaani.in") &&
       !account.email.endsWith("@guest.Mangal Patrika.in")
     ) {
-      matchConditions.push({ customerEmail: account.email.toLowerCase().trim() });
-    }
-    if (account?.phone) {
-      matchConditions.push({ customerPhone: account.phone.trim() });
+      matchConditions.push({ "customer.email": account.email.toLowerCase().trim() });
     }
 
     const paidOrder = await Order.findOne({
@@ -114,7 +111,7 @@ export async function POST(req: NextRequest) {
 
     // Check if user already has a wedding for this template
     let wedding = await Wedding.findOne({
-      adminId: auth.userId,
+      customerId: auth.userId,
       ...(templateDoc?._id ? { templateId: templateDoc._id } : {}),
     });
 
@@ -141,7 +138,7 @@ export async function POST(req: NextRequest) {
       }
 
       wedding = await Wedding.create({
-        adminId: auth.userId,
+        customerId: auth.userId,
         title,
         brideName,
         groomName,
@@ -173,7 +170,7 @@ export async function POST(req: NextRequest) {
           const evName = String(ev.name).trim();
           return {
             weddingId: wedding!._id,
-            adminId: auth.userId,
+            customerId: auth.userId,
             eventType: resolveEventType(evName),
             title: evName,
             date: isNaN(evDate.getTime()) ? weddingDate : evDate,

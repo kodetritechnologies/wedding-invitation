@@ -37,7 +37,7 @@ export interface IDesignSetting {
 export interface ITemplateManifest {
   name: string;
   description?: string;
-  entry: string; // e.g. "index.html"
+  entry: string;
   version?: string;
   customerFields: ICustomerField[];
   designSettings: IDesignSetting[];
@@ -48,16 +48,16 @@ export interface IInvitationTemplate extends Document {
   slug: string;
   description?: string;
   thumbnail?: string;
-  packagePath: string; // folder relative to public, e.g. "templates/royal-wedding"
-  zipPath?: string;    // path to active ZIP package
-  backupZipPath?: string; // path to previous working ZIP (operational rollback)
+  packagePath: string;
+  zipPath?: string;
+  backupZipPath?: string;
   manifest: ITemplateManifest;
-  designSettings: Record<string, any>; // active visual settings overrides
-  category: string; // e.g. "wedding", "engagement", "birthday", etc.
+  designSettings: Record<string, any>;
+  category: string;
   format?: "website" | "video" | "pdf";
   price?: number;
   likesCount?: number;
-  isDefault?: boolean; // When true, shown as live demo in Hero section
+  isDefault?: boolean;
   status: "draft" | "published" | "unpublished" | "archived";
   createdBy?: Types.ObjectId;
   createdAt: Date;
@@ -203,7 +203,7 @@ const InvitationTemplateSchema = new Schema<IInvitationTemplate>(
     },
     createdBy: {
       type: Schema.Types.ObjectId,
-      ref: "SuperAdmin",
+      ref: "Admin",
     },
   },
   {

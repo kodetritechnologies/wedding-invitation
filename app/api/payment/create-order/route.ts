@@ -68,18 +68,21 @@ export async function POST(req: NextRequest) {
       const demoOrderId = `demo_order_${Date.now()}`;
       const paymentOrder = await Order.create({
         orderId: internalOrderId,
-        ...(auth?.userId ? { userId: auth.userId } : {}),
+        ...(auth?.userId ? { customerId: auth.userId } : {}),
         ...(templateDoc?._id ? { templateId: templateDoc._id } : {}),
-        razorpayOrderId: demoOrderId,
+        payment: {
+          razorpayOrderId: demoOrderId,
+        },
         templateSlug,
         templateTitle: resolvedTitle,
         amount: authoritativeAmount,
         currency,
         status: "created",
-        customerName,
-        customerEmail: customerEmail || "",
-        customerPhone: customerPhone || "",
-        mode: "test",
+        customer: {
+          name: customerName,
+          email: customerEmail || "",
+          phone: customerPhone || "",
+        },
         notes: {
           receiptId,
           isDemo: true,
@@ -130,18 +133,21 @@ export async function POST(req: NextRequest) {
 
     const paymentOrder = await Order.create({
       orderId: internalOrderId,
-      ...(auth?.userId ? { userId: auth.userId } : {}),
+      ...(auth?.userId ? { customerId: auth.userId } : {}),
       ...(templateDoc?._id ? { templateId: templateDoc._id } : {}),
-      razorpayOrderId: rzpOrder.id,
+      payment: {
+        razorpayOrderId: rzpOrder.id,
+      },
       templateSlug,
       templateTitle: resolvedTitle,
       amount: authoritativeAmount,
       currency,
       status: "created",
-      customerName,
-      customerEmail: customerEmail || "",
-      customerPhone: customerPhone || "",
-      mode: settings.mode,
+      customer: {
+        name: customerName,
+        email: customerEmail || "",
+        phone: customerPhone || "",
+      },
       notes: {
         receiptId,
       },

@@ -19,6 +19,8 @@ import {
   Sparkles,
   ImageIcon,
   Camera,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
 interface CustomerField {
@@ -66,6 +68,10 @@ export default function AdminTemplatesPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const limit = 10;
   const [categoriesList, setCategoriesList] = useState<{ _id?: string; name: string; slug: string }[]>([
     { name: "Wedding", slug: "wedding" },
     { name: "Engagement", slug: "engagement" },
@@ -134,37 +140,59 @@ export default function AdminTemplatesPage() {
   }, []);
 
   useEffect(() => {
-    fetchTemplates();
-  }, [statusFilter, categoryFilter]);
+    const timer = setTimeout(() => {
+      setPage(1);
+      fetchTemplates(1);
+    }, 250);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [statusFilter, categoryFilter, search]);
 
   const showNotification = (text: string, type: "success" | "error" = "success") => {
     setActionMessage({ text, type });
     setTimeout(() => setActionMessage(null), 5000);
   };
 
-  const fetchTemplates = async () => {
+  const fetchTemplates = async (targetPage = page) => {
     setLoading(true);
     try {
       const token = localStorage.getItem("shaadi_super_admin_token");
       const headers: Record<string, string> = {};
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
-      let url = "/api/admin/templates";
-      const params = new URLSearchParams();
+      const params = new URLSearchParams({
+        page: String(targetPage),
+        limit: String(limit),
+      });
       if (statusFilter !== "all") params.append("status", statusFilter);
       if (categoryFilter !== "all") params.append("category", categoryFilter);
-      if (search) params.append("search", search);
-      if (params.toString()) url += `?${params.toString()}`;
+      if (search.trim()) params.append("search", search.trim());
 
-      const res = await fetch(url, { headers, credentials: "include" });
+      const res = await fetch(`/api/admin/templates?${params.toString()}`, {
+        headers,
+        credentials: "include",
+      });
       const data = await res.json();
       if (data.success) {
         setTemplates(data.templates || []);
+        if (data.pagination) {
+          setTotalPages(data.pagination.totalPages || 1);
+          setTotalRecords(data.pagination.total || 0);
+        } else {
+          setTotalRecords(data.total || (data.templates || []).length);
+        }
       }
     } catch (err) {
       console.error("Failed to load templates:", err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handlePageChange = (newPage: number) => {
+    if (newPage >= 1 && newPage <= totalPages && newPage !== page) {
+      setPage(newPage);
+      fetchTemplates(newPage);
     }
   };
 
@@ -469,62 +497,43 @@ export default function AdminTemplatesPage() {
       )}
 
       {/* Filter and Search Bar */}
-      <div className="space-y-3">
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="flex-1">
-            <input
-              type="text"
-              placeholder="Search templates by name, slug or description..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && fetchTemplates()}
-              className="w-full bg-zinc-900/90 border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-amber-500/60 focus:ring-1 focus:ring-amber-500/20 transition"
-            />
-          </div>
-          <div className="flex gap-1.5 p-1 bg-zinc-900/90 border border-zinc-800 rounded-xl">
-            {["all", "published", "draft", "unpublished"].map((status) => (
-              <button
-                key={status}
-                onClick={() => setStatusFilter(status)}
-                className={`px-3 py-1.5 rounded-lg text-xs capitalize transition cursor-pointer font-medium ${
-                  statusFilter === status
-                    ? "bg-amber-500/15 text-amber-300 border border-amber-500/30 shadow-xs"
-                    : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/50"
-                }`}
-              >
-                {status}
-              </button>
-            ))}
-          </div>
+      <div className="flex flex-col sm:flex-row gap-3">
+        <div className="flex-1">
+          <input
+            type="text"
+            placeholder="Search templates by name, slug or description..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && fetchTemplates()}
+            className="w-full bg-zinc-900/90 border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-amber-500/60 focus:ring-1 focus:ring-amber-500/20 transition"
+          />
         </div>
 
-        {/* Category Filter Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
-          <span className="text-[10px] text-zinc-500 font-medium mr-0.5 shrink-0 uppercase tracking-wider">Category:</span>
-          <button
-            onClick={() => setCategoryFilter("all")}
-            className={`px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer shrink-0 ${
-              categoryFilter === "all"
-                ? "bg-gradient-to-r from-amber-500 to-amber-600 text-black font-semibold shadow-xs"
-                : "bg-zinc-900/80 text-zinc-400 hover:text-zinc-200 border border-zinc-800 hover:border-zinc-700"
-            }`}
-          >
-            All Categories
-          </button>
+        <select
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          aria-label="Filter by category"
+          className="bg-zinc-900/90 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-zinc-200 focus:outline-none focus:border-amber-500/60 focus:ring-1 focus:ring-amber-500/20 transition cursor-pointer sm:min-w-[180px]"
+        >
+          <option value="all">All Categories</option>
           {categoriesList.map((cat) => (
-            <button
-              key={cat.slug}
-              onClick={() => setCategoryFilter(cat.slug)}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer shrink-0 capitalize ${
-                categoryFilter === cat.slug
-                  ? "bg-gradient-to-r from-amber-500 to-amber-600 text-black font-semibold shadow-xs"
-                  : "bg-zinc-900/80 text-zinc-400 hover:text-zinc-200 border border-zinc-800 hover:border-zinc-700"
-              }`}
-            >
+            <option key={cat.slug} value={cat.slug}>
               {cat.name}
-            </button>
+            </option>
           ))}
-        </div>
+        </select>
+
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          aria-label="Filter by status"
+          className="bg-zinc-900/90 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-zinc-200 focus:outline-none focus:border-amber-500/60 focus:ring-1 focus:ring-amber-500/20 transition cursor-pointer sm:min-w-[160px]"
+        >
+          <option value="all">All Status</option>
+          <option value="published">Published</option>
+          <option value="draft">Draft</option>
+          <option value="unpublished">Unpublished</option>
+        </select>
       </div>
 
       {/* Templates Grid */}
@@ -540,230 +549,195 @@ export default function AdminTemplatesPage() {
           <p className="text-xs text-zinc-500 mt-1">Upload a ZIP package with manifest.json to get started.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {templates.map((template) => {
-            return (
-              <div
-                key={template._id}
-                className="bg-zinc-900/80 border border-zinc-800/90 rounded-2xl p-5 flex flex-col justify-between hover:border-zinc-700/80 hover:shadow-xl hover:shadow-black/20 transition-all duration-200 group"
-              >
-                <div>
-                  {/* Thumbnail / Featured Image with 1-Click Upload */}
-                  <div className="relative w-full h-44 rounded-xl overflow-hidden mb-3.5 bg-zinc-950 border border-zinc-800 flex items-center justify-center group/thumb">
-                    {template.thumbnail ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={template.thumbnail}
-                        alt={template.name}
-                        className="w-full h-full object-cover object-center group-hover/thumb:scale-105 transition-transform duration-300"
-                      />
-                    ) : (
-                      <div className="flex flex-col items-center justify-center text-zinc-600 gap-1.5 p-4 text-center">
-                        <ImageIcon className="w-8 h-8 text-zinc-700" />
-                        <span className="text-[11px] text-zinc-500 font-medium">No Featured Image</span>
-                      </div>
-                    )}
+        <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-zinc-800 bg-zinc-950/70 text-[11px] uppercase tracking-wider text-zinc-400">
+                  <th className="py-3.5 px-4 font-semibold">Template</th>
+                  <th className="py-3.5 px-4 font-semibold">Category</th>
+                  <th className="py-3.5 px-4 font-semibold">Format</th>
+                  <th className="py-3.5 px-4 font-semibold">Price</th>
+                  <th className="py-3.5 px-4 font-semibold">Status</th>
+                  <th className="py-3.5 px-4 font-semibold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-800/70 text-xs">
+                {templates.map((template) => {
+                  const displayPrice =
+                    template.price ||
+                    (template.format === "video" ? 499 : template.format === "pdf" ? 399 : 999);
 
-                    {/* Floating Badges over Image */}
-                    <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 flex-wrap">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold tracking-wider uppercase bg-black/80 text-zinc-200 border border-white/10 backdrop-blur-xs">
-                        {template.format === "video" ? "▶ Video" : template.format === "pdf" ? "📄 PDF" : "🌐 Website"}
-                      </span>
-                      {template.isDefault && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-gradient-to-r from-amber-400 to-yellow-400 text-black shadow-xs">
-                          <Sparkles className="w-3 h-3" />
-                          Hero Demo
-                        </span>
-                      )}
-                    </div>
+                  return (
+                    <tr
+                      key={template._id}
+                      className="hover:bg-zinc-800/35 transition-colors"
+                    >
+                      {/* Template Thumbnail + Name + Slug */}
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-3 min-w-[220px]">
+                          <div className="w-11 h-14 rounded-lg overflow-hidden bg-zinc-950 border border-zinc-800 shrink-0 flex items-center justify-center">
+                            {template.thumbnail ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={template.thumbnail}
+                                alt={template.name}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <ImageIcon className="w-4 h-4 text-zinc-600" />
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-semibold text-white text-sm truncate max-w-[220px]">
+                              {template.name}
+                            </p>
+                            <p className="text-[11px] text-zinc-500 truncate max-w-[220px]">
+                              /{template.slug}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
 
-                    {/* Upload / Replace Thumbnail Button */}
-                    <label className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black/80 hover:bg-black text-white text-xs font-medium border border-white/20 backdrop-blur-xs shadow-md transition-all cursor-pointer opacity-90 group-hover/thumb:opacity-100">
-                      {uploadingThumbnailId === template._id ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" />
-                      ) : (
-                        <Camera className="w-3.5 h-3.5 text-amber-400" />
-                      )}
-                      <span>{template.thumbnail ? "Change Image" : "Upload Image"}</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        disabled={uploadingThumbnailId === template._id}
-                        onChange={(e) => {
-                          const f = e.target.files?.[0];
-                          if (f) handleThumbnailUpload(template._id, f);
-                        }}
-                      />
-                    </label>
-                  </div>
-
-                  {/* Header: Name + Category + Status Badge + Single Delete Button */}
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="text-base font-semibold text-white tracking-tight truncate">
-                          {template.name}
-                        </h3>
-                        {/* Format Badge */}
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold tracking-wider uppercase bg-zinc-800 text-zinc-300 border border-zinc-700/60">
-                          {template.format === "video" ? "▶ Video" : template.format === "pdf" ? "📄 PDF" : "🌐 Website"}
-                        </span>
-                        {/* Premium Category Badge */}
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium tracking-wide uppercase bg-amber-500/10 text-amber-300 border border-amber-500/25">
-                          <span className="w-1 h-1 rounded-full bg-amber-400/80" />
+                      {/* Category */}
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium uppercase tracking-wide bg-amber-500/10 text-amber-300 border border-amber-500/25">
                           {template.category || "wedding"}
                         </span>
-                        {/* Default Demo Theme Badge */}
-                        {template.isDefault && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-gradient-to-r from-amber-500/20 to-yellow-500/25 text-amber-300 border border-amber-400/50 shadow-[0_0_8px_rgba(251,191,36,0.2)]">
-                            <Sparkles className="w-3 h-3 text-amber-400" />
-                            Default Demo
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2 mt-0.5">
-                        <p className="text-[11px] text-zinc-500 ">
-                          /{template.slug}
-                        </p>
-                        <span className="text-[11px] text-amber-400 font-medium">
-                          • ₹{template.price || (template.format === "video" ? 499 : template.format === "pdf" ? 399 : 999)}
+                      </td>
+
+                      {/* Format */}
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-zinc-800 text-zinc-300 border border-zinc-700/60">
+                          {template.format === "video"
+                            ? "Video"
+                            : template.format === "pdf"
+                            ? "PDF"
+                            : "Website"}
                         </span>
-                      </div>
-                    </div>
+                      </td>
 
-                    <div className="flex items-center gap-2 shrink-0">
-                      {/* Premium Status Badge */}
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold tracking-wider uppercase transition-all ${
-                          template.status === "published"
-                            ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 shadow-[0_0_8px_rgba(16,185,129,0.12)]"
-                            : template.status === "draft"
-                            ? "bg-amber-500/10 text-amber-300 border border-amber-500/25 shadow-[0_0_8px_rgba(245,158,11,0.12)]"
-                            : template.status === "unpublished"
-                            ? "bg-zinc-800/80 text-zinc-400 border border-zinc-700/60"
-                            : "bg-rose-500/10 text-rose-400 border border-rose-500/25 shadow-[0_0_8px_rgba(244,63,94,0.12)]"
-                        }`}
-                      >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            template.status === "published"
-                              ? "bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)] animate-pulse"
-                              : template.status === "draft"
-                              ? "bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.9)]"
-                              : template.status === "unpublished"
-                              ? "bg-zinc-400"
-                              : "bg-rose-400 shadow-[0_0_6px_rgba(251,113,133,0.9)]"
-                          }`}
-                        />
-                        {template.status}
-                      </span>
+                      {/* Price */}
+                      <td className="py-3 px-4 whitespace-nowrap font-semibold text-amber-400">
+                        ₹{displayPrice}
+                      </td>
 
-                      {/* Single Delete Button */}
-                      <button
-                        onClick={() => handleDeleteTemplate(template)}
-                        className="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition cursor-pointer"
-                        title="Delete Template"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
+                      {/* Status + Hero Demo badge */}
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider ${
+                              template.status === "published"
+                                ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/25"
+                                : template.status === "draft"
+                                ? "bg-amber-500/10 text-amber-300 border border-amber-500/25"
+                                : template.status === "unpublished"
+                                ? "bg-zinc-800 text-zinc-400 border border-zinc-700/60"
+                                : "bg-rose-500/10 text-rose-400 border border-rose-500/25"
+                            }`}
+                          >
+                            {template.status}
+                          </span>
+                          {template.isDefault && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-400/15 text-amber-300 border border-amber-400/40">
+                              <Sparkles className="w-2.5 h-2.5" />
+                              Hero Demo
+                            </span>
+                          )}
+                        </div>
+                      </td>
 
-                  {/* Description */}
-                  <p className="text-xs text-zinc-400 mt-3 line-clamp-2 leading-relaxed">
-                    {template.description || "No description provided."}
-                  </p>
-                </div>
+                      {/* Actions: Edit (all actions inside editor), Preview, Delete */}
+                      <td className="py-3 px-4 whitespace-nowrap text-right">
+                        <div className="inline-flex items-center justify-end gap-2">
+                          <Link
+                            href={`/admin/templates/${template._id}/edit`}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 font-semibold border border-amber-500/30 transition cursor-pointer"
+                            title="Edit Details (Category, Format, Price, Thumbnail)"
+                          >
+                            <LayoutTemplate className="w-3.5 h-3.5 text-amber-400" />
+                            <span>Edit Details</span>
+                          </Link>
 
-                {/* Actions Grid */}
-                <div className="mt-5 pt-4 border-t border-zinc-800/80 space-y-2">
-                  {/* Dedicated Code & Visual Editor (Opens in new tab) */}
-                  <Link
-                    href={`/admin/templates/${template._id}/editor`}
-                    target="_blank"
-                    className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-gradient-to-r from-amber-500/15 via-amber-500/20 to-amber-600/15 hover:from-amber-500/25 hover:to-amber-600/25 text-amber-300 text-xs font-semibold border border-amber-500/30 hover:border-amber-500/50 transition shadow-xs cursor-pointer group/btn"
-                  >
-                    <Code2 className="w-3.5 h-3.5 text-amber-400 group-hover/btn:scale-110 transition-transform" />
-                    <span>Open Code &amp; Theme Editor</span>
-                    <ExternalLink className="w-3 h-3 text-amber-400/70 ml-0.5" />
-                  </Link>
+                          <Link
+                            href={`/admin/templates/${template._id}/editor`}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium border border-zinc-700/60 transition cursor-pointer"
+                            title="Open Code & Theme Editor"
+                          >
+                            <Code2 className="w-3.5 h-3.5 text-amber-400" />
+                            <span>Code</span>
+                          </Link>
 
-                  <div className="grid grid-cols-2 gap-2">
-                    {/* Live Preview Button */}
-                    <button
-                      onClick={() => {
-                        setPreviewTemplate(template);
-                        setPreviewModalOpen(true);
-                      }}
-                      className="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200 text-xs font-medium border border-zinc-700/40 transition cursor-pointer"
-                    >
-                      <Eye className="w-3.5 h-3.5 text-amber-400" />
-                      <span>Preview</span>
-                    </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPreviewTemplate(template);
+                              setPreviewModalOpen(true);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium border border-zinc-700/60 transition cursor-pointer"
+                            title="Preview Template"
+                          >
+                            <Eye className="w-3.5 h-3.5 text-amber-400" />
+                            <span>Preview</span>
+                          </button>
 
-                    {/* Upload ZIP Package */}
-                    <button
-                      onClick={() => {
-                        setSelectedTemplate(template);
-                        setUploadFormat(template.format || "website");
-                        setUploadIsDefault(Boolean(template.isDefault));
-                        setZipFile(null);
-                        setUploadStatus(null);
-                        setUploadModalOpen(true);
-                      }}
-                      className="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200 text-xs font-medium border border-zinc-700/40 transition cursor-pointer"
-                    >
-                      <Upload className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Update ZIP</span>
-                    </button>
-                  </div>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteTemplate(template)}
+                            className="p-1.5 rounded-lg text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition cursor-pointer"
+                            title="Delete Template"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
 
-                  {/* Publish / Unpublish Toggle */}
-                  <button
-                    onClick={() => handlePublishToggle(template)}
-                    className={`w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-medium transition cursor-pointer ${
-                      template.status === "published"
-                        ? "bg-zinc-800/50 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/40"
-                        : "bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30"
-                    }`}
-                  >
-                    <span>{template.status === "published" ? "Unpublish Template" : "Publish Template"}</span>
-                  </button>
+          {/* Pagination Controls */}
+          <div className="px-4 py-3 border-t border-zinc-800 flex items-center justify-between text-xs text-zinc-400 bg-zinc-950/60">
+            <span>
+              Showing{" "}
+              <span className="font-semibold text-white">
+                {totalRecords === 0 ? 0 : (page - 1) * limit + 1}
+              </span>{" "}
+              to{" "}
+              <span className="font-semibold text-white">
+                {Math.min(page * limit, totalRecords)}
+              </span>{" "}
+              of <span className="font-semibold text-white">{totalRecords}</span> templates
+            </span>
 
-                  {/* Set as Default Hero Demo Button */}
-                  <button
-                    type="button"
-                    onClick={() => handleSetDefault(template)}
-                    disabled={template.isDefault || settingDefaultId === template._id}
-                    className={`w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-medium transition cursor-pointer ${
-                      template.isDefault
-                        ? "bg-amber-500/15 text-amber-300 border border-amber-500/40 cursor-default shadow-xs"
-                        : "bg-zinc-800/40 hover:bg-amber-500/10 text-zinc-400 hover:text-amber-300 border border-zinc-800 hover:border-amber-500/30"
-                    }`}
-                  >
-                    {settingDefaultId === template._id ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" />
-                    ) : (
-                      <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                    )}
-                    <span>{template.isDefault ? "✦ Default Hero Demo Theme" : "Set as Default Hero Demo"}</span>
-                  </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handlePageChange(page - 1)}
+                disabled={page <= 1}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition text-xs"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+                <span>Previous</span>
+              </button>
 
-                  {/* Rollback button if backup exists */}
-                  {template.backupZipPath && (
-                    <button
-                      onClick={() => handleRollback(template)}
-                      className="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-amber-400/90 text-[11px] font-medium border border-amber-500/20 transition cursor-pointer"
-                    >
-                      <RotateCcw className="w-3 h-3" />
-                      <span>Rollback to Previous Package</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+              <span className="px-2 text-zinc-300 font-medium">
+                Page {page} of {totalPages}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => handlePageChange(page + 1)}
+                disabled={page >= totalPages}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition text-xs"
+              >
+                <span>Next</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
@@ -772,10 +746,10 @@ export default function AdminTemplatesPage() {
          ========================================================================= */}
       {createModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl w-full max-w-md p-6 relative">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 relative">
             <button
               onClick={() => setCreateModalOpen(false)}
-              className="absolute top-4 right-4 text-zinc-400 hover:text-white"
+              className="absolute top-4 right-4 text-zinc-400 hover:text-white cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -788,230 +762,237 @@ export default function AdminTemplatesPage() {
             </p>
 
             <form onSubmit={handleCreateTemplate} className="space-y-4">
-              <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1">
-                  Template Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Royal Palace Wedding"
-                  value={newTemplateName}
-                  onChange={(e) => {
-                    setNewTemplateName(e.target.value);
-                    if (!newTemplateSlug) {
-                      setNewTemplateSlug(
-                        e.target.value.toLowerCase().replace(/[^a-z0-9]/g, "-")
-                      );
-                    }
-                  }}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1">
-                  URL Slug * (Unique)
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. royal-palace-wedding"
-                  value={newTemplateSlug}
-                  onChange={(e) => setNewTemplateSlug(e.target.value.toLowerCase())}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs  text-white focus:outline-none focus:border-amber-500"
-                />
-              </div>
-
-              {/* Template Type / Format */}
-              <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                  Template Type / Format *
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { id: "website", label: "Website", icon: "🌐", desc: "Interactive RSVP & Maps" },
-                    { id: "video", label: "Video", icon: "▶", desc: "Animated MP4 / Video" },
-                    { id: "pdf", label: "PDF", icon: "📄", desc: "Digital E-Card / PDF" },
-                  ].map((fmt) => (
-                    <button
-                      key={fmt.id}
-                      type="button"
-                      onClick={() => {
-                        setNewTemplateFormat(fmt.id as "website" | "video" | "pdf");
-                        if (fmt.id === "website") setNewTemplatePrice(999);
-                        else if (fmt.id === "video") setNewTemplatePrice(499);
-                        else setNewTemplatePrice(399);
-                      }}
-                      className={`p-2.5 rounded-xl border text-left transition cursor-pointer flex flex-col justify-between ${
-                        newTemplateFormat === fmt.id
-                          ? "bg-amber-500/15 border-amber-500/50 text-white shadow-xs"
-                          : "bg-zinc-950 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
-                      }`}
-                    >
-                      <div className="flex items-center gap-1.5 font-semibold text-xs">
-                        <span>{fmt.icon}</span>
-                        <span className={newTemplateFormat === fmt.id ? "text-amber-400" : ""}>{fmt.label}</span>
-                      </div>
-                      <p className="text-[10px] text-zinc-500 mt-1 line-clamp-1 leading-tight">
-                        {fmt.desc}
-                      </p>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Price */}
-              <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1">
-                  Starting Price (₹) *
-                </label>
-                <input
-                  type="number"
-                  placeholder="e.g. 499 or 999"
-                  value={newTemplatePrice}
-                  onChange={(e) => setNewTemplatePrice(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1">
-                  Service Category * (Where this template will appear)
-                </label>
-                <select
-                  value={newTemplateCategory}
-                  onChange={(e) => setNewTemplateCategory(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500 capitalize"
-                >
-                  {categoriesList.map((cat) => (
-                    <option key={cat.slug} value={cat.slug} className="bg-zinc-900 text-white">
-                      {cat.name} ({cat.slug})
-                    </option>
-                  ))}
-                  <option value="other" className="bg-zinc-900 text-white">
-                    + Custom Category Slug
-                  </option>
-                </select>
-                {newTemplateCategory === "other" && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-zinc-300 mb-1">
+                    Template Name *
+                  </label>
                   <input
                     type="text"
                     required
-                    placeholder="Enter custom category slug (e.g. sangeet, haldi, birthday)"
-                    value={newTemplateCustomCat}
-                    onChange={(e) => setNewTemplateCustomCat(e.target.value)}
-                    className="mt-2 w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs  text-white focus:outline-none focus:border-amber-500"
-                  />
-                )}
-                <p className="text-[11px] text-zinc-500 mt-1">
-                  This template will be displayed on the public page for this service (e.g. /{newTemplateCategory === "other" ? newTemplateCustomCat || "custom" : newTemplateCategory}).
-                </p>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1">
-                  Description
-                </label>
-                <textarea
-                  rows={3}
-                  placeholder="Describe theme style, animations, suitable traditions..."
-                  value={newTemplateDesc}
-                  onChange={(e) => setNewTemplateDesc(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
-                />
-              </div>
-
-              {/* Featured Image / Thumbnail Upload */}
-              <div>
-                <label className="block text-xs font-medium text-zinc-300 mb-1">
-                  Featured Image / Thumbnail (Card &amp; Showcase)
-                </label>
-                <div
-                  onClick={() => createThumbnailRef.current?.click()}
-                  className="border-2 border-dashed border-zinc-800 hover:border-amber-500/60 rounded-xl p-3.5 text-center cursor-pointer bg-zinc-950/60 transition flex items-center justify-center gap-3"
-                >
-                  {newThumbnailPreview ? (
-                    <div className="flex items-center gap-3 w-full">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={newThumbnailPreview}
-                        alt="Preview"
-                        className="w-14 h-14 rounded-lg object-cover border border-zinc-700"
-                      />
-                      <div className="text-left flex-1 min-w-0">
-                        <p className="text-xs text-white font-medium truncate">{newThumbnailFile?.name}</p>
-                        <p className="text-[11px] text-emerald-400">Image selected &bull; Click to change</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setNewThumbnailFile(null);
-                          setNewThumbnailPreview(null);
-                        }}
-                        className="p-1.5 rounded-md text-zinc-400 hover:text-rose-400 hover:bg-zinc-800"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-2.5 py-1 text-zinc-400">
-                      <ImageIcon className="w-5 h-5 text-amber-500 shrink-0" />
-                      <span className="text-xs">Click to upload Thumbnail image (PNG, JPG, WEBP)</span>
-                    </div>
-                  )}
-                  <input
-                    ref={createThumbnailRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
+                    placeholder="e.g. Royal Palace Wedding"
+                    value={newTemplateName}
                     onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (f) {
-                        setNewThumbnailFile(f);
-                        setNewThumbnailPreview(URL.createObjectURL(f));
+                      setNewTemplateName(e.target.value);
+                      if (!newTemplateSlug) {
+                        setNewTemplateSlug(
+                          e.target.value.toLowerCase().replace(/[^a-z0-9]/g, "-")
+                        );
                       }
                     }}
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-zinc-300 mb-1">
+                    URL Slug * (Unique)
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. royal-palace-wedding"
+                    value={newTemplateSlug}
+                    onChange={(e) => setNewTemplateSlug(e.target.value.toLowerCase())}
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
                   />
                 </div>
               </div>
 
-              {/* Default Theme Checkbox */}
-              <div className="flex items-start gap-3 p-3 bg-zinc-950/80 border border-amber-500/30 rounded-xl">
-                <input
-                  type="checkbox"
-                  id="newTemplateIsDefault"
-                  checked={newTemplateIsDefault}
-                  onChange={(e) => setNewTemplateIsDefault(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 rounded text-amber-500 focus:ring-amber-400 bg-zinc-900 border-zinc-700 cursor-pointer"
-                />
-                <label htmlFor="newTemplateIsDefault" className="text-xs text-zinc-300 cursor-pointer">
-                  <span className="font-semibold text-amber-300 flex items-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                    Set as Default Theme (Hero Section Live Demo)
-                  </span>
-                  <span className="block text-[11px] text-zinc-400 mt-0.5">
-                    Frontend ke Hero section me &ldquo;Watch Demo&rdquo; button par iska live demo dynamic link ho jayega.
-                  </span>
-                </label>
+              {/* Template Type / Format + Price + Category in horizontal grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                    Template Type / Format *
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { id: "website", label: "Website", icon: "🌐", desc: "Interactive" },
+                      { id: "video", label: "Video", icon: "▶", desc: "MP4 / Video" },
+                      { id: "pdf", label: "PDF", icon: "📄", desc: "Digital PDF" },
+                    ].map((fmt) => (
+                      <button
+                        key={fmt.id}
+                        type="button"
+                        onClick={() => {
+                          setNewTemplateFormat(fmt.id as "website" | "video" | "pdf");
+                          if (fmt.id === "website") setNewTemplatePrice(999);
+                          else if (fmt.id === "video") setNewTemplatePrice(499);
+                          else setNewTemplatePrice(399);
+                        }}
+                        className={`p-2 rounded-xl border text-left transition cursor-pointer flex flex-col justify-between ${
+                          newTemplateFormat === fmt.id
+                            ? "bg-amber-500/15 border-amber-500/50 text-white shadow-xs"
+                            : "bg-zinc-950 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                        }`}
+                      >
+                        <div className="flex items-center gap-1 font-semibold text-xs">
+                          <span>{fmt.icon}</span>
+                          <span className={newTemplateFormat === fmt.id ? "text-amber-400" : ""}>{fmt.label}</span>
+                        </div>
+                        <p className="text-[10px] text-zinc-500 mt-0.5 line-clamp-1 leading-tight">
+                          {fmt.desc}
+                        </p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-300 mb-1">
+                      Starting Price (₹) *
+                    </label>
+                    <input
+                      type="number"
+                      placeholder="e.g. 499 or 999"
+                      value={newTemplatePrice}
+                      onChange={(e) => setNewTemplatePrice(e.target.value)}
+                      className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-300 mb-1">
+                      Service Category *
+                    </label>
+                    <select
+                      value={newTemplateCategory}
+                      onChange={(e) => setNewTemplateCategory(e.target.value)}
+                      className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500 capitalize"
+                    >
+                      {categoriesList.map((cat) => (
+                        <option key={cat.slug} value={cat.slug} className="bg-zinc-900 text-white">
+                          {cat.name}
+                        </option>
+                      ))}
+                      <option value="other" className="bg-zinc-900 text-white">
+                        + Custom
+                      </option>
+                    </select>
+                  </div>
+
+                  {newTemplateCategory === "other" && (
+                    <div className="sm:col-span-2">
+                      <input
+                        type="text"
+                        required
+                        placeholder="Custom category slug (e.g. sangeet, haldi)"
+                        value={newTemplateCustomCat}
+                        onChange={(e) => setNewTemplateCustomCat(e.target.value)}
+                        className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setCreateModalOpen(false)}
-                  className="px-4 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-white"
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-zinc-300 mb-1">
+                    Description
+                  </label>
+                  <textarea
+                    rows={3}
+                    placeholder="Describe theme style, animations, suitable traditions..."
+                    value={newTemplateDesc}
+                    onChange={(e) => setNewTemplateDesc(e.target.value)}
+                    className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+                  />
+                </div>
+
+                {/* Featured Image / Thumbnail Upload */}
+                <div>
+                  <label className="block text-xs font-medium text-zinc-300 mb-1">
+                    Featured Image / Thumbnail
+                  </label>
+                  <div
+                    onClick={() => createThumbnailRef.current?.click()}
+                    className="border-2 border-dashed border-zinc-800 hover:border-amber-500/60 rounded-xl p-3 text-center cursor-pointer bg-zinc-950/60 transition flex items-center justify-center gap-3 min-h-[76px]"
+                  >
+                    {newThumbnailPreview ? (
+                      <div className="flex items-center gap-3 w-full">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={newThumbnailPreview}
+                          alt="Preview"
+                          className="w-12 h-12 rounded-lg object-cover border border-zinc-700"
+                        />
+                        <div className="text-left flex-1 min-w-0">
+                          <p className="text-xs text-white font-medium truncate">{newThumbnailFile?.name}</p>
+                          <p className="text-[11px] text-emerald-400">Image selected &bull; Click to change</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setNewThumbnailFile(null);
+                            setNewThumbnailPreview(null);
+                          }}
+                          className="p-1.5 rounded-md text-zinc-400 hover:text-rose-400 hover:bg-zinc-800"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2 py-1 text-zinc-400">
+                        <ImageIcon className="w-5 h-5 text-amber-500 shrink-0" />
+                        <span className="text-xs">Upload Thumbnail (PNG, JPG, WEBP)</span>
+                      </div>
+                    )}
+                    <input
+                      ref={createThumbnailRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) {
+                          setNewThumbnailFile(f);
+                          setNewThumbnailPreview(URL.createObjectURL(f));
+                        }
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Default Theme Checkbox + Buttons */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                <label
+                  htmlFor="newTemplateIsDefault"
+                  className="flex items-center gap-2.5 p-2.5 bg-zinc-950/80 border border-amber-500/30 rounded-xl text-xs text-zinc-300 cursor-pointer"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={creating}
-                  className="px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-black flex items-center gap-1.5"
-                >
-                  {creating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  <span>Continue to Upload ZIP</span>
-                </button>
+                  <input
+                    type="checkbox"
+                    id="newTemplateIsDefault"
+                    checked={newTemplateIsDefault}
+                    onChange={(e) => setNewTemplateIsDefault(e.target.checked)}
+                    className="w-4 h-4 rounded text-amber-500 focus:ring-amber-400 bg-zinc-900 border-zinc-700 cursor-pointer"
+                  />
+                  <span className="font-semibold text-amber-300 flex items-center gap-1">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Set as Default Hero Demo</span>
+                  </span>
+                </label>
+
+                <div className="flex justify-end gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setCreateModalOpen(false)}
+                    className="px-4 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-white cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={creating}
+                    className="px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-black flex items-center gap-1.5 cursor-pointer"
+                  >
+                    {creating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    <span>Continue to Upload ZIP</span>
+                  </button>
+                </div>
               </div>
             </form>
           </div>
@@ -1023,7 +1004,7 @@ export default function AdminTemplatesPage() {
          ========================================================================= */}
       {uploadModalOpen && selectedTemplate && (
         <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl w-full max-w-lg p-6 relative">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 relative">
             <button
               onClick={() => setUploadModalOpen(false)}
               className="absolute top-4 right-4 text-zinc-400 hover:text-white"

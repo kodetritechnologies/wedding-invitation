@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
-import Admin from "@/models/Admin";
+import Customer from "@/models/Customer";
 import Wedding from "@/models/Wedding";
 import Client from "@/models/Client";
 import Guest from "@/models/Guest";
@@ -13,11 +13,11 @@ export async function GET(req: NextRequest) {
 
       const [totalAdmins, totalWeddings, totalClients, totalGuests, recentAdmins, recentWeddings] =
         await Promise.all([
-          Admin.countDocuments(),
+          Customer.countDocuments(),
           Wedding.countDocuments(),
           Client.countDocuments(),
           Guest.countDocuments(),
-          Admin.find().select("-password").sort({ createdAt: -1 }).limit(50),
+          Customer.find().sort({ createdAt: -1 }).limit(50),
           Wedding.find().sort({ createdAt: -1 }).limit(50).lean(),
         ]);
 

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Order from "@/models/Order";
-import Admin from "@/models/Admin";
+import Customer from "@/models/Customer";
 import { getAuthUser } from "@/lib/auth";
 
 // GET /api/orders/check-access?slug=...
@@ -24,18 +24,15 @@ export async function GET(req: NextRequest) {
 
     await dbConnect();
 
-    const account = await Admin.findById(auth.userId).select("email phone").lean();
-    const matchConditions: Record<string, unknown>[] = [{ userId: auth.userId }];
+    const account = await Customer.findById(auth.userId).select("email").lean();
+    const matchConditions: Record<string, unknown>[] = [{ customerId: auth.userId }];
 
     if (
       account?.email &&
       !account.email.endsWith("@guest.vivahvaani.in") &&
       !account.email.endsWith("@guest.Mangal Patrika.in")
     ) {
-      matchConditions.push({ customerEmail: account.email.toLowerCase().trim() });
-    }
-    if (account?.phone) {
-      matchConditions.push({ customerPhone: account.phone.trim() });
+      matchConditions.push({ "customer.email": account.email.toLowerCase().trim() });
     }
 
     const paidOrder = await Order.findOne({

@@ -80,20 +80,12 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
         updateData.subtitle = String(body.subtitle).trim();
       }
 
-      if (body.href !== undefined) {
-        updateData.href = String(body.href).trim();
-      }
-
       if (body.icon !== undefined) {
         updateData.icon = String(body.icon).trim();
       }
 
       if (body.imageUrl !== undefined) {
         updateData.imageUrl = String(body.imageUrl).trim();
-      }
-
-      if (body.status !== undefined) {
-        updateData.status = body.status === "inactive" ? "inactive" : "active";
       }
 
       const updated = await Category.findByIdAndUpdate(

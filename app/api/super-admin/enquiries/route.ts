@@ -10,16 +10,11 @@ export async function GET(req: NextRequest) {
       await dbConnect();
 
       const { searchParams } = new URL(req.url);
-      const status = searchParams.get("status");
       const search = searchParams.get("search");
       const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
       const limit = Math.max(1, Math.min(100, parseInt(searchParams.get("limit") || "10", 10)));
 
       const query: Record<string, unknown> = {};
-
-      if (status && status !== "all") {
-        query.status = status;
-      }
 
       if (search && search.trim()) {
         const regex = new RegExp(search.trim(), "i");
@@ -33,9 +28,6 @@ export async function GET(req: NextRequest) {
       }
 
       const total = await Contact.countDocuments(query);
-      const totalCount = await Contact.countDocuments();
-      const unreadCount = await Contact.countDocuments({ status: "unread" });
-      const repliedCount = await Contact.countDocuments({ status: "replied" });
       const skip = (page - 1) * limit;
 
       const enquiries = await Contact.find(query)
@@ -52,11 +44,6 @@ export async function GET(req: NextRequest) {
           page,
           limit,
           totalPages: Math.ceil(total / limit) || 1,
-        },
-        counts: {
-          total: totalCount,
-          unread: unreadCount,
-          replied: repliedCount,
         },
       });
     } catch (error: unknown) {

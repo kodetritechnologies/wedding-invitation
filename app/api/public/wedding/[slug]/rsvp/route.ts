@@ -114,7 +114,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
 
     const newGuestRsvp = await Guest.create({
       weddingId: wedding._id,
-      adminId: wedding.adminId,
+      customerId: wedding.customerId,
       name: name.trim(),
       phone: phone?.trim() || undefined,
       inviteCode: code,

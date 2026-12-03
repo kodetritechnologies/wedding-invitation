@@ -25,7 +25,7 @@ export async function GET(req: NextRequest, context: RouteContext) {
     await dbConnect();
 
     // Verify wedding ownership
-    const wedding = await Wedding.findOne({ _id: id, adminId: auth.userId });
+    const wedding = await Wedding.findOne({ _id: id, customerId: auth.userId });
     if (!wedding) {
       return NextResponse.json(
         { success: false, error: "Wedding not found or unauthorized" },
@@ -39,7 +39,7 @@ export async function GET(req: NextRequest, context: RouteContext) {
 
     const query: Record<string, unknown> = {
       weddingId: id,
-      adminId: auth.userId,
+      customerId: auth.userId,
     };
 
     if (rsvpStatus && rsvpStatus !== "all") {
@@ -92,7 +92,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
     await dbConnect();
 
     // Verify wedding ownership
-    const wedding = await Wedding.findOne({ _id: id, adminId: auth.userId });
+    const wedding = await Wedding.findOne({ _id: id, customerId: auth.userId });
     if (!wedding) {
       return NextResponse.json(
         { success: false, error: "Wedding not found or unauthorized" },
@@ -108,7 +108,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
 
     const newGuest = await Guest.create({
       weddingId: id,
-      adminId: auth.userId,
+      customerId: auth.userId,
       name: name.trim(),
       phone: phone?.trim() || undefined,
       email: email?.trim().toLowerCase() || undefined,

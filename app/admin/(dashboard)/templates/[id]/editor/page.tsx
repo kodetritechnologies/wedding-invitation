@@ -27,6 +27,12 @@ import {
   RefreshCw,
   Trash2,
   ExternalLink,
+  Settings,
+  Upload,
+  Sparkles,
+  RotateCcw,
+  Camera,
+  X,
 } from "lucide-react";
 
 interface DesignSettingDef {
@@ -113,7 +119,12 @@ interface TemplateData {
   name: string;
   slug: string;
   description?: string;
+  thumbnail?: string;
   category?: string;
+  format?: "website" | "video" | "pdf";
+  price?: number;
+  isDefault?: boolean;
+  backupZipPath?: string;
   status: string;
   manifest: {
     name: string;
@@ -174,6 +185,16 @@ function TemplateEditorContent({ id }: { id: string }) {
   const [loadingFile, setLoadingFile] = useState(false);
   const [savingFile, setSavingFile] = useState(false);
   const [codeSavedSuccess, setCodeSavedSuccess] = useState(false);
+
+  // Template Settings & Package Modal
+  const [settingsModalOpen, setSettingsModalOpen] = useState(false);
+  const [uploadingThumb, setUploadingThumb] = useState(false);
+  const [uploadingZip, setUploadingZip] = useState(false);
+  const [zipFile, setZipFile] = useState<File | null>(null);
+  const [togglingPublish, setTogglingPublish] = useState(false);
+  const [settingDefault, setSettingDefault] = useState(false);
+  const [rollingBack, setRollingBack] = useState(false);
+  const [settingsFeedback, setSettingsFeedback] = useState<{ text: string; type: "success" | "error" } | null>(null);
 
   // Line numbers calculation
   const lineCount = fileCode.split("\n").length;
@@ -311,6 +332,130 @@ function TemplateEditorContent({ id }: { id: string }) {
   const refreshIframe = () => {
     if (iframeRef.current && template) {
       iframeRef.current.src = `/api/public/templates/${template.slug}/preview?t=${Date.now()}`;
+    }
+  };
+
+  const handleThumbnailUpload = async (file: File) => {
+    if (!template) return;
+    setUploadingThumb(true);
+    setSettingsFeedback(null);
+    try {
+      const token = localStorage.getItem("shaadi_super_admin_token");
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch(`/api/admin/templates/${template._id}/thumbnail`, {
+        method: "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        credentials: "include",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || "Thumbnail upload failed");
+      setTemplate((prev) => (prev ? { ...prev, thumbnail: data.thumbnail } : prev));
+      setSettingsFeedback({ text: "Featured image updated!", type: "success" });
+    } catch (err: any) {
+      setSettingsFeedback({ text: err.message || "Thumbnail upload failed", type: "error" });
+    } finally {
+      setUploadingThumb(false);
+    }
+  };
+
+  const handleZipUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!template || !zipFile) return;
+    setUploadingZip(true);
+    setSettingsFeedback(null);
+    try {
+      const token = localStorage.getItem("shaadi_super_admin_token");
+      const formData = new FormData();
+      formData.append("zipFile", zipFile);
+      const res = await fetch(`/api/admin/templates/${template._id}/upload`, {
+        method: "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        credentials: "include",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || "ZIP upload failed");
+      setZipFile(null);
+      setSettingsFeedback({ text: data.message || "ZIP package updated!", type: "success" });
+      refreshIframe();
+    } catch (err: any) {
+      setSettingsFeedback({ text: err.message || "ZIP upload failed", type: "error" });
+    } finally {
+      setUploadingZip(false);
+    }
+  };
+
+  const handlePublishToggle = async () => {
+    if (!template) return;
+    setTogglingPublish(true);
+    setSettingsFeedback(null);
+    try {
+      const token = localStorage.getItem("shaadi_super_admin_token");
+      const action = template.status === "published" ? "unpublish" : "publish";
+      const res = await fetch(`/api/admin/templates/${template._id}/${action}`, {
+        method: "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        credentials: "include",
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || `Failed to ${action}`);
+      const nextStatus = action === "publish" ? "published" : "unpublished";
+      setTemplate((prev) => (prev ? { ...prev, status: nextStatus } : prev));
+      setSettingsFeedback({ text: data.message || `Template ${nextStatus}!`, type: "success" });
+    } catch (err: any) {
+      setSettingsFeedback({ text: err.message || "Action failed", type: "error" });
+    } finally {
+      setTogglingPublish(false);
+    }
+  };
+
+  const handleSetDefault = async () => {
+    if (!template || template.isDefault) return;
+    setSettingDefault(true);
+    setSettingsFeedback(null);
+    try {
+      const token = localStorage.getItem("shaadi_super_admin_token");
+      const res = await fetch(`/api/admin/templates/${template._id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        credentials: "include",
+        body: JSON.stringify({ isDefault: true }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || "Failed to set default theme");
+      setTemplate((prev) => (prev ? { ...prev, isDefault: true } : prev));
+      setSettingsFeedback({ text: "Set as Default Hero Demo Theme!", type: "success" });
+    } catch (err: any) {
+      setSettingsFeedback({ text: err.message || "Failed to set default theme", type: "error" });
+    } finally {
+      setSettingDefault(false);
+    }
+  };
+
+  const handleRollback = async () => {
+    if (!template || !confirm("Rollback to the previous backup ZIP package?")) return;
+    setRollingBack(true);
+    setSettingsFeedback(null);
+    try {
+      const token = localStorage.getItem("shaadi_super_admin_token");
+      const res = await fetch(`/api/admin/templates/${template._id}/restore-backup`, {
+        method: "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        credentials: "include",
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || "Rollback failed");
+      setSettingsFeedback({ text: data.message || "Rolled back to previous package!", type: "success" });
+      refreshIframe();
+    } catch (err: any) {
+      setSettingsFeedback({ text: err.message || "Rollback failed", type: "error" });
+    } finally {
+      setRollingBack(false);
     }
   };
 
@@ -508,6 +653,19 @@ function TemplateEditorContent({ id }: { id: string }) {
               <Save className="w-3.5 h-3.5" />
             )}
             <span>{codeSavedSuccess ? "Saved!" : isCodeModified ? "Save (Ctrl+S)" : "Saved"}</span>
+          </button>
+
+          {/* Template Settings & Package Button */}
+          <button
+            onClick={() => {
+              setSettingsFeedback(null);
+              setSettingsModalOpen(true);
+            }}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium rounded-lg border border-zinc-700/60 transition cursor-pointer"
+            title="Template Settings, Thumbnail, ZIP & Publish"
+          >
+            <Settings className="w-3.5 h-3.5 text-amber-400" />
+            <span className="hidden sm:inline">Settings</span>
           </button>
 
           {/* Delete Template Button */}
@@ -771,6 +929,155 @@ function TemplateEditorContent({ id }: { id: string }) {
           </main>
         )}
       </div>
+
+      {/* Template Settings & Package Modal */}
+      {settingsModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg p-6 relative space-y-5 max-h-[90vh] overflow-y-auto">
+            <button
+              onClick={() => setSettingsModalOpen(false)}
+              className="absolute top-4 right-4 text-zinc-400 hover:text-white cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div>
+              <h2 className="text-base font-bold text-white flex items-center gap-2">
+                <Settings className="w-4 h-4 text-amber-400" />
+                <span>Template Settings &amp; Package</span>
+              </h2>
+              <p className="text-xs text-zinc-400 mt-0.5">
+                Manage publish status, hero demo, featured image, and ZIP package for <strong className="text-zinc-200">{template.name}</strong>.
+              </p>
+            </div>
+
+            {settingsFeedback && (
+              <div
+                className={`p-3 rounded-xl text-xs border ${
+                  settingsFeedback.type === "success"
+                    ? "bg-emerald-950/60 border-emerald-700/60 text-emerald-300"
+                    : "bg-rose-950/60 border-rose-700/60 text-rose-300"
+                }`}
+              >
+                {settingsFeedback.text}
+              </div>
+            )}
+
+            {/* Status & Hero Demo Actions */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={handlePublishToggle}
+                disabled={togglingPublish}
+                className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                  template.status === "published"
+                    ? "bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border-zinc-700"
+                    : "bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border-emerald-500/40"
+                }`}
+              >
+                {togglingPublish && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>{template.status === "published" ? "Unpublish Template" : "Publish Template"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleSetDefault}
+                disabled={Boolean(template.isDefault) || settingDefault}
+                className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                  template.isDefault
+                    ? "bg-amber-500/15 text-amber-300 border-amber-500/40 cursor-default"
+                    : "bg-zinc-800 hover:bg-amber-500/10 text-zinc-200 hover:text-amber-300 border-zinc-700"
+                }`}
+              >
+                {settingDefault ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" />
+                ) : (
+                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                )}
+                <span>{template.isDefault ? "Default Hero Demo" : "Set as Hero Demo"}</span>
+              </button>
+            </div>
+
+            {/* Featured Image / Thumbnail */}
+            <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-zinc-200">Featured Image / Thumbnail</span>
+                {template.thumbnail && (
+                  <span className="text-[11px] text-emerald-400">Active</span>
+                )}
+              </div>
+              <div className="flex items-center gap-3">
+                {template.thumbnail ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={template.thumbnail}
+                    alt={template.name}
+                    className="w-14 h-16 rounded-lg object-cover border border-zinc-700 shrink-0"
+                  />
+                ) : (
+                  <div className="w-14 h-16 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center shrink-0">
+                    <ImageIcon className="w-5 h-5 text-zinc-600" />
+                  </div>
+                )}
+                <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium border border-zinc-700 cursor-pointer transition">
+                  {uploadingThumb ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" />
+                  ) : (
+                    <Camera className="w-3.5 h-3.5 text-amber-400" />
+                  )}
+                  <span>{uploadingThumb ? "Uploading..." : template.thumbnail ? "Replace Image" : "Upload Image"}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    disabled={uploadingThumb}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) handleThumbnailUpload(f);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              </div>
+            </div>
+
+            {/* Update ZIP Package */}
+            <form onSubmit={handleZipUpload} className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-3">
+              <span className="block text-xs font-semibold text-zinc-200">Update ZIP Package</span>
+              <input
+                type="file"
+                accept=".zip"
+                onChange={(e) => setZipFile(e.target.files?.[0] || null)}
+                className="block w-full text-xs text-zinc-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-zinc-200 hover:file:bg-zinc-700 cursor-pointer"
+              />
+              <div className="flex items-center justify-between gap-2">
+                {template.backupZipPath ? (
+                  <button
+                    type="button"
+                    onClick={handleRollback}
+                    disabled={rollingBack}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-amber-400 text-xs font-medium border border-amber-500/20 cursor-pointer"
+                  >
+                    {rollingBack ? <Loader2 className="w-3 h-3 animate-spin" /> : <RotateCcw className="w-3 h-3" />}
+                    <span>Rollback Package</span>
+                  </button>
+                ) : (
+                  <span />
+                )}
+
+                <button
+                  type="submit"
+                  disabled={!zipFile || uploadingZip}
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-black text-xs font-bold cursor-pointer"
+                >
+                  {uploadingZip ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                  <span>{uploadingZip ? "Uploading..." : "Upload ZIP"}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

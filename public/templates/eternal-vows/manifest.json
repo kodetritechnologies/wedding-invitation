@@ -1,0 +1,219 @@
+{
+  "name": "Blue Velvet Elegance – Multi-Page Wedding Scroll",
+  "description": "A sophisticated multi-card wedding invitation featuring rich navy and rose gold typography on a soft blue textured background with complete event details.",
+  "category": "wedding",
+  "entry": "index.html",
+  "version": "1.0.0",
+  "customerFields": [
+    {
+      "key": "dayOfWeek",
+      "label": "Day of Week",
+      "type": "text",
+      "required": true,
+      "placeholder": "SUNDAY",
+      "defaultValue": "SUNDAY"
+    },
+    {
+      "key": "month",
+      "label": "Month",
+      "type": "text",
+      "required": true,
+      "placeholder": "JULY",
+      "defaultValue": "JULY"
+    },
+    {
+      "key": "day",
+      "label": "Day",
+      "type": "text",
+      "required": true,
+      "placeholder": "28",
+      "defaultValue": "28"
+    },
+    {
+      "key": "year",
+      "label": "Year",
+      "type": "text",
+      "required": true,
+      "placeholder": "2025",
+      "defaultValue": "2025"
+    },
+    {
+      "key": "coupleNames",
+      "label": "Couple Names (Cover)",
+      "type": "text",
+      "required": true,
+      "placeholder": "Dhruv & Harshi",
+      "defaultValue": "Dhruv & Harshi"
+    },
+    {
+      "key": "groomName",
+      "label": "Groom Full Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Jeet Narayan",
+      "defaultValue": "Jeet Narayan"
+    },
+    {
+      "key": "groomParents",
+      "label": "Groom Parents Info",
+      "type": "text",
+      "required": true,
+      "placeholder": "(S/o Smt. Nirali & Shri. Ramesh Rastogi)",
+      "defaultValue": "(S/o Smt. Nirali & Shri. Ramesh Rastogi)"
+    },
+    {
+      "key": "groomGrandparents",
+      "label": "Groom Grandparents Info",
+      "type": "text",
+      "required": false,
+      "placeholder": "(Grand S/o Lt Smt. Kamla & Lt Shri. Kamlesh Rastogi)",
+      "defaultValue": "(Grand S/o Lt Smt. Kamla & Lt Shri. Kamlesh Rastogi)"
+    },
+    {
+      "key": "brideName",
+      "label": "Bride Full Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Harshi Shandliya",
+      "defaultValue": "Harshi Shandliya"
+    },
+    {
+      "key": "brideParents",
+      "label": "Bride Parents Info",
+      "type": "text",
+      "required": true,
+      "placeholder": "(D/o of Smt. Sushila & Gajendra Kr. Shandliya)",
+      "defaultValue": "(D/o of Smt. Sushila & Gajendra Kr. Shandliya)"
+    },
+    {
+      "key": "brideGrandparents",
+      "label": "Bride Grandparents Info",
+      "type": "text",
+      "required": false,
+      "placeholder": "(Grand D/o Lt Smt. Rima & Lt Shri. Ram Lal Shandliya)",
+      "defaultValue": "(Grand D/o Lt Smt. Rima & Lt Shri. Ram Lal Shandliya)"
+    },
+    {
+      "key": "event1Title",
+      "label": "Event 1 Title",
+      "type": "text",
+      "required": true,
+      "placeholder": "Sangeet",
+      "defaultValue": "Sangeet"
+    },
+    {
+      "key": "event1DateTime",
+      "label": "Event 1 Date & Time",
+      "type": "text",
+      "required": true,
+      "placeholder": "6th Oct 7 pm Onwards",
+      "defaultValue": "6th Oct 7 pm Onwards"
+    },
+    {
+      "key": "event1Venue",
+      "label": "Event 1 Venue",
+      "type": "text",
+      "required": true,
+      "placeholder": "Here the Address of your venue will come",
+      "defaultValue": "Here the Address of your venue will come"
+    },
+    {
+      "key": "event2Title",
+      "label": "Event 2 Title",
+      "type": "text",
+      "required": true,
+      "placeholder": "Tilak",
+      "defaultValue": "Tilak"
+    },
+    {
+      "key": "event2DateTime",
+      "label": "Event 2 Date & Time",
+      "type": "text",
+      "required": true,
+      "placeholder": "7th Oct 7 pm Onwards",
+      "defaultValue": "7th Oct 7 pm Onwards"
+    },
+    {
+      "key": "event2Venue",
+      "label": "Event 2 Venue",
+      "type": "text",
+      "required": true,
+      "placeholder": "Here the Address of your venue will come",
+      "defaultValue": "Here the Address of your venue will come"
+    },
+    {
+      "key": "event3Title",
+      "label": "Event 3 Title",
+      "type": "text",
+      "required": true,
+      "placeholder": "Wedding",
+      "defaultValue": "Wedding"
+    },
+    {
+      "key": "event3DateTime",
+      "label": "Event 3 Date & Time",
+      "type": "text",
+      "required": true,
+      "placeholder": "8th Oct 6pm Onwards",
+      "defaultValue": "8th Oct 6pm Onwards"
+    },
+    {
+      "key": "event3Venue",
+      "label": "Event 3 Venue",
+      "type": "text",
+      "required": true,
+      "placeholder": "Here the Address of your venue will come",
+      "defaultValue": "Here the Address of your venue will come"
+    },
+    {
+      "key": "event4Title",
+      "label": "Event 4 Title",
+      "type": "text",
+      "required": true,
+      "placeholder": "Reception",
+      "defaultValue": "Reception"
+    },
+    {
+      "key": "event4DateTime",
+      "label": "Event 4 Date & Time",
+      "type": "text",
+      "required": true,
+      "placeholder": "9th Oct 6pm Onwards",
+      "defaultValue": "9th Oct 6pm Onwards"
+    },
+    {
+      "key": "event4Venue",
+      "label": "Event 4 Venue",
+      "type": "text",
+      "required": true,
+      "placeholder": "Here the Address of your venue will come",
+      "defaultValue": "Here the Address of your venue will come"
+    }
+  ],
+  "designSettings": [
+    {
+      "key": "primaryColor",
+      "label": "Primary Rose Color",
+      "type": "color",
+      "default": "#c0426b"
+    },
+    {
+      "key": "accentColor",
+      "label": "Accent Navy Color",
+      "type": "color",
+      "default": "#1b2f7a"
+    },
+    {
+      "key": "backgroundColor",
+      "label": "Page Background Color",
+      "type": "color",
+      "default": "#cfe6f5"
+    },
+    {
+      "key": "fontFamily",
+      "label": "Primary Font",
+      "type": "font",
+      "default": "Playfair Display"
+    }
+  ]
+}

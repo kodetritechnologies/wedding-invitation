@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Save the Date</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&family=Great+Vibes&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style/style.css">
+</head>
+<body>
+  <div class="card">
+    <p class="save">SAVE <em>the</em> DATE</p>
+    <p class="sub">to celebrate the wedding of</p>
+    <div class="date">
+      <div class="side">{{dayOfWeek}}</div>
+      <div class="mid"><span class="month">{{month}}</span><span class="day">{{day}}</span></div>
+      <div class="side">{{year}}</div>
+    </div>
+    <p class="names">{{coupleNames}}</p>
+  </div>
+  <div class="card page2">
+    <p class="invite">We cordially invite you for the<br>wedding of</p>
+
+    <svg class="orn" viewBox="0 0 300 40" fill="none" stroke="var(--primary-color, #c0426b)" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+      <path d="M4 20 H112"/><path d="M188 20 H296"/>
+      <path d="M112 20 C124 20 128 8 138 8 C146 8 146 18 140 18 C136 18 135 13 139 12"/>
+      <path d="M188 20 C176 20 172 8 162 8 C154 8 154 18 160 18 C164 18 165 13 161 12"/>
+      <path d="M138 28 C144 34 156 34 162 28"/>
+      <path d="M150 12 L154 20 L150 28 L146 20 Z" fill="var(--primary-color, #c0426b)"/>
+    </svg>
+
+    <div class="person groom">
+      <h2>{{groomName}}</h2>
+      <p>{{groomParents}}</p>
+      <p>{{groomGrandparents}}</p>
+    </div>
+
+    <p class="amp">&amp;</p>
+
+    <div class="person bride">
+      <h2>{{brideName}}</h2>
+      <p>{{brideParents}}</p>
+      <p>{{brideGrandparents}}</p>
+    </div>
+  </div>
+  <div class="card page2">
+    <p class="fn-head">Wedding functions</p>
+    <div class="fn">
+      <h3>{{event1Title}}</h3>
+      <p>{{event1DateTime}}</p>
+      <p>{{event1Venue}}</p>
+    </div>
+    <div class="fn">
+      <h3>{{event2Title}}</h3>
+      <p>{{event2DateTime}}</p>
+      <p>{{event2Venue}}</p>
+    </div>
+    <div class="fn">
+      <h3>{{event3Title}}</h3>
+      <p>{{event3DateTime}}</p>
+      <p>{{event3Venue}}</p>
+    </div>
+    <div class="fn">
+      <h3>{{event4Title}}</h3>
+      <p>{{event4DateTime}}</p>
+      <p>{{event4Venue}}</p>
+    </div>
+  </div>
+</body>
+</html>

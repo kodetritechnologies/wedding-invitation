@@ -4,7 +4,7 @@ import Wedding from "@/models/Wedding";
 import WeddingEvent from "@/models/WeddingEvent";
 import Guest from "@/models/Guest";
 import Order from "@/models/Order";
-import Admin from "@/models/Admin";
+import Customer from "@/models/Customer";
 import InvitationTemplate from "@/models/InvitationTemplate";
 import { getAuthUser } from "@/lib/auth";
 
@@ -23,7 +23,7 @@ export async function GET(req: NextRequest, context: RouteContext) {
     const { id } = await context.params;
     await dbConnect();
 
-    const wedding = await Wedding.findOne({ _id: id, adminId: auth.userId }).populate(
+    const wedding = await Wedding.findOne({ _id: id, customerId: auth.userId }).populate(
       "clientId",
       "name phone email"
     );
@@ -36,13 +36,13 @@ export async function GET(req: NextRequest, context: RouteContext) {
     }
 
     // Fetch related events
-    const events = await WeddingEvent.find({ weddingId: id, adminId: auth.userId }).sort({
+    const events = await WeddingEvent.find({ weddingId: id, customerId: auth.userId }).sort({
       order: 1,
       date: 1,
     });
 
     // Aggregate RSVP statistics
-    const guests = await Guest.find({ weddingId: id, adminId: auth.userId });
+    const guests = await Guest.find({ weddingId: id, customerId: auth.userId });
     const rsvpStats = {
       totalGuests: guests.length,
       attending: guests.filter((g) => g.rsvpStatus === "attending").length,
@@ -78,7 +78,7 @@ export async function PUT(req: NextRequest, context: RouteContext) {
 
     await dbConnect();
 
-    const wedding = await Wedding.findOne({ _id: id, adminId: auth.userId });
+    const wedding = await Wedding.findOne({ _id: id, customerId: auth.userId });
     if (!wedding) {
       return NextResponse.json(
         { success: false, error: "Wedding not found or unauthorized" },
@@ -102,17 +102,14 @@ export async function PUT(req: NextRequest, context: RouteContext) {
         );
       }
 
-      const account = await Admin.findById(auth.userId).select("email phone").lean();
-      const userMatch: Record<string, unknown>[] = [{ userId: auth.userId }];
+      const account = await Customer.findById(auth.userId).select("email").lean();
+      const userMatch: Record<string, unknown>[] = [{ customerId: auth.userId }];
       if (
         account?.email &&
         !account.email.endsWith("@guest.vivahvaani.in") &&
         !account.email.endsWith("@guest.Mangal Patrika.in")
       ) {
-        userMatch.push({ customerEmail: account.email.toLowerCase().trim() });
-      }
-      if (account?.phone) {
-        userMatch.push({ customerPhone: account.phone.trim() });
+        userMatch.push({ "customer.email": account.email.toLowerCase().trim() });
       }
 
       const paidOrder = await Order.findOne({
@@ -149,12 +146,10 @@ export async function PUT(req: NextRequest, context: RouteContext) {
       "weddingDate",
       "venue",
       "city",
-      "coverPhoto",
       "status",
       "story",
       "familyMessage",
       "contactPersons",
-      "rsvpDeadline",
       "settings",
       "templateId",
       "templateContent",
@@ -191,7 +186,7 @@ export async function DELETE(req: NextRequest, context: RouteContext) {
     const { id } = await context.params;
     await dbConnect();
 
-    const wedding = await Wedding.findOne({ _id: id, adminId: auth.userId });
+    const wedding = await Wedding.findOne({ _id: id, customerId: auth.userId });
     if (!wedding) {
       return NextResponse.json(
         { success: false, error: "Wedding not found or unauthorized" },

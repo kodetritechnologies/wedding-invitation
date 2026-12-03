@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import {
   FolderTree,
   Plus,
@@ -11,46 +11,23 @@ import {
   Loader2,
   AlertCircle,
   Search,
-  Eye,
-  EyeOff,
   ExternalLink,
   Sparkles,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
-import { GiRing, GiDiamondRing, GiFireBowl } from "react-icons/gi";
-import { MdCake, MdHome, MdCelebration, MdCardGiftcard, MdMusicNote, MdAutoAwesome } from "react-icons/md";
-import { FaHeart, FaWineGlassAlt, FaBaby } from "react-icons/fa";
+import { extractFontAwesomeClass } from "@/lib/fontawesome";
 
 interface CategoryItem {
   _id: string;
   name: string;
   slug: string;
   subtitle: string;
-  href: string;
   icon: string;
   imageUrl?: string;
-  status: "active" | "inactive";
   order: number;
   createdAt: string;
 }
-
-const AVAILABLE_ICONS: {
-  id: string;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-}[] = [
-  { id: "rings", label: "Wedding Rings", icon: GiRing },
-  { id: "diamond", label: "Engagement Ring", icon: GiDiamondRing },
-  { id: "cake", label: "Birthday Cake", icon: MdCake },
-  { id: "heart", label: "Anniversary Heart", icon: FaHeart },
-  { id: "home", label: "House Warming", icon: MdHome },
-  { id: "glass", label: "Reception Cheers", icon: FaWineGlassAlt },
-  { id: "baby", label: "Baby Shower", icon: FaBaby },
-  { id: "flame", label: "Puja / Hawan", icon: GiFireBowl },
-  { id: "party", label: "Party / Celebration", icon: MdCelebration },
-  { id: "gift", label: "Gift / Event", icon: MdCardGiftcard },
-  { id: "music", label: "Sangeet / Music", icon: MdMusicNote },
-  { id: "sparkles", label: "Sparkles / Royal", icon: MdAutoAwesome },
-];
 
 export default function SuperAdminCategoriesPage() {
   const [categories, setCategories] = useState<CategoryItem[]>([]);
@@ -58,24 +35,26 @@ export default function SuperAdminCategoriesPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<CategoryItem | null>(null);
 
-  // Search & Filter
+  // Search & Pagination
   const [searchQuery, setSearchQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const limit = 10;
 
   // Form State
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [subtitle, setSubtitle] = useState("");
-  const [href, setHref] = useState("");
-  const [icon, setIcon] = useState("sparkles");
+  const [icon, setIcon] = useState("");
   const [imageUrl, setImageUrl] = useState("");
-  const [status, setStatus] = useState<"active" | "inactive">("active");
   const [order, setOrder] = useState(0);
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
 
-  const fetchCategories = async () => {
+  const fetchCategories = async (targetPage = page, search = searchQuery) => {
     try {
       const token =
         typeof window !== "undefined"
@@ -85,7 +64,13 @@ export default function SuperAdminCategoriesPage() {
       const headers: Record<string, string> = {};
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
-      const res = await fetch("/api/super-admin/categories", {
+      const params = new URLSearchParams({
+        page: String(targetPage),
+        limit: String(limit),
+      });
+      if (search.trim()) params.set("search", search.trim());
+
+      const res = await fetch(`/api/super-admin/categories?${params.toString()}`, {
         headers,
         credentials: "include",
       });
@@ -93,6 +78,12 @@ export default function SuperAdminCategoriesPage() {
       if (res.ok) {
         const data = await res.json();
         setCategories(data.categories || []);
+        if (data.pagination) {
+          setTotalPages(data.pagination.totalPages || 1);
+          setTotalRecords(data.pagination.total || 0);
+        } else {
+          setTotalRecords((data.categories || []).length);
+        }
       }
     } catch (err) {
       console.error("Failed to load categories", err);
@@ -102,19 +93,29 @@ export default function SuperAdminCategoriesPage() {
   };
 
   useEffect(() => {
-    fetchCategories();
-  }, []);
+    const timer = setTimeout(() => {
+      fetchCategories(1, searchQuery);
+      setPage(1);
+    }, 250);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchQuery]);
+
+  const handlePageChange = (newPage: number) => {
+    if (newPage >= 1 && newPage <= totalPages && newPage !== page) {
+      setPage(newPage);
+      fetchCategories(newPage, searchQuery);
+    }
+  };
 
   const handleOpenAddModal = () => {
     setEditingItem(null);
     setName("");
     setSlug("");
     setSubtitle("");
-    setHref("");
-    setIcon("sparkles");
+    setIcon("");
     setImageUrl("");
-    setStatus("active");
-    setOrder(categories.length + 1);
+    setOrder(totalRecords + 1);
     setError("");
     setModalOpen(true);
   };
@@ -124,10 +125,8 @@ export default function SuperAdminCategoriesPage() {
     setName(item.name);
     setSlug(item.slug);
     setSubtitle(item.subtitle || "");
-    setHref(item.href || `/templates?category=${item.slug}`);
-    setIcon(item.icon || "sparkles");
+    setIcon(item.icon || "");
     setImageUrl(item.imageUrl || "");
-    setStatus(item.status);
     setOrder(item.order || 0);
     setError("");
     setModalOpen(true);
@@ -143,7 +142,6 @@ export default function SuperAdminCategoriesPage() {
         .replace(/[\s_-]+/g, "-")
         .replace(/^-+|-+$/g, "");
       setSlug(autoSlug);
-      setHref(`/templates?category=${autoSlug}`);
     }
   };
 
@@ -167,10 +165,8 @@ export default function SuperAdminCategoriesPage() {
         name: name.trim(),
         slug: slug.trim(),
         subtitle: subtitle.trim(),
-        href: href.trim() || `/templates?category=${slug.trim()}`,
         icon: icon.trim(),
         imageUrl: imageUrl.trim(),
-        status,
         order: Number(order) || 0,
       };
 
@@ -188,11 +184,7 @@ export default function SuperAdminCategoriesPage() {
           throw new Error(data.error || "Failed to update category");
         }
 
-        setCategories((prev) =>
-          prev.map((item) =>
-            item._id === editingItem._id ? data.category : item
-          )
-        );
+        await fetchCategories(page, searchQuery);
         setSuccessMsg("Category updated successfully!");
       } else {
         // CREATE new
@@ -208,7 +200,8 @@ export default function SuperAdminCategoriesPage() {
           throw new Error(data.error || "Failed to create category");
         }
 
-        setCategories((prev) => [data.category, ...prev]);
+        setPage(1);
+        await fetchCategories(1, searchQuery);
         setSuccessMsg("Category created successfully!");
       }
 
@@ -218,47 +211,6 @@ export default function SuperAdminCategoriesPage() {
       setError(err instanceof Error ? err.message : "Error saving category");
     } finally {
       setSaving(false);
-    }
-  };
-
-  const handleToggleStatus = async (item: CategoryItem) => {
-    const newStatus = item.status === "active" ? "inactive" : "active";
-    try {
-      const token =
-        typeof window !== "undefined"
-          ? localStorage.getItem("shaadi_super_admin_token")
-          : null;
-
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-      };
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-
-      const res = await fetch(`/api/super-admin/categories/${item._id}`, {
-        method: "PUT",
-        headers,
-        credentials: "include",
-        body: JSON.stringify({
-          name: item.name,
-          slug: item.slug,
-          subtitle: item.subtitle,
-          href: item.href,
-          icon: item.icon,
-          imageUrl: item.imageUrl,
-          status: newStatus,
-          order: item.order,
-        }),
-      });
-
-      if (res.ok) {
-        setCategories((prev) =>
-          prev.map((c) =>
-            c._id === item._id ? { ...c, status: newStatus } : c
-          )
-        );
-      }
-    } catch (err) {
-      console.error("Failed to toggle status", err);
     }
   };
 
@@ -283,7 +235,9 @@ export default function SuperAdminCategoriesPage() {
       });
 
       if (res.ok) {
-        setCategories((prev) => prev.filter((item) => item._id !== id));
+        const nextPage = categories.length === 1 && page > 1 ? page - 1 : page;
+        setPage(nextPage);
+        await fetchCategories(nextPage, searchQuery);
         setSuccessMsg("Category deleted successfully!");
         setTimeout(() => setSuccessMsg(""), 3000);
       }
@@ -292,29 +246,16 @@ export default function SuperAdminCategoriesPage() {
     }
   };
 
-  const filteredCategories = useMemo(() => {
-    return categories.filter((c) => {
-      if (!searchQuery.trim()) return true;
-      const q = searchQuery.toLowerCase();
-      return (
-        c.name.toLowerCase().includes(q) ||
-        c.slug.toLowerCase().includes(q) ||
-        c.subtitle?.toLowerCase().includes(q)
-      );
-    });
-  }, [categories, searchQuery]);
-
-  const activeCount = categories.filter((c) => c.status === "active").length;
-  const inactiveCount = categories.filter((c) => c.status === "inactive").length;
+  const startRecord = totalRecords === 0 ? 0 : (page - 1) * limit + 1;
+  const endRecord = Math.min(page * limit, totalRecords);
 
   // Icon preview helper
   const renderIconPreview = (iconKey: string) => {
-    const found = AVAILABLE_ICONS.find((i) => i.id === iconKey);
-    if (found) {
-      const Icon = found.icon;
-      return <Icon className="w-5 h-5 text-amber-400" />;
+    const faClass = extractFontAwesomeClass(iconKey);
+    if (faClass) {
+      return <i className={`${faClass} text-base text-amber-400`} aria-hidden="true" />;
     }
-    return <Sparkles className="w-5 h-5 text-amber-400" />;
+    return <Sparkles className="w-4 h-4 text-amber-400" />;
   };
 
   if (loading) {
@@ -356,24 +297,8 @@ export default function SuperAdminCategoriesPage() {
         </div>
       )}
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
-          <span className="text-xs text-zinc-400 block font-medium">Total Categories</span>
-          <span className="text-xl font-bold text-white mt-1 block">{categories.length}</span>
-        </div>
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
-          <span className="text-xs text-zinc-400 block font-medium">Active (Visible)</span>
-          <span className="text-xl font-bold text-emerald-400 mt-1 block">{activeCount}</span>
-        </div>
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
-          <span className="text-xs text-zinc-400 block font-medium">Inactive (Hidden)</span>
-          <span className="text-xl font-bold text-zinc-500 mt-1 block">{inactiveCount}</span>
-        </div>
-      </div>
-
-      {/* Search Bar */}
-      <div className="flex items-center justify-between">
+      {/* Search Bar & Total Count */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative min-w-[260px] max-w-sm w-full">
           <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -392,111 +317,131 @@ export default function SuperAdminCategoriesPage() {
             </button>
           )}
         </div>
+        <div className="text-xs text-zinc-400">
+          Total Categories: <span className="font-bold text-white">{totalRecords}</span>
+        </div>
       </div>
 
-      {/* Categories Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filteredCategories.length === 0 ? (
-          <div className="col-span-full bg-zinc-900 border border-zinc-800 rounded-xl p-12 text-center text-zinc-500 text-xs">
+      {/* Categories Table */}
+      <div className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
+        {categories.length === 0 ? (
+          <div className="p-12 text-center text-zinc-500 text-xs">
             No categories found. Click &quot;Add New Category&quot; to create one.
           </div>
         ) : (
-          filteredCategories.map((item, index) => (
-            <div
-              key={item._id}
-              className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 flex flex-col justify-between space-y-4 hover:border-zinc-700 transition"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  {/* Sequence Order & Status */}
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px]  text-zinc-500">
-                      #{item.order ?? index + 1}
-                    </span>
-                    <button
-                      onClick={() => handleToggleStatus(item)}
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer transition ${
-                        item.status === "active"
-                          ? "bg-emerald-950 text-emerald-400 border border-emerald-800 hover:bg-emerald-900/60"
-                          : "bg-zinc-800 text-zinc-500 border border-zinc-700 hover:bg-zinc-700"
-                      }`}
-                      title="Click to toggle active/inactive status"
-                    >
-                      {item.status === "active" ? (
-                        <>
-                          <Eye className="w-3 h-3" />
-                          <span>Active</span>
-                        </>
-                      ) : (
-                        <>
-                          <EyeOff className="w-3 h-3" />
-                          <span>Inactive</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs text-zinc-300">
+                <thead className="bg-zinc-950 text-zinc-400 font-semibold uppercase text-[10px]">
+                  <tr>
+                    <th className="py-3 px-4 w-16">Order</th>
+                    <th className="py-3 px-4">Category</th>
+                    <th className="py-3 px-4">Slug</th>
+                    <th className="py-3 px-4">Target Link</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-800">
+                  {categories.map((item, index) => (
+                    <tr key={item._id} className="hover:bg-zinc-800/40 transition">
+                      <td className="py-3 px-4 text-zinc-500 font-medium">
+                        #{item.order ?? (page - 1) * limit + index + 1}
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center shrink-0">
+                            {renderIconPreview(item.icon)}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-semibold text-white truncate">
+                              {item.name}
+                            </div>
+                            <div className="text-[11px] text-zinc-400 truncate max-w-[240px]">
+                              {item.subtitle || "No subtitle"}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-zinc-400 font-mono text-[11px]">
+                        {item.slug}
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className="inline-flex items-center gap-1 bg-zinc-950 px-2 py-1 rounded-md border border-zinc-800 text-amber-400 text-[11px] max-w-[220px] truncate">
+                          <ExternalLink className="w-3 h-3 shrink-0" />
+                          <span className="truncate">/templates?category={item.slug}</span>
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEditModal(item)}
+                            className="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white text-xs font-medium inline-flex items-center gap-1 transition cursor-pointer"
+                            title="Edit Category"
+                          >
+                            <Edit2 className="w-3.5 h-3.5 text-amber-400" />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(item._id, item.name)}
+                            className="p-1.5 rounded-lg bg-zinc-800 hover:bg-rose-950/80 hover:text-rose-400 text-zinc-400 transition cursor-pointer"
+                            title="Delete Category"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-                  {/* Icon Preview */}
-                  <div className="w-10 h-10 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center">
-                    {renderIconPreview(item.icon)}
-                  </div>
-                </div>
+            {/* Pagination Controls */}
+            <div className="px-4 py-3 border-t border-zinc-800 flex items-center justify-between text-xs text-zinc-400 bg-zinc-950/60">
+              <span>
+                Showing <span className="font-semibold text-white">{startRecord}</span> to{" "}
+                <span className="font-semibold text-white">{endRecord}</span> of{" "}
+                <span className="font-semibold text-white">{totalRecords}</span> categories
+              </span>
 
-                {/* Name & Tagline */}
-                <div>
-                  <h3 className="text-base font-bold text-white tracking-tight">
-                    {item.name}
-                  </h3>
-                  <p className="text-xs text-zinc-400 mt-0.5">
-                    {item.subtitle || "No subtitle"}
-                  </p>
-                </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handlePageChange(page - 1)}
+                  disabled={page <= 1}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition text-xs"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <span>Previous</span>
+                </button>
 
-                {/* Target Link & Slug */}
-                <div className="text-[11px]  text-zinc-500 flex items-center gap-2">
-                  <span className="bg-zinc-950 px-2 py-1 rounded-md border border-zinc-800 text-amber-400 flex items-center gap-1 truncate max-w-full">
-                    <ExternalLink className="w-3 h-3 shrink-0" />
-                    <span className="truncate">{item.href || `/${item.slug}`}</span>
-                  </span>
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="pt-3 border-t border-zinc-800 flex items-center justify-between">
-                <span className="text-[10px] text-zinc-500 uppercase tracking-wider">
-                  Slug: {item.slug}
+                <span className="px-2 text-zinc-300 font-medium">
+                  Page {page} of {totalPages}
                 </span>
 
-                <div className="flex items-center gap-1.5">
-                  <button
-                    onClick={() => handleOpenEditModal(item)}
-                    className="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white text-xs font-medium flex items-center gap-1 transition cursor-pointer"
-                    title="Edit Category"
-                  >
-                    <Edit2 className="w-3.5 h-3.5 text-amber-400" />
-                    <span>Edit</span>
-                  </button>
-
-                  <button
-                    onClick={() => handleDelete(item._id, item.name)}
-                    className="p-1 rounded-lg bg-zinc-800 hover:bg-rose-950/80 hover:text-rose-400 text-zinc-400 transition cursor-pointer"
-                    title="Delete Category"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => handlePageChange(page + 1)}
+                  disabled={page >= totalPages}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition text-xs"
+                >
+                  <span>Next</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
-          ))
+          </>
         )}
       </div>
 
       {/* =========================================================================
-          ADD / EDIT MODAL
+          ADD / EDIT MODAL (HORIZONTAL)
          ========================================================================= */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl my-8">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-4xl overflow-hidden shadow-2xl my-6">
             {/* Modal Header */}
             <div className="px-6 py-4 border-b border-zinc-800 flex items-center justify-between">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
@@ -504,15 +449,16 @@ export default function SuperAdminCategoriesPage() {
                 {editingItem ? "Edit Category" : "Add New Category"}
               </h3>
               <button
+                type="button"
                 onClick={() => setModalOpen(false)}
-                className="text-zinc-500 hover:text-white p-1"
+                className="text-zinc-500 hover:text-white p-1 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Modal Form */}
-            <form onSubmit={handleSave} className="p-6 space-y-4">
+            <form onSubmit={handleSave} className="p-6 space-y-5">
               {error && (
                 <div className="p-3 rounded-lg bg-rose-950 border border-rose-800 text-rose-300 text-xs flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
@@ -520,125 +466,83 @@ export default function SuperAdminCategoriesPage() {
                 </div>
               )}
 
-              {/* Name & Slug */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1.5">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+                {/* Left Column: Text Fields & Settings */}
+                <div className="md:col-span-7 space-y-4">
+                  {/* Name & Slug */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-semibold text-zinc-300 block">
+                        Category Name <span className="text-amber-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Baby Shower"
+                        value={name}
+                        onChange={(e) => handleNameChange(e.target.value)}
+                        className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-white placeholder-zinc-600 focus:outline-hidden focus:border-amber-500"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-semibold text-zinc-300 block">
+                        URL Slug <span className="text-amber-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. baby-shower"
+                        value={slug}
+                        onChange={(e) => setSlug(e.target.value)}
+                        className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-white placeholder-zinc-600 focus:outline-hidden focus:border-amber-500"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Subtitle / Tagline */}
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-zinc-300 block">
+                      Subtitle / Short Tagline
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Bless the little one / For your big day"
+                      value={subtitle}
+                      onChange={(e) => setSubtitle(e.target.value)}
+                      className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-white placeholder-zinc-600 focus:outline-hidden focus:border-amber-500"
+                    />
+                  </div>
+
+                  {/* Display Order */}
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-zinc-300 block">
+                      Display Order (1 = First)
+                    </label>
+                    <input
+                      type="number"
+                      value={order}
+                      onChange={(e) => setOrder(Number(e.target.value))}
+                      className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-white focus:outline-hidden focus:border-amber-500"
+                    />
+                  </div>
+                </div>
+
+                {/* Right Column: FontAwesome Icon Input */}
+                <div className="md:col-span-5 space-y-2">
                   <label className="text-xs font-semibold text-zinc-300 block">
-                    Category Name <span className="text-amber-500">*</span>
+                    FontAwesome Icon
                   </label>
                   <input
                     type="text"
-                    required
-                    placeholder="e.g. Baby Shower"
-                    value={name}
-                    onChange={(e) => handleNameChange(e.target.value)}
-                    className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-white placeholder-zinc-600 focus:outline-hidden focus:border-amber-500"
+                    placeholder='<i class="fa-solid fa-house"></i>'
+                    value={icon}
+                    onChange={(e) => setIcon(e.target.value)}
+                    className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-white placeholder-zinc-600 font-mono focus:outline-hidden focus:border-amber-500"
                   />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-zinc-300 block">
-                    URL Slug <span className="text-amber-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. baby-shower"
-                    value={slug}
-                    onChange={(e) => setSlug(e.target.value)}
-                    className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-white placeholder-zinc-600 focus:outline-hidden focus:border-amber-500 "
-                  />
-                </div>
-              </div>
-
-              {/* Subtitle / Tagline */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-zinc-300 block">
-                  Subtitle / Short Tagline
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. Bless the little one / For your big day"
-                  value={subtitle}
-                  onChange={(e) => setSubtitle(e.target.value)}
-                  className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-white placeholder-zinc-600 focus:outline-hidden focus:border-amber-500"
-                />
-              </div>
-
-              {/* Target Link (href) */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-zinc-300 block">
-                  Target Link (HREF)
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. /templates?category=wedding or /templates?category=baby-shower"
-                  value={href}
-                  onChange={(e) => setHref(e.target.value)}
-                  className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-white placeholder-zinc-600 focus:outline-hidden focus:border-amber-500 "
-                />
-                <span className="text-[10px] text-zinc-500 block">
-                  Where users are redirected when clicking this card on the homepage.
-                </span>
-              </div>
-
-              {/* Icon Selection */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-zinc-300 block">
-                  Card Icon
-                </label>
-                <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
-                  {AVAILABLE_ICONS.map((i) => {
-                    const isSelected = icon === i.id;
-                    const IconComp = i.icon;
-                    return (
-                      <button
-                        type="button"
-                        key={i.id}
-                        onClick={() => setIcon(i.id)}
-                        className={`p-2.5 rounded-xl border flex flex-col items-center justify-center gap-1 transition cursor-pointer ${
-                          isSelected
-                            ? "bg-amber-500/20 border-amber-500 text-amber-300"
-                            : "bg-zinc-950 border-zinc-800 text-zinc-400 hover:border-zinc-700"
-                        }`}
-                        title={i.label}
-                      >
-                        <IconComp className="w-5 h-5" />
-                        <span className="text-[9px] truncate w-full text-center">
-                          {i.label.split(" ")[0]}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Display Order & Status */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-zinc-300 block">
-                    Display Order (1 = First)
-                  </label>
-                  <input
-                    type="number"
-                    value={order}
-                    onChange={(e) => setOrder(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-white focus:outline-hidden focus:border-amber-500"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-zinc-300 block">
-                    Visibility Status
-                  </label>
-                  <select
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value as "active" | "inactive")}
-                    className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-white focus:outline-hidden focus:border-amber-500"
-                  >
-                    <option value="active">Active (Visible)</option>
-                    <option value="inactive">Inactive (Hidden)</option>
-                  </select>
+                  <span className="text-[10px] text-zinc-500 block">
+                    Paste FontAwesome HTML like <code className="text-amber-400">&lt;i class=&quot;fa-solid fa-house&quot;&gt;&lt;/i&gt;</code> or classes like <code className="text-amber-400">fa-solid fa-house</code>.
+                  </span>
                 </div>
               </div>
 

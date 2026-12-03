@@ -20,7 +20,7 @@ export async function GET(req: NextRequest, context: RouteContext) {
     await dbConnect();
 
     // Verify ownership: must match id AND adminId
-    const client = await Client.findOne({ _id: id, adminId: auth.userId });
+    const client = await Client.findOne({ _id: id, customerId: auth.userId });
     if (!client) {
       return NextResponse.json(
         { success: false, error: "Client not found or unauthorized" },
@@ -31,7 +31,7 @@ export async function GET(req: NextRequest, context: RouteContext) {
     // Also fetch weddings associated with this client
     const weddings = await Wedding.find({
       clientId: id,
-      adminId: auth.userId,
+      customerId: auth.userId,
     }).sort({ weddingDate: 1 });
 
     return NextResponse.json({
@@ -70,7 +70,7 @@ export async function PUT(req: NextRequest, context: RouteContext) {
 
     await dbConnect();
 
-    const client = await Client.findOne({ _id: id, adminId: auth.userId });
+    const client = await Client.findOne({ _id: id, customerId: auth.userId });
     if (!client) {
       return NextResponse.json(
         { success: false, error: "Client not found or unauthorized" },
@@ -128,7 +128,7 @@ export async function DELETE(req: NextRequest, context: RouteContext) {
     const { id } = await context.params;
     await dbConnect();
 
-    const client = await Client.findOne({ _id: id, adminId: auth.userId });
+    const client = await Client.findOne({ _id: id, customerId: auth.userId });
     if (!client) {
       return NextResponse.json(
         { success: false, error: "Client not found or unauthorized" },
@@ -139,7 +139,7 @@ export async function DELETE(req: NextRequest, context: RouteContext) {
     const permanent = req.nextUrl.searchParams.get("permanent") === "true";
 
     if (permanent) {
-      await Client.deleteOne({ _id: id, adminId: auth.userId });
+      await Client.deleteOne({ _id: id, customerId: auth.userId });
       return NextResponse.json({
         success: true,
         message: "Family deleted permanently",

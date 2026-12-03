@@ -257,7 +257,10 @@ export default function RazorpayCheckoutModal({
           }
           setCompletedOrder({
             ...verifyData.order,
-            razorpayPaymentId: verifyData.order?.razorpayPaymentId || "demo_verified",
+            razorpayPaymentId:
+              verifyData.order?.payment?.razorpayPaymentId ||
+              verifyData.order?.razorpayPaymentId ||
+              "demo_verified",
           });
           if (onSuccess) {
             onSuccess(verifyData.order);

@@ -25,24 +25,17 @@ interface EnquiryItem {
   role?: string;
   eventDate?: string;
   message: string;
-  status: "unread" | "read" | "replied";
   createdAt: string;
 }
 
 export default function SuperAdminEnquiriesPage() {
   const [enquiries, setEnquiries] = useState<EnquiryItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalRecords, setTotalRecords] = useState(0);
-  const [counts, setCounts] = useState({
-    total: 0,
-    unread: 0,
-    replied: 0,
-  });
 
   const fetchEnquiries = useCallback(async (targetPage = page) => {
     try {
@@ -58,7 +51,6 @@ export default function SuperAdminEnquiriesPage() {
       const params = new URLSearchParams({
         page: String(targetPage),
         limit: "10",
-        status: statusFilter,
         search: searchQuery,
       });
 
@@ -75,18 +67,15 @@ export default function SuperAdminEnquiriesPage() {
           setTotalPages(data.pagination.totalPages);
           setTotalRecords(data.pagination.total);
         }
-        if (data.counts) {
-          setCounts(data.counts);
-        }
       }
     } catch (err) {
       console.error("Failed to load enquiries", err);
     } finally {
       setLoading(false);
     }
-  }, [page, statusFilter, searchQuery]);
+  }, [page, searchQuery]);
 
-  // Debounced search & filter
+  // Debounced search
   useEffect(() => {
     const timer = setTimeout(() => {
       setPage(1);
@@ -94,41 +83,7 @@ export default function SuperAdminEnquiriesPage() {
     }, 300);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchQuery, statusFilter]);
-
-  const handleUpdateStatus = async (
-    id: string,
-    newStatus: "unread" | "read" | "replied"
-  ) => {
-    try {
-      const token =
-        typeof window !== "undefined"
-          ? localStorage.getItem("shaadi_super_admin_token")
-          : null;
-
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-      };
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-
-      const res = await fetch(`/api/super-admin/enquiries/${id}`, {
-        method: "PUT",
-        headers,
-        credentials: "include",
-        body: JSON.stringify({ status: newStatus }),
-      });
-
-      if (res.ok) {
-        setEnquiries((prev) =>
-          prev.map((item) =>
-            item._id === id ? { ...item, status: newStatus } : item
-          )
-        );
-      }
-    } catch (err) {
-      console.error("Failed to update status", err);
-    }
-  };
+  }, [searchQuery]);
 
   const handleDelete = async (id: string, name: string) => {
     if (!confirm(`Are you sure you want to delete enquiry from "${name}"?`)) {
@@ -212,51 +167,10 @@ export default function SuperAdminEnquiriesPage() {
         </div>
       )}
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
-          <span className="text-xs text-zinc-400 block font-medium">Total Inquiries</span>
-          <span className="text-xl font-bold text-white mt-1 block">{counts.total}</span>
-        </div>
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
-          <span className="text-xs text-zinc-400 block font-medium">Unread Leads</span>
-          <span className="text-xl font-bold text-rose-400 mt-1 block">{counts.unread}</span>
-        </div>
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
-          <span className="text-xs text-zinc-400 block font-medium">Contacted / Replied</span>
-          <span className="text-xl font-bold text-emerald-400 mt-1 block">{counts.replied}</span>
-        </div>
-      </div>
-
-      {/* Filter Tabs & Search Bar */}
-      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-        {/* Status Filters */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-          {[
-            { id: "all", label: "All" },
-            { id: "unread", label: "Unread" },
-            { id: "read", label: "Read" },
-            { id: "replied", label: "Replied" },
-          ].map((tab) => {
-            const isSelected = statusFilter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setStatusFilter(tab.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
-                  isSelected
-                    ? "bg-amber-500 text-zinc-950 font-bold"
-                    : "bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800"
-                }`}
-              >
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
+      {/* Search Bar & Total Count */}
+      <div className="flex flex-wrap gap-3 items-center justify-between">
         {/* Search Input */}
-        <div className="relative min-w-[240px]">
+        <div className="relative min-w-[260px] max-w-sm w-full">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
           <input
             type="text"
@@ -273,6 +187,10 @@ export default function SuperAdminEnquiriesPage() {
               <X className="w-3.5 h-3.5" />
             </button>
           )}
+        </div>
+
+        <div className="text-xs text-zinc-400">
+          Total Inquiries: <span className="font-bold text-white">{totalRecords}</span>
         </div>
       </div>
 
@@ -298,23 +216,17 @@ export default function SuperAdminEnquiriesPage() {
                     <th className="py-3 px-4">Contact</th>
                     <th className="py-3 px-4">Message</th>
                     <th className="py-3 px-4 whitespace-nowrap">Received</th>
-                    <th className="py-3 px-4">Status</th>
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-800/80 text-xs">
                   {enquiries.map((item) => {
-                    const currentStatus = item.status || "unread";
                     const waNumber = cleanPhoneForWa(item.phone);
 
                     return (
                       <tr
                         key={item._id}
-                        className={`transition ${
-                          currentStatus === "unread"
-                            ? "bg-amber-500/[0.04] hover:bg-amber-500/[0.07]"
-                            : "hover:bg-zinc-800/40"
-                        }`}
+                        className="hover:bg-zinc-800/40 transition"
                       >
                         {/* Client */}
                         <td className="py-3.5 px-4 align-top">
@@ -370,36 +282,6 @@ export default function SuperAdminEnquiriesPage() {
                             <Clock className="w-3 h-3 text-zinc-500 shrink-0" />
                             <span>{formatDate(item.createdAt)}</span>
                           </span>
-                        </td>
-
-                        {/* Status */}
-                        <td className="py-3.5 px-4 align-top">
-                          <select
-                            value={currentStatus}
-                            onChange={(e) =>
-                              handleUpdateStatus(
-                                item._id,
-                                e.target.value as "unread" | "read" | "replied"
-                              )
-                            }
-                            className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border cursor-pointer focus:outline-hidden ${
-                              currentStatus === "unread"
-                                ? "bg-rose-950 text-rose-300 border-rose-800"
-                                : currentStatus === "replied"
-                                ? "bg-emerald-950 text-emerald-300 border-emerald-800"
-                                : "bg-zinc-800 text-zinc-300 border-zinc-700"
-                            }`}
-                          >
-                            <option value="unread" className="bg-zinc-900">
-                              Unread
-                            </option>
-                            <option value="read" className="bg-zinc-900">
-                              Read
-                            </option>
-                            <option value="replied" className="bg-zinc-900">
-                              Replied
-                            </option>
-                          </select>
                         </td>
 
                         {/* Actions */}

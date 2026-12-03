@@ -1,21 +1,52 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
-import NavItem from "@/models/NavItem";
+import Navigation from "@/models/Navigation";
 import { requireSuperAdmin } from "@/lib/api-guard";
 
-// GET all navigation items for Super Admin
+function normalizeSlug(text: string): string {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-");
+}
+
+// GET all navigation items with pagination & search for Super Admin
 export async function GET(req: NextRequest) {
   return requireSuperAdmin(req, async () => {
     try {
       await dbConnect();
 
-      const navItems = await NavItem.find()
-        .sort({ order: 1, createdAt: -1 })
+      const { searchParams } = new URL(req.url);
+      const search = searchParams.get("search")?.trim() || "";
+      const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
+      const limit = Math.max(1, Math.min(100, parseInt(searchParams.get("limit") || "10", 10) || 10));
+
+      const query: Record<string, unknown> = {};
+      if (search) {
+        query.$or = [
+          { name: { $regex: search, $options: "i" } },
+          { slug: { $regex: search, $options: "i" } },
+        ];
+      }
+
+      const total = await Navigation.countDocuments(query);
+      const skip = (page - 1) * limit;
+
+      const navItems = await Navigation.find(query)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
         .lean();
 
       return NextResponse.json({
         success: true,
         navItems,
+        pagination: {
+          total,
+          page,
+          limit,
+          totalPages: Math.ceil(total / limit) || 1,
+        },
       });
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "Failed to load navigation items";
@@ -29,41 +60,38 @@ export async function POST(req: NextRequest) {
   return requireSuperAdmin(req, async () => {
     try {
       const body = await req.json();
-      const {
-        label,
-        href,
-        type,
-        categorySlug,
-        dropdownItems,
-        openInNewTab,
-        status,
-        order,
-      } = body;
+      const { name, slug } = body;
 
-      if (!label || !label.trim()) {
+      if (!name || !String(name).trim()) {
         return NextResponse.json(
-          { success: false, error: "Navigation label is required" },
+          { success: false, error: "Navigation name is required" },
+          { status: 400 }
+        );
+      }
+
+      const finalSlug =
+        slug && String(slug).trim() ? normalizeSlug(String(slug)) : normalizeSlug(String(name));
+
+      if (!finalSlug) {
+        return NextResponse.json(
+          { success: false, error: "Navigation slug is required" },
           { status: 400 }
         );
       }
 
       await dbConnect();
 
-      const navItem = await NavItem.create({
-        label: label.trim(),
-        href: href ? href.trim() : "/",
-        type: type === "dropdown" ? "dropdown" : "link",
-        categorySlug: categorySlug ? categorySlug.trim() : "",
-        dropdownItems: Array.isArray(dropdownItems)
-          ? dropdownItems.map((item: { label: string; href: string; order?: number }) => ({
-              label: (item.label || "").trim(),
-              href: (item.href || "").trim(),
-              order: Number(item.order) || 0,
-            }))
-          : [],
-        openInNewTab: Boolean(openInNewTab),
-        status: status === "inactive" ? "inactive" : "active",
-        order: Number(order) || 0,
+      const existing = await Navigation.findOne({ slug: finalSlug });
+      if (existing) {
+        return NextResponse.json(
+          { success: false, error: `Navigation with slug '${finalSlug}' already exists` },
+          { status: 400 }
+        );
+      }
+
+      const navItem = await Navigation.create({
+        name: String(name).trim(),
+        slug: finalSlug,
       });
 
       return NextResponse.json({

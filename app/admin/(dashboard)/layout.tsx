@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState, ReactNode, Suspense } from "react";
 import Link from "next/link";
@@ -126,6 +126,7 @@ function SuperAdminLayoutInner({
   const isEnquiriesActive = pathname.startsWith("/admin/enquiries");
   const isPaymentSettingsActive = pathname.startsWith("/admin/settings/payment") || pathname.startsWith("/admin/payments");
   const isWebsiteSettingsActive = pathname.startsWith("/admin/settings/website");
+  const isSmtpSettingsActive = pathname.startsWith("/admin/settings/smtp");
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 flex font-sans">
@@ -372,6 +373,20 @@ function SuperAdminLayoutInner({
                   <CreditCard className="w-3.5 h-3.5" />
                   <span>Payment Gateway</span>
                 </Link>
+
+                {/* 4.3 SMTP / Email Subpage */}
+                <Link
+                  href="/admin/settings/smtp"
+                  onClick={() => setSidebarOpen(false)}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition ${
+                    isSmtpSettingsActive
+                      ? "bg-zinc-800 text-amber-400 font-semibold border-l-2 border-amber-500"
+                      : "text-zinc-400 hover:text-white hover:bg-zinc-800/50"
+                  }`}
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>SMTP / Email</span>
+                </Link>
               </div>
             )}
           </div>
@@ -418,6 +433,8 @@ function SuperAdminLayoutInner({
                 ? "Settings / Payment Gateway"
                 : isWebsiteSettingsActive
                 ? "Settings / Website Settings"
+                : isSmtpSettingsActive
+                ? "Settings / SMTP & Email"
                 : isClientsActive
                 ? "Clients"
                 : isWeddingsActive

@@ -23,14 +23,14 @@ export async function GET() {
       return NextResponse.json({
         success: true,
         defaultTemplate: null,
-        previewUrl: "/w/aarav-diya",
+        previewUrl: "/templates",
       });
     }
 
     return NextResponse.json({
       success: true,
       defaultTemplate: template,
-      previewUrl: `/api/public/templates/${template.slug}/preview`,
+      previewUrl: `/preview/${encodeURIComponent(template.slug)}`,
     });
   } catch (err: any) {
     return NextResponse.json(

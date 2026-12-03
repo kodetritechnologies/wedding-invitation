@@ -98,12 +98,9 @@ export default function PublicFooter() {
           const data = await res.json();
           if (data.success && Array.isArray(data.categories)) {
             setFooterCategories(
-              data.categories.map((c: { name: string; href?: string; slug?: string }) => ({
+              data.categories.map((c: { name: string; slug?: string }) => ({
                 name: c.name,
-                href:
-                  c.href && c.href.startsWith("/templates")
-                    ? c.href
-                    : `/templates?category=${c.slug || ""}`,
+                href: `/templates?category=${c.slug || ""}`,
               }))
             );
           } else {

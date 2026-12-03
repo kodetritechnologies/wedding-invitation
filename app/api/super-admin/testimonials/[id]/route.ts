@@ -24,10 +24,9 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
             role: body.role,
             city: body.city,
             rating: Number(body.rating) || 5,
-            content: body.content,
+            message: body.message,
             avatarUrl: body.avatarUrl,
             status: body.status,
-            order: Number(body.order) || 0,
           },
         },
         { new: true, runValidators: true }

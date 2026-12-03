@@ -37,6 +37,15 @@ export interface ISiteSettings extends Document {
     fileName?: string;
     fileUrl?: string;
   };
+  smtp?: {
+    host?: string;
+    port?: number;
+    secure?: boolean;
+    user?: string;
+    pass?: string;
+    fromEmail?: string;
+    fromName?: string;
+  };
   updatedAt: Date;
 }
 
@@ -146,11 +155,24 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
       fileName: { type: String, default: "", trim: true },
       fileUrl: { type: String, default: "", trim: true },
     },
+    smtp: {
+      host: { type: String, default: "", trim: true },
+      port: { type: Number, default: 587 },
+      secure: { type: Boolean, default: false },
+      user: { type: String, default: "", trim: true },
+      pass: { type: String, default: "" },
+      fromEmail: { type: String, default: "", trim: true },
+      fromName: { type: String, default: "", trim: true },
+    },
   },
   {
     timestamps: true,
   }
 );
+
+if (mongoose.models.SiteSettings && !mongoose.models.SiteSettings.schema.path("smtp.pass")) {
+  delete mongoose.models.SiteSettings;
+}
 
 const SiteSettings: Model<ISiteSettings> =
   mongoose.models.SiteSettings || mongoose.model<ISiteSettings>("SiteSettings", SiteSettingsSchema);

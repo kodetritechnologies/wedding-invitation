@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import AdmZip from "adm-zip";
 import { requireSuperAdmin } from "@/lib/api-guard";
 import { convertTemplateZipWithGemini } from "@/lib/template-engine/core/ThemeConverter";
 
@@ -40,14 +41,26 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      if (!file.name.toLowerCase().endsWith(".zip")) {
+      const lowerName = file.name.toLowerCase();
+      const isZip = lowerName.endsWith(".zip");
+      const isHtml = lowerName.endsWith(".html") || lowerName.endsWith(".htm");
+
+      if (!isZip && !isHtml) {
         return NextResponse.json(
-          { success: false, error: "Only .zip archive files are supported." },
+          { success: false, error: "Only .zip archive or .html/.htm files are supported." },
           { status: 400 }
         );
       }
 
-      const buffer = Buffer.from(await file.arrayBuffer());
+      let buffer: Buffer;
+      if (isHtml) {
+        const htmlContent = Buffer.from(await file.arrayBuffer());
+        const zip = new AdmZip();
+        zip.addFile("index.html", htmlContent);
+        buffer = zip.toBuffer();
+      } else {
+        buffer = Buffer.from(await file.arrayBuffer());
+      }
       const result = await convertTemplateZipWithGemini(buffer, { category });
 
       return NextResponse.json({

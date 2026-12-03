@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{groomName}} &amp; {{brideName}} – Wedding Invitation</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style/style.css">
+</head><body>
+
+<section class="s b1">
+  <div class="t std" style="top:14%">SAVE THE DATE</div>
+  <div class="mono"><span id="groomInitial">{{groomName}}</span><i>&amp;</i><span id="brideInitial">{{brideName}}</span></div>
+  <div class="t" style="top:63.5%"><p class="nm2" style="margin:0">{{groomName}}</p></div>
+  <div class="t" style="top:68%;line-height:0"><svg width="14cqw" viewBox="0 0 60 24" style="width:14cqw;height:auto" fill="none" stroke="var(--primary-color, #3b4d5b)" stroke-width="1.3" stroke-linecap="round"><path d="M30 20C18 12 20 4 26 4c3 0 4 2 4 4 0-2 1-4 4-4 6 0 8 8-4 16z"/><path d="M4 12h14M42 12h14"/></svg></div>
+  <div class="t" style="top:72.5%"><p class="nm2" style="margin:0">{{brideName}}</p></div>
+  <div class="t date" style="top:80%"><div class="dl"><div class="ln"></div><span>{{weddingDay}}</span></div><div class="dc"><b>{{weddingDateNumber}}</b><em>{{weddingMonth}}</em></div><div class="dr"><span>{{weddingYear}}</span><div class="ln"></div></div></div>
+</section>
+
+<section class="s b2">
+  <div class="t sm" style="top:15%">We cordially invite you for the wedding of</div>
+  <div class="t" style="top:29%"><p class="nm">{{groomName}}</p>
+    <div class="xs" style="margin-top:2cqw">{{{groomParents}}}</div></div>
+  <div class="t amp" style="top:40.5%">&amp;</div>
+  <div class="t" style="top:51%"><p class="nm">{{brideName}}</p>
+    <div class="xs" style="margin-top:2cqw">{{{brideParents}}}</div></div>
+  <div class="t xs" style="top:72%;font-size:3.3cqw">We request the honour of your presence and blessings on the auspicious occasion of the wedding ceremony of our</div>
+</section>
+
+<section class="s b2">
+  <div class="t sm" style="top:8%;font-size:3.8cqw;letter-spacing:.05em">Wedding functions</div>
+  <div class="t fn" style="top:12%"><h3>Sangeet</h3><p>{{sangeetTime}}</p><p class="d">{{sangeetVenue}}</p></div>
+  <div class="t fn" style="top:31%"><h3>Mehndi</h3><p>{{mehndiTime}}</p><p class="d">{{mehndiVenue}}</p></div>
+  <div class="t fn" style="top:48%"><h3>Wedding</h3><p>{{weddingFnTime}}</p><p class="d">{{weddingFnVenue}}</p></div>
+  <div class="t fn" style="top:69.5%"><h3>Reception</h3><p>{{receptionTime}}</p><p class="d">{{receptionVenue}}</p></div>
+</section>
+<script>
+  (function () {
+    var g = document.getElementById('groomInitial');
+    var b = document.getElementById('brideInitial');
+    if (g && g.textContent) g.textContent = g.textContent.trim().charAt(0).toUpperCase();
+    if (b && b.textContent) b.textContent = b.textContent.trim().charAt(0).toUpperCase();
+  })();
+</script>
+</body></html>

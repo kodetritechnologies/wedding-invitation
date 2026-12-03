@@ -20,7 +20,7 @@ export async function GET(req: NextRequest, context: RouteContext) {
     await dbConnect();
 
     // Verify wedding ownership
-    const wedding = await Wedding.findOne({ _id: id, adminId: auth.userId });
+    const wedding = await Wedding.findOne({ _id: id, customerId: auth.userId });
     if (!wedding) {
       return NextResponse.json(
         { success: false, error: "Wedding not found or unauthorized" },
@@ -28,7 +28,7 @@ export async function GET(req: NextRequest, context: RouteContext) {
       );
     }
 
-    const events = await WeddingEvent.find({ weddingId: id, adminId: auth.userId }).sort({
+    const events = await WeddingEvent.find({ weddingId: id, customerId: auth.userId }).sort({
       order: 1,
       date: 1,
     });
@@ -81,7 +81,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
     await dbConnect();
 
     // Verify wedding ownership
-    const wedding = await Wedding.findOne({ _id: id, adminId: auth.userId });
+    const wedding = await Wedding.findOne({ _id: id, customerId: auth.userId });
     if (!wedding) {
       return NextResponse.json(
         { success: false, error: "Wedding not found or unauthorized" },
@@ -91,7 +91,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
 
     const newEvent = await WeddingEvent.create({
       weddingId: id,
-      adminId: auth.userId,
+      customerId: auth.userId,
       eventType: eventType || "Custom",
       title: title.trim(),
       date: new Date(date),

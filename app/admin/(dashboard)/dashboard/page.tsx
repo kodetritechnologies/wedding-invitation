@@ -22,8 +22,6 @@ interface AdminRecord {
   _id: string;
   name: string;
   email: string;
-  businessName?: string;
-  status: string;
   createdAt: string;
 }
 
@@ -165,8 +163,6 @@ export default function DashboardOverviewPage() {
               <tr>
                 <th className="py-3 px-4">Client Name</th>
                 <th className="py-3 px-4">Email</th>
-                <th className="py-3 px-4">Business</th>
-                <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4 text-right">Joined</th>
               </tr>
             </thead>
@@ -175,12 +171,6 @@ export default function DashboardOverviewPage() {
                 <tr key={adm._id} className="hover:bg-zinc-800/40">
                   <td className="py-3 px-4 font-medium text-white">{adm.name}</td>
                   <td className="py-3 px-4  text-zinc-400">{adm.email}</td>
-                  <td className="py-3 px-4 text-zinc-300">{adm.businessName || "—"}</td>
-                  <td className="py-3 px-4">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-emerald-950 text-emerald-400 border border-emerald-800">
-                      {adm.status}
-                    </span>
-                  </td>
                   <td className="py-3 px-4 text-right text-zinc-400">
                     {new Date(adm.createdAt).toLocaleDateString("en-IN", {
                       day: "numeric",

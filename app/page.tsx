@@ -39,7 +39,8 @@ interface TestimonialItem {
   role: string;
   city: string;
   rating: number;
-  content: string;
+  message: string;
+  content?: string;
 }
 
 interface DynamicTemplateItem {
@@ -54,6 +55,8 @@ interface DynamicTemplateItem {
   likesCount?: number;
   isDefault?: boolean;
 }
+
+import { extractFontAwesomeClass } from "@/lib/fontawesome";
 
 interface CategoryItem {
   _id?: string;
@@ -73,6 +76,16 @@ function renderCategoryIcon(iconKey?: string, imageUrl?: string) {
         src={imageUrl}
         alt="Category icon"
         className="w-7 h-7 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)]"
+      />
+    );
+  }
+
+  const faClass = extractFontAwesomeClass(iconKey);
+  if (faClass) {
+    return (
+      <i
+        className={`${faClass} text-2xl text-[#F5C86C] drop-shadow-[0_2px_4px_rgba(0,0,0,0.7)]`}
+        aria-hidden="true"
       />
     );
   }
@@ -488,7 +501,7 @@ export default function HomePage() {
   useEffect(() => {
     async function loadFaqs() {
       try {
-        const res = await fetch("/api/public/faqs?category=general");
+        const res = await fetch("/api/public/faqs?slug=home");
         if (res.ok) {
           const data = await res.json();
           if (data.success && Array.isArray(data.faqs)) {
@@ -631,8 +644,8 @@ export default function HomePage() {
                 <Link
                   href={
                     defaultTemplate
-                      ? `/api/public/templates/${defaultTemplate.slug}/preview`
-                      : "/w/aarav-diya"
+                      ? `/preview/${encodeURIComponent(defaultTemplate.slug)}`
+                      : "/templates"
                   }
                   target="_blank"
                   className="px-6 py-3.5 bg-black/35 hover:bg-black/50 text-amber-100 font-semibold rounded-full border border-amber-400/40 backdrop-blur-xs transition text-sm sm:text-base flex items-center justify-center gap-2.5 min-h-[46px]"
@@ -790,11 +803,7 @@ export default function HomePage() {
                       {[...displayCategories, ...displayCategories].map((cat, idx) => (
                         <Link
                           key={cat._id || idx}
-                          href={
-                            cat.href && cat.href.startsWith("/templates")
-                              ? cat.href
-                              : `/templates?category=${cat.slug || ""}`
-                          }
+                          href={`/templates?category=${cat.slug || ""}`}
                           draggable={false}
                           className="group relative flex-shrink-0 flex flex-col items-center justify-between transition-transform duration-300 hover:-translate-y-1 select-none"
                           style={{
@@ -1238,11 +1247,11 @@ export default function HomePage() {
                   <div className="w-12 h-12 mx-auto rounded-full bg-[#6E0C14]/10 text-[#6E0C14] flex items-center justify-center">
                     <Sparkles className="w-6 h-6 text-[#C98F32]" />
                   </div>
-                  <h3 className=" text-lg font-bold text-[#6E0C14]">No Designs Found</h3>
+                  <h3 className=" text-lg font-bold text-[#6E0C14]">Coming Soon</h3>
                   <p className="text-xs sm:text-sm text-stone-600">
                     {themeFormat === "all"
-                      ? "Currently no designs are published in the database."
-                      : `No published designs found in ${themeFormat.toUpperCase()} format.`}
+                      ? "Beautiful new invitation designs are coming soon."
+                      : `${themeFormat.toUpperCase()} invitation designs are coming soon!`}
                   </p>
                   {themeFormat !== "all" && (
                     <button
@@ -1254,7 +1263,7 @@ export default function HomePage() {
                   )}
                 </div>
               ) : (
-                filteredTemplates.map((template) => {
+                filteredTemplates.slice(0, 8).map((template) => {
                   const format = (template.format || "website").toLowerCase();
                   const price = template.price || (format === "website" ? 999 : 449);
                   return (
@@ -1562,7 +1571,7 @@ export default function HomePage() {
                         city: t.city || "Indore, MP",
                         avatar: sampleTestimonials[i % sampleTestimonials.length].avatar,
                         rating: t.rating || 5,
-                        content: t.content,
+                        content: t.message || t.content || "",
                       })),
                       ...sampleTestimonials,
                     ]

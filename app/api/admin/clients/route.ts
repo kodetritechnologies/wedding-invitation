@@ -21,9 +21,9 @@ export async function GET(req: NextRequest) {
     const pageParam = searchParams.get("page");
     const limitParam = searchParams.get("limit");
 
-    // Strict tenant isolation: query MUST include adminId
+    // Strict tenant isolation: query MUST include customerId
     const query: Record<string, unknown> = {
-      adminId: auth.userId,
+      customerId: auth.userId,
     };
 
     if (status !== "all") {
@@ -60,12 +60,12 @@ export async function GET(req: NextRequest) {
     }
 
     // Aggregate Shagun summary across all active families for this user
-    const adminObjectId = mongoose.Types.ObjectId.isValid(auth.userId)
+    const customerObjectId = mongoose.Types.ObjectId.isValid(auth.userId)
       ? new mongoose.Types.ObjectId(auth.userId)
       : auth.userId;
 
     const [summaryAgg] = await Client.aggregate([
-      { $match: { adminId: adminObjectId, status: "active" } },
+      { $match: { customerId: customerObjectId, status: "active" } },
       {
         $group: {
           _id: null,
@@ -183,7 +183,7 @@ export async function POST(req: NextRequest) {
 
     // Create client linked explicitly to auth.userId
     const newClient = await Client.create({
-      adminId: auth.userId,
+      customerId: auth.userId,
       name: name.trim(),
       email: email?.trim().toLowerCase() || undefined,
       phone: phone?.trim() || undefined,

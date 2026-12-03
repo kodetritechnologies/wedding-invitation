@@ -1,0 +1,117 @@
+{
+  "name": "Golden Heritage – Indian Traditional Wedding Scroll",
+  "description": "An elegant, traditional Indian wedding invitation featuring golden typography, sacred motifs, and multi-day ceremony details.",
+  "category": "wedding",
+  "entry": "index.html",
+  "version": "1.0.0",
+  "customerFields": [
+    {
+      "key": "coupleNames",
+      "label": "Couple Names (Cover)",
+      "type": "text",
+      "required": true,
+      "placeholder": "Bride Name & Groom Name",
+      "defaultValue": "Prerna & Sumit"
+    },
+    {
+      "key": "weddingDateCover",
+      "label": "Date (Cover)",
+      "type": "text",
+      "required": true,
+      "placeholder": "Tuesday | Aug 05, 2025",
+      "defaultValue": "Tuesday | Aug 05, 2025"
+    },
+    {
+      "key": "introText",
+      "label": "Intro Text",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "You are invited to the wedding of",
+      "defaultValue": "You are invited to the\nwedding of"
+    },
+    {
+      "key": "brideName",
+      "label": "Bride Full Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Prerna Singh",
+      "defaultValue": "Prerna Singh"
+    },
+    {
+      "key": "brideParents",
+      "label": "Bride Parents & Family Details",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "(S/o Smt. Nirali & Shri. Ramesh Rastogi)...",
+      "defaultValue": "(S/o Smt. Nirali & Shri. Ramesh Rastogi)<br>(Grand S/o Lt Smt. Kamla &amp; Lt Shri. Kamlesh Rastogi)"
+    },
+    {
+      "key": "groomName",
+      "label": "Groom Full Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Sumit Gupta",
+      "defaultValue": "Sumit Gupta"
+    },
+    {
+      "key": "groomParents",
+      "label": "Groom Parents & Family Details",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "(D/o of Smt. Sushila & Gajendra Kr. Shandilya)...",
+      "defaultValue": "(D/o of Smt. Sushila & Gajendra Kr. Shandilya)<br>(Grand D/o Lt Smt. Rima &amp; Lt Shri. Ram Lal Shandilya)"
+    },
+    {
+      "key": "sangeetTime",
+      "label": "Sangeet Time & Venue",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "6th Oct 7 pm Onwards...",
+      "defaultValue": "6th Oct 7 pm Onwards<br>Here the Address of your venue will come"
+    },
+    {
+      "key": "tilakTime",
+      "label": "Tilak Time & Venue",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "7th Oct 7 pm Onwards...",
+      "defaultValue": "7th Oct 7 pm Onwards<br>Here the Address of your venue will come"
+    },
+    {
+      "key": "weddingTime",
+      "label": "Wedding Time & Venue",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "8th Oct 6pm Onwards...",
+      "defaultValue": "8th Oct 6pm Onwards<br>Here the Address of your venue will come"
+    },
+    {
+      "key": "receptionTime",
+      "label": "Reception Time & Venue",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "9th Oct 6pm Onwards...",
+      "defaultValue": "9th Oct 6pm Onwards<br>Here the Address of your venue will come"
+    }
+  ],
+  "designSettings": [
+    {
+      "key": "goldColor",
+      "label": "Gold Accent Color",
+      "type": "color",
+      "default": "#9c5a1c"
+    },
+    {
+      "key": "inkColor",
+      "label": "Ink Text Color",
+      "type": "color",
+      "default": "#6e5a4a"
+    },
+    {
+      "key": "backgroundColor",
+      "label": "Page Background",
+      "type": "color",
+      "default": "#efe4d0"
+    }
+  ]
+}

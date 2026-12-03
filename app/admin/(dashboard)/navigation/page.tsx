@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import {
-  Compass,
+  Navigation,
   Plus,
   Trash2,
   Edit2,
@@ -11,27 +11,15 @@ import {
   Loader2,
   AlertCircle,
   Search,
-  Eye,
-  EyeOff,
   RefreshCw,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
-interface SubNavItem {
-  label: string;
-  href: string;
-  order?: number;
-}
-
-interface NavItem {
+interface NavigationItem {
   _id: string;
-  label: string;
-  href: string;
-  type: "link" | "dropdown";
-  categorySlug?: string;
-  dropdownItems?: SubNavItem[];
-  openInNewTab: boolean;
-  order: number;
-  status: "active" | "inactive";
+  name: string;
+  slug: string;
   createdAt: string;
 }
 
@@ -39,61 +27,65 @@ interface CategoryOption {
   _id: string;
   name: string;
   slug: string;
-  href: string;
 }
 
 export default function SuperAdminNavigationPage() {
-  const [navItems, setNavItems] = useState<NavItem[]>([]);
+  const [navItems, setNavItems] = useState<NavigationItem[]>([]);
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState<NavItem | null>(null);
+  const [editingItem, setEditingItem] = useState<NavigationItem | null>(null);
 
-  // Search
+  // Search & Pagination
   const [searchQuery, setSearchQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const limit = 10;
 
   // Form State
-  const [label, setLabel] = useState("");
-  const [href, setHref] = useState("");
-  const [type, setType] = useState<"link" | "dropdown">("link");
-  const [categorySlug, setCategorySlug] = useState("");
-  const [openInNewTab, setOpenInNewTab] = useState(false);
-  const [status, setStatus] = useState<"active" | "inactive">("active");
-  const [order, setOrder] = useState(0);
-
-  // Sub-items for dropdown
-  const [dropdownItems, setDropdownItems] = useState<SubNavItem[]>([]);
-  const [newSubLabel, setNewSubLabel] = useState("");
-  const [newSubHref, setNewSubHref] = useState("");
+  const [name, setName] = useState("");
+  const [slug, setSlug] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
 
   const [saving, setSaving] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
 
-  const fetchNavAndCategories = async () => {
+  const getHeaders = (withJson = false): Record<string, string> => {
+    const token =
+      typeof window !== "undefined"
+        ? localStorage.getItem("shaadi_super_admin_token")
+        : null;
+    const headers: Record<string, string> = {};
+    if (withJson) headers["Content-Type"] = "application/json";
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+    return headers;
+  };
+
+  const fetchNavItems = async (targetPage = page, search = searchQuery) => {
     try {
-      const token =
-        typeof window !== "undefined"
-          ? localStorage.getItem("shaadi_super_admin_token")
-          : null;
+      const params = new URLSearchParams({
+        page: String(targetPage),
+        limit: String(limit),
+      });
+      if (search.trim()) params.set("search", search.trim());
 
-      const headers: Record<string, string> = {};
-      if (token) headers["Authorization"] = `Bearer ${token}`;
+      const res = await fetch(`/api/super-admin/navigation?${params.toString()}`, {
+        headers: getHeaders(),
+        credentials: "include",
+      });
 
-      const [navRes, catRes] = await Promise.all([
-        fetch("/api/super-admin/navigation", { headers, credentials: "include" }),
-        fetch("/api/super-admin/categories", { headers, credentials: "include" }),
-      ]);
-
-      if (navRes.ok) {
-        const navData = await navRes.json();
-        setNavItems(navData.navItems || []);
-      }
-
-      if (catRes.ok) {
-        const catData = await catRes.json();
-        setCategories(catData.categories || []);
+      if (res.ok) {
+        const data = await res.json();
+        setNavItems(data.navItems || []);
+        if (data.pagination) {
+          setTotalPages(data.pagination.totalPages || 1);
+          setTotalRecords(data.pagination.total || 0);
+        } else {
+          setTotalRecords((data.navItems || []).length);
+        }
       }
     } catch (err) {
       console.error("Failed to load navigation items", err);
@@ -103,67 +95,78 @@ export default function SuperAdminNavigationPage() {
   };
 
   useEffect(() => {
-    fetchNavAndCategories();
+    async function loadCategories() {
+      try {
+        const res = await fetch("/api/super-admin/categories?limit=100", {
+          headers: getHeaders(),
+          credentials: "include",
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setCategories(data.categories || []);
+        }
+      } catch {
+        // ignore
+      }
+    }
+    loadCategories();
   }, []);
 
-  const handleOpenAddModal = () => {
-    setEditingItem(null);
-    setLabel("");
-    setHref("");
-    setType("link");
-    setCategorySlug("");
-    setOpenInNewTab(false);
-    setStatus("active");
-    setOrder(navItems.length + 1);
-    setDropdownItems([]);
-    setNewSubLabel("");
-    setNewSubHref("");
-    setError("");
-    setModalOpen(true);
-  };
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchNavItems(1, searchQuery);
+      setPage(1);
+    }, 250);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchQuery]);
 
-  const handleOpenEditModal = (item: NavItem) => {
-    setEditingItem(item);
-    setLabel(item.label);
-    setHref(item.href || "/");
-    setType(item.type || "link");
-    setCategorySlug(item.categorySlug || "");
-    setOpenInNewTab(Boolean(item.openInNewTab));
-    setStatus(item.status);
-    setOrder(item.order || 0);
-    setDropdownItems(item.dropdownItems ? [...item.dropdownItems] : []);
-    setNewSubLabel("");
-    setNewSubHref("");
-    setError("");
-    setModalOpen(true);
-  };
-
-  const handleSelectCategory = (slug: string) => {
-    setCategorySlug(slug);
-    if (!slug) return;
-    const found = categories.find((c) => c.slug === slug);
-    if (found) {
-      setLabel(found.name);
-      setHref(found.href || `/${found.slug}`);
+  const handlePageChange = (newPage: number) => {
+    if (newPage >= 1 && newPage <= totalPages && newPage !== page) {
+      setPage(newPage);
+      fetchNavItems(newPage, searchQuery);
     }
   };
 
-  const handleAddSubItem = () => {
-    if (!newSubLabel.trim() || !newSubHref.trim()) return;
-    setDropdownItems((prev) => [
-      ...prev,
-      {
-        label: newSubLabel.trim(),
-        href: newSubHref.trim(),
-        order: prev.length + 1,
-      },
-    ]);
-    setNewSubLabel("");
-    setNewSubHref("");
+  const handleOpenAddModal = () => {
+    setEditingItem(null);
+    setName("");
+    setSlug("");
+    setSelectedCategory("");
+    setError("");
+    setModalOpen(true);
   };
 
-  const handleRemoveSubItem = (idx: number) => {
-    setDropdownItems((prev) => prev.filter((_, i) => i !== idx));
+  const handleOpenEditModal = (item: NavigationItem) => {
+    setEditingItem(item);
+    setName(item.name);
+    setSlug(item.slug);
+    setSelectedCategory("");
+    setError("");
+    setModalOpen(true);
+  };
+
+  const handleNameChange = (val: string) => {
+    setName(val);
+    if (!editingItem) {
+      const autoSlug = val
+        .toLowerCase()
+        .trim()
+        .replace(/[^\w\s-]/g, "")
+        .replace(/[\s_-]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      setSlug(autoSlug ? `/${autoSlug}` : "");
+    }
+  };
+
+  const handleSelectCategory = (catSlug: string) => {
+    setSelectedCategory(catSlug);
+    if (!catSlug) return;
+    const found = categories.find((c) => c.slug === catSlug);
+    if (found) {
+      setName(found.name);
+      setSlug(`/templates?category=${found.slug}`);
+    }
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -172,32 +175,15 @@ export default function SuperAdminNavigationPage() {
     setError("");
 
     try {
-      const token =
-        typeof window !== "undefined"
-          ? localStorage.getItem("shaadi_super_admin_token")
-          : null;
-
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-      };
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-
       const payload = {
-        label: label.trim(),
-        href: href.trim() || "/",
-        type,
-        categorySlug: categorySlug.trim(),
-        dropdownItems: type === "dropdown" ? dropdownItems : [],
-        openInNewTab,
-        status,
-        order: Number(order) || 0,
+        name: name.trim(),
+        slug: slug.trim(),
       };
 
       if (editingItem) {
-        // UPDATE
         const res = await fetch(`/api/super-admin/navigation/${editingItem._id}`, {
           method: "PUT",
-          headers,
+          headers: getHeaders(true),
           credentials: "include",
           body: JSON.stringify(payload),
         });
@@ -207,17 +193,12 @@ export default function SuperAdminNavigationPage() {
           throw new Error(data.error || "Failed to update navigation item");
         }
 
-        setNavItems((prev) =>
-          prev.map((item) =>
-            item._id === editingItem._id ? data.navItem : item
-          )
-        );
+        await fetchNavItems(page, searchQuery);
         setSuccessMsg("Navigation item updated successfully!");
       } else {
-        // CREATE
         const res = await fetch("/api/super-admin/navigation", {
           method: "POST",
-          headers,
+          headers: getHeaders(true),
           credentials: "include",
           body: JSON.stringify(payload),
         });
@@ -227,7 +208,8 @@ export default function SuperAdminNavigationPage() {
           throw new Error(data.error || "Failed to create navigation item");
         }
 
-        setNavItems((prev) => [data.navItem, ...prev]);
+        setPage(1);
+        await fetchNavItems(1, searchQuery);
         setSuccessMsg("Navigation item created successfully!");
       }
 
@@ -240,67 +222,22 @@ export default function SuperAdminNavigationPage() {
     }
   };
 
-  const handleToggleStatus = async (item: NavItem) => {
-    const newStatus = item.status === "active" ? "inactive" : "active";
-    try {
-      const token =
-        typeof window !== "undefined"
-          ? localStorage.getItem("shaadi_super_admin_token")
-          : null;
-
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-      };
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-
-      const res = await fetch(`/api/super-admin/navigation/${item._id}`, {
-        method: "PUT",
-        headers,
-        credentials: "include",
-        body: JSON.stringify({
-          label: item.label,
-          href: item.href,
-          type: item.type,
-          categorySlug: item.categorySlug,
-          dropdownItems: item.dropdownItems,
-          openInNewTab: item.openInNewTab,
-          status: newStatus,
-          order: item.order,
-        }),
-      });
-
-      if (res.ok) {
-        setNavItems((prev) =>
-          prev.map((n) => (n._id === item._id ? { ...n, status: newStatus } : n))
-        );
-      }
-    } catch (err) {
-      console.error("Failed to toggle status", err);
-    }
-  };
-
-  const handleDelete = async (id: string, itemLabel: string) => {
-    if (!confirm(`Are you sure you want to delete navigation item "${itemLabel}"?`)) {
+  const handleDelete = async (id: string, itemName: string) => {
+    if (!confirm(`Are you sure you want to delete "${itemName}" from navigation?`)) {
       return;
     }
 
     try {
-      const token =
-        typeof window !== "undefined"
-          ? localStorage.getItem("shaadi_super_admin_token")
-          : null;
-
-      const headers: Record<string, string> = {};
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-
       const res = await fetch(`/api/super-admin/navigation/${id}`, {
         method: "DELETE",
-        headers,
+        headers: getHeaders(),
         credentials: "include",
       });
 
       if (res.ok) {
-        setNavItems((prev) => prev.filter((item) => item._id !== id));
+        const nextPage = navItems.length === 1 && page > 1 ? page - 1 : page;
+        setPage(nextPage);
+        await fetchNavItems(nextPage, searchQuery);
         setSuccessMsg("Navigation item deleted successfully!");
         setTimeout(() => setSuccessMsg(""), 3000);
       }
@@ -312,27 +249,18 @@ export default function SuperAdminNavigationPage() {
   const handleSyncCategories = async () => {
     setSyncing(true);
     try {
-      const token =
-        typeof window !== "undefined"
-          ? localStorage.getItem("shaadi_super_admin_token")
-          : null;
-
-      const headers: Record<string, string> = {};
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-
       const res = await fetch("/api/super-admin/navigation/sync-categories", {
         method: "POST",
-        headers,
+        headers: getHeaders(),
         credentials: "include",
       });
 
       const data = await res.json();
       if (res.ok && data.success) {
-        setNavItems(data.navItems || []);
-        setSuccessMsg(data.message || "Categories synced to navigation!");
-        setTimeout(() => setSuccessMsg(""), 3500);
-      } else {
-        alert(data.error || "Failed to sync categories");
+        setPage(1);
+        await fetchNavItems(1, searchQuery);
+        setSuccessMsg(data.message);
+        setTimeout(() => setSuccessMsg(""), 4000);
       }
     } catch (err) {
       console.error("Sync failed", err);
@@ -341,21 +269,8 @@ export default function SuperAdminNavigationPage() {
     }
   };
 
-  const filteredNavItems = useMemo(() => {
-    return navItems.filter((n) => {
-      if (!searchQuery.trim()) return true;
-      const q = searchQuery.toLowerCase();
-      return (
-        n.label.toLowerCase().includes(q) ||
-        n.href.toLowerCase().includes(q) ||
-        n.categorySlug?.toLowerCase().includes(q)
-      );
-    });
-  }, [navItems, searchQuery]);
-
-  const activeCount = navItems.filter((n) => n.status === "active").length;
-  const inactiveCount = navItems.filter((n) => n.status === "inactive").length;
-  const dropdownCount = navItems.filter((n) => n.type === "dropdown").length;
+  const startRecord = totalRecords === 0 ? 0 : (page - 1) * limit + 1;
+  const endRecord = Math.min(page * limit, totalRecords);
 
   if (loading) {
     return (
@@ -371,31 +286,34 @@ export default function SuperAdminNavigationPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800 pb-4">
         <div>
           <h2 className="text-base font-bold text-white flex items-center gap-2">
-            <Compass className="w-5 h-5 text-amber-400" />
+            <Navigation className="w-5 h-5 text-amber-400" />
             Header Navigation Menu
           </h2>
           <p className="text-xs text-zinc-400 mt-0.5">
-            Manage links and dropdown menus displayed on the public website header. Changes reflect dynamically in real-time.
+            Manage navigation items with <code className="text-amber-400">name</code> and{" "}
+            <code className="text-amber-400">slug</code>.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex flex-wrap items-center gap-2">
           <button
+            type="button"
             onClick={handleSyncCategories}
             disabled={syncing}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 hover:text-white text-xs font-semibold border border-zinc-700 transition cursor-pointer disabled:opacity-50"
-            title="Import active categories as navigation links"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-400 font-semibold text-xs border border-zinc-700 transition cursor-pointer disabled:opacity-50"
+            title="Auto-create navigation items from Categories"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-amber-400 ${syncing ? "animate-spin" : ""}`} />
-            <span>Sync from Categories</span>
+            <RefreshCw className={`w-3.5 h-3.5 ${syncing ? "animate-spin" : ""}`} />
+            <span>{syncing ? "Syncing..." : "Sync Categories"}</span>
           </button>
 
           <button
+            type="button"
             onClick={handleOpenAddModal}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs uppercase tracking-wider transition cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Nav Item</span>
+            <span>Add Navigation Item</span>
           </button>
         </div>
       </div>
@@ -408,152 +326,124 @@ export default function SuperAdminNavigationPage() {
         </div>
       )}
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
-          <span className="text-xs text-zinc-400 block font-medium">Total Nav Items</span>
-          <span className="text-xl font-bold text-white mt-1 block">{navItems.length}</span>
-        </div>
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
-          <span className="text-xs text-zinc-400 block font-medium">Active (Visible)</span>
-          <span className="text-xl font-bold text-emerald-400 mt-1 block">{activeCount}</span>
-        </div>
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
-          <span className="text-xs text-zinc-400 block font-medium">Inactive</span>
-          <span className="text-xl font-bold text-zinc-500 mt-1 block">{inactiveCount}</span>
-        </div>
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
-          <span className="text-xs text-zinc-400 block font-medium">Dropdown Menus</span>
-          <span className="text-xl font-bold text-amber-400 mt-1 block">{dropdownCount}</span>
-        </div>
-      </div>
-
-      {/* Search Bar */}
-      <div className="flex items-center justify-between">
+      {/* Search Bar & Total Count */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative min-w-[260px] max-w-sm w-full">
           <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Search navigation by label or URL..."
+            placeholder="Search navigation by name or slug..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-hidden focus:border-amber-500"
           />
           {searchQuery && (
             <button
+              type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           )}
         </div>
+
+        <div className="text-xs text-zinc-400">
+          Total Navigation Items: <span className="font-bold text-white">{totalRecords}</span>
+        </div>
       </div>
 
-      {/* Nav Items List */}
-      <div className="space-y-3">
-        {filteredNavItems.length === 0 ? (
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-12 text-center text-zinc-500 text-xs">
-            No navigation items found. Click &quot;Add Nav Item&quot; or &quot;Sync from Categories&quot;.
+      {/* Navigation Table */}
+      <div className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
+        {navItems.length === 0 ? (
+          <div className="p-12 text-center text-zinc-500 text-xs">
+            No navigation items found. Click &quot;Add Navigation Item&quot; or &quot;Sync Categories&quot;.
           </div>
         ) : (
-          filteredNavItems.map((item, index) => (
-            <div
-              key={item._id}
-              className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-zinc-700 transition"
-            >
-              {/* Item Info */}
-              <div className="space-y-1.5 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11px]  text-zinc-500">
-                    #{item.order ?? index + 1}
-                  </span>
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                      item.type === "dropdown"
-                        ? "bg-amber-950 text-amber-400 border border-amber-800"
-                        : "bg-zinc-800 text-zinc-300 border border-zinc-700"
-                    }`}
-                  >
-                    {item.type === "dropdown" ? "Dropdown" : "Link"}
-                  </span>
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs text-zinc-300">
+                <thead className="bg-zinc-950 text-zinc-400 font-semibold uppercase text-[10px]">
+                  <tr>
+                    <th className="py-3 px-4">Name</th>
+                    <th className="py-3 px-4">Slug</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-800">
+                  {navItems.map((item) => (
+                    <tr key={item._id} className="hover:bg-zinc-800/40 transition">
+                      <td className="py-3 px-4 font-semibold text-white">
+                        {item.name}
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className="px-2 py-0.5 rounded bg-zinc-950 border border-zinc-800 text-amber-400 font-mono text-[11px]">
+                          {item.slug}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEditModal(item)}
+                            className="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white text-xs font-medium inline-flex items-center gap-1 transition cursor-pointer"
+                            title="Edit Navigation Item"
+                          >
+                            <Edit2 className="w-3.5 h-3.5 text-amber-400" />
+                            <span>Edit</span>
+                          </button>
 
-                  {item.categorySlug && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800 text-amber-400 border border-zinc-700">
-                      Category: {item.categorySlug}
-                    </span>
-                  )}
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(item._id, item.name)}
+                            className="p-1.5 rounded-lg bg-zinc-800 hover:bg-rose-950/80 hover:text-rose-400 text-zinc-400 transition cursor-pointer"
+                            title="Delete Navigation Item"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-                  <button
-                    onClick={() => handleToggleStatus(item)}
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer transition ${
-                      item.status === "active"
-                        ? "bg-emerald-950 text-emerald-400 border border-emerald-800 hover:bg-emerald-900/60"
-                        : "bg-zinc-800 text-zinc-500 border border-zinc-700 hover:bg-zinc-700"
-                    }`}
-                    title="Click to toggle active/inactive status"
-                  >
-                    {item.status === "active" ? (
-                      <>
-                        <Eye className="w-3 h-3" />
-                        <span>Active</span>
-                      </>
-                    ) : (
-                      <>
-                        <EyeOff className="w-3 h-3" />
-                        <span>Inactive</span>
-                      </>
-                    )}
-                  </button>
-                </div>
+            {/* Pagination Controls */}
+            <div className="px-4 py-3 border-t border-zinc-800 flex items-center justify-between text-xs text-zinc-400 bg-zinc-950/60">
+              <span>
+                Showing <span className="font-semibold text-white">{startRecord}</span> to{" "}
+                <span className="font-semibold text-white">{endRecord}</span> of{" "}
+                <span className="font-semibold text-white">{totalRecords}</span> items
+              </span>
 
-                <div className="flex items-center gap-3">
-                  <h3 className="text-base font-bold text-white tracking-tight">
-                    {item.label}
-                  </h3>
-                  <span className="text-xs  text-zinc-400 bg-zinc-950 px-2 py-0.5 rounded border border-zinc-800">
-                    {item.href}
-                  </span>
-                </div>
-
-                {/* Sub-items preview if Dropdown */}
-                {item.type === "dropdown" && Array.isArray(item.dropdownItems) && item.dropdownItems.length > 0 && (
-                  <div className="pt-1.5 flex flex-wrap gap-1.5 items-center">
-                    <span className="text-[11px] text-zinc-500 mr-1">Sub-links:</span>
-                    {item.dropdownItems.map((sub, sIdx) => (
-                      <span
-                        key={sIdx}
-                        className="text-[11px] bg-zinc-950/80 text-zinc-300 border border-zinc-800 px-2 py-0.5 rounded-md flex items-center gap-1"
-                      >
-                        <span>{sub.label}</span>
-                        <span className="text-[10px] text-zinc-500">({sub.href})</span>
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Actions */}
-              <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
+              <div className="flex items-center gap-2">
                 <button
-                  onClick={() => handleOpenEditModal(item)}
-                  className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white text-xs font-medium flex items-center gap-1.5 transition cursor-pointer"
-                  title="Edit Navigation Item"
+                  type="button"
+                  onClick={() => handlePageChange(page - 1)}
+                  disabled={page <= 1}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition text-xs"
                 >
-                  <Edit2 className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Edit</span>
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <span>Previous</span>
                 </button>
 
+                <span className="px-2 text-zinc-300 font-medium">
+                  Page {page} of {totalPages}
+                </span>
+
                 <button
-                  onClick={() => handleDelete(item._id, item.label)}
-                  className="p-1.5 rounded-lg bg-zinc-800 hover:bg-rose-950/80 hover:text-rose-400 text-zinc-400 transition cursor-pointer"
-                  title="Delete Navigation Item"
+                  type="button"
+                  onClick={() => handlePageChange(page + 1)}
+                  disabled={page >= totalPages}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition text-xs"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <span>Next</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
-          ))
+          </>
         )}
       </div>
 
@@ -562,22 +452,21 @@ export default function SuperAdminNavigationPage() {
          ========================================================================= */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl my-8">
-            {/* Modal Header */}
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl my-6">
             <div className="px-6 py-4 border-b border-zinc-800 flex items-center justify-between">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Compass className="w-4 h-4 text-amber-500" />
+                <Navigation className="w-4 h-4 text-amber-500" />
                 {editingItem ? "Edit Navigation Item" : "Add Navigation Item"}
               </h3>
               <button
+                type="button"
                 onClick={() => setModalOpen(false)}
-                className="text-zinc-500 hover:text-white p-1"
+                className="text-zinc-500 hover:text-white p-1 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Modal Form */}
             <form onSubmit={handleSave} className="p-6 space-y-4">
               {error && (
                 <div className="p-3 rounded-lg bg-rose-950 border border-rose-800 text-rose-300 text-xs flex items-center gap-2">
@@ -592,174 +481,49 @@ export default function SuperAdminNavigationPage() {
                   Quick Select from Category (Optional)
                 </label>
                 <select
-                  value={categorySlug}
+                  value={selectedCategory}
                   onChange={(e) => handleSelectCategory(e.target.value)}
                   className="w-full px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-xs text-white focus:outline-hidden focus:border-amber-500"
                 >
                   <option value="">-- Choose Category or type custom below --</option>
                   {categories.map((c) => (
                     <option key={c._id} value={c.slug}>
-                      {c.name} ({c.href || `/${c.slug}`})
+                      {c.name} (/templates?category={c.slug})
                     </option>
                   ))}
                 </select>
-                <span className="text-[10px] text-zinc-500 block">
-                  Selecting a category will automatically set the Label and Route URL.
-                </span>
               </div>
 
-              {/* Label & URL */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-zinc-300 block">
-                    Menu Label <span className="text-amber-500">*</span>
+                    Name <span className="text-amber-500">*</span>
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Engagement"
-                    value={label}
-                    onChange={(e) => setLabel(e.target.value)}
+                    placeholder="e.g. Wedding"
+                    value={name}
+                    onChange={(e) => handleNameChange(e.target.value)}
                     className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-white placeholder-zinc-600 focus:outline-hidden focus:border-amber-500"
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-zinc-300 block">
-                    Target URL / Route <span className="text-amber-500">*</span>
+                    Slug <span className="text-amber-500">*</span>
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. /engagement"
-                    value={href}
-                    onChange={(e) => setHref(e.target.value)}
-                    className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-white placeholder-zinc-600 focus:outline-hidden focus:border-amber-500 "
+                    placeholder="e.g. /templates?category=wedding"
+                    value={slug}
+                    onChange={(e) => setSlug(e.target.value)}
+                    className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-white placeholder-zinc-600 font-mono focus:outline-hidden focus:border-amber-500"
                   />
                 </div>
               </div>
 
-              {/* Type Selection (Single Link vs Dropdown) */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-zinc-300 block">
-                  Navigation Type
-                </label>
-                <div className="flex gap-4">
-                  <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="nav_type"
-                      value="link"
-                      checked={type === "link"}
-                      onChange={() => setType("link")}
-                      className="accent-amber-500"
-                    />
-                    <span>Single Link</span>
-                  </label>
-                  <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="nav_type"
-                      value="dropdown"
-                      checked={type === "dropdown"}
-                      onChange={() => setType("dropdown")}
-                      className="accent-amber-500"
-                    />
-                    <span>Dropdown Menu (Sub-links)</span>
-                  </label>
-                </div>
-              </div>
-
-              {/* Sub-items if Dropdown */}
-              {type === "dropdown" && (
-                <div className="space-y-3 p-4 rounded-xl bg-zinc-950 border border-zinc-800">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-semibold text-amber-400 block">
-                      Dropdown Sub-items ({dropdownItems.length})
-                    </label>
-                  </div>
-
-                  {dropdownItems.length > 0 && (
-                    <div className="space-y-1.5 max-h-40 overflow-y-auto">
-                      {dropdownItems.map((sub, sIdx) => (
-                        <div
-                          key={sIdx}
-                          className="flex items-center justify-between gap-2 p-2 rounded-lg bg-zinc-900 border border-zinc-800 text-xs"
-                        >
-                          <div className="flex items-center gap-2 truncate">
-                            <span className="font-semibold text-white">{sub.label}</span>
-                            <span className="text-[11px]  text-zinc-400">({sub.href})</span>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveSubItem(sIdx)}
-                            className="text-zinc-500 hover:text-rose-400 p-1"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Add Sub-item Row */}
-                  <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-zinc-800/80">
-                    <input
-                      type="text"
-                      placeholder="Sub-item Label (e.g. Video Invitation)"
-                      value={newSubLabel}
-                      onChange={(e) => setNewSubLabel(e.target.value)}
-                      className="flex-1 px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-hidden focus:border-amber-500"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Sub-item URL (e.g. /wedding/video)"
-                      value={newSubHref}
-                      onChange={(e) => setNewSubHref(e.target.value)}
-                      className="flex-1 px-3 py-1.5 bg-zinc-900 border border-zinc-800 rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-hidden focus:border-amber-500 "
-                    />
-                    <button
-                      type="button"
-                      onClick={handleAddSubItem}
-                      className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-amber-400 text-xs font-semibold flex items-center gap-1 justify-center shrink-0 cursor-pointer"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>Add</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Display Order & Status */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-zinc-300 block">
-                    Display Order (1 = Leftmost)
-                  </label>
-                  <input
-                    type="number"
-                    value={order}
-                    onChange={(e) => setOrder(Number(e.target.value))}
-                    className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-white focus:outline-hidden focus:border-amber-500"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-zinc-300 block">
-                    Visibility Status
-                  </label>
-                  <select
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value as "active" | "inactive")}
-                    className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-xs text-white focus:outline-hidden focus:border-amber-500"
-                  >
-                    <option value="active">Active (Visible)</option>
-                    <option value="inactive">Inactive (Hidden)</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Modal Actions */}
               <div className="pt-4 border-t border-zinc-800 flex justify-end gap-3">
                 <button
                   type="button"

@@ -20,6 +20,8 @@ import {
   Check,
   MessageCircle,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Play,
 } from "lucide-react";
 import PublicHeader from "@/components/public/Header";
@@ -172,6 +174,8 @@ function TemplatesContent() {
   const [purchasedSlugs, setPurchasedSlugs] = useState<Set<string>>(new Set());
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [buyModalTemplate, setBuyModalTemplate] = useState<TemplateCardItem | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 12;
 
   useEffect(() => {
     setSelectedCategories(parseCategoryParam(searchParams?.get("category") ?? null));
@@ -352,6 +356,25 @@ function TemplatesContent() {
 
   const hasActiveFilters =
     selectedCategories.length > 0 || selectedFormats.length > 0 || searchQuery.trim() !== "";
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedCategories, selectedFormats, searchQuery, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredTemplates.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedTemplates = useMemo(() => {
+    const start = (safePage - 1) * ITEMS_PER_PAGE;
+    return filteredTemplates.slice(start, start + ITEMS_PER_PAGE);
+  }, [filteredTemplates, safePage]);
+
+  const handlePageChange = (page: number) => {
+    const next = Math.max(1, Math.min(page, totalPages));
+    setCurrentPage(next);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 180, behavior: "smooth" });
+    }
+  };
 
   // ─── Filter Sidebar ───────────────────────────────────────────────
   const FilterSidebar = () => (
@@ -722,21 +745,80 @@ function TemplatesContent() {
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
-                  {filteredTemplates.map((item) => (
-                    <TemplateCard
-                      key={item.id}
-                      slug={item.slug}
-                      title={item.title}
-                      thumbnail={item.thumbnail}
-                      format={item.format}
-                      category={item.category}
-                      price={item.price}
-                      previewUrl={item.previewUrl}
-                      isPurchased={purchasedSlugs.has(item.slug)}
-                    />
-                  ))}
-                </div>
+                <>
+                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
+                    {paginatedTemplates.map((item) => (
+                      <TemplateCard
+                        key={item.id}
+                        slug={item.slug}
+                        title={item.title}
+                        thumbnail={item.thumbnail}
+                        format={item.format}
+                        category={item.category}
+                        price={item.price}
+                        previewUrl={item.previewUrl}
+                        isPurchased={purchasedSlugs.has(item.slug)}
+                      />
+                    ))}
+                  </div>
+
+                  {totalPages > 1 && (
+                    <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-[#EADBCE]">
+                      <p className="text-xs sm:text-sm text-stone-600">
+                        Showing{" "}
+                        <span className="font-semibold text-stone-900">
+                          {(safePage - 1) * ITEMS_PER_PAGE + 1}
+                        </span>
+                        –
+                        <span className="font-semibold text-stone-900">
+                          {Math.min(safePage * ITEMS_PER_PAGE, filteredTemplates.length)}
+                        </span>{" "}
+                        of{" "}
+                        <span className="font-semibold text-stone-900">
+                          {filteredTemplates.length}
+                        </span>{" "}
+                        designs
+                      </p>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handlePageChange(safePage - 1)}
+                          disabled={safePage === 1}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#EADBCE] bg-white text-xs font-semibold text-stone-700 hover:bg-[#FAF4EB] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+                        >
+                          <ChevronLeft className="w-3.5 h-3.5" />
+                          <span>Prev</span>
+                        </button>
+
+                        {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                          <button
+                            key={page}
+                            type="button"
+                            onClick={() => handlePageChange(page)}
+                            className={`w-8 h-8 rounded-xl text-xs font-bold transition cursor-pointer ${
+                              page === safePage
+                                ? "bg-[#720E16] text-[#FFF3DA] shadow-xs"
+                                : "bg-white border border-[#EADBCE] text-stone-700 hover:bg-[#FAF4EB]"
+                            }`}
+                          >
+                            {page}
+                          </button>
+                        ))}
+
+                        <button
+                          type="button"
+                          onClick={() => handlePageChange(safePage + 1)}
+                          disabled={safePage === totalPages}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#EADBCE] bg-white text-xs font-semibold text-stone-700 hover:bg-[#FAF4EB] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+                        >
+                          <span>Next</span>
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </>
               )}
             </div>
           </div>

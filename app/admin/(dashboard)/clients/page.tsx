@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState, useMemo } from "react";
 import { Search, Loader2, Trash2 } from "lucide-react";
@@ -7,9 +7,6 @@ interface AdminRecord {
   _id: string;
   name: string;
   email: string;
-  businessName?: string;
-  businessTypes: string[];
-  status: string;
   createdAt: string;
 }
 
@@ -54,8 +51,7 @@ export default function ClientsPage() {
       const query = searchQuery.toLowerCase();
       return (
         adm.name.toLowerCase().includes(query) ||
-        adm.email.toLowerCase().includes(query) ||
-        (adm.businessName && adm.businessName.toLowerCase().includes(query))
+        adm.email.toLowerCase().includes(query)
       );
     });
   }, [admins, searchQuery]);
@@ -140,9 +136,6 @@ export default function ClientsPage() {
                 <tr>
                   <th className="py-3 px-4">Client Name</th>
                   <th className="py-3 px-4">Email</th>
-                  <th className="py-3 px-4">Business</th>
-                  <th className="py-3 px-4">Categories</th>
-                  <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4 text-right">Joined</th>
                   <th className="py-3 px-4 text-right">Action</th>
                 </tr>
@@ -152,28 +145,6 @@ export default function ClientsPage() {
                   <tr key={adm._id} className="hover:bg-zinc-800/40">
                     <td className="py-3 px-4 font-medium text-white">{adm.name}</td>
                     <td className="py-3 px-4  text-zinc-400">{adm.email}</td>
-                    <td className="py-3 px-4 text-zinc-300">{adm.businessName || "—"}</td>
-                    <td className="py-3 px-4">
-                      <div className="flex flex-wrap gap-1">
-                        {adm.businessTypes?.length > 0 ? (
-                          adm.businessTypes.map((bt, idx) => (
-                            <span
-                              key={idx}
-                              className="px-1.5 py-0.5 rounded text-[9px] bg-zinc-800 text-zinc-300 border border-zinc-700"
-                            >
-                              {bt.replace("_", " ")}
-                            </span>
-                          ))
-                        ) : (
-                          <span className="text-zinc-500">-</span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-emerald-950 text-emerald-400 border border-emerald-800">
-                        {adm.status}
-                      </span>
-                    </td>
                     <td className="py-3 px-4 text-right text-zinc-400">
                       {new Date(adm.createdAt).toLocaleDateString("en-IN", {
                         day: "numeric",

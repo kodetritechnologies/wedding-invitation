@@ -23,7 +23,7 @@ export async function PUT(req: NextRequest, context: RouteContext) {
     const event = await WeddingEvent.findOne({
       _id: eventId,
       weddingId: id,
-      adminId: auth.userId,
+      customerId: auth.userId,
     });
 
     if (!event) {
@@ -72,7 +72,7 @@ export async function DELETE(req: NextRequest, context: RouteContext) {
     const result = await WeddingEvent.findOneAndDelete({
       _id: eventId,
       weddingId: id,
-      adminId: auth.userId,
+      customerId: auth.userId,
     });
 
     if (!result) {

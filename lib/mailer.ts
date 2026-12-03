@@ -1,31 +1,61 @@
 import nodemailer from "nodemailer";
+import { dbConnect } from "@/lib/dbConnect";
+import SiteSettings from "@/models/SiteSettings";
 
-function getTransporter() {
-  const host = process.env.MAIL_HOST;
-  const port = Number(process.env.MAIL_PORT || 587);
-  const secure =
-    process.env.MAIL_SECURE !== undefined
-      ? process.env.MAIL_SECURE === "true"
-      : port === 465;
-  const user = process.env.MAIL_EMAIL;
-  const pass = process.env.MAIL_PASSWORD;
+export interface SmtpConfig {
+  host: string;
+  port: number;
+  secure: boolean;
+  user: string;
+  pass: string;
+  fromEmail: string;
+  fromName: string;
+}
+
+export async function getSmtpConfig(overrides?: Partial<SmtpConfig>): Promise<SmtpConfig> {
+  await dbConnect();
+  const settings = await SiteSettings.findOne().select("smtp siteName").lean();
+  const dbSmtp = settings?.smtp || {};
+
+  const host = (overrides?.host ?? dbSmtp.host ?? process.env.MAIL_HOST ?? "").trim();
+  const port = Number(overrides?.port ?? dbSmtp.port ?? process.env.MAIL_PORT ?? 587) || 587;
+  // Port 465 uses implicit TLS (secure: true); ports like 587/2525 use STARTTLS (secure: false)
+  const secure = port === 465;
+  const user = (overrides?.user ?? dbSmtp.user ?? process.env.MAIL_EMAIL ?? "").trim();
+  const pass = (overrides?.pass ?? dbSmtp.pass ?? process.env.MAIL_PASSWORD ?? "").trim();
+  const fromEmail = (overrides?.fromEmail ?? dbSmtp.fromEmail ?? user).trim();
+  const fromName = (
+    overrides?.fromName ??
+    dbSmtp.fromName ??
+    settings?.siteName ??
+    process.env.APP_NAME ??
+    "Mangal Patrika"
+  ).trim();
 
   if (!host || !user || !pass) {
-    throw new Error("Email credentials (MAIL_HOST, MAIL_EMAIL, MAIL_PASSWORD) are not configured in .env");
+    throw new Error(
+      "SMTP credentials are not configured in Super Admin Settings or .env"
+    );
   }
 
+  return { host, port, secure, user, pass, fromEmail, fromName };
+}
+
+export function createSmtpTransporter(config: SmtpConfig) {
+  const isImplicitSsl = config.port === 465;
   return nodemailer.createTransport({
-    host,
-    port,
-    secure,
-    auth: { user, pass },
+    host: config.host,
+    port: config.port,
+    secure: isImplicitSsl,
+    ...(config.port === 587 ? { requireTLS: true } : {}),
+    auth: { user: config.user, pass: config.pass },
   });
 }
 
 export async function sendOtpEmail(to: string, otp: string): Promise<void> {
-  const appName = process.env.APP_NAME || "Mangal Patrika";
-  const fromEmail = process.env.MAIL_EMAIL;
-  const transporter = getTransporter();
+  const config = await getSmtpConfig();
+  const appName = config.fromName || "Mangal Patrika";
+  const transporter = createSmtpTransporter(config);
 
   const html = `
     <div style="font-family: 'Poppins', Arial, sans-serif; background-color: #FAF4EB; padding: 32px 16px; color: #1c1917;">
@@ -55,7 +85,7 @@ export async function sendOtpEmail(to: string, otp: string): Promise<void> {
   `;
 
   await transporter.sendMail({
-    from: `"${appName}" <${fromEmail}>`,
+    from: `"${appName}" <${config.fromEmail}>`,
     to,
     subject: `${otp} is your ${appName} Login OTP`,
     text: `Your ${appName} login OTP is ${otp}. It is valid for 10 minutes.`,

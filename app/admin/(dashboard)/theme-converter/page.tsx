@@ -246,16 +246,16 @@ export default function ThemeConverterPage() {
             <label className="flex flex-col items-center justify-center border-2 border-dashed border-zinc-700 hover:border-amber-500/60 rounded-xl p-6 cursor-pointer bg-zinc-950/60 transition">
               <Upload className="w-8 h-8 text-amber-400 mb-2" />
               <span className="text-sm font-medium text-zinc-200">
-                {file ? file.name : "Click to select raw template .zip"}
+                {file ? file.name : "Click to select raw template .zip or .html"}
               </span>
               <span className="text-xs text-zinc-500 mt-1">
                 {file
                   ? `${(file.size / 1024).toFixed(1)} KB`
-                  : "Should contain index.html, CSS, JS, and images"}
+                  : "Upload a .zip package or a single .html file"}
               </span>
               <input
                 type="file"
-                accept=".zip"
+                accept=".zip,.html,.htm"
                 className="hidden"
                 onChange={(e) => setFile(e.target.files?.[0] || null)}
               />

@@ -19,10 +19,9 @@ interface TestimonialItem {
   role: string;
   city: string;
   rating: number;
-  content: string;
+  message: string;
   avatarUrl?: string;
   status: "active" | "inactive";
-  order: number;
   createdAt: string;
 }
 
@@ -37,9 +36,8 @@ export default function SuperAdminTestimonialsPage() {
   const [role, setRole] = useState("Happy Couple");
   const [city, setCity] = useState("Indore, MP");
   const [rating, setRating] = useState(5);
-  const [content, setContent] = useState("");
+  const [message, setMessage] = useState("");
   const [status, setStatus] = useState<"active" | "inactive">("active");
-  const [order, setOrder] = useState(0);
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -81,9 +79,8 @@ export default function SuperAdminTestimonialsPage() {
     setRole("Happy Couple");
     setCity("Indore, MP");
     setRating(5);
-    setContent("");
+    setMessage("");
     setStatus("active");
-    setOrder(testimonials.length + 1);
     setError("");
     setModalOpen(true);
   };
@@ -94,9 +91,8 @@ export default function SuperAdminTestimonialsPage() {
     setRole(item.role);
     setCity(item.city);
     setRating(item.rating);
-    setContent(item.content);
+    setMessage(item.message);
     setStatus(item.status);
-    setOrder(item.order || 0);
     setError("");
     setModalOpen(true);
   };
@@ -122,9 +118,8 @@ export default function SuperAdminTestimonialsPage() {
         role,
         city,
         rating,
-        content,
+        message,
         status,
-        order,
       };
 
       let res: Response;
@@ -267,7 +262,7 @@ export default function SuperAdminTestimonialsPage() {
                 </div>
 
                 <p className="text-xs text-zinc-300 italic leading-relaxed line-clamp-4">
-                  &ldquo;{item.content}&rdquo;
+                  &ldquo;{item.message}&rdquo;
                 </p>
               </div>
 
@@ -408,8 +403,8 @@ export default function SuperAdminTestimonialsPage() {
                 <textarea
                   required
                   rows={4}
-                  value={content}
-                  onChange={(e) => setContent(e.target.value)}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
                   placeholder="Beti ki shaadi me sabse badi tension thi..."
                   className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-xs focus:outline-none focus:border-amber-500 leading-relaxed"
                 />

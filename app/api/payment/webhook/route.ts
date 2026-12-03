@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true, ignored: true });
     }
 
-    const order = await Order.findOne({ razorpayOrderId: rzpOrderId });
+    const order = await Order.findOne({ "payment.razorpayOrderId": rzpOrderId });
     if (!order) {
       return NextResponse.json({ success: true, notFound: true });
     }
@@ -63,16 +63,20 @@ export async function POST(req: NextRequest) {
     if (eventType === "payment.captured" || eventType === "order.paid") {
       if (order.status !== "paid") {
         order.status = "paid";
-        if (rzpPaymentId) order.razorpayPaymentId = rzpPaymentId;
+        if (rzpPaymentId) {
+          order.payment = { ...(order.payment || {}), razorpayPaymentId: rzpPaymentId };
+        }
         await order.save();
       }
-      if (!order.userId) {
+      if (!order.customerId) {
         await linkOrCreateCustomerAccount(order);
       }
     } else if (eventType === "payment.failed") {
       if (order.status !== "paid") {
         order.status = "failed";
-        if (rzpPaymentId) order.razorpayPaymentId = rzpPaymentId;
+        if (rzpPaymentId) {
+          order.payment = { ...(order.payment || {}), razorpayPaymentId: rzpPaymentId };
+        }
         order.notes = {
           ...(order.notes || {}),
           failureReason: paymentEntity?.error_description || "Payment failed via webhook",

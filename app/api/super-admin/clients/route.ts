@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
-import Admin from "@/models/Admin";
+import Customer from "@/models/Customer";
 import { requireSuperAdmin } from "@/lib/api-guard";
 
 export async function GET(req: NextRequest) {
@@ -19,15 +19,13 @@ export async function GET(req: NextRequest) {
         query.$or = [
           { name: { $regex: search, $options: "i" } },
           { email: { $regex: search, $options: "i" } },
-          { businessName: { $regex: search, $options: "i" } },
         ];
       }
 
-      const total = await Admin.countDocuments(query);
+      const total = await Customer.countDocuments(query);
       const skip = (page - 1) * limit;
 
-      const clients = await Admin.find(query)
-        .select("-password")
+      const clients = await Customer.find(query)
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)

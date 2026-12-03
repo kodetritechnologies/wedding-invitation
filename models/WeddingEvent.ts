@@ -11,7 +11,7 @@ export type EventType =
 
 export interface IWeddingEvent extends Document {
   weddingId: Types.ObjectId;
-  adminId: Types.ObjectId;
+  customerId: Types.ObjectId;
   eventType: EventType;
   title: string;
   date: Date;
@@ -35,10 +35,10 @@ const WeddingEventSchema = new Schema<IWeddingEvent>(
       required: [true, "Wedding ID is required"],
       index: true,
     },
-    adminId: {
+    customerId: {
       type: Schema.Types.ObjectId,
-      ref: "Admin",
-      required: [true, "Owner Admin ID is required"],
+      ref: "Customer",
+      required: [true, "Owner Customer ID is required"],
       index: true,
     },
     eventType: {

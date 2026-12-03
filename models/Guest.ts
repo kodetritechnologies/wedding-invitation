@@ -4,7 +4,7 @@ export type RsvpStatus = "pending" | "attending" | "declined";
 
 export interface IGuest extends Document {
   weddingId: Types.ObjectId;
-  adminId: Types.ObjectId;
+  customerId: Types.ObjectId;
   name: string;
   phone?: string;
   email?: string;
@@ -30,10 +30,10 @@ const GuestSchema = new Schema<IGuest>(
       required: [true, "Wedding ID is required"],
       index: true,
     },
-    adminId: {
+    customerId: {
       type: Schema.Types.ObjectId,
-      ref: "Admin",
-      required: [true, "Owner Admin ID is required"],
+      ref: "Customer",
+      required: [true, "Owner Customer ID is required"],
       index: true,
     },
     name: {

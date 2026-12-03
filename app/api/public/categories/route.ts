@@ -6,7 +6,7 @@ export async function GET() {
   try {
     await dbConnect();
 
-    const categories = await Category.find({ status: "active" })
+    const categories = await Category.find()
       .sort({ order: 1, createdAt: 1 })
       .lean();
 

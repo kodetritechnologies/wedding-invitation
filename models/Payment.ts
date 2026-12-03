@@ -54,7 +54,6 @@ const PaymentSchema = new Schema<IPayment>(
   }
 );
 
-// Prevent Mongoose model overwrite in development
 const Payment: Model<IPayment> =
   mongoose.models.Payment || mongoose.model<IPayment>("Payment", PaymentSchema);
 

@@ -255,7 +255,6 @@ export class TemplateManager {
       weddingDate: wedding.weddingDate ? new Date(wedding.weddingDate).toISOString().split("T")[0] : "",
       venue: wedding.venue || "",
       city: wedding.city || "Indore",
-      coverPhoto: wedding.coverPhoto || "",
       story: wedding.story || "",
       familyMessage: wedding.familyMessage || "",
       slug: wedding.slug,

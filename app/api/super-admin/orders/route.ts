@@ -11,7 +11,6 @@ export async function GET(req: NextRequest) {
       const searchParams = req.nextUrl.searchParams;
       const search = searchParams.get("search")?.trim() || "";
       const status = searchParams.get("status") || "all";
-      const mode = searchParams.get("mode") || "all";
       const limit = parseInt(searchParams.get("limit") || "50", 10);
 
       const filter: Record<string, any> = {};
@@ -20,18 +19,14 @@ export async function GET(req: NextRequest) {
         filter.status = status;
       }
 
-      if (mode && mode !== "all") {
-        filter.mode = mode;
-      }
-
       if (search) {
         filter.$or = [
           { orderId: { $regex: search, $options: "i" } },
-          { razorpayOrderId: { $regex: search, $options: "i" } },
-          { razorpayPaymentId: { $regex: search, $options: "i" } },
-          { customerName: { $regex: search, $options: "i" } },
-          { customerPhone: { $regex: search, $options: "i" } },
-          { customerEmail: { $regex: search, $options: "i" } },
+          { "payment.razorpayOrderId": { $regex: search, $options: "i" } },
+          { "payment.razorpayPaymentId": { $regex: search, $options: "i" } },
+          { "customer.name": { $regex: search, $options: "i" } },
+          { "customer.phone": { $regex: search, $options: "i" } },
+          { "customer.email": { $regex: search, $options: "i" } },
           { templateTitle: { $regex: search, $options: "i" } },
         ];
       }

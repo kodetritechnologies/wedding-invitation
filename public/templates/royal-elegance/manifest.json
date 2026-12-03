@@ -1,0 +1,165 @@
+{
+  "name": "Pradeep & Simran Wedding Invitation",
+  "description": "An elegant, luxurious wedding invitation featuring dual-page cards, monogram details, and comprehensive function schedules.",
+  "category": "wedding",
+  "entry": "index.html",
+  "version": "1.0.0",
+  "customerFields": [
+    {
+      "key": "groomName",
+      "label": "Groom's Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Pradeep Singh",
+      "defaultValue": "Pradeep Singh"
+    },
+    {
+      "key": "brideName",
+      "label": "Bride's Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Simran Singh",
+      "defaultValue": "Simran Singh"
+    },
+    {
+      "key": "monogram",
+      "label": "Couple Initials Monogram",
+      "type": "text",
+      "required": true,
+      "placeholder": "P&S",
+      "defaultValue": "P&S"
+    },
+    {
+      "key": "weddingDay",
+      "label": "Wedding Day of Week",
+      "type": "text",
+      "required": true,
+      "placeholder": "SATURDAY",
+      "defaultValue": "SATURDAY"
+    },
+    {
+      "key": "weddingDateNumber",
+      "label": "Wedding Date (Day Number)",
+      "type": "text",
+      "required": true,
+      "placeholder": "24",
+      "defaultValue": "24"
+    },
+    {
+      "key": "weddingMonth",
+      "label": "Wedding Month",
+      "type": "text",
+      "required": true,
+      "placeholder": "MAY",
+      "defaultValue": "MAY"
+    },
+    {
+      "key": "weddingYear",
+      "label": "Wedding Year",
+      "type": "text",
+      "required": true,
+      "placeholder": "2025",
+      "defaultValue": "2025"
+    },
+    {
+      "key": "groomParents",
+      "label": "Groom's Parents & Grandparents Details",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "(S/o Smt. Nirali & Shri. Ramesh Rastogi)<br>(Grand S/o Lt Smt. Kamla & Lt Shri. Kamlesh Rastogi)",
+      "defaultValue": "(S/o Smt. Nirali & Shri. Ramesh Rastogi)<br>(Grand S/o Lt Smt. Kamla & Lt Shri. Kamlesh Rastogi)"
+    },
+    {
+      "key": "brideParents",
+      "label": "Bride's Parents & Grandparents Details",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "(D/o of Smt. Sushila & Gajendra Kr. Shandiliya)<br>(Grand D/o Lt Smt. Rima & Lt Shri. Ram Lal Shandiliya)",
+      "defaultValue": "(D/o of Smt. Sushila & Gajendra Kr. Shandiliya)<br>(Grand D/o Lt Smt. Rima & Lt Shri. Ram Lal Shandiliya)"
+    },
+    {
+      "key": "sangeetTime",
+      "label": "Sangeet Time & Details",
+      "type": "text",
+      "required": false,
+      "placeholder": "6th Oct 7 pm Onwards",
+      "defaultValue": "6th Oct 7 pm Onwards"
+    },
+    {
+      "key": "sangeetVenue",
+      "label": "Sangeet Venue Address",
+      "type": "text",
+      "required": false,
+      "placeholder": "Here the Address of your venue will come",
+      "defaultValue": "Here the Address of your venue will come"
+    },
+    {
+      "key": "mehndiTime",
+      "label": "Mehndi Time & Details",
+      "type": "text",
+      "required": false,
+      "placeholder": "7th Oct 7 pm Onwards",
+      "defaultValue": "7th Oct 7 pm Onwards"
+    },
+    {
+      "key": "mehndiVenue",
+      "label": "Mehndi Venue Address",
+      "type": "text",
+      "required": false,
+      "placeholder": "Here the Address of your venue will come",
+      "defaultValue": "Here the Address of your venue will come"
+    },
+    {
+      "key": "weddingFnTime",
+      "label": "Wedding Ceremony Time & Details",
+      "type": "text",
+      "required": false,
+      "placeholder": "8th Oct 6pm Onwards",
+      "defaultValue": "8th Oct 6pm Onwards"
+    },
+    {
+      "key": "weddingFnVenue",
+      "label": "Wedding Ceremony Venue Address",
+      "type": "text",
+      "required": false,
+      "placeholder": "Here the Address of your venue will come",
+      "defaultValue": "Here the Address of your venue will come"
+    },
+    {
+      "key": "receptionTime",
+      "label": "Reception Time & Details",
+      "type": "text",
+      "required": false,
+      "placeholder": "9th Oct 6pm Onwards",
+      "defaultValue": "9th Oct 6pm Onwards"
+    },
+    {
+      "key": "receptionVenue",
+      "label": "Reception Venue Address",
+      "type": "text",
+      "required": false,
+      "placeholder": "Here the Address of your venue will come",
+      "defaultValue": "Here the Address of your venue will come"
+    }
+  ],
+  "designSettings": [
+    {
+      "key": "primaryColor",
+      "label": "Ink / Text Color",
+      "type": "color",
+      "default": "#3b4d5b"
+    },
+    {
+      "key": "backgroundColor",
+      "label": "Page Background Color",
+      "type": "color",
+      "default": "#f1e9e6"
+    },
+    {
+      "key": "accentColor",
+      "label": "Accent / Highlight Color",
+      "type": "color",
+      "default": "#4f6a73"
+    }
+  ]
+}

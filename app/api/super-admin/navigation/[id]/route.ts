@@ -1,10 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
-import NavItem from "@/models/NavItem";
+import Navigation from "@/models/Navigation";
 import { requireSuperAdmin } from "@/lib/api-guard";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
+}
+
+function normalizeSlug(text: string): string {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-");
 }
 
 // GET single navigation item
@@ -14,7 +21,7 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
       const { id } = await params;
       await dbConnect();
 
-      const navItem = await NavItem.findById(id).lean();
+      const navItem = await Navigation.findById(id).lean();
       if (!navItem) {
         return NextResponse.json(
           { success: false, error: "Navigation item not found" },
@@ -40,53 +47,43 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
       const { id } = await params;
       const body = await req.json();
 
-      if (!body.label || !body.label.trim()) {
+      if (!body.name || !String(body.name).trim()) {
         return NextResponse.json(
-          { success: false, error: "Navigation label cannot be empty" },
+          { success: false, error: "Navigation name cannot be empty" },
+          { status: 400 }
+        );
+      }
+
+      const finalSlug =
+        body.slug && String(body.slug).trim()
+          ? normalizeSlug(String(body.slug))
+          : normalizeSlug(String(body.name));
+
+      if (!finalSlug) {
+        return NextResponse.json(
+          { success: false, error: "Navigation slug is required" },
           { status: 400 }
         );
       }
 
       await dbConnect();
 
-      const updateData: Record<string, unknown> = {
-        label: body.label.trim(),
-        order: Number(body.order) || 0,
-      };
-
-      if (body.href !== undefined) {
-        updateData.href = String(body.href).trim();
+      const duplicate = await Navigation.findOne({ slug: finalSlug, _id: { $ne: id } });
+      if (duplicate) {
+        return NextResponse.json(
+          { success: false, error: `Slug '${finalSlug}' is already used by another navigation item` },
+          { status: 400 }
+        );
       }
 
-      if (body.type !== undefined) {
-        updateData.type = body.type === "dropdown" ? "dropdown" : "link";
-      }
-
-      if (body.categorySlug !== undefined) {
-        updateData.categorySlug = String(body.categorySlug).trim();
-      }
-
-      if (body.dropdownItems !== undefined) {
-        updateData.dropdownItems = Array.isArray(body.dropdownItems)
-          ? body.dropdownItems.map((item: { label: string; href: string; order?: number }) => ({
-              label: (item.label || "").trim(),
-              href: (item.href || "").trim(),
-              order: Number(item.order) || 0,
-            }))
-          : [];
-      }
-
-      if (body.openInNewTab !== undefined) {
-        updateData.openInNewTab = Boolean(body.openInNewTab);
-      }
-
-      if (body.status !== undefined) {
-        updateData.status = body.status === "inactive" ? "inactive" : "active";
-      }
-
-      const updated = await NavItem.findByIdAndUpdate(
+      const updated = await Navigation.findByIdAndUpdate(
         id,
-        { $set: updateData },
+        {
+          $set: {
+            name: String(body.name).trim(),
+            slug: finalSlug,
+          },
+        },
         { new: true, runValidators: true }
       );
 
@@ -116,7 +113,7 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
       const { id } = await params;
       await dbConnect();
 
-      const deleted = await NavItem.findByIdAndDelete(id);
+      const deleted = await Navigation.findByIdAndDelete(id);
 
       if (!deleted) {
         return NextResponse.json(

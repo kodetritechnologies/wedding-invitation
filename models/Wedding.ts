@@ -7,7 +7,7 @@ export interface IContactPerson {
 }
 
 export interface IWedding extends Document {
-  adminId: Types.ObjectId;
+  customerId: Types.ObjectId;
   clientId?: Types.ObjectId;
   title: string;
   brideName: string;
@@ -16,15 +16,12 @@ export interface IWedding extends Document {
   venue: string;
   city: string;
   slug: string;
-  coverPhoto?: string;
   templateId?: Types.ObjectId;
   templateContent?: Record<string, any>;
   status: "draft" | "published" | "archived";
-  hostingExpiresAt?: Date;
   story?: string;
   familyMessage?: string;
   contactPersons: IContactPerson[];
-  rsvpDeadline?: Date;
   settings: {
     allowPublicRsvp: boolean;
     showHeadcount: boolean;
@@ -45,10 +42,10 @@ const ContactPersonSchema = new Schema<IContactPerson>(
 
 const WeddingSchema = new Schema<IWedding>(
   {
-    adminId: {
+    customerId: {
       type: Schema.Types.ObjectId,
-      ref: "Admin",
-      required: [true, "Owner Admin ID is required"],
+      ref: "Customer",
+      required: [true, "Owner Customer ID is required"],
       index: true,
     },
     clientId: {
@@ -94,10 +91,6 @@ const WeddingSchema = new Schema<IWedding>(
       trim: true,
       index: true,
     },
-    coverPhoto: {
-      type: String,
-      trim: true,
-    },
     templateId: {
       type: Schema.Types.ObjectId,
       ref: "InvitationTemplate",
@@ -113,9 +106,6 @@ const WeddingSchema = new Schema<IWedding>(
       default: "draft",
       index: true,
     },
-    hostingExpiresAt: {
-      type: Date,
-    },
     story: {
       type: String,
       trim: true,
@@ -127,9 +117,6 @@ const WeddingSchema = new Schema<IWedding>(
     contactPersons: {
       type: [ContactPersonSchema],
       default: [],
-    },
-    rsvpDeadline: {
-      type: Date,
     },
     settings: {
       allowPublicRsvp: {
@@ -151,7 +138,7 @@ const WeddingSchema = new Schema<IWedding>(
   }
 );
 
-WeddingSchema.index({ adminId: 1, status: 1 });
+WeddingSchema.index({ customerId: 1, status: 1 });
 WeddingSchema.index({ slug: 1, status: 1 });
 
 const Wedding: Model<IWedding> =

@@ -1,28 +1,9 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
 
-export type BusinessType =
-  | "invitation_designer"
-  | "wedding_planner"
-  | "photographer"
-  | "videographer"
-  | "decorator"
-  | "caterer"
-  | "makeup_artist"
-  | "venue_manager"
-  | "other";
-
 export interface IAdmin extends Document {
   name: string;
   email: string;
-  password: string;
-  phone?: string;
-  avatar?: string;
-  role: "admin";
-  businessName?: string;
-  businessTypes: BusinessType[];
-  status: "active" | "inactive" | "suspended";
-  isAutoCreated?: boolean;
-  lastLogin?: Date;
+  otp?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -34,10 +15,6 @@ const AdminSchema = new Schema<IAdmin>(
       required: [true, "Name is required"],
       trim: true,
     },
-    avatar: {
-      type: String,
-      trim: true,
-    },
     email: {
       type: String,
       required: [true, "Email is required"],
@@ -46,46 +23,14 @@ const AdminSchema = new Schema<IAdmin>(
       trim: true,
       index: true,
     },
-    password: {
-      type: String,
-      required: [true, "Password is required"],
-      minlength: [6, "Password must be at least 6 characters"],
-    },
-    phone: {
+    otp: {
       type: String,
       trim: true,
-    },
-    role: {
-      type: String,
-      enum: ["admin"],
-      default: "admin",
-      required: true,
-    },
-    businessName: {
-      type: String,
-      trim: true,
-    },
-    businessTypes: {
-      type: [String],
-      default: [],
-    },
-    status: {
-      type: String,
-      enum: ["active", "inactive", "suspended"],
-      default: "active",
-      index: true,
-    },
-    isAutoCreated: {
-      type: Boolean,
-      default: false,
-    },
-    lastLogin: {
-      type: Date,
     },
   },
   {
     timestamps: true,
-    collection: "admins", // Explicit separate collection
+    collection: "admins",
   }
 );
 

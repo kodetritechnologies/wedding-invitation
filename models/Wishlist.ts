@@ -3,7 +3,7 @@ import mongoose, { Schema, Document, Model } from "mongoose";
 export interface IWishlist extends Document {
   templateSlug: string;
   userId?: string;
-  identifier: string; // userId if authenticated, or persistent visitor UUID
+  identifier: string;  
   createdAt: Date;
   updatedAt: Date;
 }

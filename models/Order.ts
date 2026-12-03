@@ -1,39 +1,35 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
 
-export interface IOrder extends Document {
-  orderId: string; // Internal unique order identifier e.g. ORD-1732300000000
-  userId?: mongoose.Types.ObjectId;
+export interface IOrderPayment {
   razorpayOrderId?: string;
   razorpayPaymentId?: string;
   razorpaySignature?: string;
+}
+
+export interface IOrderCustomer {
+  name: string;
+  email?: string;
+  phone?: string;
+}
+
+export interface IOrder extends Document {
+  orderId: string;
+  customerId?: mongoose.Types.ObjectId;
+  payment: IOrderPayment;
+  customer: IOrderCustomer;
   templateId?: mongoose.Types.ObjectId;
   templateSlug: string;
   templateTitle: string;
-  amount: number; // in INR
+  amount: number;
   currency: string;
   status: "created" | "paid" | "failed";
-  customerName: string;
-  customerEmail?: string;
-  customerPhone?: string;
-  mode: "test" | "live";
   notes?: Record<string, any>;
   createdAt: Date;
   updatedAt: Date;
 }
 
-const OrderSchema = new Schema<IOrder>(
+const OrderPaymentSchema = new Schema<IOrderPayment>(
   {
-    orderId: {
-      type: String,
-      required: true,
-      unique: true,
-      index: true,
-    },
-    userId: {
-      type: Schema.Types.ObjectId,
-      ref: "Admin",
-      index: true,
-    },
     razorpayOrderId: {
       type: String,
       index: true,
@@ -44,6 +40,50 @@ const OrderSchema = new Schema<IOrder>(
     },
     razorpaySignature: {
       type: String,
+    },
+  },
+  { _id: false }
+);
+
+const OrderCustomerSchema = new Schema<IOrderCustomer>(
+  {
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    email: {
+      type: String,
+      trim: true,
+    },
+    phone: {
+      type: String,
+      trim: true,
+    },
+  },
+  { _id: false }
+);
+
+const OrderSchema = new Schema<IOrder>(
+  {
+    orderId: {
+      type: String,
+      required: true,
+      unique: true,
+      index: true,
+    },
+    customerId: {
+      type: Schema.Types.ObjectId,
+      ref: "Customer",
+      index: true,
+    },
+    payment: {
+      type: OrderPaymentSchema,
+      default: {},
+    },
+    customer: {
+      type: OrderCustomerSchema,
+      required: true,
     },
     templateId: {
       type: Schema.Types.ObjectId,
@@ -70,24 +110,6 @@ const OrderSchema = new Schema<IOrder>(
       enum: ["created", "paid", "failed"],
       default: "created",
       index: true,
-    },
-    customerName: {
-      type: String,
-      required: true,
-      trim: true,
-    },
-    customerEmail: {
-      type: String,
-      trim: true,
-    },
-    customerPhone: {
-      type: String,
-      trim: true,
-    },
-    mode: {
-      type: String,
-      enum: ["test", "live"],
-      default: "test",
     },
     notes: {
       type: Schema.Types.Mixed,

@@ -16,30 +16,39 @@ export async function GET(req: NextRequest) {
       const status = searchParams.get("status");
       const category = searchParams.get("category");
       const search = searchParams.get("search");
+      const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
+      const limit = Math.max(1, Math.min(100, parseInt(searchParams.get("limit") || "10", 10) || 10));
 
-      const query: Record<string, any> = {};
+      const andConditions: Record<string, any>[] = [];
       if (status && status !== "all") {
-        query.status = status;
+        andConditions.push({ status });
       }
       if (category && category !== "all") {
         const cat = category.toLowerCase().trim();
         if (cat === "wedding") {
-          query.$or = [
-            { category: "wedding" },
-            { category: { $exists: false } },
-            { category: "" },
-          ];
+          andConditions.push({
+            $or: [
+              { category: "wedding" },
+              { category: { $exists: false } },
+              { category: "" },
+            ],
+          });
         } else {
-          query.category = cat;
+          andConditions.push({ category: cat });
         }
       }
-      if (search) {
-        query.$or = [
-          { name: { $regex: search, $options: "i" } },
-          { slug: { $regex: search, $options: "i" } },
-          { description: { $regex: search, $options: "i" } },
-        ];
+      if (search && search.trim()) {
+        const s = search.trim();
+        andConditions.push({
+          $or: [
+            { name: { $regex: s, $options: "i" } },
+            { slug: { $regex: s, $options: "i" } },
+            { description: { $regex: s, $options: "i" } },
+          ],
+        });
       }
+      const query: Record<string, any> =
+        andConditions.length > 0 ? { $and: andConditions } : {};
 
       // Check if we need to auto-seed default "royal-wedding" if collection is empty
       const totalCount = await InvitationTemplate.countDocuments();
@@ -75,7 +84,13 @@ export async function GET(req: NextRequest) {
         }
       }
 
-      const templates = await InvitationTemplate.find(query).sort({ createdAt: -1 }).lean();
+      const total = await InvitationTemplate.countDocuments(query);
+      const skip = (page - 1) * limit;
+      const templates = await InvitationTemplate.find(query)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean();
 
       // Enrich with count of weddings using each template
       const enrichedTemplates = await Promise.all(
@@ -94,7 +109,13 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({
         success: true,
         templates: enrichedTemplates,
-        total: enrichedTemplates.length,
+        total,
+        pagination: {
+          total,
+          page,
+          limit,
+          totalPages: Math.ceil(total / limit) || 1,
+        },
       });
     } catch (err: any) {
       console.error("GET /api/admin/templates error:", err);

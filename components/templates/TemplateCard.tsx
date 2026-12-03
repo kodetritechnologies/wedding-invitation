@@ -63,16 +63,16 @@ export default function TemplateCard({
 
   return (
     <div className="bg-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col group relative border border-stone-100">
-      {/* ── CARD THUMBNAIL (Full bleed cover image) ── */}
-      <div className="relative overflow-hidden">
+      {/* ── CARD THUMBNAIL (9:16 portrait ratio matching full card image width) ── */}
+      <div className="relative overflow-hidden bg-[#FAF6EE]">
         <Link href={editHref} className="block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={thumbnail || "/images/ganesh-cover.jpg"}
             alt={title}
-            className="w-full aspect-[3/4] object-cover group-hover:scale-105 transition-transform duration-700"
+            className="w-full aspect-[9/16] object-cover group-hover:scale-105 transition-transform duration-700"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-transparent pointer-events-none" />
         </Link>
 
         {/* Top-right: Format badge */}
@@ -82,13 +82,26 @@ export default function TemplateCard({
           </span>
         </div>
 
-        {/* Hover overlay: View Preview CTA */}
+        {/* Mobile: always-visible compact Live Preview pill */}
         {previewUrl && (
           <Link
             href={previewUrl}
             target="_blank"
             onClick={(e) => e.stopPropagation()}
-            className="absolute inset-0 z-10 flex items-center justify-center bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+            className="sm:hidden absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-xs text-[#EDD08D] text-[10px] font-bold shadow-md border border-amber-200/40"
+          >
+            <Eye className="w-3 h-3" />
+            <span>Demo</span>
+          </Link>
+        )}
+
+        {/* Desktop hover overlay: View Preview CTA */}
+        {previewUrl && (
+          <Link
+            href={previewUrl}
+            target="_blank"
+            onClick={(e) => e.stopPropagation()}
+            className="hidden sm:flex absolute inset-0 z-10 items-center justify-center bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
           >
             <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#DFB76C] via-[#EDD08D] to-[#D5A958] text-[#42050D] text-xs font-bold tracking-wide shadow-[0_6px_20px_rgba(0,0,0,0.35)] border border-amber-200/90 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
               <Eye className="w-3.5 h-3.5 text-[#42050D]" />

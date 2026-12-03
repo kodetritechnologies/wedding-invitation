@@ -7,19 +7,23 @@ export async function GET(req: NextRequest) {
     await dbConnect();
 
     const { searchParams } = new URL(req.url);
-    const category = searchParams.get("category");
+    const slug = (searchParams.get("slug") || "").trim().toLowerCase();
 
-    const query: Record<string, unknown> = { status: "active" };
-    if (category && category !== "all") {
-      query.category = category;
+    if (slug) {
+      const group = await Faq.findOne({ slug }).lean();
+      return NextResponse.json({
+        success: true,
+        faq: group || null,
+        faqs: group?.items || [],
+      });
     }
 
-    const faqs = await Faq.find(query)
-      .sort({ order: 1, createdAt: 1 })
-      .lean();
+    const groups = await Faq.find().sort({ createdAt: 1 }).lean();
+    const faqs = groups.flatMap((g) => g.items || []);
 
     return NextResponse.json({
       success: true,
+      groups,
       faqs,
     });
   } catch (error: unknown) {

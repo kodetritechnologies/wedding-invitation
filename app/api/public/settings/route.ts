@@ -6,7 +6,7 @@ export async function GET() {
   try {
     await dbConnect();
 
-    let settings = await SiteSettings.findOne().lean();
+    let settings = await SiteSettings.findOne().select("-smtp").lean();
 
     if (!settings) {
       // Seed default settings on initial call
@@ -52,9 +52,12 @@ export async function GET() {
       });
     }
 
+    const safeSettings = JSON.parse(JSON.stringify(settings)) as Record<string, unknown>;
+    delete safeSettings.smtp;
+
     return NextResponse.json({
       success: true,
-      settings,
+      settings: safeSettings,
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Failed to load site settings";

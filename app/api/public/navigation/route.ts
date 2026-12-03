@@ -1,28 +1,30 @@
 import { NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
-import NavItem from "@/models/NavItem";
+import Navigation from "@/models/Navigation";
 
 export async function GET() {
   try {
     await dbConnect();
 
-    const rawNavItems = await NavItem.find({
-      status: "active",
-      href: { $nin: ["/pricing", "/pricing/"] },
-    })
-      .sort({ order: 1, createdAt: 1 })
-      .lean();
+    const rawNavItems = await Navigation.find().sort({ createdAt: 1 }).lean();
 
-    const navItems = rawNavItems.map((item: any) =>
-      Array.isArray(item.dropdownItems)
-        ? {
-            ...item,
-            dropdownItems: item.dropdownItems.filter(
-              (sub: { href?: string }) => sub.href !== "/pricing" && sub.href !== "/pricing/"
-            ),
-          }
-        : item
-    );
+    const navItems = rawNavItems
+      .filter((item) => {
+        const slug = String(item.slug || "").trim();
+        return slug !== "/pricing" && slug !== "/pricing/" && slug !== "pricing";
+      })
+      .map((item) => {
+        const rawSlug = String(item.slug || "").trim();
+        const href = rawSlug.startsWith("/") ? rawSlug : `/${rawSlug}`;
+        return {
+          _id: item._id,
+          name: item.name,
+          slug: item.slug,
+          label: item.name,
+          href,
+          type: "link" as const,
+        };
+      });
 
     return NextResponse.json({
       success: true,

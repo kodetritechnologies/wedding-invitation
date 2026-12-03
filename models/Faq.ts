@@ -1,16 +1,19 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
 
-export interface IFaq extends Document {
+export interface IFaqItem {
   question: string;
   answer: string;
-  category: string;
-  status: "active" | "inactive";
-  order: number;
+}
+
+export interface IFaq extends Document {
+  name: string;
+  slug: string;
+  items: IFaqItem[];
   createdAt: Date;
   updatedAt: Date;
 }
 
-const FaqSchema = new Schema<IFaq>(
+const FaqItemSchema = new Schema<IFaqItem>(
   {
     question: {
       type: String,
@@ -22,21 +25,28 @@ const FaqSchema = new Schema<IFaq>(
       required: [true, "Answer is required"],
       trim: true,
     },
-    category: {
+  },
+  { _id: false }
+);
+
+const FaqSchema = new Schema<IFaq>(
+  {
+    name: {
       type: String,
-      default: "general",
+      required: [true, "FAQ group name is required"],
+      trim: true,
+    },
+    slug: {
+      type: String,
+      required: [true, "Slug is required"],
+      unique: true,
+      lowercase: true,
       trim: true,
       index: true,
     },
-    status: {
-      type: String,
-      enum: ["active", "inactive"],
-      default: "active",
-      index: true,
-    },
-    order: {
-      type: Number,
-      default: 0,
+    items: {
+      type: [FaqItemSchema],
+      default: [],
     },
   },
   {

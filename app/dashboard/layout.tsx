@@ -26,8 +26,6 @@ interface UserProfile {
   email: string;
   avatar?: string;
   role: string;
-  businessName?: string;
-  businessTypes?: string[];
 }
 
 function NavLinks() {

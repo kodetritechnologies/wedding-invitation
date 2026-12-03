@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
     const limitParam = searchParams.get("limit");
 
     const query: Record<string, unknown> = {
-      adminId: auth.userId,
+      customerId: auth.userId,
     };
 
     if (clientId) query.clientId = clientId;
@@ -135,7 +135,7 @@ export async function POST(req: NextRequest) {
     }
 
     const newWedding = await Wedding.create({
-      adminId: auth.userId,
+      customerId: auth.userId,
       clientId: clientId || undefined,
       title: weddingTitle,
       brideName: brideName.trim(),

@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
 
       const demoOrder = dbOrderId
         ? await Order.findById(dbOrderId)
-        : await Order.findOne({ razorpayOrderId: razorpay_order_id });
+        : await Order.findOne({ "payment.razorpayOrderId": razorpay_order_id });
 
       if (!demoOrder || !demoOrder.notes?.isDemo) {
         return NextResponse.json(
@@ -47,8 +47,11 @@ export async function POST(req: NextRequest) {
       }
 
       demoOrder.status = "paid";
-      demoOrder.razorpayPaymentId = razorpay_payment_id || `demo_pay_${Date.now()}`;
-      demoOrder.razorpaySignature = "demo_verified";
+      demoOrder.payment = {
+        ...(demoOrder.payment || {}),
+        razorpayPaymentId: razorpay_payment_id || `demo_pay_${Date.now()}`,
+        razorpaySignature: "demo_verified",
+      };
       await demoOrder.save();
 
       let issuedToken: string | null = null;
@@ -56,8 +59,8 @@ export async function POST(req: NextRequest) {
       const auth = getAuthAdmin(req);
 
       if (auth?.userId) {
-        if (!demoOrder.userId) {
-          demoOrder.userId = auth.userId as any;
+        if (!demoOrder.customerId) {
+          demoOrder.customerId = auth.userId as any;
           await demoOrder.save();
         }
       } else {
@@ -128,9 +131,11 @@ export async function POST(req: NextRequest) {
       // Mark as failed if order is found
       if (dbOrderId) {
         await Order.findByIdAndUpdate(dbOrderId, {
-          status: "failed",
-          razorpayPaymentId: razorpay_payment_id,
-          razorpaySignature: razorpay_signature,
+          $set: {
+            status: "failed",
+            "payment.razorpayPaymentId": razorpay_payment_id,
+            "payment.razorpaySignature": razorpay_signature,
+          },
         });
       }
 
@@ -144,15 +149,15 @@ export async function POST(req: NextRequest) {
     const updatedOrder = await Order.findOneAndUpdate(
       {
         $or: [
-          { razorpayOrderId: razorpay_order_id },
+          { "payment.razorpayOrderId": razorpay_order_id },
           ...(dbOrderId ? [{ _id: dbOrderId }] : []),
         ],
       },
       {
         $set: {
           status: "paid",
-          razorpayPaymentId: razorpay_payment_id,
-          razorpaySignature: razorpay_signature,
+          "payment.razorpayPaymentId": razorpay_payment_id,
+          "payment.razorpaySignature": razorpay_signature,
         },
       },
       { new: true }
@@ -165,8 +170,8 @@ export async function POST(req: NextRequest) {
       const auth = getAuthAdmin(req);
 
       if (auth?.userId) {
-        if (!updatedOrder.userId) {
-          updatedOrder.userId = auth.userId as any;
+        if (!updatedOrder.customerId) {
+          updatedOrder.customerId = auth.userId as any;
           await updatedOrder.save();
         }
       } else {

@@ -3,7 +3,7 @@ import mongoose, { Schema, Document, Model, Types } from "mongoose";
 export type ShagunType = "cash" | "upi" | "gift" | "both";
 
 export interface IClient extends Document {
-  adminId: Types.ObjectId;
+  customerId: Types.ObjectId;
   name: string;
   email?: string;
   phone?: string;
@@ -20,10 +20,10 @@ export interface IClient extends Document {
 
 const ClientSchema = new Schema<IClient>(
   {
-    adminId: {
+    customerId: {
       type: Schema.Types.ObjectId,
-      ref: "Admin",
-      required: [true, "Owner Admin ID is required"],
+      ref: "Customer",
+      required: [true, "Owner Customer ID is required"],
       index: true,
     },
     name: {
@@ -77,8 +77,7 @@ const ClientSchema = new Schema<IClient>(
   }
 );
 
-// Compound index for quick listing per Admin
-ClientSchema.index({ adminId: 1, status: 1 });
+ClientSchema.index({ customerId: 1, status: 1 });
 
 const Client: Model<IClient> =
   mongoose.models.Client || mongoose.model<IClient>("Client", ClientSchema);

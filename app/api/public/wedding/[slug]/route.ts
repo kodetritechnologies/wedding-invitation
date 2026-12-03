@@ -22,7 +22,7 @@ export async function GET(req: NextRequest, context: RouteContext) {
     })
       .populate("templateId", "name slug description thumbnail manifest designSettings")
       .select(
-        "title brideName groomName weddingDate venue city coverPhoto story familyMessage contactPersons rsvpDeadline settings status templateId templateContent"
+        "title brideName groomName weddingDate venue city story familyMessage contactPersons settings status templateId templateContent"
       );
 
     if (!wedding) {

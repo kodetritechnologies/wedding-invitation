@@ -1,13 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import crypto from "crypto";
 import { dbConnect } from "@/lib/dbConnect";
-import SuperAdmin from "@/models/SuperAdmin";
+import Admin from "@/models/Admin";
 import {
   ALLOWED_ADMIN_EMAIL,
-  hashPassword,
   signToken,
   verifyLoginOtp,
-  verifyPassword,
 } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
@@ -15,7 +12,6 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const email = String(body.email || "").toLowerCase().trim();
     const otp = body.otp ? String(body.otp).trim() : "";
-    const password = body.password ? String(body.password) : "";
 
     if (!email) {
       return NextResponse.json(
@@ -34,7 +30,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!otp && !password) {
+    if (!otp) {
       return NextResponse.json(
         { success: false, error: "OTP is required" },
         { status: 400 }
@@ -43,71 +39,36 @@ export async function POST(req: NextRequest) {
 
     await dbConnect();
 
-    // Strictly queried against the dedicated `superadmins` collection for the single allowed admin
-    let superAdmin = await SuperAdmin.findOne({ email: ALLOWED_ADMIN_EMAIL });
-
-    if (otp) {
-      const otpCheck = await verifyLoginOtp(ALLOWED_ADMIN_EMAIL, "admin", otp);
-      if (!otpCheck.valid) {
-        return NextResponse.json(
-          { success: false, error: otpCheck.error || "Invalid OTP" },
-          { status: 401 }
-        );
-      }
-
-      if (!superAdmin) {
-        const randomPwd = crypto.randomBytes(16).toString("hex");
-        const hashedPassword = await hashPassword(randomPwd);
-        superAdmin = await SuperAdmin.create({
-          name: "Mangal Patrika Admin",
-          email: ALLOWED_ADMIN_EMAIL,
-          password: hashedPassword,
-          role: "super_admin",
-          status: "active",
-        });
-      }
-    } else {
-      if (!superAdmin) {
-        return NextResponse.json(
-          { success: false, error: "Invalid Super Admin credentials" },
-          { status: 401 }
-        );
-      }
-
-      const isMatch = await verifyPassword(password, superAdmin.password);
-      if (!isMatch) {
-        return NextResponse.json(
-          { success: false, error: "Invalid Super Admin credentials" },
-          { status: 401 }
-        );
-      }
-    }
-
-    if (superAdmin.status !== "active") {
+    const otpCheck = await verifyLoginOtp(ALLOWED_ADMIN_EMAIL, "admin", otp);
+    if (!otpCheck.valid) {
       return NextResponse.json(
-        { success: false, error: "Super Admin account is deactivated" },
-        { status: 403 }
+        { success: false, error: otpCheck.error || "Invalid OTP" },
+        { status: 401 }
       );
     }
 
-    // Update last login
-    superAdmin.lastLogin = new Date();
-    await superAdmin.save();
+    let admin = await Admin.findOne({ email: ALLOWED_ADMIN_EMAIL });
+    if (!admin) {
+      admin = await Admin.create({
+        name: "Mangal Patrika Admin",
+        email: ALLOWED_ADMIN_EMAIL,
+      });
+    }
 
     const token = signToken({
-      userId: superAdmin._id.toString(),
-      email: superAdmin.email,
+      userId: admin._id.toString(),
+      email: admin.email,
       role: "super_admin",
-      name: superAdmin.name,
+      name: admin.name,
     });
 
     const response = NextResponse.json({
       success: true,
-      message: "Super Admin authenticated successfully",
+      message: "Admin authenticated successfully",
       superAdmin: {
-        id: superAdmin._id.toString(),
-        name: superAdmin.name,
-        email: superAdmin.email,
+        id: admin._id.toString(),
+        name: admin.name,
+        email: admin.email,
         role: "super_admin",
       },
       token,
@@ -115,7 +76,6 @@ export async function POST(req: NextRequest) {
 
     const isHttps = req.nextUrl.protocol === "https:";
 
-    // Dedicated Super Admin Cookie
     response.cookies.set("super_admin_token", token, {
       httpOnly: true,
       secure: isHttps,
@@ -126,7 +86,7 @@ export async function POST(req: NextRequest) {
 
     return response;
   } catch (error: unknown) {
-    console.error("Super Admin Login Error:", error);
+    console.error("Admin Login Error:", error);
     const message = error instanceof Error ? error.message : "Authentication failed";
     return NextResponse.json({ success: false, error: message }, { status: 500 });
   }

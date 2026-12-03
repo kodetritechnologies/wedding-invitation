@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
-import Admin from "@/models/Admin";
+import Customer from "@/models/Customer";
 import { requireSuperAdmin } from "@/lib/api-guard";
 
 interface RouteParams {
@@ -14,7 +14,7 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
       const { id } = await params;
       await dbConnect();
 
-      const deleted = await Admin.findByIdAndDelete(id);
+      const deleted = await Customer.findByIdAndDelete(id);
 
       if (!deleted) {
         return NextResponse.json(

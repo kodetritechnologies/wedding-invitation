@@ -7,8 +7,11 @@ import { Receipt, Loader2, ExternalLink, CheckCircle2, Clock, XCircle, Printer }
 interface OrderItem {
   _id: string;
   orderNumber?: string;
-  razorpayOrderId?: string;
-  razorpayPaymentId?: string;
+  orderId?: string;
+  payment?: {
+    razorpayOrderId?: string;
+    razorpayPaymentId?: string;
+  };
   templateSlug?: string;
   templateTitle?: string;
   format?: string;
@@ -116,7 +119,10 @@ export default function DashboardOrdersPage() {
                     order.status === "captured";
                   const isFailed = order.status === "failed";
                   const displayId =
-                    order.orderNumber || order.razorpayOrderId || order._id.slice(-8).toUpperCase();
+                    order.orderNumber ||
+                    order.orderId ||
+                    order.payment?.razorpayOrderId ||
+                    order._id.slice(-8).toUpperCase();
 
                   return (
                     <tr key={order._id} className="hover:bg-[#FAF4EB]/40 transition">

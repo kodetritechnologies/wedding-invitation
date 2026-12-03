@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
-import SuperAdmin from "@/models/SuperAdmin";
+import Admin from "@/models/Admin";
 import { getAuthSuperAdmin } from "@/lib/auth";
 
 export async function GET(req: NextRequest) {
@@ -8,18 +8,17 @@ export async function GET(req: NextRequest) {
     const auth = getAuthSuperAdmin(req);
     if (!auth) {
       return NextResponse.json(
-        { success: false, error: "Unauthorized: Super Admin access required" },
+        { success: false, error: "Unauthorized: Admin access required" },
         { status: 401 }
       );
     }
 
     await dbConnect();
-    // Strictly queried against `superadmins` collection
-    const superAdmin = await SuperAdmin.findById(auth.userId).select("-password");
+    const admin = await Admin.findById(auth.userId).lean();
 
-    if (!superAdmin) {
+    if (!admin) {
       return NextResponse.json(
-        { success: false, error: "Super Admin record not found" },
+        { success: false, error: "Admin record not found" },
         { status: 404 }
       );
     }
@@ -27,15 +26,14 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       success: true,
       superAdmin: {
-        id: superAdmin._id.toString(),
-        name: superAdmin.name,
-        email: superAdmin.email,
+        id: admin._id.toString(),
+        name: admin.name,
+        email: admin.email,
         role: "super_admin",
-        lastLogin: superAdmin.lastLogin,
       },
     });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Failed to fetch Super Admin profile";
+    const message = error instanceof Error ? error.message : "Failed to fetch Admin profile";
     return NextResponse.json({ success: false, error: message }, { status: 500 });
   }
 }

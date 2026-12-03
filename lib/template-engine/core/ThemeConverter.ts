@@ -132,9 +132,40 @@ function extractSourceFiles(zipBuffer: Buffer): ExtractedSource {
     }
   }
 
-  const hasHtml = codeFiles.some((f) => f.targetPath.toLowerCase() === "index.html");
-  if (!hasHtml) {
-    throw new Error("Uploaded ZIP must contain an index.html file.");
+  const hasIndexHtml = codeFiles.some((f) => f.targetPath.toLowerCase() === "index.html");
+  if (!hasIndexHtml) {
+    const firstHtml = codeFiles.find((f) => {
+      const lower = f.targetPath.toLowerCase();
+      return lower.endsWith(".html") || lower.endsWith(".htm");
+    });
+    if (firstHtml) {
+      firstHtml.targetPath = "index.html";
+    } else {
+      throw new Error("Uploaded package must contain an HTML file (e.g. index.html).");
+    }
+  }
+
+  // Extract large inline base64 images from HTML/CSS into binaryAssets so
+  // prompt truncation (60k chars) doesn't cut off the template body.
+  let embeddedCounter = 1;
+  const dataUriRegex =
+    /data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);base64,([A-Za-z0-9+/=\s]+)/gi;
+
+  for (const file of codeFiles) {
+    const isCss = file.targetPath.toLowerCase().startsWith("assets/style/");
+    file.content = file.content.replace(dataUriRegex, (_match, rawType: string, b64: string) => {
+      const normalized = rawType.toLowerCase();
+      const ext =
+        normalized === "jpeg" ? "jpg" : normalized === "svg+xml" ? "svg" : normalized;
+      const targetPath = uniqueTarget(`assets/images/embedded-${embeddedCounter++}.${ext}`);
+      const cleanBase64 = b64.replace(/\s+/g, "");
+      binaryAssets.push({
+        originalPath: targetPath,
+        targetPath,
+        buffer: Buffer.from(cleanBase64, "base64"),
+      });
+      return isCss ? `../images/${path.basename(targetPath)}` : targetPath;
+    });
   }
 
   return { codeFiles, binaryAssets };

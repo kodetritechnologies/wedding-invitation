@@ -7,7 +7,26 @@ interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
-// GET single FAQ
+function generateSlug(text: string): string {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/[\s_-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function sanitizeItems(rawItems: unknown) {
+  if (!Array.isArray(rawItems)) return [];
+  return rawItems
+    .map((item) => ({
+      question: String((item as { question?: unknown })?.question || "").trim(),
+      answer: String((item as { answer?: unknown })?.answer || "").trim(),
+    }))
+    .filter((item) => item.question && item.answer);
+}
+
+// GET single FAQ group
 export async function GET(req: NextRequest, { params }: RouteParams) {
   return requireSuperAdmin(req, async () => {
     try {
@@ -17,7 +36,7 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
       const faq = await Faq.findById(id).lean();
       if (!faq) {
         return NextResponse.json(
-          { success: false, error: "FAQ not found" },
+          { success: false, error: "FAQ group not found" },
           { status: 404 }
         );
       }
@@ -33,59 +52,72 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
   });
 }
 
-// PUT update FAQ
+// PUT update FAQ group
 export async function PUT(req: NextRequest, { params }: RouteParams) {
   return requireSuperAdmin(req, async () => {
     try {
       const { id } = await params;
       const body = await req.json();
 
-      if (!body.question || !body.question.trim()) {
+      if (!body.name || !String(body.name).trim()) {
         return NextResponse.json(
-          { success: false, error: "Question cannot be empty" },
+          { success: false, error: "FAQ group name cannot be empty" },
           { status: 400 }
         );
       }
 
-      if (!body.answer || !body.answer.trim()) {
+      const finalSlug =
+        body.slug && String(body.slug).trim()
+          ? generateSlug(String(body.slug))
+          : generateSlug(String(body.name));
+
+      if (!finalSlug) {
         return NextResponse.json(
-          { success: false, error: "Answer cannot be empty" },
+          { success: false, error: "A valid slug is required" },
+          { status: 400 }
+        );
+      }
+
+      const cleanItems = sanitizeItems(body.items);
+      if (cleanItems.length === 0) {
+        return NextResponse.json(
+          { success: false, error: "At least one question and answer is required" },
           { status: 400 }
         );
       }
 
       await dbConnect();
 
-      const updateData: Record<string, unknown> = {
-        question: body.question.trim(),
-        answer: body.answer.trim(),
-        order: Number(body.order) || 0,
-      };
-
-      if (body.category !== undefined) {
-        updateData.category = String(body.category).trim().toLowerCase();
-      }
-
-      if (body.status !== undefined) {
-        updateData.status = body.status === "inactive" ? "inactive" : "active";
+      const duplicate = await Faq.findOne({ slug: finalSlug, _id: { $ne: id } });
+      if (duplicate) {
+        return NextResponse.json(
+          { success: false, error: `Slug '${finalSlug}' is already used by another FAQ group` },
+          { status: 400 }
+        );
       }
 
       const updated = await Faq.findByIdAndUpdate(
         id,
-        { $set: updateData },
+        {
+          $set: {
+            name: String(body.name).trim(),
+            slug: finalSlug,
+            items: cleanItems,
+          },
+        },
         { new: true, runValidators: true }
       );
 
       if (!updated) {
         return NextResponse.json(
-          { success: false, error: "FAQ not found" },
+          { success: false, error: "FAQ group not found" },
           { status: 404 }
         );
       }
 
       return NextResponse.json({
         success: true,
-        message: "FAQ updated successfully",
+        message: "FAQ group updated successfully",
         faq: updated,
       });
     } catch (error: unknown) {
@@ -95,7 +127,7 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
   });
 }
 
-// DELETE FAQ
+// DELETE FAQ group
 export async function DELETE(req: NextRequest, { params }: RouteParams) {
   return requireSuperAdmin(req, async () => {
     try {
@@ -106,14 +138,14 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
 
       if (!deleted) {
         return NextResponse.json(
-          { success: false, error: "FAQ not found" },
+          { success: false, error: "FAQ group not found" },
           { status: 404 }
         );
       }
 
       return NextResponse.json({
         success: true,
-        message: "FAQ deleted successfully",
+        message: "FAQ group deleted successfully",
       });
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "Failed to delete FAQ";

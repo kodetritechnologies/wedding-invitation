@@ -19,12 +19,12 @@ export async function POST(req: NextRequest) {
 
     const query = dbOrderId
       ? { _id: dbOrderId, status: { $ne: "paid" as const } }
-      : { razorpayOrderId, status: { $ne: "paid" as const } };
+      : { "payment.razorpayOrderId": razorpayOrderId, status: { $ne: "paid" as const } };
 
     await Order.findOneAndUpdate(query, {
       $set: {
         status: "failed",
-        ...(razorpayPaymentId ? { razorpayPaymentId } : {}),
+        ...(razorpayPaymentId ? { "payment.razorpayPaymentId": razorpayPaymentId } : {}),
         "notes.failureReason": reason || "Payment failed or declined",
       },
     });
