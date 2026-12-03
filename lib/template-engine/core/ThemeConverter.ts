@@ -271,6 +271,7 @@ Convert the provided raw HTML/CSS/JS template into a ready-to-upload template pa
    - Replace hardcoded couple names, dates, venues, quotes, event timings, map URLs in HTML with {{key}} matching customerFields keys.
    - Because placeholders are ONLY resolved in HTML (not in external .js files), pass any JS-needed dynamic values (like countdown weddingDate, event dates/times/venues, couple names) via data-* attributes on a hidden <div id="inviteConfig" hidden data-...="{{key}}"> in index.html, and read them in script.js!
    - In CSS :root, map designSettings camelCase keys to kebab-case CSS custom properties with fallbacks (e.g. var(--primary-color, #...)).
+   - BACKGROUND MUSIC: Do NOT hardcode <audio> tags or custom background music players in index.html/script.js — the platform's RenderingEngine automatically injects the Super Admin default music or customer-uploaded custom music player into every theme.
 
 4. THUMBNAIL PROMPT:
    - Write a rich 16:9 luxury editorial product photography prompt for generating a showcase thumbnail showing a smartphone & matching printed invitation card reflecting this exact template's colors, florals, and aesthetic (no watermarks, no prices).

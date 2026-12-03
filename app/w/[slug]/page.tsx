@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, use, Suspense } from "react";
+import { useEffect, useRef, useState, use, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Heart,
@@ -12,6 +12,8 @@ import {
   CheckCircle2,
   XCircle,
   Loader2,
+  Music,
+  VolumeX,
 } from "lucide-react";
 
 interface EventItem {
@@ -59,6 +61,10 @@ function InvitationContent({ slug }: { slug: string }) {
   const [wedding, setWedding] = useState<WeddingData | null>(null);
   const [events, setEvents] = useState<EventItem[]>([]);
   const [guest, setGuest] = useState<PersonalGuestInfo | null>(null);
+  const [resolvedMusicUrl, setResolvedMusicUrl] = useState("");
+  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const userPausedMusicRef = useRef(false);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
@@ -89,6 +95,7 @@ function InvitationContent({ slug }: { slug: string }) {
 
         setWedding(data.wedding);
         setEvents(data.events || []);
+        setResolvedMusicUrl(data.resolvedMusicUrl || "");
         if (data.guest) {
           setGuest(data.guest);
           setRsvpName(data.guest.name);
@@ -109,6 +116,37 @@ function InvitationContent({ slug }: { slug: string }) {
 
     fetchInvitation();
   }, [slug, guestCode]);
+
+  useEffect(() => {
+    if (!resolvedMusicUrl || wedding?.templateId) return;
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    const tryPlay = () => {
+      if (userPausedMusicRef.current) return;
+      audio
+        .play()
+        .then(() => setIsMusicPlaying(true))
+        .catch(() => setIsMusicPlaying(false));
+    };
+
+    const onFirstInteraction = () => {
+      if (!userPausedMusicRef.current && audio.paused) {
+        tryPlay();
+      }
+      document.removeEventListener("click", onFirstInteraction);
+      document.removeEventListener("touchstart", onFirstInteraction);
+    };
+
+    document.addEventListener("click", onFirstInteraction, { passive: true });
+    document.addEventListener("touchstart", onFirstInteraction, { passive: true });
+    tryPlay();
+
+    return () => {
+      document.removeEventListener("click", onFirstInteraction);
+      document.removeEventListener("touchstart", onFirstInteraction);
+    };
+  }, [resolvedMusicUrl, wedding?.templateId]);
 
   const handleRsvpSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -197,6 +235,32 @@ function InvitationContent({ slug }: { slug: string }) {
 
   return (
     <div className="min-h-screen bg-stone-50 text-stone-800 antialiased font-body selection:bg-rose-100">
+      {resolvedMusicUrl && (
+        <>
+          <audio ref={audioRef} src={resolvedMusicUrl} loop preload="auto" />
+          <button
+            type="button"
+            aria-label="Toggle background music"
+            onClick={() => {
+              const audio = audioRef.current;
+              if (!audio) return;
+              if (audio.paused) {
+                userPausedMusicRef.current = false;
+                audio.play().then(() => setIsMusicPlaying(true)).catch(() => {});
+              } else {
+                userPausedMusicRef.current = true;
+                audio.pause();
+                setIsMusicPlaying(false);
+              }
+            }}
+            className={`fixed bottom-5 right-5 z-50 w-12 h-12 rounded-full border border-amber-400/70 bg-rose-950/90 text-amber-200 shadow-lg flex items-center justify-center cursor-pointer transition hover:scale-105 ${
+              isMusicPlaying ? "animate-pulse" : ""
+            }`}
+          >
+            {isMusicPlaying ? <Music className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+          </button>
+        </>
+      )}
       {/* Hero Cover Header */}
       <header className="relative bg-gradient-to-b from-rose-950 via-rose-900 to-rose-950 text-amber-50 pt-16 pb-20 px-6 text-center shadow-lg">
         <div className="max-w-2xl mx-auto space-y-4">

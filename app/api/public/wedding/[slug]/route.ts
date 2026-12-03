@@ -3,6 +3,7 @@ import { dbConnect } from "@/lib/dbConnect";
 import Wedding from "@/models/Wedding";
 import WeddingEvent from "@/models/WeddingEvent";
 import Guest from "@/models/Guest";
+import SiteSettings from "@/models/SiteSettings";
 
 type RouteContext = {
   params: Promise<{ slug: string }>;
@@ -59,11 +60,25 @@ export async function GET(req: NextRequest, context: RouteContext) {
       }
     }
 
+    const settings = await SiteSettings.findOne().select("defaultMusic").lean();
+    const bgMusic = wedding.templateContent?.backgroundMusic;
+    let resolvedMusicUrl = "";
+    if (bgMusic?.mode === "none") {
+      resolvedMusicUrl = "";
+    } else if (bgMusic?.mode === "custom" && bgMusic?.fileUrl) {
+      resolvedMusicUrl = String(bgMusic.fileUrl).trim();
+    } else if (!bgMusic?.mode && bgMusic?.fileUrl) {
+      resolvedMusicUrl = String(bgMusic.fileUrl).trim();
+    } else {
+      resolvedMusicUrl = settings?.defaultMusic?.fileUrl?.trim() || "";
+    }
+
     return NextResponse.json({
       success: true,
       wedding,
       events,
       guest: personalGuestInfo,
+      resolvedMusicUrl,
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Failed to load invitation";
