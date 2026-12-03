@@ -35,6 +35,16 @@
   }
 
   const customData = window.__MANGAL_CUSTOMER_DATA__ || {};
+  const personalGuest = customData.guest || null;
+  if (personalGuest && personalGuest.name) {
+    const hero = document.querySelector('.hero') || document.querySelector('header');
+    if (hero) {
+      const badge = document.createElement('p');
+      badge.textContent = `✦ Honoured Guest: ${personalGuest.name} ✦`;
+      badge.style.cssText = 'display:inline-block;margin:8px auto 12px;padding:6px 14px;border-radius:9999px;border:1px solid currentColor;font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;';
+      hero.prepend(badge);
+    }
+  }
   const customCouplePhotos = customData.couplePhotos || {};
   if (customCouplePhotos.groomPhoto) {
     const groomImg = document.querySelector('img[alt="Groom portrait"]');
@@ -277,16 +287,96 @@
   }
   const rsvpForm = $('rsvpForm');
   if (rsvpForm) {
+    const nameInput = rsvpForm.querySelector('input[name="name"]');
+    const phoneInput = rsvpForm.querySelector('input[name="phone"]');
+    const emailInput = rsvpForm.querySelector('input[name="email"]');
+    const guestsSelect = rsvpForm.querySelector('select[name="guests"]');
+    const errName = $('err-name');
+    const errPhone = $('err-phone');
+    const errEmail = $('err-email');
+    const errGuests = $('err-guests');
+
+    const setErr = (el, msg) => {
+      if (el) el.textContent = msg || '';
+    };
+
+    if (nameInput) nameInput.addEventListener('input', () => setErr(errName, ''));
+    if (phoneInput) {
+      phoneInput.addEventListener('input', () => {
+        phoneInput.value = phoneInput.value.replace(/\D/g, '').slice(0, 10);
+        setErr(errPhone, '');
+      });
+    }
+    if (emailInput) emailInput.addEventListener('input', () => setErr(errEmail, ''));
+    if (guestsSelect) guestsSelect.addEventListener('change', () => setErr(errGuests, ''));
+
+    if (personalGuest) {
+      if (nameInput && personalGuest.name) nameInput.value = personalGuest.name;
+      if (phoneInput && personalGuest.phone) {
+        phoneInput.value = String(personalGuest.phone).replace(/\D/g, '').slice(0, 10);
+      }
+      if (guestsSelect && personalGuest.attendeeCount) {
+        guestsSelect.value = String(Math.min(5, Math.max(1, personalGuest.attendeeCount)));
+      }
+    }
+
     rsvpForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const form = e.currentTarget;
       const data = Object.fromEntries(new FormData(form));
       const guestName = String(data.name || '').trim();
-      const phone = String(data.phone || '').trim();
-      const attendees = Math.max(1, parseInt(String(data.guests || '1'), 10) || 1);
+      const phone = String(data.phone || '').replace(/\D/g, '');
+      const email = String(data.email || '').trim();
+      const guestsVal = String(data.guests || '').trim();
       const message = String(data.message || '').trim();
       const status = $('status');
       const weddingSlug = String(customData.slug || '').trim();
+
+      let firstInvalid = null;
+      if (!guestName) {
+        setErr(errName, 'Please enter your full name.');
+        firstInvalid = firstInvalid || nameInput;
+      } else if (guestName.length < 3) {
+        setErr(errName, 'Name must be at least 3 characters.');
+        firstInvalid = firstInvalid || nameInput;
+      } else {
+        setErr(errName, '');
+      }
+
+      if (!phone) {
+        setErr(errPhone, 'Please enter your mobile number.');
+        firstInvalid = firstInvalid || phoneInput;
+      } else if (phone.length !== 10) {
+        setErr(errPhone, 'Please enter a valid 10-digit mobile number.');
+        firstInvalid = firstInvalid || phoneInput;
+      } else {
+        setErr(errPhone, '');
+      }
+
+      if (!email) {
+        setErr(errEmail, 'Please enter your email address.');
+        firstInvalid = firstInvalid || emailInput;
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setErr(errEmail, 'Please enter a valid email address.');
+        firstInvalid = firstInvalid || emailInput;
+      } else {
+        setErr(errEmail, '');
+      }
+
+      if (!guestsVal) {
+        setErr(errGuests, 'Please select number of guests.');
+        firstInvalid = firstInvalid || guestsSelect;
+      } else {
+        setErr(errGuests, '');
+      }
+
+      if (firstInvalid) {
+        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstInvalid.focus({ preventScroll: true });
+        return;
+      }
+
+      const attendees = Math.max(1, parseInt(guestsVal, 10) || 1);
 
       if (!weddingSlug) {
         try {
@@ -307,6 +397,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            guestCode: personalGuest ? personalGuest.inviteCode : undefined,
             name: guestName,
             phone: phone || undefined,
             rsvpStatus: 'attending',

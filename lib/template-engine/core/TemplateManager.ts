@@ -6,6 +6,7 @@ import { renderTemplateHtml } from "./RenderingEngine";
 import { TemplateManifest, CompatibilityCheckResult } from "../types";
 import { checkManifestCompatibility } from "../validators/ManifestValidator";
 import Wedding from "@/models/Wedding";
+import SiteSettings from "@/models/SiteSettings";
 
 const PUBLIC_TEMPLATES_DIR = path.join(process.cwd(), "public", "templates");
 const BACKUP_STORAGE_DIR = path.join(process.cwd(), "storage", "template-backups");
@@ -139,6 +140,29 @@ export class TemplateManager {
     };
   }
 
+  private static async getDefaultMusicUrl(): Promise<string> {
+    try {
+      const settings = await SiteSettings.findOne().select("defaultMusic").lean();
+      return settings?.defaultMusic?.fileUrl?.trim() || "";
+    } catch {
+      return "";
+    }
+  }
+
+  private static resolveMusicUrl(
+    backgroundMusic: { mode?: string; fileUrl?: string } | undefined,
+    defaultMusicUrl: string
+  ): string {
+    if (backgroundMusic?.mode === "none") return "";
+    if (backgroundMusic?.mode === "custom" && backgroundMusic.fileUrl?.trim()) {
+      return backgroundMusic.fileUrl.trim();
+    }
+    if (!backgroundMusic?.mode && backgroundMusic?.fileUrl?.trim()) {
+      return backgroundMusic.fileUrl.trim();
+    }
+    return defaultMusicUrl;
+  }
+
   /**
    * Generates a preview HTML string with sample/dummy data.
    */
@@ -182,6 +206,12 @@ export class TemplateManager {
       }
     }
 
+    const defaultMusicUrl = await this.getDefaultMusicUrl();
+    sampleData.backgroundMusicUrl = this.resolveMusicUrl(
+      sampleOverrides.backgroundMusic,
+      defaultMusicUrl
+    );
+
     return renderTemplateHtml({
       templateSlug: template.slug,
       templateRootPath,
@@ -201,12 +231,23 @@ export class TemplateManager {
       slug: string;
       manifest: TemplateManifest;
       designSettings?: Record<string, any>;
-    }
+    },
+    guestInfo: {
+      name: string;
+      phone?: string;
+      inviteCode: string;
+      rsvpStatus: string;
+      attendeeCount: number;
+      guestMessage?: string;
+    } | null = null
   ): Promise<string> {
     const templateRootPath = path.join(PUBLIC_TEMPLATES_DIR, template.slug);
 
     // Merge wedding core fields with custom templateContent
     const tc = wedding.templateContent || {};
+    const defaultMusicUrl = await this.getDefaultMusicUrl();
+    const backgroundMusicUrl = this.resolveMusicUrl(tc.backgroundMusic, defaultMusicUrl);
+
     const customerData: Record<string, any> = {
       title: wedding.title || `${wedding.brideName} & ${wedding.groomName}'s Wedding`,
       groomName: wedding.groomName || "",
@@ -218,7 +259,9 @@ export class TemplateManager {
       story: wedding.story || "",
       familyMessage: wedding.familyMessage || "",
       slug: wedding.slug,
+      guest: guestInfo,
       ...tc,
+      backgroundMusicUrl,
       groomParents: tc.groomParents || tc.groomParentsName || "",
       brideParents: tc.brideParents || tc.brideParentsName || "",
       groom_name: tc.groom_name || wedding.groomName || "",

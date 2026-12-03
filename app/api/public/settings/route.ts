@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import SiteSettings from "@/models/SiteSettings";
 
@@ -44,6 +44,10 @@ export async function GET() {
         announcementBar: {
           enabled: true,
           text: "✦ शुभ विवाह • Royal Digital Wedding Patrika & Guest Management ✦",
+        },
+        defaultMusic: {
+          fileName: "",
+          fileUrl: "",
         },
       });
     }

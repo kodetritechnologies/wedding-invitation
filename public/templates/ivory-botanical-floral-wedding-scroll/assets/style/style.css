@@ -303,6 +303,16 @@ p { margin: 8px 0; line-height: 1.35; }
   justify-content: center;
   cursor: pointer;
 }
+.field-error {
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 500;
+  margin: -4px 0 8px;
+  text-align: left;
+}
+.field-error:empty {
+  display: none;
+}
 .event {
   display: grid;
   grid-template-columns: 40% minmax(0, 1fr) 28px;

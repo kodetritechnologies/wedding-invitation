@@ -70,6 +70,10 @@ export async function PUT(req: NextRequest) {
               enabled: body.announcementBar?.enabled ?? true,
               text: body.announcementBar?.text,
             },
+            defaultMusic: {
+              fileName: body.defaultMusic?.fileName ?? "",
+              fileUrl: body.defaultMusic?.fileUrl ?? "",
+            },
           },
         },
         { new: true, upsert: true, runValidators: true }

@@ -148,8 +148,14 @@ export async function renderTemplateHtml(options: RenderTemplateOptions): Promis
     );
   }
 
+  const backgroundMusicUrl =
+    typeof customerData.backgroundMusicUrl === "string"
+      ? customerData.backgroundMusicUrl.trim()
+      : "";
+
   const safeCustomerJson = JSON.stringify({
     slug: customerData.slug || "",
+    guest: customerData.guest || null,
     rsvpEnabled: customerData.rsvp?.enabled !== false,
     events: Array.isArray(customerData.events) ? customerData.events : [],
     couplePhotos: customerData.couplePhotos || { groomPhoto: "", bridePhoto: "" },
@@ -159,6 +165,7 @@ export async function renderTemplateHtml(options: RenderTemplateOptions): Promis
     weddingDate: customerData.weddingDate || "",
     venue: customerData.venue || "",
     city: customerData.city || "",
+    backgroundMusicUrl,
   }).replace(/</g, "\\u003c");
   const customerDataScript = `<script>window.__MANGAL_CUSTOMER_DATA__ = ${safeCustomerJson};</script>`;
 
@@ -177,6 +184,129 @@ export async function renderTemplateHtml(options: RenderTemplateOptions): Promis
     processedHtml = processedHtml.replace("</head>", `${sleekScrollbarCss}\n</head>`);
   } else if (processedHtml.includes("<body")) {
     processedHtml = processedHtml.replace("<body", `${sleekScrollbarCss}\n<body`);
+  }
+
+  // 6. Inject universal background music player if a music URL is resolved
+  if (backgroundMusicUrl) {
+    const musicPlayerSnippet = `
+<style>
+  #mangal-music-toggle {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 99999;
+    width: 46px;
+    height: 46px;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(212, 175, 55, 0.75);
+    background: rgba(24, 16, 14, 0.85);
+    color: #f6d57a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  #mangal-music-toggle:hover {
+    transform: scale(1.06);
+    background: rgba(38, 22, 18, 0.95);
+  }
+  #mangal-music-toggle.is-playing {
+    animation: mangalMusicPulse 2.4s infinite ease-in-out;
+  }
+  @keyframes mangalMusicPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.45), 0 8px 24px rgba(0, 0, 0, 0.35); }
+    50% { box-shadow: 0 0 0 10px rgba(212, 175, 55, 0), 0 8px 24px rgba(0, 0, 0, 0.35); }
+  }
+</style>
+<audio id="mangal-bg-music" loop preload="auto"></audio>
+<button id="mangal-music-toggle" type="button" aria-label="Toggle background music" title="Play / Pause Music">
+  <svg id="mangal-music-icon-play" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 18V5l12-2v13"></path>
+    <circle cx="6" cy="18" r="3"></circle>
+    <circle cx="18" cy="16" r="3"></circle>
+  </svg>
+  <svg id="mangal-music-icon-mute" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+    <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+    <line x1="23" y1="9" x2="17" y2="15"></line>
+    <line x1="17" y1="9" x2="23" y2="15"></line>
+  </svg>
+</button>
+<script>
+  (function () {
+    var src = window.__MANGAL_CUSTOMER_DATA__ && window.__MANGAL_CUSTOMER_DATA__.backgroundMusicUrl;
+    var audio = document.getElementById("mangal-bg-music");
+    var btn = document.getElementById("mangal-music-toggle");
+    var iconPlay = document.getElementById("mangal-music-icon-play");
+    var iconMute = document.getElementById("mangal-music-icon-mute");
+    if (!src || !audio || !btn) return;
+
+    audio.src = src;
+    var userPaused = false;
+
+    function syncUi(playing) {
+      if (playing) {
+        btn.classList.add("is-playing");
+        if (iconPlay) iconPlay.style.display = "block";
+        if (iconMute) iconMute.style.display = "none";
+      } else {
+        btn.classList.remove("is-playing");
+        if (iconPlay) iconPlay.style.display = "none";
+        if (iconMute) iconMute.style.display = "block";
+      }
+    }
+
+    function tryPlay() {
+      if (userPaused) return;
+      var p = audio.play();
+      if (p && typeof p.then === "function") {
+        p.then(function () {
+          syncUi(true);
+        }).catch(function () {
+          syncUi(false);
+        });
+      }
+    }
+
+    function onFirstInteraction() {
+      if (!userPaused && audio.paused) {
+        tryPlay();
+      }
+      document.removeEventListener("click", onFirstInteraction);
+      document.removeEventListener("touchstart", onFirstInteraction);
+      document.removeEventListener("pointerdown", onFirstInteraction);
+      document.removeEventListener("keydown", onFirstInteraction);
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (audio.paused) {
+        userPaused = false;
+        tryPlay();
+      } else {
+        userPaused = true;
+        audio.pause();
+        syncUi(false);
+      }
+    });
+
+    document.addEventListener("click", onFirstInteraction, { passive: true });
+    document.addEventListener("touchstart", onFirstInteraction, { passive: true });
+    document.addEventListener("pointerdown", onFirstInteraction, { passive: true });
+    document.addEventListener("keydown", onFirstInteraction, { passive: true });
+
+    tryPlay();
+  })();
+</script>`;
+
+    if (processedHtml.includes("</body>")) {
+      processedHtml = processedHtml.replace("</body>", `${musicPlayerSnippet}\n</body>`);
+    } else {
+      processedHtml += musicPlayerSnippet;
+    }
   }
 
   return processedHtml;

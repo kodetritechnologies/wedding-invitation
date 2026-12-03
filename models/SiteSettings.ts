@@ -1,4 +1,4 @@
-﻿import mongoose, { Schema, Document, Model } from "mongoose";
+import mongoose, { Schema, Document, Model } from "mongoose";
 
 export interface ISiteSettings extends Document {
   siteName: string;
@@ -32,6 +32,10 @@ export interface ISiteSettings extends Document {
   announcementBar: {
     enabled: boolean;
     text: string;
+  };
+  defaultMusic?: {
+    fileName?: string;
+    fileUrl?: string;
   };
   updatedAt: Date;
 }
@@ -137,6 +141,10 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
         default: "✦ शुभ विवाह • Royal Digital Wedding Patrika & Guest Management ✦",
         trim: true,
       },
+    },
+    defaultMusic: {
+      fileName: { type: String, default: "", trim: true },
+      fileUrl: { type: String, default: "", trim: true },
     },
   },
   {

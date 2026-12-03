@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -11,6 +11,9 @@ import {
   AlertCircle,
   Loader2,
   ExternalLink,
+  Music,
+  Upload,
+  X,
 } from "lucide-react";
 
 interface SiteSettingsState {
@@ -45,6 +48,10 @@ interface SiteSettingsState {
   announcementBar: {
     enabled: boolean;
     text: string;
+  };
+  defaultMusic: {
+    fileName: string;
+    fileUrl: string;
   };
 }
 
@@ -82,10 +89,15 @@ export default function WebsiteSettingsPage() {
       enabled: true,
       text: "✦ विवाहवाणी • हर शादी की शुरुआत, एक खूबसूरत निमंत्रण ✦",
     },
+    defaultMusic: {
+      fileName: "",
+      fileUrl: "",
+    },
   });
 
   const [loading, setLoading] = useState(true);
   const [savingSettings, setSavingSettings] = useState(false);
+  const [uploadingMusic, setUploadingMusic] = useState(false);
   const [settingsSuccess, setSettingsSuccess] = useState(false);
   const [settingsError, setSettingsError] = useState("");
 
@@ -131,6 +143,10 @@ export default function WebsiteSettingsPage() {
                 ...prev.announcementBar,
                 ...(data.settings.announcementBar || {}),
               },
+              defaultMusic: {
+                ...prev.defaultMusic,
+                ...(data.settings.defaultMusic || {}),
+              },
             }));
           }
         }
@@ -143,6 +159,47 @@ export default function WebsiteSettingsPage() {
 
     fetchSettings();
   }, []);
+
+  const handleDefaultMusicUpload = async (file: File | undefined) => {
+    if (!file) return;
+    setUploadingMusic(true);
+    setSettingsError("");
+    try {
+      const token =
+        typeof window !== "undefined"
+          ? localStorage.getItem("shaadi_super_admin_token")
+          : null;
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const headers: Record<string, string> = {};
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      const res = await fetch("/api/super-admin/upload-audio", {
+        method: "POST",
+        headers,
+        credentials: "include",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to upload default music");
+      }
+
+      setSiteSettings((prev) => ({
+        ...prev,
+        defaultMusic: {
+          fileName: data.fileName,
+          fileUrl: data.fileUrl,
+        },
+      }));
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Audio upload failed";
+      setSettingsError(msg);
+    } finally {
+      setUploadingMusic(false);
+    }
+  };
 
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -573,6 +630,88 @@ export default function WebsiteSettingsPage() {
                 className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-xs focus:outline-none focus:border-amber-500"
               />
             </div>
+          </div>
+        </div>
+
+        {/* 6. Default Background Music (All Themes) */}
+        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+                <Music className="w-3.5 h-3.5 text-amber-500" />
+                <span>Default Background Music (All Themes)</span>
+              </h3>
+              <p className="text-[11px] text-zinc-500 mt-1">
+                Plays by default on all template previews &amp; invitations unless a customer uploads custom music or selects &ldquo;No Music&rdquo;.
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-3 text-xs">
+            <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+              <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium cursor-pointer transition border border-zinc-700 shrink-0">
+                {uploadingMusic ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" />
+                ) : (
+                  <Upload className="w-3.5 h-3.5 text-amber-400" />
+                )}
+                <span>{uploadingMusic ? "Uploading..." : "Upload Audio File"}</span>
+                <input
+                  type="file"
+                  accept="audio/*,.mp3,.wav,.m4a,.ogg"
+                  className="hidden"
+                  disabled={uploadingMusic}
+                  onChange={(e) => {
+                    handleDefaultMusicUpload(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+
+              <input
+                type="text"
+                value={siteSettings.defaultMusic.fileUrl}
+                onChange={(e) =>
+                  setSiteSettings({
+                    ...siteSettings,
+                    defaultMusic: {
+                      fileName: siteSettings.defaultMusic.fileName || "Default Music",
+                      fileUrl: e.target.value,
+                    },
+                  })
+                }
+                placeholder="Or paste audio URL (e.g. /uploads/music/shehnai.mp3 or https://...)"
+                className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-xs focus:outline-none focus:border-amber-500"
+              />
+            </div>
+
+            {siteSettings.defaultMusic.fileUrl && (
+              <div className="p-3 rounded-lg bg-zinc-950 border border-zinc-800 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-amber-300 truncate">
+                    {siteSettings.defaultMusic.fileName || siteSettings.defaultMusic.fileUrl}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSiteSettings({
+                        ...siteSettings,
+                        defaultMusic: { fileName: "", fileUrl: "" },
+                      })
+                    }
+                    className="text-zinc-400 hover:text-red-400 flex items-center gap-1 text-[11px] cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                    <span>Remove</span>
+                  </button>
+                </div>
+                <audio
+                  controls
+                  src={siteSettings.defaultMusic.fileUrl}
+                  className="w-full h-9"
+                />
+              </div>
+            )}
           </div>
         </div>
 

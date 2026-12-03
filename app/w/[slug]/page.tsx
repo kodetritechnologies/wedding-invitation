@@ -175,10 +175,14 @@ function InvitationContent({ slug }: { slug: string }) {
     return (
       <div className="w-full h-screen overflow-hidden relative bg-black">
         <iframe
-          src={`/api/public/wedding/${slug}/render`}
+          src={
+            guestCode
+              ? `/api/public/wedding/${slug}/render?guest=${encodeURIComponent(guestCode)}`
+              : `/api/public/wedding/${slug}/render`
+          }
           className="w-full h-full border-0"
           title={`${wedding.brideName} & ${wedding.groomName} Wedding Invitation`}
-          sandbox="allow-scripts allow-same-origin allow-popups"
+          sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
         />
       </div>
     );

@@ -127,6 +127,12 @@ function CustomizeContent({ slug }: { slug: string }) {
     fileName: "",
     fileUrl: "",
   });
+  const [defaultSiteMusic, setDefaultSiteMusic] = useState<{
+    fileName: string;
+    fileUrl: string;
+  }>({ fileName: "", fileUrl: "" });
+  const [uploadingMusic, setUploadingMusic] = useState(false);
+  const [musicUploadError, setMusicUploadError] = useState("");
 
   const [rsvpInfo, setRsvpInfo] = useState<{
     enabled: boolean;
@@ -137,6 +143,23 @@ function CustomizeContent({ slug }: { slug: string }) {
   });
 
   const [draftRestored, setDraftRestored] = useState(false);
+
+  // Load Super Admin default music for preview in the customize form
+  useEffect(() => {
+    fetch("/api/public/settings")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.success && data?.settings?.defaultMusic?.fileUrl) {
+          setDefaultSiteMusic({
+            fileName: data.settings.defaultMusic.fileName || "Default Theme Music",
+            fileUrl: data.settings.defaultMusic.fileUrl,
+          });
+        }
+      })
+      .catch(() => {
+        // ignore
+      });
+  }, []);
 
   // Restore saved draft from localStorage on mount (prevents data loss without login)
   useEffect(() => {
@@ -484,9 +507,9 @@ function CustomizeContent({ slug }: { slug: string }) {
     setBackgroundMusic((prev) => {
       const next = { ...prev, ...patch };
       try {
-        const existing = JSON.parse(localStorage.getItem(`shaadi_draft_${slug}`) || "{}");
+        const existing = JSON.parse(localStorage.getItem(`mangal_draft_${slug}`) || "{}");
         localStorage.setItem(
-          `shaadi_draft_${slug}`,
+          `mangal_draft_${slug}`,
           JSON.stringify({ ...existing, backgroundMusic: next })
         );
       } catch {
@@ -497,18 +520,32 @@ function CustomizeContent({ slug }: { slug: string }) {
     setTimeout(() => setSavedStatus("saved"), 300);
   };
 
-  const handleMusicUpload = (file: File | undefined) => {
+  const handleMusicUpload = async (file: File | undefined) => {
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = typeof reader.result === "string" ? reader.result : "";
+    setUploadingMusic(true);
+    setMusicUploadError("");
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/public/upload-audio", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to upload audio file.");
+      }
       updateBackgroundMusic({
         mode: "custom",
-        fileName: file.name,
-        fileUrl: dataUrl,
+        fileName: data.fileName,
+        fileUrl: data.fileUrl,
       });
-    };
-    reader.readAsDataURL(file);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to upload audio file.";
+      setMusicUploadError(msg);
+    } finally {
+      setUploadingMusic(false);
+    }
   };
 
   const updateRsvpInfo = (patch: Partial<{ enabled: boolean; message: string }>) => {
@@ -1519,13 +1556,35 @@ function CustomizeContent({ slug }: { slug: string }) {
                           })}
                         </div>
 
+                        {backgroundMusic.mode === "default" && (
+                          <div className="p-4 rounded-2xl border border-[#EADBCE] bg-[#FAF4EB]/40 space-y-2.5">
+                            {defaultSiteMusic.fileUrl ? (
+                              <>
+                                <div className="flex items-center gap-2 text-sm font-semibold text-stone-800">
+                                  <Music className="w-4 h-4 text-[#720E16] shrink-0" />
+                                  <span className="truncate">{defaultSiteMusic.fileName}</span>
+                                </div>
+                                <audio
+                                  controls
+                                  src={defaultSiteMusic.fileUrl}
+                                  className="w-full h-10"
+                                />
+                              </>
+                            ) : (
+                              <p className="text-xs text-stone-500">
+                                Default website music will play automatically when configured by admin.
+                              </p>
+                            )}
+                          </div>
+                        )}
+
                         {backgroundMusic.mode === "custom" && (
                           <div>
                             <div
                               data-field="customMusic"
                               tabIndex={-1}
                               className={`p-4 rounded-2xl border border-dashed bg-[#FAF4EB]/40 space-y-3 outline-none ${
-                                errors.customMusic ? "border-rose-500" : "border-[#720E16]/40"
+                                errors.customMusic || musicUploadError ? "border-rose-500" : "border-[#720E16]/40"
                               }`}
                             >
                               {backgroundMusic.fileUrl ? (
@@ -1558,23 +1617,32 @@ function CustomizeContent({ slug }: { slug: string }) {
                                 <div className="text-center py-4 space-y-2">
                                   <Music className="w-7 h-7 text-[#720E16] mx-auto" />
                                   <p className="text-sm font-medium text-stone-700">
-                                    Upload your wedding song
+                                    {uploadingMusic ? "Uploading your wedding song..." : "Upload your wedding song"}
                                   </p>
                                   <label className="inline-flex items-center justify-center px-5 py-2 rounded-full border border-[#720E16]/40 text-[#720E16] hover:bg-white text-sm font-semibold transition cursor-pointer">
-                                    <span>Choose Audio File</span>
+                                    <span>{uploadingMusic ? "Uploading..." : "Choose Audio File"}</span>
                                     <input
                                       type="file"
-                                      accept="audio/*,.mp3,.wav,.m4a"
+                                      accept="audio/*,.mp3,.wav,.m4a,.ogg"
                                       className="hidden"
-                                      onChange={(e) => handleMusicUpload(e.target.files?.[0])}
+                                      disabled={uploadingMusic}
+                                      onChange={(e) => {
+                                        handleMusicUpload(e.target.files?.[0]);
+                                        e.target.value = "";
+                                      }}
                                     />
                                   </label>
                                   <p className="text-xs text-stone-400">
-                                    MP3, WAV, M4A supported
+                                    MP3, WAV, M4A, OGG supported (max 15MB)
                                   </p>
                                 </div>
                               )}
                             </div>
+                            {musicUploadError && (
+                              <p className="mt-1.5 text-xs font-medium text-rose-600">
+                                {musicUploadError}
+                              </p>
+                            )}
                             {renderError("customMusic")}
                           </div>
                         )}

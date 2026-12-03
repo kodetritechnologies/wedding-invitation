@@ -70,7 +70,7 @@ export default function TemplateCard({
           <img
             src={thumbnail || "/images/ganesh-cover.jpg"}
             alt={title}
-            className="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-700"
+            className="w-full aspect-[3/4] object-cover group-hover:scale-105 transition-transform duration-700"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
         </Link>
@@ -99,10 +99,10 @@ export default function TemplateCard({
       </div>
 
       {/* ── CARD BODY ── */}
-      <div className="p-3 flex flex-col gap-1.5">
+      <div className="p-3 sm:p-4 flex flex-col gap-1.5 sm:gap-2.5">
         <Link
           href={editHref}
-          className="font-bold text-[13px] sm:text-sm text-stone-900 hover:text-[#720E16] transition leading-snug line-clamp-1"
+          className="font-bold text-[13px] sm:text-[15px] text-stone-900 hover:text-[#720E16] transition leading-snug line-clamp-1"
         >
           {title}
         </Link>
@@ -115,7 +115,7 @@ export default function TemplateCard({
 
         <Link
           href={editHref}
-          className={`w-full py-2 rounded-full font-bold text-xs sm:text-sm shadow-sm hover:shadow-md transition cursor-pointer flex items-center justify-center gap-1.5 ${
+          className={`w-full py-2 sm:py-2.5 rounded-full font-bold text-xs sm:text-sm shadow-sm hover:shadow-md transition cursor-pointer flex items-center justify-center gap-1.5 ${
             isPurchased
               ? "bg-emerald-700 hover:bg-emerald-800 text-white"
               : "bg-gradient-to-r from-[#720E16] to-[#5A0910] hover:from-[#5A0910] hover:to-[#42060B] text-white"

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Wedding from "@/models/Wedding";
 import InvitationTemplate from "@/models/InvitationTemplate";
+import Guest from "@/models/Guest";
 import { TemplateManager } from "@/lib/template-engine";
 
 type RouteContext = {
@@ -9,7 +10,7 @@ type RouteContext = {
 };
 
 // GET /api/public/wedding/[slug]/render - Return rendered HTML for the dynamic wedding template
-export async function GET(_req: NextRequest, context: RouteContext) {
+export async function GET(req: NextRequest, context: RouteContext) {
   try {
     const { slug } = await context.params;
     await dbConnect();
@@ -40,7 +41,38 @@ export async function GET(_req: NextRequest, context: RouteContext) {
       return new NextResponse("No template assigned or available", { status: 404 });
     }
 
-    const html = await TemplateManager.renderWeddingWebsite(wedding, template);
+    const { searchParams } = new URL(req.url);
+    const guestCode = searchParams.get("guest")?.trim();
+    let guestInfo: {
+      name: string;
+      phone?: string;
+      inviteCode: string;
+      rsvpStatus: string;
+      attendeeCount: number;
+      guestMessage?: string;
+    } | null = null;
+
+    if (guestCode) {
+      const guestDoc = await Guest.findOne({
+        weddingId: wedding._id,
+        inviteCode: guestCode.toUpperCase(),
+      })
+        .select("name phone inviteCode rsvpStatus attendeeCount guestMessage")
+        .lean();
+
+      if (guestDoc) {
+        guestInfo = {
+          name: guestDoc.name,
+          phone: guestDoc.phone,
+          inviteCode: guestDoc.inviteCode,
+          rsvpStatus: guestDoc.rsvpStatus,
+          attendeeCount: guestDoc.attendeeCount,
+          guestMessage: guestDoc.guestMessage,
+        };
+      }
+    }
+
+    const html = await TemplateManager.renderWeddingWebsite(wedding, template, guestInfo);
 
     return new NextResponse(html, {
       status: 200,

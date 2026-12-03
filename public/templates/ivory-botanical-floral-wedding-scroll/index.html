@@ -126,14 +126,17 @@
       <h2>Kindly RSVP</h2>
       <div class="ornament"><span>❧</span></div>
       <p>We would be delighted to have you with us!</p>
-      <form id="rsvpForm">
-        <label><span>♙</span><input name="name" autocomplete="name" placeholder="Full Name" aria-label="Full Name" required></label>
-        <label><span>♧</span><input type="tel" name="phone" autocomplete="tel" placeholder="Phone Number" aria-label="Phone Number" required></label>
-        <label><span>✉</span><input type="email" name="email" autocomplete="email" placeholder="Email Address" aria-label="Email Address" required></label>
+      <form id="rsvpForm" novalidate>
+        <label><span>♙</span><input name="name" autocomplete="name" placeholder="Full Name *" aria-label="Full Name"></label>
+        <p class="field-error" id="err-name"></p>
+        <label><span>♧</span><input type="tel" inputmode="numeric" maxlength="10" name="phone" autocomplete="tel" placeholder="10-Digit Phone Number *" aria-label="Phone Number"></label>
+        <p class="field-error" id="err-phone"></p>
+        <label><span>✉</span><input type="email" name="email" autocomplete="email" placeholder="Email Address *" aria-label="Email Address"></label>
+        <p class="field-error" id="err-email"></p>
         <label>
           <span>♙</span>
-          <select name="guests" aria-label="Number of Guests" required>
-            <option value="">Number of Guests</option>
+          <select name="guests" aria-label="Number of Guests">
+            <option value="">Number of Guests *</option>
             <option>1</option>
             <option>2</option>
             <option>3</option>
@@ -141,6 +144,7 @@
             <option>5</option>
           </select>
         </label>
+        <p class="field-error" id="err-guests"></p>
         <button class="primary" type="submit">Confirm RSVP &nbsp; →</button>
         <p class="form-status" id="status" role="status" hidden></p>
       </form>
