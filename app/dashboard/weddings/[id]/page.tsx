@@ -111,8 +111,8 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
     try {
       setLoading(true);
       const [resW, resG, resT, resO] = await Promise.all([
-        fetch(`/api/admin/weddings/${weddingId}`),
-        fetch(`/api/admin/weddings/${weddingId}/guests`),
+        fetch(`/api/customer/weddings/${weddingId}`),
+        fetch(`/api/customer/weddings/${weddingId}/guests`),
         fetch("/api/templates"),
         fetch("/api/orders/my-orders"),
       ]);
@@ -178,7 +178,7 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
     const newStatus = wedding.status === "published" ? "draft" : "published";
 
     try {
-      const res = await fetch(`/api/admin/weddings/${weddingId}`, {
+      const res = await fetch(`/api/customer/weddings/${weddingId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: newStatus }),
@@ -196,7 +196,7 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
     setSavingTemplate(true);
     setTemplateSuccessMsg("");
     try {
-      const res = await fetch(`/api/admin/weddings/${weddingId}`, {
+      const res = await fetch(`/api/customer/weddings/${weddingId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -225,7 +225,7 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
     setSubmitting(true);
 
     try {
-      const res = await fetch(`/api/admin/weddings/${weddingId}/events`, {
+      const res = await fetch(`/api/customer/weddings/${weddingId}/events`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -264,7 +264,7 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
     if (!confirm("Are you sure you want to delete this event?")) return;
 
     try {
-      const res = await fetch(`/api/admin/weddings/${weddingId}/events/${eventId}`, {
+      const res = await fetch(`/api/customer/weddings/${weddingId}/events/${eventId}`, {
         method: "DELETE",
       });
       if (res.ok) {
@@ -281,7 +281,7 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
     setSubmitting(true);
 
     try {
-      const res = await fetch(`/api/admin/weddings/${weddingId}/guests`, {
+      const res = await fetch(`/api/customer/weddings/${weddingId}/guests`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -315,7 +315,7 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
     if (!confirm("Remove this guest from guest list?")) return;
 
     try {
-      const res = await fetch(`/api/admin/weddings/${weddingId}/guests/${guestId}`, {
+      const res = await fetch(`/api/customer/weddings/${weddingId}/guests/${guestId}`, {
         method: "DELETE",
       });
       if (res.ok) {

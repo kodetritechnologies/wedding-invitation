@@ -73,7 +73,7 @@ export default function AdminOrdersPage() {
       if (search.trim()) params.set("search", search.trim());
       if (statusFilter !== "all") params.set("status", statusFilter);
 
-      const res = await fetch(`/api/super-admin/orders?${params.toString()}`, {
+      const res = await fetch(`/api/admin/orders?${params.toString()}`, {
         headers,
         credentials: "include",
       });
@@ -108,7 +108,7 @@ export default function AdminOrdersPage() {
 
     try {
       setDeletingId(id);
-      const res = await fetch(`/api/super-admin/orders/${id}`, {
+      const res = await fetch(`/api/admin/orders/${id}`, {
         method: "DELETE",
         headers: getAuthHeaders(),
         credentials: "include",

@@ -32,7 +32,7 @@ export default function DashboardOverviewPage() {
   useEffect(() => {
     async function loadData() {
       try {
-        const resWeddings = await fetch("/api/admin/weddings");
+        const resWeddings = await fetch("/api/customer/weddings");
         if (resWeddings.ok) {
           const dataW = await resWeddings.json();
           setWeddings(dataW.weddings || []);

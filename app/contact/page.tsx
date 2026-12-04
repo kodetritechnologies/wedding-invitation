@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import PublicHeader from "@/components/public/Header";
 import PublicFooter from "@/components/public/Footer";
-import { BRAND } from "@/lib/brand";
 
 interface SiteSettings {
   contactPhone?: string;
@@ -61,12 +60,12 @@ export default function ContactPage() {
       .catch((err) => console.error("Error fetching settings:", err));
   }, []);
 
-  const brandName = settings?.businessName || BRAND.name;
-  const contactPhone = settings?.contactPhone || BRAND.whatsappDisplay;
-  const contactEmail = settings?.contactEmail || BRAND.email;
-  const contactAddress = settings?.contactAddress || BRAND.address;
-  const contactWhatsapp = settings?.contactWhatsapp || BRAND.whatsapp;
-  const workingHours = settings?.workingHours || BRAND.workingHours;
+  const brandName = settings?.businessName || "Mangal Patrika";
+  const contactPhone = settings?.contactPhone || "";
+  const contactEmail = settings?.contactEmail || "";
+  const contactAddress = settings?.contactAddress || "";
+  const contactWhatsapp = settings?.contactWhatsapp || "";
+  const workingHours = settings?.workingHours || "";
 
   const validate = (): boolean => {
     const errs: FormErrors = {};

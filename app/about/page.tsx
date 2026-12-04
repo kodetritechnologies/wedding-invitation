@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import PublicHeader from "@/components/public/Header";
 import PublicFooter from "@/components/public/Footer";
-import { BRAND } from "@/lib/brand";
 
 interface SiteSettings {
   businessName?: string;
@@ -35,7 +34,7 @@ export default function AboutPage() {
       .catch((err) => console.error("Error fetching settings:", err));
   }, []);
 
-  const brandName = settings?.businessName || BRAND.name;
+  const brandName = settings?.businessName || "Mangal Patrika";
 
   const pillars = [
     {

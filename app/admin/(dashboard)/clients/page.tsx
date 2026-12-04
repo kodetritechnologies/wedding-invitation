@@ -27,7 +27,7 @@ export default function ClientsPage() {
         const headers: Record<string, string> = {};
         if (token) headers["Authorization"] = `Bearer ${token}`;
 
-        const res = await fetch("/api/super-admin/overview", {
+        const res = await fetch("/api/admin/overview", {
           headers,
           credentials: "include",
         });
@@ -71,7 +71,7 @@ export default function ClientsPage() {
       const headers: Record<string, string> = {};
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
-      const res = await fetch(`/api/super-admin/clients/${id}`, {
+      const res = await fetch(`/api/admin/clients/${id}`, {
         method: "DELETE",
         headers,
         credentials: "include",

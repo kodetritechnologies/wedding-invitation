@@ -19,7 +19,6 @@ export async function getSmtpConfig(overrides?: Partial<SmtpConfig>): Promise<Sm
 
   const host = (overrides?.host ?? dbSmtp.host ?? process.env.MAIL_HOST ?? "").trim();
   const port = Number(overrides?.port ?? dbSmtp.port ?? process.env.MAIL_PORT ?? 587) || 587;
-  // Port 465 uses implicit TLS (secure: true); ports like 587/2525 use STARTTLS (secure: false)
   const secure = port === 465;
   const user = (overrides?.user ?? dbSmtp.user ?? process.env.MAIL_EMAIL ?? "").trim();
   const pass = (overrides?.pass ?? dbSmtp.pass ?? process.env.MAIL_PASSWORD ?? "").trim();

@@ -1,8 +1,4 @@
-/**
- * Extracts a safe FontAwesome class string from either an HTML tag
- * (e.g. `<i class="fa-solid fa-house"></i>`) or a raw class list
- * (e.g. `fa-solid fa-house`). Returns null if no `fa-` class is found.
- */
+
 export function extractFontAwesomeClass(input?: string | null): string | null {
   if (!input || typeof input !== "string") return null;
   const trimmed = input.trim();

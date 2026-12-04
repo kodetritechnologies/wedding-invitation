@@ -19,9 +19,10 @@ export async function POST(req: NextRequest) {
       useDemo,
     } = body;
 
-    if (!templateSlug || !customerName) {
+    const normalizedEmail = String(customerEmail || "").toLowerCase().trim();
+    if (!templateSlug || !customerName || !normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       return NextResponse.json(
-        { success: false, error: "Template slug and customer name are required" },
+        { success: false, error: "Template slug, customer name, and a valid email are required" },
         { status: 400 }
       );
     }
@@ -80,7 +81,7 @@ export async function POST(req: NextRequest) {
         status: "created",
         customer: {
           name: customerName,
-          email: customerEmail || "",
+          email: normalizedEmail,
           phone: customerPhone || "",
         },
         notes: {
@@ -145,7 +146,7 @@ export async function POST(req: NextRequest) {
       status: "created",
       customer: {
         name: customerName,
-        email: customerEmail || "",
+        email: normalizedEmail,
         phone: customerPhone || "",
       },
       notes: {

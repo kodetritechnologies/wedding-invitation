@@ -5,15 +5,15 @@ export type AuthContext = {
   user: AuthTokenPayload;
 };
 
-// Guard for routes requiring Admin authentication
-export function requireAdmin(
+// Guard for routes requiring Customer authentication
+export function requireCustomer(
   req: NextRequest,
   handler: (req: NextRequest, ctx: AuthContext) => Promise<NextResponse>
 ) {
   const user = getAuthAdmin(req);
   if (!user) {
     return NextResponse.json(
-      { success: false, error: "Admin authentication required" },
+      { success: false, error: "Customer authentication required" },
       { status: 401 }
     );
   }
@@ -21,15 +21,15 @@ export function requireAdmin(
   return handler(req, { user });
 }
 
-// Guard for routes requiring Super Admin authentication
-export function requireSuperAdmin(
+// Guard for routes requiring Admin authentication
+export function requireAdmin(
   req: NextRequest,
   handler: (req: NextRequest, ctx: AuthContext) => Promise<NextResponse>
 ) {
   const user = getAuthSuperAdmin(req);
   if (!user) {
     return NextResponse.json(
-      { success: false, error: "Forbidden: Super Admin access required" },
+      { success: false, error: "Forbidden: Admin access required" },
       { status: 403 }
     );
   }

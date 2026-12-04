@@ -70,7 +70,7 @@ export default function SuperAdminCategoriesPage() {
       });
       if (search.trim()) params.set("search", search.trim());
 
-      const res = await fetch(`/api/super-admin/categories?${params.toString()}`, {
+      const res = await fetch(`/api/admin/categories?${params.toString()}`, {
         headers,
         credentials: "include",
       });
@@ -172,7 +172,7 @@ export default function SuperAdminCategoriesPage() {
 
       if (editingItem) {
         // UPDATE existing
-        const res = await fetch(`/api/super-admin/categories/${editingItem._id}`, {
+        const res = await fetch(`/api/admin/categories/${editingItem._id}`, {
           method: "PUT",
           headers,
           credentials: "include",
@@ -188,7 +188,7 @@ export default function SuperAdminCategoriesPage() {
         setSuccessMsg("Category updated successfully!");
       } else {
         // CREATE new
-        const res = await fetch("/api/super-admin/categories", {
+        const res = await fetch("/api/admin/categories", {
           method: "POST",
           headers,
           credentials: "include",
@@ -228,7 +228,7 @@ export default function SuperAdminCategoriesPage() {
       const headers: Record<string, string> = {};
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
-      const res = await fetch(`/api/super-admin/categories/${id}`, {
+      const res = await fetch(`/api/admin/categories/${id}`, {
         method: "DELETE",
         headers,
         credentials: "include",

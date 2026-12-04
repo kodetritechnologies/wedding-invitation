@@ -1,57 +1,46 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Wedding from "@/models/Wedding";
-import { getAuthUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/api-guard";
 
-// Helper to sanitize slug
-function generateSlug(text: string): string {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/[\s_-]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-// GET /api/admin/weddings - List weddings belonging to logged-in Admin
 export async function GET(req: NextRequest) {
-  try {
-    const auth = getAuthUser(req);
-    if (!auth) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
-    }
+  return requireAdmin(req, async () => {
+    try {
+      await dbConnect();
 
-    await dbConnect();
+      const { searchParams } = new URL(req.url);
+      const search = searchParams.get("search")?.trim() || "";
+      const status = searchParams.get("status") || "all";
+      const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
+      const limit = Math.max(1, Math.min(100, parseInt(searchParams.get("limit") || "10", 10)));
 
-    const { searchParams } = new URL(req.url);
-    const clientId = searchParams.get("clientId");
-    const status = searchParams.get("status");
-    const pageParam = searchParams.get("page");
-    const limitParam = searchParams.get("limit");
+      const query: Record<string, any> = {};
 
-    const query: Record<string, unknown> = {
-      customerId: auth.userId,
-    };
+      if (status && status !== "all") {
+        query.status = status;
+      }
 
-    if (clientId) query.clientId = clientId;
-    if (status && status !== "all") query.status = status;
+      if (search) {
+        query.$or = [
+          { title: { $regex: search, $options: "i" } },
+          { brideName: { $regex: search, $options: "i" } },
+          { groomName: { $regex: search, $options: "i" } },
+          { city: { $regex: search, $options: "i" } },
+          { slug: { $regex: search, $options: "i" } },
+        ];
+      }
 
-    const total = await Wedding.countDocuments(query);
-
-    let weddingQuery = Wedding.find(query)
-      .populate("clientId", "name phone email")
-      .sort({ createdAt: -1 });
-
-    if (pageParam || limitParam) {
-      const page = Math.max(1, parseInt(pageParam || "1", 10));
-      const limit = Math.max(1, Math.min(100, parseInt(limitParam || "10", 10)));
+      const total = await Wedding.countDocuments(query);
       const skip = (page - 1) * limit;
-      weddingQuery = weddingQuery.skip(skip).limit(limit);
 
-      const weddings = await weddingQuery;
+      const weddings = await Wedding.find(query)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean();
+
       return NextResponse.json({
         success: true,
-        count: weddings.length,
         weddings,
         pagination: {
           total,
@@ -60,113 +49,9 @@ export async function GET(req: NextRequest) {
           totalPages: Math.ceil(total / limit) || 1,
         },
       });
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Failed to load weddings";
+      return NextResponse.json({ success: false, error: message }, { status: 500 });
     }
-
-    const weddings = await weddingQuery;
-
-    return NextResponse.json({
-      success: true,
-      count: weddings.length,
-      weddings,
-      pagination: {
-        total,
-        page: 1,
-        limit: weddings.length,
-        totalPages: 1,
-      },
-    });
-  } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Failed to fetch weddings";
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
-  }
-}
-
-// POST /api/admin/weddings - Create a new wedding project
-export async function POST(req: NextRequest) {
-  try {
-    const auth = getAuthUser(req);
-    if (!auth) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
-    }
-
-    const body = await req.json();
-    const {
-      clientId,
-      title,
-      brideName,
-      groomName,
-      weddingDate,
-      venue,
-      city,
-      slug: customSlug,
-      story,
-      familyMessage,
-      contactPersons,
-      templateId,
-      templateContent,
-    } = body;
-
-    // Required field validation
-    if (!brideName || !groomName || !weddingDate || !venue) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Bride name, Groom name, Wedding date, and Venue are required",
-        },
-        { status: 400 }
-      );
-    }
-
-    await dbConnect();
-
-    // Auto-generate title if not provided
-    const weddingTitle = title?.trim() || `${brideName.trim()} & ${groomName.trim()} Wedding`;
-
-    // Process unique slug
-    let baseSlug = customSlug
-      ? generateSlug(customSlug)
-      : generateSlug(`${brideName}-${groomName}`);
-    if (!baseSlug) baseSlug = `wedding-${Date.now()}`;
-
-    let slug = baseSlug;
-    let count = 1;
-    while (await Wedding.exists({ slug })) {
-      slug = `${baseSlug}-${count++}`;
-    }
-
-    const newWedding = await Wedding.create({
-      customerId: auth.userId,
-      clientId: clientId || undefined,
-      title: weddingTitle,
-      brideName: brideName.trim(),
-      groomName: groomName.trim(),
-      weddingDate: new Date(weddingDate),
-      venue: venue.trim(),
-      city: city?.trim() || "Indore",
-      slug,
-      status: "draft",
-      templateId: templateId || undefined,
-      templateContent: templateContent || {},
-      story: story?.trim() || undefined,
-      familyMessage: familyMessage?.trim() || undefined,
-      contactPersons: Array.isArray(contactPersons) ? contactPersons : [],
-      settings: {
-        allowPublicRsvp: true,
-        showHeadcount: true,
-        notifyOnRsvp: true,
-      },
-    });
-
-    return NextResponse.json(
-      {
-        success: true,
-        message: "Wedding project created successfully",
-        wedding: newWedding,
-      },
-      { status: 201 }
-    );
-  } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Failed to create wedding";
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
-  }
+  });
 }

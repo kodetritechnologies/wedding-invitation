@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, X, User, LogOut, LayoutDashboard } from "lucide-react";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { BRAND } from "@/lib/brand";
 import LoginModal from "@/components/auth/LoginModal";
 
 interface HeaderSettings {
@@ -116,14 +115,14 @@ export default function PublicHeader() {
   }, [mobileMenuOpen]);
 
   const [settings, setSettings] = useState<HeaderSettings>({
-    siteName: BRAND.name,
+    siteName: "Mangal Patrika",
     logoUrl: "/uploads/templates/header-logo.png",
     announcementBar: {
       enabled: true,
       text: "✦ विवाहवाणी • हर शादी की शुरुआत, एक खूबसूरत निमंत्रण ✦",
     },
     contact: {
-      whatsapp: BRAND.whatsapp,
+      whatsapp: "",
     },
   });
 
@@ -135,14 +134,14 @@ export default function PublicHeader() {
           const data = await res.json();
           if (data.success && data.settings) {
             setSettings({
-              siteName: data.settings.siteName || BRAND.name,
+              siteName: data.settings.siteName || "Mangal Patrika",
               logoUrl: "/uploads/templates/header-logo.png",
               announcementBar: data.settings.announcementBar || {
                 enabled: true,
                 text: "✦ विवाहवाणी • हर शादी की शुरुआत, एक खूबसूरत निमंत्रण ✦",
               },
               contact: {
-                whatsapp: data.settings.contact?.whatsapp || BRAND.whatsapp,
+                whatsapp: data.settings.contact?.whatsapp || "",
               },
             });
           }

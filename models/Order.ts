@@ -8,7 +8,7 @@ export interface IOrderPayment {
 
 export interface IOrderCustomer {
   name: string;
-  email?: string;
+  email: string;
   phone?: string;
 }
 
@@ -54,6 +54,8 @@ const OrderCustomerSchema = new Schema<IOrderCustomer>(
     },
     email: {
       type: String,
+      required: true,
+      lowercase: true,
       trim: true,
     },
     phone: {

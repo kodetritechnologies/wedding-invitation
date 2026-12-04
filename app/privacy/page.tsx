@@ -4,7 +4,6 @@
 import { useEffect, useState } from "react";
 import PublicHeader from "@/components/public/Header";
 import PublicFooter from "@/components/public/Footer";
-import { BRAND } from "@/lib/brand";
 
 interface SiteSettings {
   businessName?: string;
@@ -26,8 +25,8 @@ export default function PrivacyPage() {
       .catch((err) => console.error("Error fetching settings:", err));
   }, []);
 
-  const brandName = settings?.businessName || BRAND.name;
-  const contactEmail = settings?.contactEmail || BRAND.email;
+  const brandName = settings?.businessName || "Mangal Patrika";
+  const contactEmail = settings?.contactEmail || "";
 
   return (
     <div className="min-h-screen bg-[#FDFBF7] text-stone-900 font-sans flex flex-col justify-between selection:bg-rose-200 selection:text-rose-950">

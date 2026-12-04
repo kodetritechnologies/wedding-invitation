@@ -48,7 +48,7 @@ export default function SmtpSettingsPage() {
     async function load() {
       try {
         const token = localStorage.getItem("shaadi_super_admin_token");
-        const res = await fetch("/api/super-admin/settings", {
+        const res = await fetch("/api/admin/settings", {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
           credentials: "include",
         });
@@ -83,7 +83,7 @@ export default function SmtpSettingsPage() {
     setFeedback(null);
     try {
       const token = localStorage.getItem("shaadi_super_admin_token");
-      const res = await fetch("/api/super-admin/settings", {
+      const res = await fetch("/api/admin/settings", {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -114,7 +114,7 @@ export default function SmtpSettingsPage() {
     setFeedback(null);
     try {
       const token = localStorage.getItem("shaadi_super_admin_token");
-      const res = await fetch("/api/super-admin/smtp/test", {
+      const res = await fetch("/api/admin/smtp/test", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

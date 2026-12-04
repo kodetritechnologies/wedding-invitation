@@ -29,8 +29,6 @@ import PublicFooter from "@/components/public/Footer";
 import WishlistButton from "@/components/templates/WishlistButton";
 import TemplateCard, { fetchPurchasedTemplateSlugs } from "@/components/templates/TemplateCard";
 import RazorpayCheckoutModal from "@/components/payment/RazorpayCheckoutModal";
-import { BRAND } from "@/lib/brand";
-import { PRICES } from "@/lib/catalog";
 import { FEATURES } from "@/lib/features";
 
 interface TestimonialItem {
@@ -545,14 +543,13 @@ export default function HomePage() {
     "@graph": [
       {
         "@type": "Organization",
-        "@id": `${BRAND.siteUrl}#organization`,
-        name: BRAND.name,
-        url: BRAND.siteUrl,
-        logo: `${BRAND.siteUrl}/logo.png`,
-        description: BRAND.tagline,
+        "@id": "https://mangalpatrika.kodetri.com#organization",
+        name: "Mangal Patrika",
+        url: "https://mangalpatrika.kodetri.com",
+        logo: "https://mangalpatrika.kodetri.com/logo.png",
+        description: "हर शादी की शुरुआत, एक खूबसूरत निमंत्रण",
         contactPoint: {
           "@type": "ContactPoint",
-          telephone: `+${BRAND.whatsapp}`,
           contactType: "customer service",
           areaServed: "IN",
           availableLanguage: ["Hindi", "English"],
@@ -560,16 +557,16 @@ export default function HomePage() {
       },
       {
         "@type": "WebSite",
-        "@id": `${BRAND.siteUrl}#website`,
-        url: BRAND.siteUrl,
-        name: BRAND.name,
+        "@id": "https://mangalpatrika.kodetri.com#website",
+        url: "https://mangalpatrika.kodetri.com",
+        name: "Mangal Patrika",
         publisher: {
-          "@id": `${BRAND.siteUrl}#organization`,
+          "@id": "https://mangalpatrika.kodetri.com#organization",
         },
       },
       {
         "@type": "FAQPage",
-        "@id": `${BRAND.siteUrl}#faq`,
+        "@id": "https://mangalpatrika.kodetri.com#faq",
         mainEntity: faqs.map((f) => ({
           "@type": "Question",
           name: f.q,
@@ -1414,7 +1411,7 @@ export default function HomePage() {
                 {
                   no: "06",
                   problem: "Hard copy chhapna bahut mehnga padta hai",
-                  solution: `Printing, courier aur bhaag-daud ka kharcha bachayein. Digital invitation ₹${PRICES.minPrice} se shuru.`,
+                  solution: "Printing, courier aur bhaag-daud ka kharcha bachayein. Digital invitation ₹299 se shuru.",
                   icon: (
                     <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                       <line x1="12" y1="1" x2="12" y2="23" />
@@ -1788,16 +1785,14 @@ export default function HomePage() {
               >
                 Browse All Designs
               </Link>
-              <a
-                href={`https://wa.me/${BRAND.whatsapp}?text=Namaste!%20I%20would%20like%20to%20order%20an%20invitation.`}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href="/contact"
                 className="w-full sm:w-auto px-7 py-3.5 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs rounded-xl border border-white/20 transition min-h-[44px] flex items-center justify-center gap-2"
-                aria-label="Chat on WhatsApp"
+                aria-label="Contact Us"
               >
                 <MessageCircle className="w-4 h-4 text-emerald-400" />
                 <span>Chat on WhatsApp</span>
-              </a>
+              </Link>
             </div>
 
             <p className="text-[11px] text-amber-200/60 italic pt-2">

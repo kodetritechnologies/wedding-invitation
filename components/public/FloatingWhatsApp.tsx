@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { BRAND } from "@/lib/brand";
 
 export default function FloatingWhatsApp() {
   const pathname = usePathname();
-  const [whatsappNumber, setWhatsappNumber] = useState<string>(BRAND.whatsapp);
+  const [whatsappNumber, setWhatsappNumber] = useState<string>("");
   const [isFooterVisible, setIsFooterVisible] = useState(false);
 
   useEffect(() => {
@@ -68,7 +67,8 @@ export default function FloatingWhatsApp() {
   }
 
   // Format phone number to international digits only
-  const cleanDigits = (whatsappNumber || BRAND.whatsapp).replace(/[^0-9]/g, "");
+  const cleanDigits = whatsappNumber.replace(/[^0-9]/g, "");
+  if (!cleanDigits) return null;
   const formattedNumber =
     cleanDigits.length === 10 ? `91${cleanDigits}` : cleanDigits;
 

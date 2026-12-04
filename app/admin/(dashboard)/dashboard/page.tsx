@@ -41,7 +41,7 @@ export default function DashboardOverviewPage() {
       const headers: Record<string, string> = {};
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
-      const res = await fetch("/api/super-admin/overview", {
+      const res = await fetch("/api/admin/overview", {
         headers,
         credentials: "include",
       });

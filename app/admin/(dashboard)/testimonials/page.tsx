@@ -53,7 +53,7 @@ export default function SuperAdminTestimonialsPage() {
       const headers: Record<string, string> = {};
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
-      const res = await fetch("/api/super-admin/testimonials", {
+      const res = await fetch("/api/admin/testimonials", {
         headers,
         credentials: "include",
       });
@@ -125,7 +125,7 @@ export default function SuperAdminTestimonialsPage() {
       let res: Response;
       if (editingItem) {
         // Update existing
-        res = await fetch(`/api/super-admin/testimonials/${editingItem._id}`, {
+        res = await fetch(`/api/admin/testimonials/${editingItem._id}`, {
           method: "PUT",
           headers,
           credentials: "include",
@@ -133,7 +133,7 @@ export default function SuperAdminTestimonialsPage() {
         });
       } else {
         // Create new
-        res = await fetch("/api/super-admin/testimonials", {
+        res = await fetch("/api/admin/testimonials", {
           method: "POST",
           headers,
           credentials: "include",
@@ -176,7 +176,7 @@ export default function SuperAdminTestimonialsPage() {
       const headers: Record<string, string> = {};
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
-      const res = await fetch(`/api/super-admin/testimonials/${id}`, {
+      const res = await fetch(`/api/admin/testimonials/${id}`, {
         method: "DELETE",
         headers,
         credentials: "include",

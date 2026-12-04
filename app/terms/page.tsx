@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import PublicHeader from "@/components/public/Header";
 import PublicFooter from "@/components/public/Footer";
-import { BRAND } from "@/lib/brand";
 
 interface SiteSettings {
   businessName?: string;
@@ -27,9 +26,9 @@ export default function TermsPage() {
       .catch((err) => console.error("Error fetching settings:", err));
   }, []);
 
-  const brandName = settings?.businessName || BRAND.name;
-  const contactEmail = settings?.contactEmail || BRAND.email;
-  const contactAddress = settings?.contactAddress || BRAND.address;
+  const brandName = settings?.businessName || "Mangal Patrika";
+  const contactEmail = settings?.contactEmail || "";
+  const contactAddress = settings?.contactAddress || "";
 
   return (
     <div className="min-h-screen bg-[#FDFBF7] text-stone-900 font-sans flex flex-col justify-between selection:bg-rose-200 selection:text-rose-950">

@@ -58,7 +58,7 @@ export default function SuperAdminFaqsPage() {
       });
       if (search.trim()) params.set("search", search.trim());
 
-      const res = await fetch(`/api/super-admin/faqs?${params.toString()}`, {
+      const res = await fetch(`/api/admin/faqs?${params.toString()}`, {
         headers,
         credentials: "include",
       });
@@ -110,7 +110,7 @@ export default function SuperAdminFaqsPage() {
       const headers: Record<string, string> = {};
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
-      const res = await fetch(`/api/super-admin/faqs/${id}`, {
+      const res = await fetch(`/api/admin/faqs/${id}`, {
         method: "DELETE",
         headers,
         credentials: "include",

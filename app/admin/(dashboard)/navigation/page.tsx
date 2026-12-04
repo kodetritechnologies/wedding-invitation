@@ -72,7 +72,7 @@ export default function SuperAdminNavigationPage() {
       });
       if (search.trim()) params.set("search", search.trim());
 
-      const res = await fetch(`/api/super-admin/navigation?${params.toString()}`, {
+      const res = await fetch(`/api/admin/navigation?${params.toString()}`, {
         headers: getHeaders(),
         credentials: "include",
       });
@@ -97,7 +97,7 @@ export default function SuperAdminNavigationPage() {
   useEffect(() => {
     async function loadCategories() {
       try {
-        const res = await fetch("/api/super-admin/categories?limit=100", {
+        const res = await fetch("/api/admin/categories?limit=100", {
           headers: getHeaders(),
           credentials: "include",
         });
@@ -181,7 +181,7 @@ export default function SuperAdminNavigationPage() {
       };
 
       if (editingItem) {
-        const res = await fetch(`/api/super-admin/navigation/${editingItem._id}`, {
+        const res = await fetch(`/api/admin/navigation/${editingItem._id}`, {
           method: "PUT",
           headers: getHeaders(true),
           credentials: "include",
@@ -196,7 +196,7 @@ export default function SuperAdminNavigationPage() {
         await fetchNavItems(page, searchQuery);
         setSuccessMsg("Navigation item updated successfully!");
       } else {
-        const res = await fetch("/api/super-admin/navigation", {
+        const res = await fetch("/api/admin/navigation", {
           method: "POST",
           headers: getHeaders(true),
           credentials: "include",
@@ -228,7 +228,7 @@ export default function SuperAdminNavigationPage() {
     }
 
     try {
-      const res = await fetch(`/api/super-admin/navigation/${id}`, {
+      const res = await fetch(`/api/admin/navigation/${id}`, {
         method: "DELETE",
         headers: getHeaders(),
         credentials: "include",
@@ -249,7 +249,7 @@ export default function SuperAdminNavigationPage() {
   const handleSyncCategories = async () => {
     setSyncing(true);
     try {
-      const res = await fetch("/api/super-admin/navigation/sync-categories", {
+      const res = await fetch("/api/admin/navigation/sync-categories", {
         method: "POST",
         headers: getHeaders(),
         credentials: "include",

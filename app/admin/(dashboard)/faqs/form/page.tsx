@@ -51,7 +51,7 @@ function FaqFormInner() {
 
     async function loadFaqGroup() {
       try {
-        const res = await fetch(`/api/super-admin/faqs/${editId}`, {
+        const res = await fetch(`/api/admin/faqs/${editId}`, {
           headers: getHeaders(),
           credentials: "include",
         });
@@ -128,7 +128,7 @@ function FaqFormInner() {
         items: validItems,
       };
 
-      const url = isEditing ? `/api/super-admin/faqs/${editId}` : "/api/super-admin/faqs";
+      const url = isEditing ? `/api/admin/faqs/${editId}` : "/api/admin/faqs";
       const method = isEditing ? "PUT" : "POST";
 
       const res = await fetch(url, {

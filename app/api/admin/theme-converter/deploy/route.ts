@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
-import { requireSuperAdmin } from "@/lib/api-guard";
+import { requireAdmin } from "@/lib/api-guard";
 import { dbConnect } from "@/lib/dbConnect";
 import InvitationTemplate from "@/models/InvitationTemplate";
 import { TemplateManager } from "@/lib/template-engine";
 
 export async function POST(req: NextRequest) {
-  return requireSuperAdmin(req, async (_req, ctx) => {
+  return requireAdmin(req, async (_req, ctx) => {
     try {
       await dbConnect();
       const body = await req.json();

@@ -45,7 +45,7 @@ export default function WeddingsPage() {
         status: statusFilter,
       });
 
-      const res = await fetch(`/api/super-admin/weddings?${params.toString()}`, {
+      const res = await fetch(`/api/admin/weddings?${params.toString()}`, {
         headers,
         credentials: "include",
       });
@@ -102,7 +102,7 @@ export default function WeddingsPage() {
       const headers: Record<string, string> = {};
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
-      const res = await fetch(`/api/super-admin/weddings/${id}`, {
+      const res = await fetch(`/api/admin/weddings/${id}`, {
         method: "DELETE",
         headers,
         credentials: "include",

@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import AdmZip from "adm-zip";
-import { requireSuperAdmin } from "@/lib/api-guard";
+import { requireAdmin } from "@/lib/api-guard";
 import { convertTemplateZipWithGemini } from "@/lib/template-engine/core/ThemeConverter";
 
 export const maxDuration = 300;
 
 export async function GET(req: NextRequest) {
-  return requireSuperAdmin(req, async () => {
+  return requireAdmin(req, async () => {
     const configured = Boolean((process.env.GEMINI_API_KEY || "").trim());
     return NextResponse.json({
       success: true,
@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  return requireSuperAdmin(req, async () => {
+  return requireAdmin(req, async () => {
     try {
       const apiKey = (process.env.GEMINI_API_KEY || "").trim();
       if (!apiKey) {

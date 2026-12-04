@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { GET as adminMe, PATCH as adminUpdateMe } from "../admin/me/route";
+import { GET as adminMe, PATCH as adminUpdateMe } from "../customer/me/route";
 
 export async function GET(req: NextRequest) {
   return adminMe(req);

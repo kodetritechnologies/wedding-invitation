@@ -57,7 +57,7 @@ export default function PaymentSettingsPage() {
       try {
         setLoading(true);
         const headers = getAuthHeaders();
-        const res = await fetch("/api/super-admin/payment-settings", {
+        const res = await fetch("/api/admin/payment-settings", {
           headers,
           credentials: "include",
         });
@@ -89,7 +89,7 @@ export default function PaymentSettingsPage() {
       setSaving(true);
       setMessage(null);
       const headers = getAuthHeaders();
-      const res = await fetch("/api/super-admin/payment-settings", {
+      const res = await fetch("/api/admin/payment-settings", {
         method: "PUT",
         headers,
         credentials: "include",

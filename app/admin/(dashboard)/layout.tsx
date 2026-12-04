@@ -55,7 +55,7 @@ function SuperAdminLayoutInner({
         const headers: Record<string, string> = {};
         if (token) headers["Authorization"] = `Bearer ${token}`;
 
-        const res = await fetch("/api/auth/super-admin/me", {
+        const res = await fetch("/api/auth/admin/me", {
           headers,
           credentials: "include",
         });
@@ -84,7 +84,7 @@ function SuperAdminLayoutInner({
 
   const handleLogout = async () => {
     try {
-      await fetch("/api/auth/super-admin/logout", { method: "POST" });
+      await fetch("/api/auth/admin/logout", { method: "POST" });
       localStorage.removeItem("shaadi_super_admin_token");
       router.replace("/admin");
     } catch {

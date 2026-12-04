@@ -42,7 +42,7 @@ export default function SuperAdminLoginPage() {
           Authorization: `Bearer ${token}`,
         };
 
-        const res = await fetch("/api/auth/super-admin/me", {
+        const res = await fetch("/api/auth/admin/me", {
           headers,
           credentials: "include",
         });
@@ -127,7 +127,7 @@ export default function SuperAdminLoginPage() {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/auth/super-admin/login", {
+      const res = await fetch("/api/auth/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), otp: otp.trim() }),

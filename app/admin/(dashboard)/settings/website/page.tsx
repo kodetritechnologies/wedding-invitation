@@ -112,7 +112,7 @@ export default function WebsiteSettingsPage() {
         const headers: Record<string, string> = {};
         if (token) headers["Authorization"] = `Bearer ${token}`;
 
-        const res = await fetch("/api/super-admin/settings", {
+        const res = await fetch("/api/admin/settings", {
           headers,
           credentials: "include",
         });
@@ -175,7 +175,7 @@ export default function WebsiteSettingsPage() {
       const headers: Record<string, string> = {};
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
-      const res = await fetch("/api/super-admin/upload-audio", {
+      const res = await fetch("/api/admin/upload-audio", {
         method: "POST",
         headers,
         credentials: "include",
@@ -218,7 +218,7 @@ export default function WebsiteSettingsPage() {
       };
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
-      const res = await fetch("/api/super-admin/settings", {
+      const res = await fetch("/api/admin/settings", {
         method: "PUT",
         headers,
         credentials: "include",

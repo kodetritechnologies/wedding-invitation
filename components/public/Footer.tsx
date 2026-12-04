@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BRAND } from "@/lib/brand";
 import { MdLocationOn } from "react-icons/md";
 
 interface FooterSettings {
@@ -33,19 +32,19 @@ export default function PublicFooter() {
   const [footerCategories, setFooterCategories] = useState<{ name: string; href: string }[]>([]);
 
   const [settings, setSettings] = useState<FooterSettings>({
-    siteName: BRAND.name,
+    siteName: "Mangal Patrika",
     logoUrl: "/uploads/templates/footer-logo.png",
     address: {
-      formattedAddress: BRAND.address,
+      formattedAddress: "",
     },
     contact: {
-      email: BRAND.email,
-      whatsapp: BRAND.whatsapp,
-      workingHours: BRAND.workingHours,
+      email: "",
+      whatsapp: "",
+      workingHours: "",
     },
     footer: {
-      copyrightText: `© 2026 ${BRAND.name}. Partner by Kodetri Technologies.`,
-      tagline: BRAND.tagline,
+      copyrightText: "© 2026 Mangal Patrika. Partner by Kodetri Technologies.",
+      tagline: "",
     },
   });
 
@@ -58,26 +57,26 @@ export default function PublicFooter() {
           if (data.success && data.settings) {
             const currentYear = new Date().getFullYear();
             setSettings({
-              siteName: data.settings.siteName || BRAND.name,
+              siteName: data.settings.siteName || "Mangal Patrika",
               logoUrl: "/uploads/templates/footer-logo.png",
               address: {
                 formattedAddress:
-                  data.settings.address?.formattedAddress || BRAND.address,
+                  data.settings.address?.formattedAddress || "",
               },
               contact: {
-                email: data.settings.contact?.email || BRAND.email,
+                email: data.settings.contact?.email || "",
                 phone: data.settings.contact?.phone || "",
-                whatsapp: data.settings.contact?.whatsapp || BRAND.whatsapp,
-                workingHours: data.settings.contact?.workingHours || BRAND.workingHours,
+                whatsapp: data.settings.contact?.whatsapp || "",
+                workingHours: data.settings.contact?.workingHours || "",
               },
               socialLinks: data.settings.socialLinks || {},
               footer: {
                 copyrightText:
                   data.settings.footer?.copyrightText
-                    ?.replace(/ShaadiConnect|Mangal Patrika/g, data.settings.siteName || BRAND.name)
+                    ?.replace(/ShaadiConnect|Mangal Patrika/g, data.settings.siteName || "Mangal Patrika")
                     ?.replace(/A Product by/gi, "Partner by") ||
-                  `© ${currentYear} ${data.settings.siteName || BRAND.name}. Partner by Kodetri Technologies.`,
-                tagline: data.settings.footer?.tagline || BRAND.tagline,
+                  `© ${currentYear} ${data.settings.siteName || "Mangal Patrika"}. Partner by Kodetri Technologies.`,
+                tagline: data.settings.footer?.tagline || "",
               },
             });
           }

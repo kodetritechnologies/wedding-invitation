@@ -37,7 +37,7 @@ export default function WeddingsPage() {
   const loadData = async (targetPage = page) => {
     try {
       setLoading(true);
-      const resW = await fetch(`/api/admin/weddings?page=${targetPage}&limit=10`);
+      const resW = await fetch(`/api/customer/weddings?page=${targetPage}&limit=10`);
       const dataW = await resW.json();
 
       if (dataW.success) {

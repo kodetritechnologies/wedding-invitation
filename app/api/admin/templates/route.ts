@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireSuperAdmin } from "@/lib/api-guard";
+import { requireAdmin } from "@/lib/api-guard";
 import { dbConnect } from "@/lib/dbConnect";
 import InvitationTemplate from "@/models/InvitationTemplate";
 import Wedding from "@/models/Wedding";
@@ -8,7 +8,7 @@ import path from "path";
 
 // GET /api/admin/templates - List all master templates
 export async function GET(req: NextRequest) {
-  return requireSuperAdmin(req, async () => {
+  return requireAdmin(req, async () => {
     try {
       await dbConnect();
 
@@ -129,7 +129,7 @@ export async function GET(req: NextRequest) {
 
 // POST /api/admin/templates - Create new template metadata
 export async function POST(req: NextRequest) {
-  return requireSuperAdmin(req, async (_req, ctx) => {
+  return requireAdmin(req, async (_req, ctx) => {
     try {
       await dbConnect();
       const body = await req.json();

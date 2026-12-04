@@ -54,7 +54,7 @@ export default function SuperAdminEnquiriesPage() {
         search: searchQuery,
       });
 
-      const res = await fetch(`/api/super-admin/enquiries?${params.toString()}`, {
+      const res = await fetch(`/api/admin/enquiries?${params.toString()}`, {
         headers,
         credentials: "include",
       });
@@ -99,7 +99,7 @@ export default function SuperAdminEnquiriesPage() {
       const headers: Record<string, string> = {};
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
-      const res = await fetch(`/api/super-admin/enquiries/${id}`, {
+      const res = await fetch(`/api/admin/enquiries/${id}`, {
         method: "DELETE",
         headers,
         credentials: "include",

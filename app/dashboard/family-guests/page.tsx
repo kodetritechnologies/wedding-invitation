@@ -85,7 +85,7 @@ export default function ClientsPage() {
     try {
       setLoading(true);
       const res = await fetch(
-        `/api/admin/clients?search=${encodeURIComponent(search)}&shagunFilter=${encodeURIComponent(
+        `/api/customer/clients?search=${encodeURIComponent(search)}&shagunFilter=${encodeURIComponent(
           targetFilter
         )}&page=${targetPage}&limit=10`
       );
@@ -231,8 +231,8 @@ export default function ClientsPage() {
       };
 
       const url = editingClient
-        ? `/api/admin/clients/${editingClient._id}`
-        : "/api/admin/clients";
+        ? `/api/customer/clients/${editingClient._id}`
+        : "/api/customer/clients";
       const method = editingClient ? "PUT" : "POST";
 
       const res = await fetch(url, {
@@ -261,7 +261,7 @@ export default function ClientsPage() {
     if (!confirm("Are you sure you want to archive this family?")) return;
 
     try {
-      const res = await fetch(`/api/admin/clients/${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/customer/clients/${id}`, { method: "DELETE" });
       if (res.ok) {
         loadClients(page, shagunFilter);
       }
@@ -274,7 +274,7 @@ export default function ClientsPage() {
     if (!confirm(`Permanently delete "${familyName}"? This cannot be undone.`)) return;
 
     try {
-      const res = await fetch(`/api/admin/clients/${id}?permanent=true`, { method: "DELETE" });
+      const res = await fetch(`/api/customer/clients/${id}?permanent=true`, { method: "DELETE" });
       if (res.ok) {
         loadClients(page, shagunFilter);
       }
