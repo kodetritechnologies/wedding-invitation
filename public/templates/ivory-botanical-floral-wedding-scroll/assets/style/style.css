@@ -9,6 +9,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
@@ -45,9 +46,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .hero-copy {
   position: absolute;
-  top: 28.5%;
-  left: 12%;
-  right: 12%;
+  top: 26%;
+  left: 10%;
+  right: 10%;
   animation: appear 1.4s both;
   z-index: 1;
 }
@@ -71,13 +72,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .hero-copy .eyebrow { font-size: 2.7cqw; letter-spacing: .25em; margin: 0; }
 .hero h1 {
   font-family: var(--script);
-  font-size: 13.8cqw;
-  line-height: .96;
+  font-size: clamp(32px, 12.2cqw, 62px);
+  line-height: 1.02;
   font-weight: 400;
   color: var(--olive);
-  margin: 4.4% 0 3.5%;
+  margin: 4% 0 3%;
   font-style: italic;
   text-shadow: 0 1px 0 #fff8ec;
+  overflow-wrap: break-word;
 }
 .hero h1 em {
   display: block;
@@ -229,7 +231,7 @@ p { margin: 8px 0; line-height: 1.35; }
 .clock small { font-size: 13px; display: block; margin-top: 5px; }
 
 .save { padding-top: 12px; padding-bottom: 8px; }
-.save h2 { font-size: 19px; color: var(--ink); }
+.save h2 { font-size: 22px; color: var(--ink); }
 .gold { color: var(--gold); }
 
 .outline, .primary {
@@ -263,8 +265,8 @@ p { margin: 8px 0; line-height: 1.35; }
   mask-image: linear-gradient(to bottom, transparent 0%, #000 9%, #000 94%, transparent 100%);
   border-radius: 43% 43% 12% 12% / 28% 28% 9% 9%;
 }
-.couple-grid h3 { font-size: 22px; font-weight: 500; color: var(--olive); margin: 0; }
-.couple-grid p { font-size: 14px; line-height: 1.15; margin: 0; }
+.couple-grid h3 { font-size: 22px; font-weight: 500; color: var(--olive); margin: 8px 0 4px; }
+.couple-grid p { font-size: 14px; line-height: 1.35; margin: 0; }
 
 .celebrations { padding-top: 24px; }
 .celebrations > p { font-size: 16px; margin: 0 0 14px; }
@@ -316,9 +318,9 @@ p { margin: 8px 0; line-height: 1.35; }
 .event {
   display: grid;
   grid-template-columns: 40% minmax(0, 1fr) 28px;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
-  min-height: 94px;
+  min-height: 132px;
   width: 100%;
   text-align: left;
   border: 1px solid #c0a268;
@@ -327,11 +329,11 @@ p { margin: 8px 0; line-height: 1.35; }
   background: linear-gradient(110deg, #fcf4e5, #fffaf1);
   box-shadow: 0 3px 8px #87632e17;
   color: var(--ink);
-  padding: 0 8px 0 0;
+  padding: 0 12px 0 0;
   transition: transform .2s;
 }
 .event:hover { transform: translateY(-2px); }
-.event img { width: 100%; height: 100%; min-height: 96px; object-fit: cover; border-radius: 15px; }
+.event img { width: 100%; height: 100%; min-height: 132px; max-height: 165px; object-fit: cover; border-radius: 15px; }
 .event h3 { font-size: 23px; margin: 0 0 2px; color: var(--olive); font-weight: 600; line-height: 1; }
 .event[data-key=wedding] h3, .event[data-key=sangeet] h3 { color: #754922; }
 .event p { font-size: 13px; line-height: 1.2; margin: 3px 0; }
@@ -456,6 +458,8 @@ p { margin: 8px 0; line-height: 1.35; }
 }
 
 dialog {
+  position: fixed;
+  margin: auto;
   width: min(90vw, 400px);
   border: 1px solid #ba9858;
   border-radius: 20px;

@@ -12,7 +12,11 @@ import {
   MapPin,
   Calendar,
   Loader2,
+  Download,
+  Share2,
 } from "lucide-react";
+import ShareInvitationButton from "@/components/dashboard/ShareInvitationButton";
+import { downloadWeddingCardPdf, shareWeddingCardPdf } from "@/lib/downloadWeddingPdf";
 
 interface WeddingItem {
   _id: string;
@@ -23,11 +27,14 @@ interface WeddingItem {
   venue: string;
   slug: string;
   status: string;
+  templateId?: { _id?: string; name?: string; slug?: string; format?: string } | string;
 }
 
 export default function DashboardOverviewPage() {
   const [weddings, setWeddings] = useState<WeddingItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [downloadingPdfId, setDownloadingPdfId] = useState<string | null>(null);
+  const [sharingPdfId, setSharingPdfId] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadData() {
@@ -227,17 +234,78 @@ export default function DashboardOverviewPage() {
 
                       <td className="py-3.5 px-5 text-right whitespace-nowrap">
                         <div className="inline-flex items-center justify-end gap-2.5">
-                          {wedding.slug && (
-                            <a
-                              href={`/w/${wedding.slug}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="px-3.5 py-1.5 rounded-full border border-[#EADBCE] bg-white hover:bg-[#FAF4EB] text-xs font-medium text-stone-700 inline-flex items-center gap-1.5 transition"
-                            >
-                              <span>Preview</span>
-                              <ExternalLink className="w-3 h-3 text-[#D6A64B]" />
-                            </a>
-                          )}
+                          {wedding.slug &&
+                            (typeof wedding.templateId === "object" &&
+                            wedding.templateId?.format === "pdf" ? (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={sharingPdfId === wedding._id}
+                                  onClick={async () => {
+                                    setSharingPdfId(wedding._id);
+                                    try {
+                                      await shareWeddingCardPdf(
+                                        `/api/public/wedding/${encodeURIComponent(wedding.slug)}/render`,
+                                        `${wedding.slug}-invitation.pdf`,
+                                        wedding.title || `${wedding.brideName} & ${wedding.groomName}`
+                                      );
+                                    } finally {
+                                      setSharingPdfId(null);
+                                    }
+                                  }}
+                                  title="Share PDF"
+                                  className="w-8 h-8 rounded-full bg-[#25D366] hover:bg-[#1DAA54] text-white inline-flex items-center justify-center transition cursor-pointer shrink-0 disabled:opacity-60"
+                                >
+                                  {sharingPdfId === wedding._id ? (
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                  ) : (
+                                    <Share2 className="w-3.5 h-3.5" />
+                                  )}
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={downloadingPdfId === wedding._id}
+                                  onClick={async () => {
+                                    setDownloadingPdfId(wedding._id);
+                                    try {
+                                      await downloadWeddingCardPdf(
+                                        `/api/public/wedding/${encodeURIComponent(wedding.slug)}/render`,
+                                        `${wedding.slug}-invitation.pdf`
+                                      );
+                                    } finally {
+                                      setDownloadingPdfId(null);
+                                    }
+                                  }}
+                                  className="px-3.5 py-1.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-60"
+                                >
+                                  {downloadingPdfId === wedding._id ? (
+                                    <Loader2 className="w-3 h-3 animate-spin" />
+                                  ) : (
+                                    <Download className="w-3 h-3" />
+                                  )}
+                                  <span>
+                                    {downloadingPdfId === wedding._id ? "Generating..." : "Download PDF"}
+                                  </span>
+                                </button>
+                              </>
+                            ) : (
+                              <>
+                                <ShareInvitationButton
+                                  slug={wedding.slug}
+                                  title={wedding.title || `${wedding.brideName} & ${wedding.groomName}`}
+                                  variant="icon"
+                                />
+                                <a
+                                  href={`/w/${wedding.slug}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="px-3.5 py-1.5 rounded-full border border-[#EADBCE] bg-white hover:bg-[#FAF4EB] text-xs font-medium text-stone-700 inline-flex items-center gap-1.5 transition"
+                                >
+                                  <span>Preview</span>
+                                  <ExternalLink className="w-3 h-3 text-[#D6A64B]" />
+                                </a>
+                              </>
+                            ))}
 
                           <Link
                             href={`/dashboard/weddings/${wedding._id}`}

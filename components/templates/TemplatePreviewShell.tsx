@@ -25,21 +25,30 @@ export default function TemplatePreviewShell({ slug, title }: TemplatePreviewShe
     (async () => {
       try {
         const parsed = JSON.parse(raw);
+        const dynamicData =
+          parsed.dynamicFieldsData && typeof parsed.dynamicFieldsData === "object"
+            ? parsed.dynamicFieldsData
+            : {};
+        const hasDynamicData = Object.keys(dynamicData).length > 0;
         const payload = {
-          customerData: {
-            ...(parsed.basicInfo || {}),
-            ...(parsed.parentsInfo || {}),
-            couplePhotos: parsed.couplePhotos || {},
-            galleryPhotos: parsed.galleryPhotos || [],
-            events: parsed.eventsList || [],
-            backgroundMusic: parsed.backgroundMusic || {},
-            rsvp: parsed.rsvpInfo || {},
-            groom_name: parsed.basicInfo?.groomName || "",
-            bride_name: parsed.basicInfo?.brideName || "",
-            groomParents: parsed.parentsInfo?.groomParentsName || "",
-            brideParents: parsed.parentsInfo?.brideParentsName || "",
-            hashtag: parsed.basicInfo?.weddingHashtag || "",
-          },
+          customerData: hasDynamicData
+            ? {
+                ...dynamicData,
+              }
+            : {
+                ...(parsed.basicInfo || {}),
+                ...(parsed.parentsInfo || {}),
+                couplePhotos: parsed.couplePhotos || {},
+                galleryPhotos: parsed.galleryPhotos || [],
+                events: parsed.eventsList || [],
+                backgroundMusic: parsed.backgroundMusic || {},
+                rsvp: parsed.rsvpInfo || {},
+                groom_name: parsed.basicInfo?.groomName || "",
+                bride_name: parsed.basicInfo?.brideName || "",
+                groomParents: parsed.parentsInfo?.groomParentsName || "",
+                brideParents: parsed.parentsInfo?.brideParentsName || "",
+                hashtag: parsed.basicInfo?.weddingHashtag || "",
+              },
         };
         const res = await fetch(`/api/public/templates/${encodedSlug}/preview`, {
           method: "POST",
@@ -62,6 +71,16 @@ export default function TemplatePreviewShell({ slug, title }: TemplatePreviewShe
     };
   }, [slug, encodedSlug]);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === "p" || e.key.toLowerCase() === "s")) {
+        e.preventDefault();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   const handleIframeLoad = (e: React.SyntheticEvent<HTMLIFrameElement>) => {
     try {
       const doc = e.currentTarget.contentDocument;
@@ -82,6 +101,32 @@ export default function TemplatePreviewShell({ slug, title }: TemplatePreviewShe
         }
       `;
       doc.head?.appendChild(style);
+
+      if (!doc.getElementById("mangal-preview-print-guard")) {
+        const guardStyle = doc.createElement("style");
+        guardStyle.id = "mangal-preview-print-guard";
+        guardStyle.textContent = `
+          @media print {
+            body > *:not(#mangal-print-block-msg) { display: none !important; }
+            #mangal-print-block-msg { display: flex !important; }
+          }
+        `;
+        doc.head?.appendChild(guardStyle);
+      }
+      if (doc.body && !doc.getElementById("mangal-print-block-msg")) {
+        const msg = doc.createElement("div");
+        msg.id = "mangal-print-block-msg";
+        msg.style.cssText =
+          "display:none;position:fixed;inset:0;align-items:center;justify-content:center;text-align:center;padding:32px;font-family:sans-serif;font-size:18px;font-weight:700;color:#6B0D14;background:#fff;";
+        msg.textContent = "Preview Mode — Please purchase this template to print or download PDF.";
+        doc.body.appendChild(msg);
+      }
+      doc.addEventListener("contextmenu", (ev) => ev.preventDefault());
+      doc.addEventListener("keydown", (ev) => {
+        if ((ev.ctrlKey || ev.metaKey) && (ev.key.toLowerCase() === "p" || ev.key.toLowerCase() === "s")) {
+          ev.preventDefault();
+        }
+      });
     } catch {
       // Ignore if cross-origin
     }
@@ -96,13 +141,13 @@ export default function TemplatePreviewShell({ slug, title }: TemplatePreviewShe
   }
 
   return (
-    <div className="h-[100dvh] w-full bg-white overflow-hidden">
+    <div className="relative h-[100dvh] w-full bg-white overflow-hidden">
       <iframe
         src={draftHtml === null ? `/api/public/templates/${encodedSlug}/preview` : undefined}
         srcDoc={draftHtml !== null ? draftHtml : undefined}
         title={`${title} Live Preview`}
         onLoad={handleIframeLoad}
-        className="w-full h-full border-0"
+        className="w-full h-full border-0 print:hidden"
       />
     </div>
   );

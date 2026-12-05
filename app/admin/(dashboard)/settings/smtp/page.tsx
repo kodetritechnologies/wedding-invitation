@@ -150,7 +150,7 @@ export default function SmtpSettingsPage() {
   return (
     <div className="space-y-6 max-w-3xl">
       <div className="border-b border-zinc-800 pb-4">
-        <h2 className="text-base font-bold text-white flex items-center gap-2">
+        <h2 className="text-lg font-bold text-white flex items-center gap-2">
           <Mail className="w-4 h-4 text-amber-400" />
           <span>SMTP &amp; Email Settings</span>
         </h2>

@@ -306,7 +306,7 @@ function InvitationContent({ slug }: { slug: string }) {
         {/* Family Message */}
         {wedding.familyMessage && (
           <section className="bg-white rounded-3xl p-8 shadow-sm border border-stone-200 text-center space-y-3">
-            <h2 className="text-xs uppercase tracking-widest text-rose-800 font-body font-bold">
+            <h2 className="text-sm sm:text-base uppercase tracking-widest text-rose-800 font-sans font-bold">
               A Warm Invitation
             </h2>
             <p className="text-base text-stone-700 italic leading-relaxed font-heading">
@@ -541,7 +541,7 @@ function InvitationContent({ slug }: { slug: string }) {
         {/* Contact Assistance */}
         {wedding.contactPersons && wedding.contactPersons.length > 0 && (
           <section className="bg-white rounded-3xl p-6 shadow-xs border border-stone-200 space-y-3 font-body">
-            <h3 className="text-xs font-bold uppercase text-stone-500 tracking-wider text-center font-heading">
+            <h3 className="text-sm font-bold uppercase text-stone-500 tracking-wider text-center font-sans">
               For Venue & Travel Assistance
             </h3>
             <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-stone-700">

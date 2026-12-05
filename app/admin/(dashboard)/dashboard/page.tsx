@@ -80,7 +80,7 @@ export default function DashboardOverviewPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-base font-bold text-white">Platform Overview</h2>
+          <h2 className="text-lg font-bold text-white">Platform Overview</h2>
           <p className="text-xs text-zinc-400 mt-0.5">
             Key metrics for registered clients, active invitations, and guest RSVPs.
           </p>
@@ -148,7 +148,7 @@ export default function DashboardOverviewPage() {
       {/* Recent Clients Table */}
       <div className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
         <div className="p-4 border-b border-zinc-800 flex items-center justify-between">
-          <h3 className="text-sm font-bold text-white">Recent Clients</h3>
+          <h3 className="text-base font-bold text-white">Recent Clients</h3>
           <Link
             href="/admin/clients"
             className="text-xs text-amber-500 hover:text-amber-400 font-medium"

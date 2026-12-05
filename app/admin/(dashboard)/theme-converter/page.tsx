@@ -332,7 +332,7 @@ export default function ThemeConverterPage() {
           <div className="lg:col-span-5 space-y-5">
             <div className="rounded-2xl bg-zinc-900 border border-zinc-800 p-5 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-white uppercase tracking-wider flex items-center gap-2">
+                <h2 className="text-base sm:text-lg font-semibold text-white uppercase tracking-wider flex items-center gap-2">
                   <ImageIcon className="w-4 h-4 text-amber-400" />
                   Generated Thumbnail
                 </h2>
@@ -365,7 +365,7 @@ export default function ThemeConverterPage() {
             </div>
 
             <div className="rounded-2xl bg-zinc-900 border border-zinc-800 p-5 space-y-3">
-              <h2 className="text-sm font-semibold text-white uppercase tracking-wider">
+              <h2 className="text-base sm:text-lg font-semibold text-white uppercase tracking-wider">
                 Theme Details (Editable)
               </h2>
               <div>
@@ -403,7 +403,7 @@ export default function ThemeConverterPage() {
                 <div className="flex items-center gap-2.5">
                   <FileArchive className="w-5 h-5 text-amber-400" />
                   <div>
-                    <h2 className="text-sm font-semibold text-white">
+                    <h2 className="text-base sm:text-lg font-semibold text-white">
                       Converted Template ZIP
                     </h2>
                     <p className="text-xs text-zinc-400">

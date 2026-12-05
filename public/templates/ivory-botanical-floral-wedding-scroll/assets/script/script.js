@@ -5,15 +5,75 @@
   const cfgEl = document.getElementById('inviteConfig');
   const cfg = cfgEl ? cfgEl.dataset : {};
 
-  const groomName = cfg.groom || 'Aarav';
-  const brideName = cfg.bride || 'Ananya';
+  const customData = window.__MANGAL_CUSTOMER_DATA__ || {};
+  const groomName = customData.groomName || cfg.groom || 'Aarav';
+  const brideName = customData.brideName || cfg.bride || 'Ananya';
   const coupleTitle = `${groomName} & ${brideName}`;
-  const venueCity = cfg.venueCity || 'Udaipur, Rajasthan';
 
-  const rawDate = (cfg.weddingDate || '2027-02-15').trim();
-  const rawTime = (cfg.weddingTime || '11:30').trim();
-  const normTime = rawTime.length === 5 ? `${rawTime}:00` : rawTime;
+  const customEvents =
+    Array.isArray(customData.events)
+      ? customData.events
+      : [];
+
+  const primaryWeddingEvent =
+    customEvents.find((ev) => /wedding|vivah|shaadi|pheras|baraat/i.test(String(ev.name || ev.title || ''))) ||
+    customEvents.find((ev) => Boolean(ev && ev.date)) ||
+    null;
+
+  function normalizeTimeHhMm(tInput) {
+    const m = String(tInput || '').trim().match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?/i);
+    if (!m) return '19:00';
+    let h = parseInt(m[1], 10);
+    if (m[3]) {
+      const mer = m[3].toUpperCase();
+      if (mer === 'PM' && h < 12) h += 12;
+      if (mer === 'AM' && h === 12) h = 0;
+    }
+    return `${String(h).padStart(2, '0')}:${m[2]}`;
+  }
+
+  const rawDate = String((primaryWeddingEvent && primaryWeddingEvent.date) || customData.weddingDate || cfg.weddingDate || '2027-02-15').trim();
+  const rawTime = normalizeTimeHhMm((primaryWeddingEvent && primaryWeddingEvent.time) || cfg.weddingTime || '11:30');
+  const normTime = `${rawTime}:00`;
   const weddingTarget = `${rawDate}T${normTime}+05:30`;
+
+  const venueName = (primaryWeddingEvent && primaryWeddingEvent.venue) || customData.venue || cfg.venueName || 'The Lake Palace';
+  const venueCity = customData.city || (primaryWeddingEvent && primaryWeddingEvent.venue) || cfg.venueCity || 'Udaipur, Rajasthan';
+
+  // Update monogram, hero date, save-the-date & venue DOM when customer data is provided
+  if (customData.groomName || customData.brideName) {
+    const autoMono = `${groomName.trim().charAt(0).toUpperCase() || 'A'} │ ${brideName.trim().charAt(0).toUpperCase() || 'N'}`;
+    document.querySelectorAll('.monogram, .footer .seal').forEach((el) => {
+      el.textContent = autoMono;
+    });
+  }
+  if (primaryWeddingEvent && primaryWeddingEvent.date) {
+    const parsed = new Date(weddingTarget);
+    if (!Number.isNaN(parsed.getTime())) {
+      const heroDateStr = parsed.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      const heroDateEl = document.querySelector('.hero-copy .date');
+      if (heroDateEl) heroDateEl.textContent = heroDateStr;
+      const saveParas = document.querySelectorAll('#date p');
+      if (saveParas[0]) {
+        saveParas[0].innerHTML = `<span class="gold">▦</span> ${parsed.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`;
+      }
+      if (saveParas[1] && venueName) {
+        saveParas[1].innerHTML = `<span class="gold">♧</span> ${venueName}`;
+      }
+    }
+  }
+  if (primaryWeddingEvent && primaryWeddingEvent.venue) {
+    const heroPlaceEl = document.querySelector('.hero-copy .place');
+    if (heroPlaceEl) heroPlaceEl.textContent = primaryWeddingEvent.venue;
+    const venueNameEl = document.querySelector('#venue .venue-name');
+    if (venueNameEl) venueNameEl.textContent = primaryWeddingEvent.venue;
+    const venueSubEl = document.querySelector('#venue p');
+    if (venueSubEl) venueSubEl.textContent = customData.city || '';
+    const venueMapEl = document.querySelector('#venue a.outline');
+    if (venueMapEl) {
+      venueMapEl.href = primaryWeddingEvent.mapLink || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(primaryWeddingEvent.venue)}`;
+    }
+  }
 
   function toCompactUtc(dateStr, timeHhMm) {
     const t = timeHhMm.length === 5 ? `${timeHhMm}:00` : timeHhMm;
@@ -34,7 +94,6 @@
     return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   }
 
-  const customData = window.__MANGAL_CUSTOMER_DATA__ || {};
   const personalGuest = customData.guest || null;
   if (personalGuest && personalGuest.name) {
     const hero = document.querySelector('.hero') || document.querySelector('header');
@@ -61,40 +120,28 @@
     }
   }
 
-  const customEvents =
-    Array.isArray(customData.events)
-      ? customData.events
-      : [];
-
-  function formatDisplayDate(dStr) {
-    if (!dStr) return '';
-    const d = new Date(dStr);
-    if (Number.isNaN(d.getTime())) return String(dStr);
-    return d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  }
-
-  function formatDisplayTime(tStr) {
-    if (!tStr) return '';
-    const m = String(tStr).match(/^(\d{1,2}):(\d{2})$/);
-    if (!m) return String(tStr);
-    let h = parseInt(m[1], 10);
-    const min = m[2];
-    const ampm = h >= 12 ? 'PM' : 'AM';
-    h = h % 12 || 12;
-    return `${h}:${min} ${ampm} onwards`;
+  function resolveEventImageKey(title) {
+    const lower = String(title || '').toLowerCase();
+    if (lower.includes('haldi')) return 'haldi';
+    if (lower.includes('mehendi') || lower.includes('mehndi')) return 'mehendi';
+    if (lower.includes('sangeet') || lower.includes('cocktail')) return 'sangeet';
+    if (lower.includes('reception')) return 'reception';
+    return 'wedding';
   }
 
   const events =
     customEvents.length > 0
-      ? customEvents.map((ev, idx) => {
+      ? customEvents.map((ev) => {
+          const evName = ev.name || ev.title || 'Celebration';
           const evDate = ev.date || rawDate;
-          const evTime = ev.time && /^\d{1,2}:\d{2}$/.test(ev.time) ? ev.time : '19:00';
+          const evTime = normalizeTimeHhMm(ev.time || rawTime);
           return {
-            key: `custom-${idx}`,
-            title: ev.name || 'Celebration',
+            key: resolveEventImageKey(evName),
+            title: evName,
             date: formatDisplayDate(ev.date),
             time: formatDisplayTime(ev.time),
             venue: ev.venue || cfg.venueName || venueCity,
+            mapLink: ev.mapLink || '',
             startUtc: toCompactUtc(evDate, evTime),
             endUtc: addHoursCompact(evDate, evTime, 3),
           };
@@ -189,7 +236,30 @@
     });
   }
 
+  function formatDisplayDate(dStr) {
+    if (!dStr) return '';
+    const d = new Date(dStr);
+    if (Number.isNaN(d.getTime())) return String(dStr);
+    return d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function formatDisplayTime(tStr) {
+    if (!tStr) return '';
+    const m = String(tStr).match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return String(tStr);
+    let h = parseInt(m[1], 10);
+    const min = m[2];
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h}:${min} ${ampm} onwards`;
+  }
+
   function downloadCalendar(title, startUtc, endUtc, venue) {
+    const details = `You are cordially invited to celebrate with ${coupleTitle}.`;
+    const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${startUtc}/${endUtc}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(venue || '')}`;
+    const win = window.open(gcalUrl, '_blank', 'noopener,noreferrer');
+    if (win) return;
+
     const esc = (s) => String(s).replace(/[,;\\]/g, '\\$&').replace(/\n/g, '\\n');
     const nowUtc = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
     const lines = [
@@ -210,7 +280,9 @@
     const a = document.createElement('a');
     a.href = url;
     a.download = title.replace(/[^a-z0-9]+/gi, '-') + '.ics';
+    document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
@@ -253,16 +325,22 @@
       eventList.append(btn);
     }
 
-    const prevBtn = $('eventsPrev');
-    const nextBtn = $('eventsNext');
-    if (prevBtn && nextBtn) {
-      const scrollByCard = (dir) => {
-        const card = eventList.firstElementChild;
-        const step = card ? card.getBoundingClientRect().width + 14 : 260;
-        eventList.scrollBy({ left: dir * step, behavior: 'smooth' });
-      };
-      prevBtn.addEventListener('click', () => scrollByCard(-1));
-      nextBtn.addEventListener('click', () => scrollByCard(1));
+    const sliderControls = eventList.parentElement && eventList.parentElement.querySelector('.slider-controls');
+    if (events.length <= 1) {
+      if (sliderControls) sliderControls.style.display = 'none';
+      eventList.style.justifyContent = 'center';
+    } else {
+      const prevBtn = $('eventsPrev');
+      const nextBtn = $('eventsNext');
+      if (prevBtn && nextBtn) {
+        const scrollByCard = (dir) => {
+          const card = eventList.firstElementChild;
+          const step = card ? card.getBoundingClientRect().width + 14 : 260;
+          eventList.scrollBy({ left: dir * step, behavior: 'smooth' });
+        };
+        prevBtn.addEventListener('click', () => scrollByCard(-1));
+        nextBtn.addEventListener('click', () => scrollByCard(1));
+      }
     }
 
     dialog.querySelector('.close').addEventListener('click', () => dialog.close());

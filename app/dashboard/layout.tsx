@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
+import { useCallback, useEffect, useRef, useState, Suspense } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import {
@@ -74,7 +74,7 @@ function HeaderTitle() {
   const pathname = usePathname();
 
   return (
-    <h2 className="text-base font-semibold text-gray-800">
+    <h2 className="text-lg font-semibold text-gray-800">
       {pathname === "/dashboard"
         ? "My Wedding Overview"
         : pathname.startsWith("/dashboard/weddings")
@@ -86,9 +86,12 @@ function HeaderTitle() {
 
 function MobileMenuRouteReset({ onClose }: { onClose: () => void }) {
   const pathname = usePathname();
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
-    onClose();
-  }, [pathname, onClose]);
+    onCloseRef.current();
+  }, [pathname]);
   return null;
 }
 
@@ -101,6 +104,7 @@ export default function DashboardLayout({
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), []);
 
   useEffect(() => {
     async function loadUser() {
@@ -167,9 +171,9 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="min-h-dvh flex bg-[#FAF6EE] text-stone-900 font-['Poppins',sans-serif]">
+    <div className="min-h-dvh flex bg-[#FAF6EE] text-stone-900 font-sans">
       <Suspense fallback={null}>
-        <MobileMenuRouteReset onClose={() => setMobileMenuOpen(false)} />
+        <MobileMenuRouteReset onClose={closeMobileMenu} />
       </Suspense>
       {/* Mobile Drawer Backdrop */}
       {mobileMenuOpen && (

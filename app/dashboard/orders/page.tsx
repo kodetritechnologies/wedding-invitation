@@ -88,7 +88,7 @@ export default function DashboardOrdersPage() {
           <div className="w-12 h-12 mx-auto rounded-full bg-[#FAF4EB] text-[#6B0D14] border border-[#EADBCE] flex items-center justify-center">
             <Receipt className="w-5 h-5 text-[#D6A64B]" />
           </div>
-          <h2 className="text-base font-semibold text-stone-900">No orders yet</h2>
+          <h2 className="text-lg font-semibold text-stone-900">No orders yet</h2>
           <Link
             href="/templates"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#6B0D14] hover:bg-[#5A0A10] text-[#FFF3DA] border border-[#D6A64B]/50 text-xs sm:text-sm font-semibold transition"

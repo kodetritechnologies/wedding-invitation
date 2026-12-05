@@ -104,7 +104,7 @@ export default function ClientsPage() {
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-white">Registered Clients</h2>
+          <h2 className="text-lg font-bold text-white">Registered Clients</h2>
           <p className="text-xs text-zinc-400 mt-0.5">
             Wedding planners, event managers, and designers using Mangal Patrika.
           </p>

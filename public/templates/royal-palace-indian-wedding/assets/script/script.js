@@ -1,11 +1,67 @@
 const configEl = document.getElementById('inviteConfig');
 const groomName = configEl ? configEl.dataset.groomName || 'Rohan' : 'Rohan';
 const brideName = configEl ? configEl.dataset.brideName || 'Aanya' : 'Aanya';
-const weddingDate = configEl ? configEl.dataset.weddingDate || '2027-02-14T19:00:00+05:30' : '2027-02-14T19:00:00+05:30';
-
 const customEvents = window.__MANGAL_CUSTOMER_DATA__ && Array.isArray(window.__MANGAL_CUSTOMER_DATA__.events)
  ? window.__MANGAL_CUSTOMER_DATA__.events
  : [];
+
+const primaryWeddingEvent =
+ customEvents.find(ev => /wedding|vivah|shaadi|pheras|baraat/i.test(String(ev.title || ev.name || ''))) ||
+ customEvents.find(ev => Boolean(ev && ev.date));
+
+const rawWeddingDate =
+ (primaryWeddingEvent && primaryWeddingEvent.date) ||
+ (window.__MANGAL_CUSTOMER_DATA__ && window.__MANGAL_CUSTOMER_DATA__.weddingDate) ||
+ (configEl ? configEl.dataset.weddingDate : '') ||
+ '2027-02-14T19:00:00+05:30';
+
+const rawWeddingTime = (primaryWeddingEvent && primaryWeddingEvent.time) || '';
+
+function buildWeddingIso(dateInput, timeInput) {
+ const dStr = String(dateInput || '').trim();
+ if (/^\d{4}-\d{2}-\d{2}$/.test(dStr)) {
+  const rawT = String(timeInput || '').trim();
+  const tm = rawT.match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?/i);
+  let hourNum = tm ? parseInt(tm[1], 10) : 19;
+  const mm = tm ? tm[2] : '00';
+  if (tm && tm[3]) {
+   const meridiem = tm[3].toUpperCase();
+   if (meridiem === 'PM' && hourNum < 12) hourNum += 12;
+   if (meridiem === 'AM' && hourNum === 12) hourNum = 0;
+  }
+  const hh = String(hourNum).padStart(2, '0');
+  return `${dStr}T${hh}:${mm}:00+05:30`;
+ }
+ return dStr || '2027-02-14T19:00:00+05:30';
+}
+
+const weddingDate = buildWeddingIso(rawWeddingDate, rawWeddingTime);
+
+(function updateDynamicWeddingDateUI() {
+ const parsed = new Date(weddingDate);
+ if (Number.isNaN(parsed.getTime())) return;
+ const heroDateEl = document.getElementById('heroWeddingDate');
+ if (heroDateEl) {
+  heroDateEl.textContent = parsed.toLocaleDateString('en-GB', {
+   day: 'numeric',
+   month: 'long',
+   year: 'numeric',
+  });
+ }
+ const saveDateEl = document.getElementById('saveDateText');
+ if (saveDateEl) {
+  const fullDate = parsed.toLocaleDateString('en-GB', {
+   weekday: 'long',
+   day: 'numeric',
+   month: 'long',
+   year: 'numeric',
+  });
+  const displayTime = rawWeddingTime
+   ? (/^\d{1,2}:\d{2}$/.test(String(rawWeddingTime).trim()) ? formatDisplayTime(rawWeddingTime) : String(rawWeddingTime).trim())
+   : '7:00 PM';
+  saveDateEl.textContent = `${fullDate} · ${displayTime}`;
+ }
+})();
 
 function formatDisplayDate(rawDate) {
  if (!rawDate) return '';
@@ -36,11 +92,11 @@ function resolveEventTheme(name) {
 
 const events = customEvents.length > 0
  ? customEvents.map(ev => {
-     const meta = resolveEventTheme(ev.name);
-     const timeStr = ev.time && /^\d{1,2}:\d{2}$/.test(ev.time) ? `${ev.time}:00+05:30` : '19:00:00+05:30';
-     const startIso = ev.date ? `${ev.date}T${timeStr}` : weddingDate;
+     const evName = ev.name || ev.title || 'Celebration';
+     const meta = resolveEventTheme(evName);
+     const startIso = ev.date ? buildWeddingIso(ev.date, ev.time) : weddingDate;
      return {
-       name: ev.name || 'Celebration',
+       name: evName,
        theme: meta.theme,
        symbol: meta.symbol,
        date: formatDisplayDate(ev.date),
@@ -58,19 +114,50 @@ const events = customEvents.length > 0
    ];
 const $=id=>document.getElementById(id);
 const entrance=$('entrance');
-$('openInvite').addEventListener('click',()=>{entrance.classList.add('open');entrance.setAttribute('aria-hidden','true');document.body.classList.remove('sealed');$('main').inert=false;document.querySelector('.brand').focus({preventScroll:true});});
+$('openInvite').addEventListener('click',()=>{entrance.classList.add('open');entrance.setAttribute('aria-hidden','true');document.body.classList.remove('sealed');$('main').inert=false;const brandEl=document.querySelector('.brand');if(brandEl){brandEl.focus({preventScroll:true});}else{$('main').focus?.({preventScroll:true});}});
 $('openInvite').focus({preventScroll:true});
-const header=document.querySelector('.topbar');header.inert=true;$('openInvite').addEventListener('click',()=>{header.inert=false;document.querySelector('.brand').focus({preventScroll:true});});
-$('menuButton').addEventListener('click',()=>{const open=document.querySelector('nav').classList.toggle('open');$('menuButton').setAttribute('aria-expanded',String(open));});
-document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>{document.querySelector('nav').classList.remove('open');$('menuButton').setAttribute('aria-expanded','false');}));
+const header=document.querySelector('.topbar');if(header){header.inert=true;$('openInvite').addEventListener('click',()=>{header.inert=false;const brandEl=document.querySelector('.brand');if(brandEl)brandEl.focus({preventScroll:true});});}
+const menuBtn=$('menuButton');if(menuBtn){menuBtn.addEventListener('click',()=>{const open=document.querySelector('nav')?.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(Boolean(open)));});}
+document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>{document.querySelector('nav')?.classList.remove('open');if(menuBtn)menuBtn.setAttribute('aria-expanded','false');}));
 function countdown(){const remaining=Math.max(0,new Date(weddingDate).getTime()-Date.now());const seconds=Math.floor(remaining/1000);const values=[Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];['days','hours','minutes','seconds'].forEach((id,i)=>$(id).textContent=String(values[i]).padStart(2,'0'));if(!remaining)$('countMessage').textContent='Our special day has arrived!';}countdown();setInterval(countdown,1000);
-function addCalendar(event){const iso=date=>date.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');const escape=s=>s.replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');const start=new Date(event.start);const end=new Date(start.getTime()+3*60*60*1000);
-const coupleTitle = groomName + ' & ' + brideName;
-const text=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Royal Wedding//Invitation//EN','BEGIN:VEVENT',`UID:${event.start.replace(/[^0-9]/g,'')}-${event.theme}@royal-wedding.local`,`DTSTAMP:${iso(new Date())}`,`DTSTART:${iso(start)}`,`DTEND:${iso(end)}`,`SUMMARY:${escape(coupleTitle + ' – '+event.name)}`,`LOCATION:${escape(event.venue)}`,'END:VEVENT','END:VCALENDAR'].join('\r\n')+'\r\n';const url=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=event.theme+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function addCalendar(event){
+ const iso=date=>date.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+ const escape=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');
+ let start=new Date((event&&event.start)||weddingDate);
+ if(Number.isNaN(start.getTime()))start=new Date(weddingDate);
+ if(Number.isNaN(start.getTime()))start=new Date();
+ const end=new Date(start.getTime()+3*60*60*1000);
+ const coupleTitle=groomName+' & '+brideName;
+ const evTheme=(event&&event.theme)||'wedding';
+ const evName=(event&&event.name)||'Wedding Ceremony';
+ const evVenue=(event&&event.venue)||'';
+ const summary=`${coupleTitle} – ${evName}`;
+ const details=`You are cordially invited to ${evName} of ${coupleTitle}.`;
+ const gcalUrl=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(summary)}&dates=${iso(start)}/${iso(end)}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(evVenue)}`;
+ const win=window.open(gcalUrl,'_blank','noopener,noreferrer');
+ if(!win){
+  const text=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Royal Wedding//Invitation//EN','BEGIN:VEVENT',`UID:${iso(start)}-${evTheme}@royal-wedding.local`,`DTSTAMP:${iso(new Date())}`,`DTSTART:${iso(start)}`,`DTEND:${iso(end)}`,`SUMMARY:${escape(summary)}`,`DESCRIPTION:${escape(details)}`,`LOCATION:${escape(evVenue)}`,'END:VEVENT','END:VCALENDAR'].join('\r\n')+'\r\n';
+  const url=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download=evTheme+'.ics';document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }
+}
 events.forEach(event=>{const article=document.createElement('article');article.className='event-card '+event.theme;const mapHref=event.mapLink||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.venue)}`;const dressHtml=event.dress?`<p>Dress code: ${event.dress}</p>`:'';article.innerHTML=`<div class="event-icon" aria-hidden="true">${event.symbol}</div><h3>${event.name}</h3><p class="event-date">${event.date}${event.time?'<br>'+event.time:''}</p><p>${event.venue}</p>${dressHtml}<div class="event-actions"><a class="text-button" target="_blank" rel="noopener noreferrer" href="${mapHref}">View location ↗</a><button class="text-button" type="button">+ Add to calendar</button></div>`;article.querySelector('button').addEventListener('click',()=>addCalendar(event));$('eventGrid').append(article);});
 const eventGrid=$('eventGrid');const prevBtn=$('eventsPrev');const nextBtn=$('eventsNext');
-if(eventGrid&&prevBtn&&nextBtn){const scrollByCard=dir=>{const card=eventGrid.querySelector('.event-card');const step=card?card.getBoundingClientRect().width+20:300;eventGrid.scrollBy({left:dir*step,behavior:'smooth'});};prevBtn.addEventListener('click',()=>scrollByCard(-1));nextBtn.addEventListener('click',()=>scrollByCard(1));}
-$('mainCalendar').addEventListener('click',()=>addCalendar(events[events.length-1]||events[0]));
+const sliderControls=eventGrid&&eventGrid.parentElement?eventGrid.parentElement.querySelector('.slider-controls'):null;
+if(events.length<=1){if(sliderControls)sliderControls.style.display='none';if(eventGrid)eventGrid.style.justifyContent='center';}
+else if(eventGrid&&prevBtn&&nextBtn){const scrollByCard=dir=>{const card=eventGrid.querySelector('.event-card');const step=card?card.getBoundingClientRect().width+20:300;eventGrid.scrollBy({left:dir*step,behavior:'smooth'});};prevBtn.addEventListener('click',()=>scrollByCard(-1));nextBtn.addEventListener('click',()=>scrollByCard(1));}
+const mainCalBtn = $('mainCalendar');
+if (mainCalBtn) {
+ mainCalBtn.addEventListener('click', () => {
+  const primaryCalEvent =
+   events.find(e => /wedding|vivah|shaadi|pheras|baraat/i.test(String(e.name || ''))) ||
+   events[events.length - 1] ||
+   events[0] ||
+   { name: 'Wedding Ceremony', theme: 'wedding', start: weddingDate, venue: '' };
+  addCalendar(primaryCalEvent);
+ });
+}
 const customData = window.__MANGAL_CUSTOMER_DATA__ || {};
 const personalGuest = customData.guest || null;
 if (personalGuest && personalGuest.name) {

@@ -13,6 +13,8 @@ export interface IClient extends Document {
   shagunType?: ShagunType;
   shagunNote?: string;
   shagunReceivedAt?: Date;
+  invitationSent?: boolean;
+  invitationSentAt?: Date;
   status: "active" | "archived";
   createdAt: Date;
   updatedAt: Date;
@@ -63,6 +65,13 @@ const ClientSchema = new Schema<IClient>(
       trim: true,
     },
     shagunReceivedAt: {
+      type: Date,
+    },
+    invitationSent: {
+      type: Boolean,
+      default: false,
+    },
+    invitationSentAt: {
       type: Date,
     },
     status: {

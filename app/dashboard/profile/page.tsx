@@ -167,7 +167,7 @@ export default function DashboardProfilePage() {
           <div className="w-9 h-9 rounded-xl bg-[#6B0D14] text-[#EBB95E] flex items-center justify-center shadow-xs">
             <User className="w-4 h-4" />
           </div>
-          <h2 className="text-base font-semibold text-[#6B0D14]">Personal Information</h2>
+          <h2 className="text-lg font-semibold text-[#6B0D14]">Personal Information</h2>
         </div>
 
         <div className="p-6 sm:p-7 space-y-6">

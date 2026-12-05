@@ -18,6 +18,7 @@ export async function GET(req: NextRequest) {
     const search = searchParams.get("search");
     const status = searchParams.get("status") || "active";
     const shagunFilter = searchParams.get("shagunFilter") || "all";
+    const inviteFilter = searchParams.get("inviteFilter") || "all";
     const pageParam = searchParams.get("page");
     const limitParam = searchParams.get("limit");
 
@@ -30,33 +31,43 @@ export async function GET(req: NextRequest) {
       query.status = status;
     }
 
+    const andConditions: Record<string, unknown>[] = [];
+
     if (shagunFilter === "received") {
-      query.$or = [
-        { shagunAmount: { $gt: 0 } },
-        { shagunNote: { $exists: true, $ne: "" } },
-      ];
+      andConditions.push({
+        $or: [
+          { shagunAmount: { $gt: 0 } },
+          { shagunNote: { $exists: true, $ne: "" } },
+        ],
+      });
     } else if (shagunFilter === "pending") {
-      query.$and = [
+      andConditions.push(
         { $or: [{ shagunAmount: { $exists: false } }, { shagunAmount: { $lte: 0 } }] },
-        { $or: [{ shagunNote: { $exists: false } }, { shagunNote: "" }] },
-      ];
+        { $or: [{ shagunNote: { $exists: false } }, { shagunNote: "" }] }
+      );
+    }
+
+    if (inviteFilter === "sent") {
+      andConditions.push({ invitationSent: true });
+    } else if (inviteFilter === "pending") {
+      andConditions.push({
+        $or: [{ invitationSent: false }, { invitationSent: { $exists: false } }],
+      });
     }
 
     if (search) {
-      const searchOr = [
-        { name: { $regex: search, $options: "i" } },
-        { email: { $regex: search, $options: "i" } },
-        { phone: { $regex: search, $options: "i" } },
-        { shagunNote: { $regex: search, $options: "i" } },
-      ];
-      if (query.$and && Array.isArray(query.$and)) {
-        (query.$and as Record<string, unknown>[]).push({ $or: searchOr });
-      } else if (query.$or) {
-        query.$and = [{ $or: query.$or }, { $or: searchOr }];
-        delete query.$or;
-      } else {
-        query.$or = searchOr;
-      }
+      andConditions.push({
+        $or: [
+          { name: { $regex: search, $options: "i" } },
+          { email: { $regex: search, $options: "i" } },
+          { phone: { $regex: search, $options: "i" } },
+          { shagunNote: { $regex: search, $options: "i" } },
+        ],
+      });
+    }
+
+    if (andConditions.length > 0) {
+      query.$and = andConditions;
     }
 
     // Aggregate Shagun summary across all active families for this user
@@ -89,6 +100,11 @@ export async function GET(req: NextRequest) {
               ],
             },
           },
+          invitedCount: {
+            $sum: {
+              $cond: [{ $eq: ["$invitationSent", true] }, 1, 0],
+            },
+          },
         },
       },
     ]);
@@ -97,6 +113,7 @@ export async function GET(req: NextRequest) {
       totalAmount: summaryAgg?.totalAmount || 0,
       totalFamilies: summaryAgg?.totalFamilies || 0,
       contributorsCount: summaryAgg?.contributorsCount || 0,
+      invitedCount: summaryAgg?.invitedCount || 0,
     };
 
     const total = await Client.countDocuments(query);
@@ -162,6 +179,7 @@ export async function POST(req: NextRequest) {
       shagunType,
       shagunNote,
       shagunReceivedAt,
+      invitationSent,
     } = body;
 
     if (!name || typeof name !== "string" || !name.trim()) {
@@ -197,6 +215,8 @@ export async function POST(req: NextRequest) {
         : parsedShagunAmount > 0 || shagunNote?.trim()
           ? new Date()
           : undefined,
+      invitationSent: Boolean(invitationSent),
+      invitationSentAt: invitationSent ? new Date() : undefined,
       status: "active",
     });
 

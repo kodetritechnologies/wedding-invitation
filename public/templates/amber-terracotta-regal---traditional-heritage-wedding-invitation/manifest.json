@@ -11,7 +11,7 @@
       "type": "text",
       "required": true,
       "placeholder": "You are invited to Wedding Ceremony of",
-      "defaultValue": "You are invited to<br>Wedding Ceremony of"
+      "defaultValue": "You are invited to Wedding Ceremony of"
     },
     {
       "key": "groomShortName",
@@ -32,32 +32,36 @@
     {
       "key": "weddingMonth",
       "label": "Wedding Month",
-      "type": "text",
+      "type": "select",
       "required": true,
+      "options": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
       "placeholder": "July",
       "defaultValue": "July"
     },
     {
       "key": "weddingDayNumber",
       "label": "Wedding Day (Date)",
-      "type": "text",
+      "type": "select",
       "required": true,
+      "options": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31"],
       "placeholder": "28",
       "defaultValue": "28"
     },
     {
       "key": "weddingDayOfWeek",
       "label": "Wedding Day of Week",
-      "type": "text",
+      "type": "select",
       "required": true,
-      "placeholder": "sunday",
-      "defaultValue": "sunday"
+      "options": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      "placeholder": "Sunday",
+      "defaultValue": "Sunday"
     },
     {
       "key": "weddingYear",
       "label": "Wedding Year",
-      "type": "text",
+      "type": "select",
       "required": true,
+      "options": ["2025", "2026", "2027", "2028", "2029", "2030", "2031", "2032"],
       "placeholder": "2025",
       "defaultValue": "2025"
     },
@@ -75,7 +79,7 @@
       "type": "text",
       "required": true,
       "placeholder": "We cordially invite you for the wedding of",
-      "defaultValue": "We cordially invite<br>you for the wedding<br>of"
+      "defaultValue": "We cordially invite you for the wedding of"
     },
     {
       "key": "groomFullName",

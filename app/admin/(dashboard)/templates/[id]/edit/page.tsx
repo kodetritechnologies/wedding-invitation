@@ -313,7 +313,7 @@ export default function EditTemplateDetailsPage({
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div>
-            <h2 className="text-base font-bold text-white">Edit Template Details</h2>
+            <h2 className="text-lg font-bold text-white">Edit Template Details</h2>
             <p className="text-xs text-zinc-400">/{template.slug}</p>
           </div>
         </div>
@@ -383,7 +383,7 @@ export default function EditTemplateDetailsPage({
         onSubmit={handleSaveDetails}
         className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-4 text-xs"
       >
-        <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+        <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-300">
           Basic Information, Category &amp; Format
         </h3>
 
@@ -487,7 +487,7 @@ export default function EditTemplateDetailsPage({
       {/* Thumbnail & ZIP Package */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
         <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-300">
             Featured Image / Thumbnail
           </h3>
           <div className="flex items-center gap-3">
@@ -535,7 +535,7 @@ export default function EditTemplateDetailsPage({
           onSubmit={handleZipUpload}
           className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 space-y-3"
         >
-          <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-300">
             Update ZIP Package
           </h3>
           <input

@@ -88,10 +88,10 @@ export default function TemplateCard({
             href={previewUrl}
             target="_blank"
             onClick={(e) => e.stopPropagation()}
-            className="sm:hidden absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-xs text-[#EDD08D] text-[10px] font-bold shadow-md border border-amber-200/40"
+            className="sm:hidden absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-xs text-[#EDD08D] text-[10px] font-bold shadow-md border border-amber-200/40 whitespace-nowrap"
           >
             <Eye className="w-3 h-3" />
-            <span>Demo</span>
+            <span>Live Preview</span>
           </Link>
         )}
 

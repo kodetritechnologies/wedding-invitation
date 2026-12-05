@@ -224,7 +224,7 @@ export default function HowItWorksPage() {
                   key={idx}
                   className="bg-[#42050A]/90 rounded-2xl p-6 border border-[#D6A64B]/30 space-y-2.5"
                 >
-                  <h3 className="text-sm sm:text-base font-bold text-[#EBB95E]">
+                  <h3 className="text-base sm:text-lg font-bold text-[#EBB95E]">
                     {g.title}
                   </h3>
                   <p className="text-xs sm:text-[13px] text-[#FFF3DA]/85 leading-relaxed">

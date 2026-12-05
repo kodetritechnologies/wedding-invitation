@@ -87,7 +87,7 @@ export default function AboutPage() {
             <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-stone-900 mb-6">
               Bhartiya Sanskar, Modern Takneek: {brandName}
             </h1>
-            <p className="text-base sm:text-xl text-stone-700 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-base sm:text-lg text-stone-700 max-w-2xl mx-auto leading-relaxed">
               Humne shuru kiya ek seedhe vichar se: Bhartiya shadiyon aur mangal karyakramon ki sanskriti ko bina kisi samjhote ke digital daur me le aana.
             </p>
           </div>
@@ -161,7 +161,7 @@ export default function AboutPage() {
                       <div className={`w-11 h-11 rounded-xl flex items-center justify-center mb-4 border ${pillar.color}`}>
                         <Icon className="w-5 h-5" />
                       </div>
-                      <h3 className="font-bold text-base text-stone-900 mb-2 leading-snug">
+                      <h3 className="font-bold text-lg text-stone-900 mb-2 leading-snug">
                         {pillar.title}
                       </h3>
                       <p className="text-xs text-stone-600 leading-relaxed">

@@ -116,7 +116,7 @@ body {
   }
 
   p {
-    font-size: 1rem;
+    font-size: 0.9375rem;
     font-weight: 400;
     line-height: 1.65;
   }
@@ -185,7 +185,6 @@ section p:not(.no-max-ch),
 /* Enforce Poppins on all historical or template font utility classes */
 .font-sans,
 .font-serif,
-.font-mono,
 .font-cinzel,
 .font-rozha,
 .font-devanagari,
@@ -193,6 +192,10 @@ section p:not(.no-max-ch),
 .font-body,
 .font-heading {
   font-family: var(--font-poppins) !important;
+}
+
+.font-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
 }
 
 .shlok, .hindi-heading {

@@ -40,24 +40,27 @@
     {
       "key": "weddingDateNumber",
       "label": "Wedding Date (Day Number)",
-      "type": "text",
+      "type": "select",
       "required": true,
+      "options": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31"],
       "placeholder": "24",
       "defaultValue": "24"
     },
     {
       "key": "weddingMonth",
       "label": "Wedding Month",
-      "type": "text",
+      "type": "select",
       "required": true,
-      "placeholder": "MAY",
-      "defaultValue": "MAY"
+      "options": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+      "placeholder": "May",
+      "defaultValue": "May"
     },
     {
       "key": "weddingYear",
       "label": "Wedding Year",
-      "type": "text",
+      "type": "select",
       "required": true,
+      "options": ["2025", "2026", "2027", "2028", "2029", "2030", "2031", "2032"],
       "placeholder": "2025",
       "defaultValue": "2025"
     },
@@ -66,16 +69,16 @@
       "label": "Groom's Parents & Grandparents Details",
       "type": "textarea",
       "required": false,
-      "placeholder": "(S/o Smt. Nirali & Shri. Ramesh Rastogi)<br>(Grand S/o Lt Smt. Kamla & Lt Shri. Kamlesh Rastogi)",
-      "defaultValue": "(S/o Smt. Nirali & Shri. Ramesh Rastogi)<br>(Grand S/o Lt Smt. Kamla & Lt Shri. Kamlesh Rastogi)"
+      "placeholder": "(S/o Smt. Nirali & Shri. Ramesh Rastogi) (Grand S/o Lt Smt. Kamla & Lt Shri. Kamlesh Rastogi)",
+      "defaultValue": "(S/o Smt. Nirali & Shri. Ramesh Rastogi) (Grand S/o Lt Smt. Kamla & Lt Shri. Kamlesh Rastogi)"
     },
     {
       "key": "brideParents",
       "label": "Bride's Parents & Grandparents Details",
       "type": "textarea",
       "required": false,
-      "placeholder": "(D/o of Smt. Sushila & Gajendra Kr. Shandiliya)<br>(Grand D/o Lt Smt. Rima & Lt Shri. Ram Lal Shandiliya)",
-      "defaultValue": "(D/o of Smt. Sushila & Gajendra Kr. Shandiliya)<br>(Grand D/o Lt Smt. Rima & Lt Shri. Ram Lal Shandiliya)"
+      "placeholder": "(D/o of Smt. Sushila & Gajendra Kr. Shandiliya) (Grand D/o Lt Smt. Rima & Lt Shri. Ram Lal Shandiliya)",
+      "defaultValue": "(D/o of Smt. Sushila & Gajendra Kr. Shandiliya) (Grand D/o Lt Smt. Rima & Lt Shri. Ram Lal Shandiliya)"
     },
     {
       "key": "sangeetTime",

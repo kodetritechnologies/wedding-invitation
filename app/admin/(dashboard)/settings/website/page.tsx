@@ -252,7 +252,7 @@ export default function WebsiteSettingsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-800 pb-4">
         <div>
-          <h2 className="text-base font-bold text-white">Website Settings</h2>
+          <h2 className="text-lg font-bold text-white">Website Settings</h2>
           <p className="text-xs text-zinc-400 mt-0.5">
             Configure website name, logo, address, contact numbers, and footer notes. Updates Header and Footer dynamically.
           </p>
@@ -285,7 +285,7 @@ export default function WebsiteSettingsPage() {
       <form onSubmit={handleSaveSettings} className="space-y-6">
         {/* 1. Name & Logo */}
         <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 space-y-4">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-300">
             Website Name &amp; Logo
           </h3>
 
@@ -357,7 +357,7 @@ export default function WebsiteSettingsPage() {
         <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 space-y-4">
           <div className="flex items-center gap-2">
             <MapPin className="w-4 h-4 text-amber-500" />
-            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-300">
               Website Address (Dynamic in Footer &amp; Contact)
             </h3>
           </div>
@@ -452,7 +452,7 @@ export default function WebsiteSettingsPage() {
         <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 space-y-4">
           <div className="flex items-center gap-2">
             <Phone className="w-4 h-4 text-emerald-500" />
-            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-300">
               Contact &amp; Helplines
             </h3>
           </div>
@@ -550,7 +550,7 @@ export default function WebsiteSettingsPage() {
 
         {/* 4. Top Banner & Footer text */}
         <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 space-y-4">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-300">
             Announcement Banner &amp; Footer Text
           </h3>
 
@@ -637,7 +637,7 @@ export default function WebsiteSettingsPage() {
         <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
                 <Music className="w-3.5 h-3.5 text-amber-500" />
                 <span>Default Background Music (All Themes)</span>
               </h3>

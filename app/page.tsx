@@ -1658,7 +1658,7 @@ export default function HomePage() {
 
                             {/* Bottom: Couple Names & City with Location Pin */}
                             <div className="text-center pt-4 border-t border-[#F5EBE1] mt-3">
-                              <h4 className="font-serif font-bold text-sm sm:text-base text-[#720E16]">
+                              <h4 className="font-sans font-bold text-base text-[#720E16]">
                                 {card.name}
                               </h4>
                               <div className="flex items-center justify-center gap-1 text-[11px] sm:text-xs text-[#8A716A] mt-0.5">

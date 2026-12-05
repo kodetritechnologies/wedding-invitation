@@ -23,10 +23,9 @@ export async function GET(req: NextRequest, context: RouteContext) {
     const { id } = await context.params;
     await dbConnect();
 
-    const wedding = await Wedding.findOne({ _id: id, customerId: auth.userId }).populate(
-      "clientId",
-      "name phone email"
-    );
+    const wedding = await Wedding.findOne({ _id: id, customerId: auth.userId })
+      .populate("clientId", "name phone email")
+      .populate("templateId", "name slug format");
 
     if (!wedding) {
       return NextResponse.json(
