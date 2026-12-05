@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wedding Invitation – {{groomShortName}} &amp; {{brideShortName}}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Great+Vibes&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style/style.css">
+</head>
+<body>
+  <div id="inviteConfig" hidden 
+       data-groom="{{groomShortName}}" 
+       data-bride="{{brideShortName}}" 
+       data-date="{{mainDateDisplay}}"></div>
+
+  <!-- Card 1: Front Invitation -->
+  <main class="card c1" role="region" aria-label="Invitation Header">
+    <p class="t bis">{{bismillah}}</p>
+    <p class="t intro">{{introGreeting}}</p>
+    <h1 class="t name n1">{{groomShortName}}</h1>
+    <div class="t and">&amp;</div>
+    <h1 class="t name n2">{{brideShortName}}</h1>
+    <p class="t date">{{mainDateDisplay}}</p>
+    <p class="t venue"><b>VENUE</b>{{mainVenueDisplay}}</p>
+  </main>
+
+  <!-- Card 2: Family Presentation -->
+  <main class="card c2" role="region" aria-label="Family Invitation Details">
+    <p class="t bis">{{bismillah}}</p>
+    <p class="t inv">{{card2Subheading}}</p>
+    <h2 class="t bn b1">{{groomFullName}}</h2>
+    <div class="t par q1">{{groomParents}}</div>
+    <div class="t par q2">{{groomGrandparents}}</div>
+    <div class="t amp2">&amp;</div>
+    <h2 class="t bn b2">{{brideFullName}}</h2>
+    <div class="t par q3">{{brideParents}}</div>
+    <div class="t par q4">{{brideGrandparents}}</div>
+  </main>
+
+  <!-- Card 3: Functions & Timeline -->
+  <main class="card c3" role="region" aria-label="Wedding Functions Schedule">
+    <p class="t bis">{{bismillah}}</p>
+    <p class="t fh">{{functionsHeader}}</p>
+    
+    <h2 class="t ev e1">{{event1Title}}</h2>
+    <div class="t dt a1">{{event1DateTime}}</div>
+    <div class="t dt a2">{{event1Venue}}</div>
+    
+    <h2 class="t ev e2">{{event2Title}}</h2>
+    <div class="t dt b1">{{event2DateTime}}</div>
+    <div class="t dt b2">{{event2Venue}}</div>
+    
+    <h2 class="t ev e3">{{event3Title}}</h2>
+    <div class="t dt c1">{{event3DateTime}}</div>
+    <div class="t dt c2x">{{event3Venue}}</div>
+    
+    <h2 class="t ev e4">{{event4Title}}</h2>
+    <div class="t dt d1">{{event4DateTime}}</div>
+    <div class="t dt d2">{{event4Venue}}</div>
+  </main>
+
+  <script src="assets/script/script.js"></script>
+</body>
+</html>

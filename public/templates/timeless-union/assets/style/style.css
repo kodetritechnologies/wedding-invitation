@@ -1,0 +1,227 @@
+:root {
+  --primary-color: var(--primaryColor, #c9211e);
+  --maroon-color: var(--maroonColor, #8a1c1c);
+  --ink-color: var(--inkColor, #6a5a42);
+  --page-bg: var(--backgroundColor, #1d1a10);
+  --card-width: 941px;
+  --card-height: 1672px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  background: var(--page-bg);
+  color: var(--ink-color);
+  font-family: 'Poppins', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  gap: 0;
+}
+
+.card {
+  position: relative;
+  height: 100vh;
+  max-width: 100vw;
+  aspect-ratio: 941 / 1672;
+  container-type: inline-size;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+}
+
+.c1 {
+  background: url('../images/embedded-1.jpg') center / 100% 100% no-repeat;
+}
+
+.c2 {
+  background: url('../images/embedded-2.jpg') center / 100% 100% no-repeat;
+}
+
+.c3 {
+  background: url('../images/embedded-3.jpg') center / 100% 100% no-repeat;
+}
+
+.t {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+/* Card 1 Specifics */
+.intro {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 400;
+  font-size: 2.9cqw;
+  color: var(--ink-color);
+  top: 61%;
+  letter-spacing: 0.01em;
+}
+
+.name {
+  font-family: 'Playfair Display', serif;
+  font-weight: 500;
+  color: var(--primary-color);
+  font-size: 10.6cqw;
+  line-height: 1;
+}
+
+.n1 { top: 66.4%; }
+.n2 { top: 75.2%; }
+
+.and {
+  font-family: 'Playfair Display', serif;
+  font-weight: 500;
+  color: var(--primary-color);
+  font-size: 5.6cqw;
+  top: 70.8%;
+}
+
+.date {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 3.3cqw;
+  color: var(--maroon-color);
+  top: 82.8%;
+  letter-spacing: 0.06em;
+}
+
+.venue {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 500;
+  font-size: 2.9cqw;
+  color: var(--ink-color);
+  top: 87.4%;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+.venue b {
+  display: block;
+  font-weight: 700;
+  color: var(--maroon-color);
+  font-size: 3cqw;
+  letter-spacing: 0.08em;
+}
+
+/* Card 2 Specifics */
+.c2 .inv {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 400;
+  font-size: 4cqw;
+  line-height: 1.6;
+  color: var(--primary-color);
+  top: 29%;
+  letter-spacing: 0.01em;
+}
+
+.c2 .orn {
+  position: absolute;
+  left: 50%;
+  width: 34%;
+  height: auto;
+  transform: translate(-50%, -50%);
+  color: var(--primary-color);
+}
+
+.c2 .o3 { top: 38.8%; }
+.c2 .o4 { top: 74.2%; }
+
+.c2 .bn {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  color: var(--primary-color);
+  font-size: 11.4cqw;
+  line-height: 1;
+}
+
+.c2 .b1 { top: 44.4%; }
+.c2 .b2 { top: 61.6%; }
+
+.c2 .amp2 {
+  font-family: 'Playfair Display', serif;
+  font-weight: 500;
+  color: var(--primary-color);
+  font-size: 8.4cqw;
+  top: 55.4%;
+}
+
+.c2 .par {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 400;
+  font-size: 2.55cqw;
+  color: var(--maroon-color);
+}
+
+.c2 .q1 { top: 49.3%; }
+.c2 .q2 { top: 51.9%; }
+.c2 .q3 { top: 67.2%; }
+.c2 .q4 { top: 69.8%; }
+
+.c2 .thanks {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 3.7cqw;
+  line-height: 1.5;
+  color: var(--maroon-color);
+  top: 79%;
+}
+
+/* Card 3 Specifics */
+.c3 .fh {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 400;
+  font-size: 3.7cqw;
+  color: var(--primary-color);
+  top: 23.5%;
+  letter-spacing: 0.01em;
+}
+
+.c3 .ev {
+  font-family: 'Playfair Display', serif;
+  font-weight: 500;
+  font-size: 6.8cqw;
+  color: var(--primary-color);
+  line-height: 1;
+}
+
+.c3 .dt {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 400;
+  font-size: 2.7cqw;
+  color: var(--maroon-color);
+}
+
+.c3 .e1 { top: 29.1%; }
+.c3 .a1 { top: 32.9%; }
+.c3 .a2 { top: 35.7%; }
+
+.c3 .e2 { top: 43.5%; }
+.c3 .b1 { top: 47.3%; }
+.c3 .b2 { top: 50%; }
+
+.c3 .e3 { top: 57.5%; }
+.c3 .c1 { top: 61.3%; }
+.c3 .c2x { top: 64%; }
+
+.c3 .e4 { top: 71.9%; }
+.c3 .d1 { top: 75.7%; }
+.c3 .d2 { top: 78.4%; }
+
+@media (max-width: 600px) {
+  .card {
+    height: 100svh;
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "name": "Crimson Heritage – Royal Indian Wedding Cards",
+  "description": "A majestic traditional Indian multi-card wedding invitation featuring rich crimson tones, traditional lineage dedications, and detailed celebratory functions.",
+  "category": "wedding",
+  "entry": "index.html",
+  "version": "1.0.0",
+  "customerFields": [
+    {
+      "key": "introText",
+      "label": "Invitation Headline",
+      "type": "text",
+      "required": true,
+      "placeholder": "You are invited to Wedding Ceremony",
+      "defaultValue": "You are invited to Wedding Ceremony"
+    },
+    {
+      "key": "groomName",
+      "label": "Groom's First Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Dhruv",
+      "defaultValue": "Dhruv"
+    },
+    {
+      "key": "brideName",
+      "label": "Bride's First Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Harshi",
+      "defaultValue": "Harshi"
+    },
+    {
+      "key": "weddingDateDisplay",
+      "label": "Main Wedding Date Display",
+      "type": "text",
+      "required": true,
+      "placeholder": "TUESDAY, FEB 11 2025",
+      "defaultValue": "TUESDAY, FEB 11 2025"
+    },
+    {
+      "key": "mainVenueLabel",
+      "label": "Venue Title",
+      "type": "text",
+      "required": false,
+      "placeholder": "VENUE",
+      "defaultValue": "VENUE"
+    },
+    {
+      "key": "mainVenueAddress",
+      "label": "Venue Address & City",
+      "type": "text",
+      "required": true,
+      "placeholder": "Your Venue Name, Address, City",
+      "defaultValue": "Your Venue Name, Address, City"
+    },
+    {
+      "key": "card2Intro",
+      "label": "Card 2 Invitation Text",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "We cordially invite you for the wedding of",
+      "defaultValue": "We cordially invite you for the<br>wedding of"
+    },
+    {
+      "key": "groomParents",
+      "label": "Groom's Parents",
+      "type": "text",
+      "required": false,
+      "placeholder": "(S/o Smt. Nirali & Shri. Ramesh Singh)",
+      "defaultValue": "(S/o Smt. Nirali & Shri. Ramesh Singh)"
+    },
+    {
+      "key": "groomGrandparents",
+      "label": "Groom's Grandparents",
+      "type": "text",
+      "required": false,
+      "placeholder": "(Grand S/o Lt Smt. Kamla & Lt Shri. Kamlesh Singh)",
+      "defaultValue": "(Grand S/o Lt Smt. Kamla & Lt Shri. Kamlesh Singh)"
+    },
+    {
+      "key": "brideParents",
+      "label": "Bride's Parents",
+      "type": "text",
+      "required": false,
+      "placeholder": "(D/o of Smt. Sushila & Gajendra Kr. Singh)",
+      "defaultValue": "(D/o of Smt. Sushila & Gajendra Kr. Singh)"
+    },
+    {
+      "key": "brideGrandparents",
+      "label": "Bride's Grandparents",
+      "type": "text",
+      "required": false,
+      "placeholder": "(Grand D/o Lt Smt. Rima & Lt Shri. Ram Lal Singh)",
+      "defaultValue": "(Grand D/o Lt Smt. Rima & Lt Shri. Ram Lal Singh)"
+    },
+    {
+      "key": "card2Blessing",
+      "label": "Family Blessing Note",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "Your gracious presence and blessings will make our celebration complete",
+      "defaultValue": "Your gracious presence and blessings<br>will make our celebration complete"
+    },
+    {
+      "key": "functionsHeading",
+      "label": "Functions Section Heading",
+      "type": "text",
+      "required": true,
+      "placeholder": "Wedding functions",
+      "defaultValue": "Wedding functions"
+    },
+    {
+      "key": "event1Name",
+      "label": "Event 1 Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Sangeet",
+      "defaultValue": "Sangeet"
+    },
+    {
+      "key": "event1Time",
+      "label": "Event 1 Date & Time",
+      "type": "text",
+      "required": true,
+      "placeholder": "8th Oct 7 pm Onwards",
+      "defaultValue": "8th Oct 7 pm Onwards"
+    },
+    {
+      "key": "event1Venue",
+      "label": "Event 1 Venue",
+      "type": "text",
+      "required": true,
+      "placeholder": "Here the Address of your venue will come",
+      "defaultValue": "Here the Address of your venue will come"
+    },
+    {
+      "key": "event2Name",
+      "label": "Event 2 Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Tilak",
+      "defaultValue": "Tilak"
+    },
+    {
+      "key": "event2Time",
+      "label": "Event 2 Date & Time",
+      "type": "text",
+      "required": true,
+      "placeholder": "7th Oct 7 pm Onwards",
+      "defaultValue": "7th Oct 7 pm Onwards"
+    },
+    {
+      "key": "event2Venue",
+      "label": "Event 2 Venue",
+      "type": "text",
+      "required": true,
+      "placeholder": "Here the Address of your venue will come",
+      "defaultValue": "Here the Address of your venue will come"
+    },
+    {
+      "key": "event3Name",
+      "label": "Event 3 Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Wedding",
+      "defaultValue": "Wedding"
+    },
+    {
+      "key": "event3Time",
+      "label": "Event 3 Date & Time",
+      "type": "text",
+      "required": true,
+      "placeholder": "8th Oct 6pm Onwards",
+      "defaultValue": "8th Oct 6pm Onwards"
+    },
+    {
+      "key": "event3Venue",
+      "label": "Event 3 Venue",
+      "type": "text",
+      "required": true,
+      "placeholder": "Here the Address of your venue will come",
+      "defaultValue": "Here the Address of your venue will come"
+    },
+    {
+      "key": "event4Name",
+      "label": "Event 4 Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Reception",
+      "defaultValue": "Reception"
+    },
+    {
+      "key": "event4Time",
+      "label": "Event 4 Date & Time",
+      "type": "text",
+      "required": true,
+      "placeholder": "9th Oct 6pm Onwards",
+      "defaultValue": "9th Oct 6pm Onwards"
+    },
+    {
+      "key": "event4Venue",
+      "label": "Event 4 Venue",
+      "type": "text",
+      "required": true,
+      "placeholder": "Here the Address of your venue will come",
+      "defaultValue": "Here the Address of your venue will come"
+    }
+  ],
+  "designSettings": [
+    {
+      "key": "primaryColor",
+      "label": "Primary Red Accent",
+      "type": "color",
+      "default": "#c9211e"
+    },
+    {
+      "key": "maroonColor",
+      "label": "Maroon Accent",
+      "type": "color",
+      "default": "#8a1c1c"
+    },
+    {
+      "key": "inkColor",
+      "label": "Ink & Subtitle Color",
+      "type": "color",
+      "default": "#6a5a42"
+    },
+    {
+      "key": "backgroundColor",
+      "label": "Page Background Color",
+      "type": "color",
+      "default": "#1d1a10"
+    }
+  ]
+}

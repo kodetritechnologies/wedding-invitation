@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{groomFirstName}} &amp; {{brideFirstName}} Wedding Invitation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style/style.css">
+</head>
+<body>
+  <div id="inviteConfig" hidden 
+    data-groom="{{groomFirstName}}"
+    data-bride="{{brideFirstName}}"
+    data-date="{{displayDate}}">
+  </div>
+
+  <!-- Card 1: Couple & Date Announcement -->
+  <main class="card c1" role="region" aria-label="Wedding Announcement Card">
+    <svg class="gan" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="var(--ganesha-stroke, #a9998a)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M38 24C40 12 46 6 50 3C54 6 60 12 62 24"/>
+      <path d="M44 14C47 11 53 11 56 14"/>
+      <circle cx="50" cy="9" r="1.6"/>
+      <path d="M38 24C26 22 12 30 12 46C12 62 24 68 34 62"/>
+      <path d="M62 24C74 22 88 30 88 46C88 62 76 68 66 62"/>
+      <path d="M20 44C20 36 28 32 34 34"/>
+      <path d="M80 44C80 36 72 32 66 34"/>
+      <path d="M38 24C36 40 38 52 42 60"/>
+      <path d="M62 24C64 40 62 52 58 60"/>
+      <path d="M44 36C47 34 53 34 56 36"/>
+      <path d="M50 30L50 34"/>
+      <path d="M46 44C46 58 46 72 44 82C42 90 50 94 56 90C60 87 56 82 53 84"/>
+      <path d="M54 44C54 56 53 64 52 70"/>
+      <path d="M40 60C36 70 38 84 50 88"/>
+      <path d="M60 60C64 70 62 84 52 88" opacity=".0"/>
+      <circle cx="42" cy="46" r="1.2"/>
+      <circle cx="58" cy="46" r="1.2"/>
+    </svg>
+    <p class="t intro">{{invitationHeader}}</p>
+    <h1 class="t name n1">{{groomFirstName}}</h1>
+    <div class="t amp" aria-hidden="true">&amp;</div>
+    <h1 class="t name n2">{{brideFirstName}}</h1>
+    <svg class="orn o1" viewBox="0 0 120 16" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="var(--gold-color, #b8923a)" stroke-width="1" stroke-linecap="round" aria-hidden="true">
+      <path d="M2 8H46M74 8H118" opacity=".9"/>
+      <path d="M46 8C50 8 52 3 56 3C59 3 59 6 57 7M74 8C70 8 68 3 64 3C61 3 61 6 63 7"/>
+      <path d="M60 3L63 8L60 13L57 8Z" fill="var(--gold-color, #b8923a)"/>
+      <circle cx="2" cy="8" r="1.2" fill="var(--gold-color, #b8923a)" stroke="none"/>
+      <circle cx="118" cy="8" r="1.2" fill="var(--gold-color, #b8923a)" stroke="none"/>
+    </svg>
+    <p class="t date">{{displayDate}}</p>
+    <svg class="orn o2" viewBox="0 0 120 16" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="var(--gold-color, #b8923a)" stroke-width="1" stroke-linecap="round" aria-hidden="true">
+      <path d="M2 8H46M74 8H118" opacity=".9"/>
+      <path d="M46 8C50 8 52 3 56 3C59 3 59 6 57 7M74 8C70 8 68 3 64 3C61 3 61 6 63 7"/>
+      <path d="M60 3L63 8L60 13L57 8Z" fill="var(--gold-color, #b8923a)"/>
+      <circle cx="2" cy="8" r="1.2" fill="var(--gold-color, #b8923a)" stroke="none"/>
+      <circle cx="118" cy="8" r="1.2" fill="var(--gold-color, #b8923a)" stroke="none"/>
+    </svg>
+  </main>
+
+  <!-- Card 2: Families & Formal Invitation -->
+  <main class="card c2" role="region" aria-label="Family Invitation Card">
+    <p class="t inv">We cordially invite you for the<br>wedding of</p>
+    <svg class="orn o3" viewBox="0 0 120 16" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="var(--gold-color, #b8923a)" stroke-width="1" stroke-linecap="round" aria-hidden="true">
+      <path d="M2 8H46M74 8H118" opacity=".9"/>
+      <path d="M46 8C50 8 52 3 56 3C59 3 59 6 57 7M74 8C70 8 68 3 64 3C61 3 61 6 63 7"/>
+      <path d="M60 3L63 8L60 13L57 8Z" fill="var(--gold-color, #b8923a)"/>
+      <circle cx="2" cy="8" r="1.2" fill="var(--gold-color, #b8923a)" stroke="none"/>
+      <circle cx="118" cy="8" r="1.2" fill="var(--gold-color, #b8923a)" stroke="none"/>
+    </svg>
+    <h2 class="t bn b1">{{groomFullName}}</h2>
+    <div class="t par q1">{{groomParents}}</div>
+    <div class="t par q2">{{groomGrandParents}}</div>
+    <div class="t amp2" aria-hidden="true">&amp;</div>
+    <h2 class="t bn b2">{{brideFullName}}</h2>
+    <div class="t par q3">{{brideParents}}</div>
+    <div class="t par q4">{{brideGrandParents}}</div>
+    <svg class="orn o4" viewBox="0 0 120 16" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="var(--gold-color, #b8923a)" stroke-width="1" stroke-linecap="round" aria-hidden="true">
+      <path d="M2 8H46M74 8H118" opacity=".9"/>
+      <path d="M46 8C50 8 52 3 56 3C59 3 59 6 57 7M74 8C70 8 68 3 64 3C61 3 61 6 63 7"/>
+      <path d="M60 3L63 8L60 13L57 8Z" fill="var(--gold-color, #b8923a)"/>
+      <circle cx="2" cy="8" r="1.2" fill="var(--gold-color, #b8923a)" stroke="none"/>
+      <circle cx="118" cy="8" r="1.2" fill="var(--gold-color, #b8923a)" stroke="none"/>
+    </svg>
+  </main>
+
+  <!-- Card 3: Wedding Itinerary -->
+  <main class="card c3" role="region" aria-label="Wedding Functions Card">
+    <p class="t fh">Wedding functions</p>
+    <h2 class="t ev e1">{{event1Title}}</h2>
+    <div class="t dt a1">{{event1Time}}</div>
+    <div class="t dt a2">{{event1Venue}}</div>
+    <h2 class="t ev e2">{{event2Title}}</h2>
+    <div class="t dt b1">{{event2Time}}</div>
+    <div class="t dt b2">{{event2Venue}}</div>
+    <h2 class="t ev e3">{{event3Title}}</h2>
+    <div class="t dt c1">{{event3Time}}</div>
+    <div class="t dt c2x">{{event3Venue}}</div>
+    <h2 class="t ev e4">{{event4Title}}</h2>
+    <div class="t dt d1">{{event4Time}}</div>
+    <div class="t dt d2">{{event4Venue}}</div>
+  </main>
+
+  <script src="assets/script/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wedding Invitation – {{groomName}} &amp; {{brideName}}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style/style.css">
+</head>
+<body>
+  <div id="inviteConfig" hidden 
+       data-groom="{{groomName}}"
+       data-bride="{{brideName}}"
+       data-date="{{weddingDateDisplay}}">
+  </div>
+
+  <!-- Card 1: Cover Invitation -->
+  <main class="card c1" role="region" aria-label="Invitation Cover">
+    <p class="t intro">{{introText}}</p>
+    <h1 class="t name n1">{{groomName}}</h1>
+    <div class="t and">and</div>
+    <h1 class="t name n2">{{brideName}}</h1>
+    <p class="t date">{{weddingDateDisplay}}</p>
+    <p class="t venue"><b>{{mainVenueLabel}}</b>{{mainVenueAddress}}</p>
+  </main>
+
+  <!-- Card 2: Family & Blessings -->
+  <main class="card c2" role="region" aria-label="Family Invitation">
+    <p class="t inv">{{card2Intro}}</p>
+    <svg class="orn o3" viewBox="0 0 200 20" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true">
+      <path d="M4 10H78" opacity=".85"/>
+      <path d="M122 10H196" opacity=".85"/>
+      <path d="M78 10C84 10 86 4 91 4C95 4 96 8 93 9C91 10 89 8 91 7"/>
+      <path d="M122 10C116 10 114 4 109 4C105 4 104 8 107 9C109 10 111 8 109 7"/>
+      <path d="M100 4L104.5 10L100 16L95.5 10Z" fill="currentColor"/>
+    </svg>
+    <h2 class="t bn b1">{{groomName}}</h2>
+    <div class="t par q1">{{groomParents}}</div>
+    <div class="t par q2">{{groomGrandparents}}</div>
+    <div class="t amp2">&amp;</div>
+    <h2 class="t bn b2">{{brideName}}</h2>
+    <div class="t par q3">{{brideParents}}</div>
+    <div class="t par q4">{{brideGrandparents}}</div>
+    <p class="t thanks">{{card2Blessing}}</p>
+    <svg class="orn o4" viewBox="0 0 200 20" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" aria-hidden="true">
+      <path d="M4 10H78" opacity=".85"/>
+      <path d="M122 10H196" opacity=".85"/>
+      <path d="M78 10C84 10 86 4 91 4C95 4 96 8 93 9C91 10 89 8 91 7"/>
+      <path d="M122 10C116 10 114 4 109 4C105 4 104 8 107 9C109 10 111 8 109 7"/>
+      <path d="M100 4L104.5 10L100 16L95.5 10Z" fill="currentColor"/>
+    </svg>
+  </main>
+
+  <!-- Card 3: Wedding Itinerary Functions -->
+  <main class="card c3" role="region" aria-label="Wedding Functions">
+    <p class="t fh">{{functionsHeading}}</p>
+    <h2 class="t ev e1">{{event1Name}}</h2>
+    <div class="t dt a1">{{event1Time}}</div>
+    <div class="t dt a2">{{event1Venue}}</div>
+    <h2 class="t ev e2">{{event2Name}}</h2>
+    <div class="t dt b1">{{event2Time}}</div>
+    <div class="t dt b2">{{event2Venue}}</div>
+    <h2 class="t ev e3">{{event3Name}}</h2>
+    <div class="t dt c1">{{event3Time}}</div>
+    <div class="t dt c2x">{{event3Venue}}</div>
+    <h2 class="t ev e4">{{event4Name}}</h2>
+    <div class="t dt d1">{{event4Time}}</div>
+    <div class="t dt d2">{{event4Venue}}</div>
+  </main>
+
+  <script src="assets/script/script.js"></script>
+</body>
+</html>

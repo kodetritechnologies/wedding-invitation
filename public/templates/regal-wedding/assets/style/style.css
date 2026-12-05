@@ -1,0 +1,199 @@
+:root {
+  --primary-color: #3d2e2b;
+  --gold-color: #b8923a;
+  --background-color: #2b2420;
+  --ink: var(--primary-color, #3d2e2b);
+  --page: var(--background-color, #2b2420);
+  --ganesha-stroke: #a9998a;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  background: var(--page);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  row-gap: 24px;
+  padding: 20px 0;
+}
+
+.card {
+  position: relative;
+  height: 100vh;
+  max-width: 100vw;
+  aspect-ratio: 941 / 1672;
+  container-type: inline-size;
+  background: url('../images/embedded-1.jpg') center/100% 100% no-repeat;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.45);
+  border-radius: 4px;
+}
+
+.t {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.gan {
+  position: absolute;
+  left: 50%;
+  top: 19%;
+  width: 17cqw;
+  transform: translate(-50%, -50%);
+}
+
+.intro {
+  font-family: 'Libre Baskerville', 'Playfair Display', Georgia, serif;
+  font-size: 3.75cqw;
+  line-height: 1.6;
+  top: 30.7%;
+}
+
+.name {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 600;
+  font-size: 9.6cqw;
+  line-height: 1;
+}
+
+.n1 { top: 40.4%; }
+.n2 { top: 52.4%; }
+
+.amp {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 500;
+  font-size: 8.6cqw;
+  top: 46.2%;
+  color: var(--gold-color, #b8923a);
+}
+
+.orn {
+  position: absolute;
+  left: 50%;
+  width: 22cqw;
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+
+.o1 { top: 57.4%; }
+.o2 { top: 64.4%; }
+
+.date {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 500;
+  font-size: 3.35cqw;
+  letter-spacing: .07em;
+  top: 60.9%;
+}
+
+.c2 {
+  background-image: url('../images/embedded-2.jpg');
+}
+
+.c2 .orn {
+  width: 17cqw;
+}
+
+.c2 .o3 { top: 32.3%; }
+.c2 .o4 { top: 63.2%; }
+
+.c2 .inv {
+  font-family: 'Libre Baskerville', 'Playfair Display', Georgia, serif;
+  font-size: 3.7cqw;
+  line-height: 1.6;
+  top: 24.6%;
+}
+
+.c2 .bn {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 600;
+  font-size: 6.5cqw;
+  line-height: 1;
+}
+
+.c2 .b1 { top: 37.5%; }
+.c2 .b2 { top: 53.3%; }
+
+.c2 .amp2 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 500;
+  font-size: 6cqw;
+  top: 48.2%;
+  color: var(--gold-color, #b8923a);
+}
+
+.c2 .par {
+  font-family: 'Libre Baskerville', 'Playfair Display', Georgia, serif;
+  font-size: 2.2cqw;
+}
+
+.c2 .q1 { top: 41.3%; }
+.c2 .q2 { top: 43.7%; }
+.c2 .q3 { top: 58%; }
+.c2 .q4 { top: 60.4%; }
+
+.c3 {
+  background-image: url('../images/embedded-3.jpg');
+}
+
+.c3 .fh {
+  font-family: 'Libre Baskerville', 'Playfair Display', Georgia, serif;
+  font-size: 3.4cqw;
+  top: 18.5%;
+  letter-spacing: .01em;
+}
+
+.c3 .ev {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 500;
+  font-size: 6.8cqw;
+  line-height: 1;
+  color: var(--gold-color, #b8923a);
+}
+
+.c3 .dt {
+  font-family: 'Libre Baskerville', 'Playfair Display', Georgia, serif;
+  font-size: 2.8cqw;
+}
+
+.c3 .e1 { top: 24.4%; }
+.c3 .e2 { top: 35.8%; }
+.c3 .e3 { top: 47.2%; }
+.c3 .e4 { top: 58.7%; }
+
+.c3 .a1 { top: 28.1%; }
+.c3 .a2 { top: 30.6%; }
+.c3 .b1 { top: 39.5%; }
+.c3 .b2 { top: 42%; }
+.c3 .c1 { top: 50.9%; }
+.c3 .c2x { top: 53.4%; }
+.c3 .d1 { top: 62.4%; }
+.c3 .d2 { top: 64.9%; }
+
+@media (max-width: 600px) {
+  body {
+    padding: 0;
+    row-gap: 0;
+  }
+  .card {
+    border-radius: 0;
+    box-shadow: none;
+    width: 100vw;
+    height: auto;
+  }
+}
