@@ -333,6 +333,7 @@ Return ONLY valid JSON matching:
 
   let data: any = null;
   let lastError = "";
+  let fatalAuthError: Error | null = null;
 
   for (const model of candidateModels) {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -365,12 +366,23 @@ Return ONLY valid JSON matching:
 
       const errText = await res.text();
       lastError = `(${model} - ${res.status}): ${errText.slice(0, 220)}`;
+      if (res.status === 401 || res.status === 403) {
+        fatalAuthError = new Error(
+          `Invalid or unauthorized GEMINI_API_KEY in .env (${res.status}). Please update GEMINI_API_KEY with a valid Google AI Studio key and restart the server.`
+        );
+        break;
+      }
       if (!RETRYABLE_STATUS.has(res.status) && res.status !== 404 && res.status !== 400) {
-        throw new Error(`Gemini API conversion failed ${lastError}`);
+        fatalAuthError = new Error(`Gemini API conversion failed ${lastError}`);
+        break;
       }
     } catch (err: any) {
       lastError = `(${model}): ${err?.name === "AbortError" ? "Request timed out after 90s" : err?.message || "Network error"}`;
     }
+  }
+
+  if (fatalAuthError) {
+    throw fatalAuthError;
   }
 
   if (!data) {

@@ -19,6 +19,8 @@ import {
   Loader2,
   Plus,
   X,
+  FileText,
+  Upload,
 } from "lucide-react";
 import PublicHeader from "@/components/public/Header";
 import PublicFooter from "@/components/public/Footer";
@@ -53,6 +55,32 @@ interface EventItem {
   mapLink: string;
 }
 
+interface ManifestField {
+  key: string;
+  label: string;
+  type:
+    | "text"
+    | "textarea"
+    | "date"
+    | "time"
+    | "number"
+    | "email"
+    | "phone"
+    | "url"
+    | "image"
+    | "gallery"
+    | "audio"
+    | "boolean"
+    | "select"
+    | "multi-select"
+    | "repeater";
+  required?: boolean;
+  placeholder?: string;
+  defaultValue?: unknown;
+  options?: string[];
+  subFields?: ManifestField[];
+}
+
 interface TemplateData {
   _id: string;
   name: string;
@@ -62,6 +90,9 @@ interface TemplateData {
   format?: string;
   category?: string;
   price?: number;
+  manifest?: {
+    customerFields?: ManifestField[];
+  };
 }
 
 const ACCORDION_ITEMS = [
@@ -142,6 +173,9 @@ function CustomizeContent({ slug }: { slug: string }) {
     message: "",
   });
 
+  const [dynamicFieldsData, setDynamicFieldsData] = useState<Record<string, unknown>>({});
+  const [pdfStepIndex, setPdfStepIndex] = useState(0);
+
   const [draftRestored, setDraftRestored] = useState(false);
 
   // Load Super Admin default music for preview in the customize form
@@ -174,6 +208,9 @@ function CustomizeContent({ slug }: { slug: string }) {
         if (Array.isArray(parsed.eventsList)) setEventsList(parsed.eventsList);
         if (parsed.backgroundMusic) setBackgroundMusic((prev) => ({ ...prev, ...parsed.backgroundMusic }));
         if (parsed.rsvpInfo) setRsvpInfo((prev) => ({ ...prev, ...parsed.rsvpInfo }));
+        if (parsed.dynamicFieldsData && typeof parsed.dynamicFieldsData === "object") {
+          setDynamicFieldsData((prev) => ({ ...prev, ...parsed.dynamicFieldsData }));
+        }
       }
       const savedStep = localStorage.getItem(`mangal_step_${slug}`);
       if (savedStep && ACCORDION_ITEMS.some((item) => item.id === savedStep)) {
@@ -211,6 +248,7 @@ function CustomizeContent({ slug }: { slug: string }) {
             eventsList,
             backgroundMusic,
             rsvpInfo,
+            dynamicFieldsData,
           })
         );
       } catch {
@@ -218,7 +256,7 @@ function CustomizeContent({ slug }: { slug: string }) {
       }
     }, 400);
     return () => clearTimeout(timer);
-  }, [draftRestored, slug, basicInfo, parentsInfo, couplePhotos, galleryPhotos, eventsList, backgroundMusic, rsvpInfo]);
+  }, [draftRestored, slug, basicInfo, parentsInfo, couplePhotos, galleryPhotos, eventsList, backgroundMusic, rsvpInfo, dynamicFieldsData]);
 
   const [showBuyModal, setShowBuyModal] = useState(false);
   const [hasPurchased, setHasPurchased] = useState(false);
@@ -301,11 +339,69 @@ function CustomizeContent({ slug }: { slug: string }) {
         if (parsed.rsvpInfo) {
           setRsvpInfo((prev) => ({ ...prev, ...parsed.rsvpInfo }));
         }
+        if (parsed.dynamicFieldsData && typeof parsed.dynamicFieldsData === "object") {
+          setDynamicFieldsData((prev) => ({ ...prev, ...parsed.dynamicFieldsData }));
+        }
       }
     } catch {
       // ignore
     }
   }, [slug]);
+
+  const pdfCustomerFields = template?.manifest?.customerFields ?? [];
+  const isPdfTheme = template?.format === "pdf" && pdfCustomerFields.length > 0;
+  const PDF_FIELDS_PER_STEP = 4;
+  const pdfSteps: ManifestField[][] = [];
+  for (let i = 0; i < pdfCustomerFields.length; i += PDF_FIELDS_PER_STEP) {
+    pdfSteps.push(pdfCustomerFields.slice(i, i + PDF_FIELDS_PER_STEP));
+  }
+  const safePdfStepIndex = Math.min(pdfStepIndex, Math.max(0, pdfSteps.length - 1));
+  const currentPdfFields = pdfSteps[safePdfStepIndex] ?? [];
+
+  // Initialize default values for PDF manifest fields without overwriting restored draft values
+  useEffect(() => {
+    if (!isPdfTheme) return;
+    setDynamicFieldsData((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const field of pdfCustomerFields) {
+        if (next[field.key] === undefined && field.defaultValue !== undefined) {
+          next[field.key] = field.defaultValue;
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [isPdfTheme, pdfCustomerFields]);
+
+  const updateDynamicField = (key: string, value: unknown) => {
+    clearError(key);
+    setSavedStatus("saving");
+    setDynamicFieldsData((prev) => {
+      const next = { ...prev, [key]: value };
+      try {
+        const existing = JSON.parse(localStorage.getItem(`shaadi_draft_${slug}`) || "{}");
+        localStorage.setItem(
+          `shaadi_draft_${slug}`,
+          JSON.stringify({ ...existing, dynamicFieldsData: next })
+        );
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+    setTimeout(() => setSavedStatus("saved"), 300);
+  };
+
+  const handleDynamicImageUpload = (key: string, file: File | undefined) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === "string" ? reader.result : "";
+      if (dataUrl) updateDynamicField(key, dataUrl);
+    };
+    reader.readAsDataURL(file);
+  };
 
   // Auto-save draft to localStorage
   const updateBasicInfo = (patch: Partial<BasicInfoData>) => {
@@ -578,6 +674,7 @@ function CustomizeContent({ slug }: { slug: string }) {
           eventsList,
           backgroundMusic,
           rsvpInfo,
+          dynamicFieldsData,
         })
       );
     } catch {
@@ -688,6 +785,94 @@ function CustomizeContent({ slug }: { slug: string }) {
     return { isValid: !firstInvalidStep, firstInvalidStep, firstStepErrors };
   };
 
+  const validatePdfStep = (stepIdx: number): Record<string, string> => {
+    const stepFields = pdfSteps[stepIdx] ?? [];
+    const stepErrors: Record<string, string> = {};
+    for (const field of stepFields) {
+      if (!field.required) continue;
+      const val = dynamicFieldsData[field.key];
+      const isEmpty =
+        val === undefined ||
+        val === null ||
+        (typeof val === "string" && val.trim() === "") ||
+        (Array.isArray(val) && val.length === 0);
+      if (isEmpty) {
+        stepErrors[field.key] = `${field.label} is required.`;
+      }
+    }
+    return stepErrors;
+  };
+
+  const validatePdfFields = (): {
+    isValid: boolean;
+    firstInvalidStepIndex: number | null;
+    firstErrors: Record<string, string>;
+  } => {
+    const pdfErrors: Record<string, string> = {};
+    let firstInvalidStepIndex: number | null = null;
+    let firstErrors: Record<string, string> = {};
+
+    for (let i = 0; i < pdfSteps.length; i++) {
+      const stepErrs = validatePdfStep(i);
+      if (Object.keys(stepErrs).length > 0) {
+        if (firstInvalidStepIndex === null) {
+          firstInvalidStepIndex = i;
+          firstErrors = stepErrs;
+        }
+        Object.assign(pdfErrors, stepErrs);
+      }
+    }
+
+    setErrors(pdfErrors);
+    return {
+      isValid: firstInvalidStepIndex === null,
+      firstInvalidStepIndex,
+      firstErrors,
+    };
+  };
+
+  const goToPdfStep = (targetIdx: number) => {
+    if (targetIdx > safePdfStepIndex) {
+      for (let i = safePdfStepIndex; i < targetIdx; i++) {
+        const stepErrors = validatePdfStep(i);
+        if (Object.keys(stepErrors).length > 0) {
+          setErrors((prev) => ({ ...prev, ...stepErrors }));
+          setPdfStepIndex(i);
+          focusFirstError(stepErrors);
+          return;
+        }
+      }
+    }
+    setPdfStepIndex(targetIdx);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const handleNextPdfStep = () => {
+    const stepErrors = validatePdfStep(safePdfStepIndex);
+    if (Object.keys(stepErrors).length > 0) {
+      setErrors((prev) => ({ ...prev, ...stepErrors }));
+      focusFirstError(stepErrors);
+      return;
+    }
+    if (safePdfStepIndex < pdfSteps.length - 1) {
+      setPdfStepIndex(safePdfStepIndex + 1);
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+  };
+
+  const handlePrevPdfStep = () => {
+    if (safePdfStepIndex > 0) {
+      setPdfStepIndex(safePdfStepIndex - 1);
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+  };
+
   const focusFirstError = (stepErrors: Record<string, string>) => {
     const firstKey = Object.keys(stepErrors)[0];
     if (!firstKey || typeof document === "undefined") return;
@@ -703,11 +888,20 @@ function CustomizeContent({ slug }: { slug: string }) {
   };
 
   const handlePublishCard = async () => {
-    const { isValid, firstInvalidStep, firstStepErrors } = validateAllSteps();
-    if (!isValid && firstInvalidStep) {
-      setOpenSection(firstInvalidStep);
-      focusFirstError(firstStepErrors);
-      return;
+    if (isPdfTheme) {
+      const { isValid, firstInvalidStepIndex, firstErrors } = validatePdfFields();
+      if (!isValid) {
+        if (firstInvalidStepIndex !== null) setPdfStepIndex(firstInvalidStepIndex);
+        focusFirstError(firstErrors);
+        return;
+      }
+    } else {
+      const { isValid, firstInvalidStep, firstStepErrors } = validateAllSteps();
+      if (!isValid && firstInvalidStep) {
+        setOpenSection(firstInvalidStep);
+        focusFirstError(firstStepErrors);
+        return;
+      }
     }
 
     setPublishError(null);
@@ -722,13 +916,19 @@ function CustomizeContent({ slug }: { slug: string }) {
       };
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
-      const res = await fetch("/api/orders/publish-card", {
-        method: "POST",
-        headers,
-        credentials: "include",
-        body: JSON.stringify({
-          templateSlug: slug,
-          customerData: {
+      const customerDataPayload = isPdfTheme
+        ? {
+            ...dynamicFieldsData,
+            groomName:
+              (dynamicFieldsData.groomName as string) ||
+              (dynamicFieldsData.groom_name as string) ||
+              "",
+            brideName:
+              (dynamicFieldsData.brideName as string) ||
+              (dynamicFieldsData.bride_name as string) ||
+              "",
+          }
+        : {
             ...basicInfo,
             ...parentsInfo,
             couplePhotos,
@@ -741,7 +941,15 @@ function CustomizeContent({ slug }: { slug: string }) {
             groomParents: parentsInfo.groomParentsName,
             brideParents: parentsInfo.brideParentsName,
             hashtag: basicInfo.weddingHashtag,
-          },
+          };
+
+      const res = await fetch("/api/orders/publish-card", {
+        method: "POST",
+        headers,
+        credentials: "include",
+        body: JSON.stringify({
+          templateSlug: slug,
+          customerData: customerDataPayload,
         }),
       });
 
@@ -909,7 +1117,10 @@ function CustomizeContent({ slug }: { slug: string }) {
                   <div className="inline-flex items-center gap-2 text-[11px] uppercase tracking-widest text-[#EDD08D] font-semibold">
                     <span>✦ Customization Studio</span>
                     <span>•</span>
-                    <span>Step {activeStepIndex + 1} of {ACCORDION_ITEMS.length}</span>
+                    <span>
+                      Step {isPdfTheme ? safePdfStepIndex + 1 : activeStepIndex + 1} of{" "}
+                      {isPdfTheme ? pdfSteps.length : ACCORDION_ITEMS.length}
+                    </span>
                   </div>
                   <div className="text-lg sm:text-xl font-semibold text-[#FDF2D0] leading-snug tracking-normal">
                     {template?.name || "Customize Your Invitation"}
@@ -936,12 +1147,415 @@ function CustomizeContent({ slug }: { slug: string }) {
               <div className="mt-4 h-1.5 w-full bg-black/30 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-[#DFB76C] via-[#EDD08D] to-[#D6A64B] rounded-full transition-all duration-300"
-                  style={{ width: `${((activeStepIndex + 1) / ACCORDION_ITEMS.length) * 100}%` }}
+                  style={{
+                    width: `${
+                      isPdfTheme
+                        ? ((safePdfStepIndex + 1) / Math.max(1, pdfSteps.length)) * 100
+                        : ((activeStepIndex + 1) / ACCORDION_ITEMS.length) * 100
+                    }%`,
+                  }}
                 />
               </div>
             </div>
 
-            {/* Multi-Step Stepper */}
+            {isPdfTheme ? (
+              <>
+                {pdfSteps.length > 1 && (
+                  <div className="mb-6 overflow-x-auto pb-1 no-scrollbar">
+                    <div className="flex items-center gap-2 min-w-max">
+                      {pdfSteps.map((stepFields, idx) => {
+                        const isActive = idx === safePdfStepIndex;
+                        const isCompleted = idx < safePdfStepIndex;
+                        const firstLabel = stepFields[0]?.label || `Step ${idx + 1}`;
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => goToPdfStep(idx)}
+                            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold transition border cursor-pointer ${
+                              isActive
+                                ? "bg-[#720E16] text-white border-[#720E16] shadow-sm"
+                                : isCompleted
+                                ? "bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100/70"
+                                : "bg-white text-stone-600 border-[#EADBCE] hover:border-[#720E16]/40 hover:text-[#720E16]"
+                            }`}
+                          >
+                            <span
+                              className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                                isActive
+                                  ? "bg-white/20 text-white"
+                                  : isCompleted
+                                  ? "bg-emerald-600 text-white"
+                                  : "bg-[#FAF4EB] text-stone-700"
+                              }`}
+                            >
+                              {isCompleted ? <Check className="w-3 h-3" /> : idx + 1}
+                            </span>
+                            <span>
+                              Step {idx + 1}: {firstLabel}
+                              {stepFields.length > 1 ? ` (+${stepFields.length - 1})` : ""}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                <div className="bg-white rounded-3xl border border-[#EADBCE] shadow-md overflow-hidden">
+                  <div className="px-5 sm:px-7 py-4 bg-[#FAF4EB]/70 border-b border-[#EADBCE] flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-[#720E16]/10 text-[#720E16] flex items-center justify-center shrink-0">
+                        <FileText className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h2 className="font-serif text-lg sm:text-xl font-bold text-[#720E16]">
+                          Step {safePdfStepIndex + 1} of {pdfSteps.length} — PDF Invitation Details
+                        </h2>
+                        <p className="text-xs text-stone-500">
+                          Fields {safePdfStepIndex * PDF_FIELDS_PER_STEP + 1}–
+                          {safePdfStepIndex * PDF_FIELDS_PER_STEP + currentPdfFields.length} of{" "}
+                          {pdfCustomerFields.length} in this PDF theme.
+                        </p>
+                      </div>
+                    </div>
+                    <span className="hidden sm:inline-flex items-center px-3 py-1 rounded-full bg-[#720E16]/10 text-[#720E16] text-xs font-semibold">
+                      PDF Theme
+                    </span>
+                  </div>
+
+                  <div className="p-5 sm:p-7">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                      {currentPdfFields.map((field) => {
+                      const val = dynamicFieldsData[field.key];
+                      const hasErr = Boolean(errors[field.key]);
+                      const isWide =
+                        field.type === "textarea" ||
+                        field.type === "image" ||
+                        field.type === "gallery" ||
+                        field.type === "repeater" ||
+                        field.type === "multi-select";
+
+                      return (
+                        <div key={field.key} className={isWide ? "md:col-span-2" : ""}>
+                          <label className="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-2">
+                            {field.label}
+                            {field.required && <span className="text-rose-500 ml-1">*</span>}
+                          </label>
+
+                          {field.type === "textarea" ? (
+                            <textarea
+                              data-field={field.key}
+                              rows={3}
+                              value={typeof val === "string" ? val : ""}
+                              onChange={(e) => updateDynamicField(field.key, e.target.value)}
+                              placeholder={field.placeholder || `Enter ${field.label.toLowerCase()}`}
+                              className={inputClass(hasErr)}
+                            />
+                          ) : field.type === "select" ? (
+                            <select
+                              data-field={field.key}
+                              value={typeof val === "string" ? val : ""}
+                              onChange={(e) => updateDynamicField(field.key, e.target.value)}
+                              className={inputClass(hasErr)}
+                            >
+                              <option value="">Select {field.label}</option>
+                              {(field.options || []).map((opt) => (
+                                <option key={opt} value={opt}>
+                                  {opt}
+                                </option>
+                              ))}
+                            </select>
+                          ) : field.type === "multi-select" ? (
+                            <div data-field={field.key} className="flex flex-wrap gap-2">
+                              {(field.options || []).map((opt) => {
+                                const selected = Array.isArray(val) ? (val as string[]) : [];
+                                const isSelected = selected.includes(opt);
+                                return (
+                                  <button
+                                    key={opt}
+                                    type="button"
+                                    onClick={() => {
+                                      const next = isSelected
+                                        ? selected.filter((item) => item !== opt)
+                                        : [...selected, opt];
+                                      updateDynamicField(field.key, next);
+                                    }}
+                                    className={`px-3.5 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer ${
+                                      isSelected
+                                        ? "bg-[#720E16] text-white border-[#720E16]"
+                                        : "bg-white text-stone-700 border-[#EADBCE] hover:border-[#720E16]/40"
+                                    }`}
+                                  >
+                                    {opt}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          ) : field.type === "boolean" ? (
+                            <button
+                              type="button"
+                              data-field={field.key}
+                              onClick={() => updateDynamicField(field.key, !Boolean(val))}
+                              className={`inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl border text-sm font-medium transition cursor-pointer ${
+                                Boolean(val)
+                                  ? "bg-[#720E16]/10 border-[#720E16] text-[#720E16]"
+                                  : "bg-white border-[#EADBCE] text-stone-600"
+                              }`}
+                            >
+                              <span
+                                className={`w-4 h-4 rounded flex items-center justify-center border ${
+                                  Boolean(val)
+                                    ? "bg-[#720E16] border-[#720E16] text-white"
+                                    : "border-stone-300 bg-white"
+                                }`}
+                              >
+                                {Boolean(val) && <Check className="w-3 h-3" />}
+                              </span>
+                              <span>{Boolean(val) ? "Enabled" : "Disabled"}</span>
+                            </button>
+                          ) : field.type === "image" ? (
+                            <div
+                              data-field={field.key}
+                              className={`rounded-2xl border border-dashed p-4 flex flex-wrap items-center gap-4 ${
+                                hasErr ? "border-rose-500 bg-rose-50/30" : "border-[#EADBCE] bg-[#FAF4EB]/40"
+                              }`}
+                            >
+                              {typeof val === "string" && val ? (
+                                <img
+                                  src={val}
+                                  alt={field.label}
+                                  className="w-20 h-20 rounded-xl object-cover border border-[#EADBCE]"
+                                />
+                              ) : (
+                                <div className="w-20 h-20 rounded-xl bg-white border border-[#EADBCE] flex items-center justify-center text-stone-400">
+                                  <ImageIcon className="w-6 h-6" />
+                                </div>
+                              )}
+                              <div className="flex flex-wrap items-center gap-2">
+                                <label className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#720E16] hover:bg-[#5A0910] text-white text-xs font-semibold cursor-pointer transition">
+                                  <Upload className="w-3.5 h-3.5" />
+                                  <span>{val ? "Change Image" : "Upload Image"}</span>
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={(e) =>
+                                      handleDynamicImageUpload(field.key, e.target.files?.[0])
+                                    }
+                                  />
+                                </label>
+                                {typeof val === "string" && val && (
+                                  <button
+                                    type="button"
+                                    onClick={() => updateDynamicField(field.key, "")}
+                                    className="px-3 py-2 rounded-full border border-[#EADBCE] bg-white hover:bg-rose-50 text-xs font-medium text-stone-600 hover:text-rose-600 cursor-pointer transition"
+                                  >
+                                    Remove
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          ) : field.type === "repeater" ? (
+                            <div data-field={field.key} className="space-y-3">
+                              {(Array.isArray(val) ? (val as Record<string, unknown>[]) : []).map(
+                                (item, idx) => {
+                                  const items = val as Record<string, unknown>[];
+                                  return (
+                                    <div
+                                      key={idx}
+                                      className="p-4 rounded-2xl border border-[#EADBCE] bg-[#FAF4EB]/40 space-y-3"
+                                    >
+                                      <div className="flex items-center justify-between">
+                                        <span className="text-xs font-bold text-[#720E16]">
+                                          {field.label} #{idx + 1}
+                                        </span>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            updateDynamicField(
+                                              field.key,
+                                              items.filter((_, i) => i !== idx)
+                                            )
+                                          }
+                                          className="text-xs text-rose-600 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                                        >
+                                          <X className="w-3.5 h-3.5" />
+                                          Remove
+                                        </button>
+                                      </div>
+                                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        {(field.subFields || []).map((sub) => (
+                                          <div key={sub.key}>
+                                            <label className="block text-[11px] font-semibold text-stone-600 mb-1">
+                                              {sub.label}
+                                            </label>
+                                            <input
+                                              type={
+                                                sub.type === "date" ||
+                                                sub.type === "time" ||
+                                                sub.type === "number" ||
+                                                sub.type === "email" ||
+                                                sub.type === "url"
+                                                  ? sub.type
+                                                  : sub.type === "phone"
+                                                  ? "tel"
+                                                  : "text"
+                                              }
+                                              value={
+                                                typeof item[sub.key] === "string" ||
+                                                typeof item[sub.key] === "number"
+                                                  ? String(item[sub.key])
+                                                  : ""
+                                              }
+                                              onChange={(e) => {
+                                                const nextItems = items.map((row, rIdx) =>
+                                                  rIdx === idx
+                                                    ? { ...row, [sub.key]: e.target.value }
+                                                    : row
+                                                );
+                                                updateDynamicField(field.key, nextItems);
+                                              }}
+                                              placeholder={sub.placeholder || sub.label}
+                                              className={inputClass(false, "px-3 py-2")}
+                                            />
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  );
+                                }
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const existing = Array.isArray(val)
+                                    ? (val as Record<string, unknown>[])
+                                    : [];
+                                  const emptyRow: Record<string, string> = {};
+                                  for (const sub of field.subFields || []) {
+                                    emptyRow[sub.key] = "";
+                                  }
+                                  updateDynamicField(field.key, [...existing, emptyRow]);
+                                }}
+                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#720E16]/30 bg-[#FAF4EB] hover:bg-[#720E16] hover:text-white text-[#720E16] text-xs font-semibold transition cursor-pointer"
+                              >
+                                <Plus className="w-3.5 h-3.5" />
+                                <span>Add {field.label}</span>
+                              </button>
+                            </div>
+                          ) : (
+                            <input
+                              data-field={field.key}
+                              type={
+                                field.type === "date" ||
+                                field.type === "time" ||
+                                field.type === "number" ||
+                                field.type === "email" ||
+                                field.type === "url"
+                                  ? field.type
+                                  : field.type === "phone"
+                                  ? "tel"
+                                  : "text"
+                              }
+                              value={
+                                typeof val === "string" || typeof val === "number"
+                                  ? String(val)
+                                  : ""
+                              }
+                              onChange={(e) => updateDynamicField(field.key, e.target.value)}
+                              placeholder={field.placeholder || `Enter ${field.label.toLowerCase()}`}
+                              className={inputClass(hasErr)}
+                            />
+                          )}
+
+                          {renderError(field.key)}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* PDF Form Footer */}
+                  <div className="mt-8 pt-5 border-t border-[#EADBCE]/70 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      {safePdfStepIndex > 0 && (
+                        <button
+                          type="button"
+                          onClick={handlePrevPdfStep}
+                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-[#EADBCE] bg-white hover:bg-[#FAF4EB] text-xs sm:text-sm font-semibold text-stone-700 transition cursor-pointer"
+                        >
+                          <ChevronLeft className="w-4 h-4" />
+                          <span>Back</span>
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={handleOpenPreview}
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-[#EADBCE] bg-white hover:bg-[#FAF4EB] text-xs sm:text-sm font-semibold text-stone-800 transition cursor-pointer"
+                      >
+                        <Eye className="w-4 h-4 text-[#720E16]" />
+                        <span>Preview</span>
+                      </button>
+
+                      {safePdfStepIndex < pdfSteps.length - 1 ? (
+                        <button
+                          type="button"
+                          onClick={handleNextPdfStep}
+                          className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#720E16] to-[#5A0910] hover:from-[#5A0910] hover:to-[#42060B] text-white text-xs sm:text-sm font-bold shadow-sm hover:shadow-md transition cursor-pointer"
+                        >
+                          <span>Next Step</span>
+                          <ChevronRight className="w-4 h-4 text-[#EDD08D]" />
+                        </button>
+                      ) : hasPurchased ? (
+                        <button
+                          type="button"
+                          onClick={handlePublishCard}
+                          disabled={publishing}
+                          className="px-6 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow-sm hover:shadow-md transition cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-60"
+                        >
+                          {publishing ? (
+                            <>
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                              <span>Publishing...</span>
+                            </>
+                          ) : (
+                            <>
+                              <Check className="w-4 h-4" />
+                              <span>Save &amp; Publish Live Card</span>
+                            </>
+                          )}
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const { isValid, firstInvalidStepIndex, firstErrors } =
+                              validatePdfFields();
+                            if (!isValid) {
+                              if (firstInvalidStepIndex !== null) {
+                                setPdfStepIndex(firstInvalidStepIndex);
+                              }
+                              focusFirstError(firstErrors);
+                              return;
+                            }
+                            setShowBuyModal(true);
+                          }}
+                          className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#DFB76C] via-[#EDD08D] to-[#D5A958] hover:brightness-105 text-[#42050D] text-xs sm:text-sm font-bold shadow-md transition cursor-pointer"
+                        >
+                          Buy &amp; Publish (₹{template?.price || 399})
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              </>
+            ) : (
+              <>
+                {/* Multi-Step Stepper */}
             <div className="mb-6 overflow-x-auto pb-1 no-scrollbar">
               <div className="flex items-center gap-2 min-w-max">
                 {ACCORDION_ITEMS.map((item, idx) => {
@@ -1791,6 +2405,8 @@ function CustomizeContent({ slug }: { slug: string }) {
                 </div>
               </div>
             </div>
+              </>
+            )}
 
             {publishError && (
               <div className="mt-4 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium text-center">
