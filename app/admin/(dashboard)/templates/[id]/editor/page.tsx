@@ -866,7 +866,7 @@ function TemplateEditorContent({ id }: { id: string }) {
                     }}
                     options={{
                       fontSize: 13,
-                      fontFamily: "var(--, Menlo, Monaco, 'Courier New', monospace)",
+                      fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, 'Courier New', monospace",
                       minimap: { enabled: true },
                       scrollBeyondLastLine: false,
                       wordWrap: "on",
@@ -942,7 +942,7 @@ function TemplateEditorContent({ id }: { id: string }) {
             </button>
 
             <div>
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
+              <h2 className="text-lg font-bold text-white flex items-center gap-2">
                 <Settings className="w-4 h-4 text-amber-400" />
                 <span>Template Settings &amp; Package</span>
               </h2>

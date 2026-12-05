@@ -43,7 +43,7 @@
       "type": "textarea",
       "required": false,
       "placeholder": "Mark your calendars to rejoice in the wedding of",
-      "defaultValue": "Mark your calendars to<br>rejoice in the wedding of"
+      "defaultValue": "Mark your calendars to rejoice in the wedding of"
     },
     {
       "key": "displayDate",

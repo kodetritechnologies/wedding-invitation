@@ -10,7 +10,7 @@
       "label": "Couple Names (Cover)",
       "type": "text",
       "required": true,
-      "placeholder": "Bride Name & Groom Name",
+      "placeholder": "Prerna & Sumit",
       "defaultValue": "Prerna & Sumit"
     },
     {
@@ -24,10 +24,10 @@
     {
       "key": "introText",
       "label": "Intro Text",
-      "type": "textarea",
+      "type": "text",
       "required": true,
       "placeholder": "You are invited to the wedding of",
-      "defaultValue": "You are invited to the\nwedding of"
+      "defaultValue": "You are invited to the wedding of"
     },
     {
       "key": "brideName",
@@ -39,11 +39,19 @@
     },
     {
       "key": "brideParents",
-      "label": "Bride Parents & Family Details",
-      "type": "textarea",
+      "label": "Bride's Parents",
+      "type": "text",
       "required": false,
-      "placeholder": "(S/o Smt. Nirali & Shri. Ramesh Rastogi)...",
-      "defaultValue": "(S/o Smt. Nirali & Shri. Ramesh Rastogi)<br>(Grand S/o Lt Smt. Kamla &amp; Lt Shri. Kamlesh Rastogi)"
+      "placeholder": "(D/o Smt. Sushila & Shri Gajendra Singh)",
+      "defaultValue": "(D/o Smt. Sushila & Shri Gajendra Singh)"
+    },
+    {
+      "key": "brideGrandparents",
+      "label": "Bride's Grandparents",
+      "type": "text",
+      "required": false,
+      "placeholder": "(Grand D/o Smt. Rima & Lt. Shri Ram Lal Singh)",
+      "defaultValue": "(Grand D/o Smt. Rima & Lt. Shri Ram Lal Singh)"
     },
     {
       "key": "groomName",
@@ -55,43 +63,115 @@
     },
     {
       "key": "groomParents",
-      "label": "Groom Parents & Family Details",
-      "type": "textarea",
+      "label": "Groom's Parents",
+      "type": "text",
       "required": false,
-      "placeholder": "(D/o of Smt. Sushila & Gajendra Kr. Shandilya)...",
-      "defaultValue": "(D/o of Smt. Sushila & Gajendra Kr. Shandilya)<br>(Grand D/o Lt Smt. Rima &amp; Lt Shri. Ram Lal Shandilya)"
+      "placeholder": "(S/o Smt. Nirali & Shri Ramesh Gupta)",
+      "defaultValue": "(S/o Smt. Nirali & Shri Ramesh Gupta)"
     },
     {
-      "key": "sangeetTime",
-      "label": "Sangeet Time & Venue",
-      "type": "textarea",
+      "key": "groomGrandparents",
+      "label": "Groom's Grandparents",
+      "type": "text",
       "required": false,
-      "placeholder": "6th Oct 7 pm Onwards...",
-      "defaultValue": "6th Oct 7 pm Onwards<br>Here the Address of your venue will come"
+      "placeholder": "(Grand S/o Smt. Kamla & Lt. Shri Kamlesh Gupta)",
+      "defaultValue": "(Grand S/o Smt. Kamla & Lt. Shri Kamlesh Gupta)"
     },
     {
-      "key": "tilakTime",
-      "label": "Tilak Time & Venue",
-      "type": "textarea",
+      "key": "event1Title",
+      "label": "Event 1 Name",
+      "type": "text",
       "required": false,
-      "placeholder": "7th Oct 7 pm Onwards...",
-      "defaultValue": "7th Oct 7 pm Onwards<br>Here the Address of your venue will come"
+      "placeholder": "Sangeet",
+      "defaultValue": "Sangeet"
     },
     {
-      "key": "weddingTime",
-      "label": "Wedding Time & Venue",
-      "type": "textarea",
+      "key": "event1Time",
+      "label": "Event 1 Date & Time",
+      "type": "text",
       "required": false,
-      "placeholder": "8th Oct 6pm Onwards...",
-      "defaultValue": "8th Oct 6pm Onwards<br>Here the Address of your venue will come"
+      "placeholder": "6th Oct, 7:00 PM Onwards",
+      "defaultValue": "6th Oct, 7:00 PM Onwards"
     },
     {
-      "key": "receptionTime",
-      "label": "Reception Time & Venue",
-      "type": "textarea",
+      "key": "event1Venue",
+      "label": "Event 1 Venue",
+      "type": "text",
       "required": false,
-      "placeholder": "9th Oct 6pm Onwards...",
-      "defaultValue": "9th Oct 6pm Onwards<br>Here the Address of your venue will come"
+      "placeholder": "Grand Heritage Hall, Indore",
+      "defaultValue": "Grand Heritage Hall, Indore"
+    },
+    {
+      "key": "event2Title",
+      "label": "Event 2 Name",
+      "type": "text",
+      "required": false,
+      "placeholder": "Tilak",
+      "defaultValue": "Tilak"
+    },
+    {
+      "key": "event2Time",
+      "label": "Event 2 Date & Time",
+      "type": "text",
+      "required": false,
+      "placeholder": "7th Oct, 7:00 PM Onwards",
+      "defaultValue": "7th Oct, 7:00 PM Onwards"
+    },
+    {
+      "key": "event2Venue",
+      "label": "Event 2 Venue",
+      "type": "text",
+      "required": false,
+      "placeholder": "Lotus Lawn, Indore",
+      "defaultValue": "Lotus Lawn, Indore"
+    },
+    {
+      "key": "event3Title",
+      "label": "Event 3 Name",
+      "type": "text",
+      "required": false,
+      "placeholder": "Wedding",
+      "defaultValue": "Wedding"
+    },
+    {
+      "key": "event3Time",
+      "label": "Event 3 Date & Time",
+      "type": "text",
+      "required": false,
+      "placeholder": "8th Oct, 6:00 PM Onwards",
+      "defaultValue": "8th Oct, 6:00 PM Onwards"
+    },
+    {
+      "key": "event3Venue",
+      "label": "Event 3 Venue",
+      "type": "text",
+      "required": false,
+      "placeholder": "Royal Palace Courtyard, Indore",
+      "defaultValue": "Royal Palace Courtyard, Indore"
+    },
+    {
+      "key": "event4Title",
+      "label": "Event 4 Name",
+      "type": "text",
+      "required": false,
+      "placeholder": "Reception",
+      "defaultValue": "Reception"
+    },
+    {
+      "key": "event4Time",
+      "label": "Event 4 Date & Time",
+      "type": "text",
+      "required": false,
+      "placeholder": "9th Oct, 7:30 PM Onwards",
+      "defaultValue": "9th Oct, 7:30 PM Onwards"
+    },
+    {
+      "key": "event4Venue",
+      "label": "Event 4 Venue",
+      "type": "text",
+      "required": false,
+      "placeholder": "Emerald Ballroom, Indore",
+      "defaultValue": "Emerald Ballroom, Indore"
     }
   ],
   "designSettings": [

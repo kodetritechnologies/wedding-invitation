@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wedding Invitation</title>
+<title>Wedding Invitation – {{coupleNames}}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600;1,700&display=swap" rel="stylesheet">
@@ -25,11 +25,13 @@
         <div>
           <p class="name">{{brideName}}</p>
           <p class="detail">{{brideParents}}</p>
+          <p class="detail">{{brideGrandparents}}</p>
         </div>
         <p class="amp">&amp;</p>
         <div>
           <p class="name">{{groomName}}</p>
           <p class="detail">{{groomParents}}</p>
+          <p class="detail">{{groomGrandparents}}</p>
         </div>
       </div>
     </div>
@@ -39,10 +41,26 @@
     <div class="card p3">
       <p class="om">ॐ</p>
       <p class="fn-title">Wedding functions</p>
-      <div class="fn fn1"><h3>Sangeet</h3><p>{{sangeetTime}}</p></div>
-      <div class="fn fn2"><h3>Tilak</h3><p>{{tilakTime}}</p></div>
-      <div class="fn fn3"><h3>Wedding</h3><p>{{weddingTime}}</p></div>
-      <div class="fn fn4"><h3>Reception</h3><p>{{receptionTime}}</p></div>
+      <div class="fn fn1">
+        <h3>{{event1Title}}</h3>
+        <p>{{event1Time}}</p>
+        <p class="venue">{{event1Venue}}</p>
+      </div>
+      <div class="fn fn2">
+        <h3>{{event2Title}}</h3>
+        <p>{{event2Time}}</p>
+        <p class="venue">{{event2Venue}}</p>
+      </div>
+      <div class="fn fn3">
+        <h3>{{event3Title}}</h3>
+        <p>{{event3Time}}</p>
+        <p class="venue">{{event3Venue}}</p>
+      </div>
+      <div class="fn fn4">
+        <h3>{{event4Title}}</h3>
+        <p>{{event4Time}}</p>
+        <p class="venue">{{event4Venue}}</p>
+      </div>
       <p class="presence">Your Presence is Awaited</p>
     </div>
   </section>

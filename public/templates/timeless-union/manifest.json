@@ -59,7 +59,7 @@
       "type": "textarea",
       "required": false,
       "placeholder": "We cordially invite you for the wedding of",
-      "defaultValue": "We cordially invite you for the<br>wedding of"
+      "defaultValue": "We cordially invite you for the wedding of"
     },
     {
       "key": "groomParents",
@@ -99,7 +99,7 @@
       "type": "textarea",
       "required": false,
       "placeholder": "Your gracious presence and blessings will make our celebration complete",
-      "defaultValue": "Your gracious presence and blessings<br>will make our celebration complete"
+      "defaultValue": "Your gracious presence and blessings will make our celebration complete"
     },
     {
       "key": "functionsHeading",

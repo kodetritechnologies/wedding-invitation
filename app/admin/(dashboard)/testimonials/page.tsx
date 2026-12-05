@@ -205,7 +205,7 @@ export default function SuperAdminTestimonialsPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-800 pb-4">
         <div>
-          <h2 className="text-base font-bold text-white">Client Testimonials</h2>
+          <h2 className="text-lg font-bold text-white">Client Testimonials</h2>
           <p className="text-xs text-zinc-400 mt-0.5">
             Add and manage real client feedback and reviews displayed on the public Homepage.
           </p>
@@ -268,7 +268,7 @@ export default function SuperAdminTestimonialsPage() {
 
               <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between">
                 <div>
-                  <h4 className="font-bold text-xs text-white">{item.name}</h4>
+                  <h4 className="font-bold text-sm sm:text-base text-white">{item.name}</h4>
                   <p className="text-[10px] text-zinc-400">
                     {item.role} &bull; {item.city}
                   </p>
@@ -303,7 +303,7 @@ export default function SuperAdminTestimonialsPage() {
             <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
               <div className="flex items-center gap-2">
                 <MessageSquareQuote className="w-4 h-4 text-amber-400" />
-                <h3 className="text-sm font-bold text-white">
+                <h3 className="text-base font-bold text-white">
                   {editingItem ? "Edit Testimonial" : "Add New Testimonial"}
                 </h3>
               </div>

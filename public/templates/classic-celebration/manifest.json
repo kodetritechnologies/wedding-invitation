@@ -19,7 +19,7 @@
       "type": "textarea",
       "required": false,
       "placeholder": "Please join us to celebrate the wedding of",
-      "defaultValue": "Please join us to<br>celebrate the wedding of"
+      "defaultValue": "Please join us to celebrate the wedding of"
     },
     {
       "key": "groomShortName",
@@ -59,7 +59,7 @@
       "type": "textarea",
       "required": false,
       "placeholder": "You are invited To a Wedding Party",
-      "defaultValue": "You are invited To<br>a Wedding Party"
+      "defaultValue": "You are invited To a Wedding Party"
     },
     {
       "key": "groomFullName",

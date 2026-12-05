@@ -66,6 +66,7 @@ export async function PUT(req: NextRequest, context: RouteContext) {
       shagunType,
       shagunNote,
       shagunReceivedAt,
+      invitationSent,
     } = body;
 
     await dbConnect();
@@ -102,6 +103,10 @@ export async function PUT(req: NextRequest, context: RouteContext) {
         client.shagunReceivedAt = new Date();
       }
     }
+    if (typeof invitationSent === "boolean") {
+      client.invitationSent = invitationSent;
+      client.invitationSentAt = invitationSent ? (client.invitationSentAt || new Date()) : undefined;
+    }
     if (status && ["active", "archived"].includes(status)) client.status = status;
 
     await client.save();
@@ -116,6 +121,8 @@ export async function PUT(req: NextRequest, context: RouteContext) {
     return NextResponse.json({ success: false, error: message }, { status: 500 });
   }
 }
+
+export const PATCH = PUT;
 
 // DELETE /api/admin/clients/[id] - Archive/delete client
 export async function DELETE(req: NextRequest, context: RouteContext) {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Wedding from "@/models/Wedding";
+import "@/models/InvitationTemplate";
 import { getAuthUser } from "@/lib/auth";
 
 // Helper to sanitize slug
@@ -40,6 +41,7 @@ export async function GET(req: NextRequest) {
 
     let weddingQuery = Wedding.find(query)
       .populate("clientId", "name phone email")
+      .populate("templateId", "name slug format")
       .sort({ createdAt: -1 });
 
     if (pageParam || limitParam) {

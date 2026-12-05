@@ -21,7 +21,11 @@ import {
   X,
   FileText,
   Upload,
+  Share2,
+  Copy,
+  Download,
 } from "lucide-react";
+import { downloadWeddingCardPdf, shareWeddingCardPdf } from "@/lib/downloadWeddingPdf";
 import PublicHeader from "@/components/public/Header";
 import PublicFooter from "@/components/public/Footer";
 import RazorpayCheckoutModal from "@/components/payment/RazorpayCheckoutModal";
@@ -263,6 +267,9 @@ function CustomizeContent({ slug }: { slug: string }) {
   const [publishing, setPublishing] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
   const [publishedUrl, setPublishedUrl] = useState<string | null>(null);
+  const [copiedShareLink, setCopiedShareLink] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [sharingPdf, setSharingPdf] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const clearError = (key: string) => {
@@ -348,31 +355,30 @@ function CustomizeContent({ slug }: { slug: string }) {
     }
   }, [slug]);
 
-  const pdfCustomerFields = template?.manifest?.customerFields ?? [];
+  const isMusicField = (field: ManifestField) =>
+    field.type === "audio" || /music|audio|song/i.test(`${field.key} ${field.label}`);
+  const pdfCustomerFields = (template?.manifest?.customerFields ?? []).filter(
+    (field) => !isMusicField(field)
+  );
   const isPdfTheme = template?.format === "pdf" && pdfCustomerFields.length > 0;
-  const PDF_FIELDS_PER_STEP = 4;
+  const MAX_PDF_STEPS = 3;
+  const pdfStepCount = Math.min(MAX_PDF_STEPS, Math.max(1, pdfCustomerFields.length));
   const pdfSteps: ManifestField[][] = [];
-  for (let i = 0; i < pdfCustomerFields.length; i += PDF_FIELDS_PER_STEP) {
-    pdfSteps.push(pdfCustomerFields.slice(i, i + PDF_FIELDS_PER_STEP));
+  if (pdfCustomerFields.length > 0) {
+    const baseSize = Math.floor(pdfCustomerFields.length / pdfStepCount);
+    const remainder = pdfCustomerFields.length % pdfStepCount;
+    let offset = 0;
+    for (let s = 0; s < pdfStepCount; s++) {
+      const size = baseSize + (s < remainder ? 1 : 0);
+      pdfSteps.push(pdfCustomerFields.slice(offset, offset + size));
+      offset += size;
+    }
   }
   const safePdfStepIndex = Math.min(pdfStepIndex, Math.max(0, pdfSteps.length - 1));
   const currentPdfFields = pdfSteps[safePdfStepIndex] ?? [];
-
-  // Initialize default values for PDF manifest fields without overwriting restored draft values
-  useEffect(() => {
-    if (!isPdfTheme) return;
-    setDynamicFieldsData((prev) => {
-      let changed = false;
-      const next = { ...prev };
-      for (const field of pdfCustomerFields) {
-        if (next[field.key] === undefined && field.defaultValue !== undefined) {
-          next[field.key] = field.defaultValue;
-          changed = true;
-        }
-      }
-      return changed ? next : prev;
-    });
-  }, [isPdfTheme, pdfCustomerFields]);
+  const pdfFieldStartIndex = pdfSteps
+    .slice(0, safePdfStepIndex)
+    .reduce((sum, step) => sum + step.length, 0);
 
   const updateDynamicField = (key: string, value: unknown) => {
     clearError(key);
@@ -919,12 +925,17 @@ function CustomizeContent({ slug }: { slug: string }) {
       const customerDataPayload = isPdfTheme
         ? {
             ...dynamicFieldsData,
+            backgroundMusic: { mode: "none", fileName: "", fileUrl: "" },
             groomName:
               (dynamicFieldsData.groomName as string) ||
+              (dynamicFieldsData.groomFullName as string) ||
+              (dynamicFieldsData.groomShortName as string) ||
               (dynamicFieldsData.groom_name as string) ||
               "",
             brideName:
               (dynamicFieldsData.brideName as string) ||
+              (dynamicFieldsData.brideFullName as string) ||
+              (dynamicFieldsData.brideShortName as string) ||
               (dynamicFieldsData.bride_name as string) ||
               "",
           }
@@ -934,7 +945,10 @@ function CustomizeContent({ slug }: { slug: string }) {
             couplePhotos,
             galleryPhotos,
             events: eventsList,
-            backgroundMusic,
+            backgroundMusic:
+              template?.format === "pdf"
+                ? { mode: "none", fileName: "", fileUrl: "" }
+                : backgroundMusic,
             rsvp: rsvpInfo,
             groom_name: basicInfo.groomName,
             bride_name: basicInfo.brideName,
@@ -964,6 +978,87 @@ function CustomizeContent({ slug }: { slug: string }) {
       setPublishError("Network error while publishing card.");
     } finally {
       setPublishing(false);
+    }
+  };
+
+  const getFullPublishedUrl = () => {
+    if (!publishedUrl) return "";
+    if (/^https?:\/\//i.test(publishedUrl)) return publishedUrl;
+    if (typeof window !== "undefined") {
+      return `${window.location.origin}${publishedUrl.startsWith("/") ? "" : "/"}${publishedUrl}`;
+    }
+    return publishedUrl;
+  };
+
+  const handleCopyShareLink = async () => {
+    const fullUrl = getFullPublishedUrl();
+    if (!fullUrl) return;
+    try {
+      await navigator.clipboard.writeText(fullUrl);
+      setCopiedShareLink(true);
+      setTimeout(() => setCopiedShareLink(false), 2000);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const handleNativeShare = async () => {
+    const fullUrl = getFullPublishedUrl();
+    if (!fullUrl) return;
+    const shareTitle = template?.name ? `${template.name} — Wedding Invitation` : "Wedding Invitation";
+    const shareText = "You are cordially invited to our wedding! View the invitation here:";
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({ title: shareTitle, text: shareText, url: fullUrl });
+        return;
+      } catch {
+        // user cancelled or unsupported -> fallback to copy
+      }
+    }
+    await handleCopyShareLink();
+  };
+
+  const handleWhatsAppShare = () => {
+    const fullUrl = getFullPublishedUrl();
+    if (!fullUrl) return;
+    const text = encodeURIComponent(
+      `🙏 You are cordially invited to our wedding! View the invitation card here:\n${fullUrl}`
+    );
+    window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
+  };
+
+  const handleDownloadPublishedPdf = async () => {
+    if (!publishedUrl) return;
+    const match = publishedUrl.match(/\/w\/([^/?#]+)/);
+    const weddingSlug = match ? decodeURIComponent(match[1]) : slug;
+    setDownloadingPdf(true);
+    try {
+      await downloadWeddingCardPdf(
+        `/api/public/wedding/${encodeURIComponent(weddingSlug)}/render`,
+        `${weddingSlug}-invitation.pdf`
+      );
+    } catch {
+      setPublishError("PDF download karne me dikkat aayi. Dobara try karein.");
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
+
+  const handleSharePublishedPdf = async () => {
+    if (!publishedUrl) return;
+    const match = publishedUrl.match(/\/w\/([^/?#]+)/);
+    const weddingSlug = match ? decodeURIComponent(match[1]) : slug;
+    setSharingPdf(true);
+    try {
+      await shareWeddingCardPdf(
+        `/api/public/wedding/${encodeURIComponent(weddingSlug)}/render`,
+        `${weddingSlug}-invitation.pdf`,
+        template?.name || "Wedding Invitation"
+      );
+    } catch {
+      setPublishError("PDF share karne me dikkat aayi. Dobara try karein.");
+    } finally {
+      setSharingPdf(false);
     }
   };
 
@@ -1099,7 +1194,7 @@ function CustomizeContent({ slug }: { slug: string }) {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#FAF4EB]/70 via-[#FDFBF7] to-white text-stone-900 font-['Poppins',sans-serif] flex flex-col">
+    <div className="min-h-screen bg-gradient-to-b from-[#FAF4EB]/70 via-[#FDFBF7] to-white text-stone-900 font-sans flex flex-col">
       <PublicHeader />
 
       <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
@@ -1127,17 +1222,17 @@ function CustomizeContent({ slug }: { slug: string }) {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 self-start sm:self-center">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/25 border border-[#D6A64B]/30 text-[11px] text-[#FDF2D0]/90">
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                <div className="flex items-center gap-2.5 self-start sm:self-center shrink-0">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/25 border border-[#D6A64B]/30 text-[11px] text-[#FDF2D0]/90 whitespace-nowrap shrink-0">
+                    <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     {savedStatus === "saving" ? "Saving..." : "Saved"}
                   </span>
                   <button
                     type="button"
                     onClick={handleOpenPreview}
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#DFB76C] via-[#EDD08D] to-[#D5A958] hover:brightness-105 text-[#42050D] text-xs font-bold shadow-md transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-[#DFB76C] via-[#EDD08D] to-[#D5A958] hover:brightness-105 text-[#42050D] text-xs font-bold shadow-md transition cursor-pointer whitespace-nowrap shrink-0"
                   >
-                    <Eye className="w-3.5 h-3.5" />
+                    <Eye className="w-3.5 h-3.5 shrink-0" />
                     <span>Live Preview</span>
                   </button>
                 </div>
@@ -1213,8 +1308,8 @@ function CustomizeContent({ slug }: { slug: string }) {
                           Step {safePdfStepIndex + 1} of {pdfSteps.length} — PDF Invitation Details
                         </h2>
                         <p className="text-xs text-stone-500">
-                          Fields {safePdfStepIndex * PDF_FIELDS_PER_STEP + 1}–
-                          {safePdfStepIndex * PDF_FIELDS_PER_STEP + currentPdfFields.length} of{" "}
+                          Fields {pdfFieldStartIndex + 1}–
+                          {pdfFieldStartIndex + currentPdfFields.length} of{" "}
                           {pdfCustomerFields.length} in this PDF theme.
                         </p>
                       </div>
@@ -1227,6 +1322,42 @@ function CustomizeContent({ slug }: { slug: string }) {
                   <div className="p-5 sm:p-7">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                       {currentPdfFields.map((field) => {
+                      const datePartOptions = /wedding\s*month|weddingMonth/i.test(
+                        `${field.key} ${field.label}`
+                      )
+                        ? [
+                            "January",
+                            "February",
+                            "March",
+                            "April",
+                            "May",
+                            "June",
+                            "July",
+                            "August",
+                            "September",
+                            "October",
+                            "November",
+                            "December",
+                          ]
+                        : /wedding\s*day\s*\(date\)|wedding\s*date\s*\(day\s*number\)|weddingDayNumber|weddingDateNumber/i.test(
+                            `${field.key} ${field.label}`
+                          )
+                        ? Array.from({ length: 31 }, (_, i) => String(i + 1))
+                        : /wedding\s*day\s*of\s*week|weddingDayOfWeek/i.test(
+                            `${field.key} ${field.label}`
+                          )
+                        ? [
+                            "Sunday",
+                            "Monday",
+                            "Tuesday",
+                            "Wednesday",
+                            "Thursday",
+                            "Friday",
+                            "Saturday",
+                          ]
+                        : /wedding\s*year|weddingYear/i.test(`${field.key} ${field.label}`)
+                        ? ["2025", "2026", "2027", "2028", "2029", "2030", "2031", "2032"]
+                        : null;
                       const val = dynamicFieldsData[field.key];
                       const hasErr = Boolean(errors[field.key]);
                       const isWide =
@@ -1252,7 +1383,7 @@ function CustomizeContent({ slug }: { slug: string }) {
                               placeholder={field.placeholder || `Enter ${field.label.toLowerCase()}`}
                               className={inputClass(hasErr)}
                             />
-                          ) : field.type === "select" ? (
+                          ) : field.type === "select" || datePartOptions ? (
                             <select
                               data-field={field.key}
                               value={typeof val === "string" ? val : ""}
@@ -1260,7 +1391,7 @@ function CustomizeContent({ slug }: { slug: string }) {
                               className={inputClass(hasErr)}
                             >
                               <option value="">Select {field.label}</option>
-                              {(field.options || []).map((opt) => (
+                              {(datePartOptions || field.options || []).map((opt) => (
                                 <option key={opt} value={opt}>
                                   {opt}
                                 </option>
@@ -2417,18 +2548,93 @@ function CustomizeContent({ slug }: { slug: string }) {
             {publishedUrl && (
               <div className="mt-5 p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-3">
                 <p className="text-sm font-bold text-emerald-900">
-                  🎉 Aapka Wedding Card Live Publish Ho Gaya Hai!
+                  {template?.format === "pdf"
+                    ? "🎉 Aapka Wedding Card PDF Taiyar Hai!"
+                    : "🎉 Aapka Wedding Card Live Publish Ho Gaya Hai!"}
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-2.5">
-                  <a
-                    href={publishedUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-5 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5"
-                  >
-                    <Eye className="w-3.5 h-3.5" />
-                    <span>View Live Card</span>
-                  </a>
+                  {template?.format === "pdf" ? (
+                    <>
+                      <button
+                        type="button"
+                        disabled={downloadingPdf || sharingPdf}
+                        onClick={handleDownloadPublishedPdf}
+                        className="px-6 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                      >
+                        {downloadingPdf ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Download className="w-3.5 h-3.5" />
+                        )}
+                        <span>{downloadingPdf ? "Generating PDF..." : "Download PDF"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={downloadingPdf || sharingPdf}
+                        onClick={handleSharePublishedPdf}
+                        className="px-6 py-2.5 rounded-full bg-[#25D366] hover:bg-[#1DAA54] text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                      >
+                        {sharingPdf ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Share2 className="w-3.5 h-3.5" />
+                        )}
+                        <span>{sharingPdf ? "Preparing PDF..." : "Share PDF"}</span>
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <a
+                        href={publishedUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-5 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>View Live Card</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={handleWhatsAppShare}
+                        className="px-5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#1DAA54] text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                          className="w-4 h-4 shrink-0"
+                          aria-hidden="true"
+                        >
+                          <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.07c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.37-.14-.19-1.18-1.57-1.18-2.99 0-1.42.74-2.12 1.01-2.41.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.16.07.14.12.31.02.5-.1.19-.15.31-.29.48-.14.17-.31.38-.44.51-.14.14-.3.3-.13.59.17.29.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.34 1.44.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.64-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.69-.17 1.37z" />
+                        </svg>
+                        <span>Share on WhatsApp</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleNativeShare}
+                        className="px-5 py-2.5 rounded-full bg-[#720E16] hover:bg-[#5A0910] text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Share2 className="w-3.5 h-3.5" />
+                        <span>Share</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleCopyShareLink}
+                        className="px-5 py-2.5 rounded-full bg-white border border-emerald-300 hover:bg-emerald-100/50 text-emerald-800 text-xs font-bold transition inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        {copiedShareLink ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-700" />
+                            <span>Link Copied!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" />
+                            <span>Copy Link</span>
+                          </>
+                        )}
+                      </button>
+                    </>
+                  )}
                   <Link
                     href="/dashboard"
                     className="px-5 py-2.5 rounded-full bg-white border border-emerald-300 hover:bg-emerald-100/50 text-emerald-800 text-xs font-bold transition"

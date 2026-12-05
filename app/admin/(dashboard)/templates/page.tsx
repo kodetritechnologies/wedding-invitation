@@ -1228,7 +1228,7 @@ export default function AdminTemplatesPage() {
             <div className="flex items-center gap-3">
               <Eye className="w-4 h-4 text-amber-500" />
               <div>
-                <h3 className="text-sm font-semibold text-white">
+                <h3 className="text-base font-semibold text-white">
                   Live Preview: {previewTemplate.name}
                 </h3>
                 <span className="text-[11px] text-zinc-400">

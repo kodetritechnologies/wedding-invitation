@@ -123,7 +123,7 @@ export default function PublicFooter() {
 
   return (
     <footer
-      className="relative text-[#FDFBF7] font-['Poppins',sans-serif] overflow-hidden"
+      className="relative text-[#FDFBF7] font-sans overflow-hidden"
       style={{
         backgroundColor: "#720E16",
         backgroundImage: `

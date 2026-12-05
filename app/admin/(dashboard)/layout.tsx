@@ -426,7 +426,7 @@ function SuperAdminLayoutInner({
             >
               <Menu className="w-5 h-5" />
             </button>
-            <h1 className="text-sm font-bold text-white uppercase tracking-wider">
+            <h1 className="text-base sm:text-lg font-bold text-white tracking-tight">
               {isOrdersActive
                 ? "Customer Orders"
                 : isPaymentSettingsActive

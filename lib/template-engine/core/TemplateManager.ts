@@ -169,6 +169,7 @@ export class TemplateManager {
   public static async generatePreviewHtml(
     template: {
       slug: string;
+      format?: string;
       packagePath?: string;
       manifest: TemplateManifest;
       designSettings?: Record<string, any>;
@@ -200,17 +201,21 @@ export class TemplateManager {
 
     if (template.manifest.customerFields) {
       for (const field of template.manifest.customerFields) {
-        if (sampleData[field.key] === undefined) {
-          sampleData[field.key] = field.defaultValue || field.placeholder || `[${field.label}]`;
+        if (sampleData[field.key] === undefined || sampleData[field.key] === "") {
+          const fallbackVal = field.defaultValue || field.placeholder || `[${field.label}]`;
+          sampleData[field.key] =
+            typeof fallbackVal === "string"
+              ? fallbackVal.replace(/<br\s*\/?>/gi, " ")
+              : fallbackVal;
         }
       }
     }
 
-    const defaultMusicUrl = await this.getDefaultMusicUrl();
-    sampleData.backgroundMusicUrl = this.resolveMusicUrl(
-      sampleOverrides.backgroundMusic,
-      defaultMusicUrl
-    );
+    const isPdfFormat = template.format === "pdf";
+    const defaultMusicUrl = isPdfFormat ? "" : await this.getDefaultMusicUrl();
+    sampleData.backgroundMusicUrl = isPdfFormat
+      ? ""
+      : this.resolveMusicUrl(sampleOverrides.backgroundMusic, defaultMusicUrl);
 
     return renderTemplateHtml({
       templateSlug: template.slug,
@@ -229,6 +234,7 @@ export class TemplateManager {
     wedding: any,
     template: {
       slug: string;
+      format?: string;
       manifest: TemplateManifest;
       designSettings?: Record<string, any>;
     },
@@ -245,8 +251,11 @@ export class TemplateManager {
 
     // Merge wedding core fields with custom templateContent
     const tc = wedding.templateContent || {};
-    const defaultMusicUrl = await this.getDefaultMusicUrl();
-    const backgroundMusicUrl = this.resolveMusicUrl(tc.backgroundMusic, defaultMusicUrl);
+    const isPdfFormat = template.format === "pdf";
+    const defaultMusicUrl = isPdfFormat ? "" : await this.getDefaultMusicUrl();
+    const backgroundMusicUrl = isPdfFormat
+      ? ""
+      : this.resolveMusicUrl(tc.backgroundMusic, defaultMusicUrl);
 
     const customerData: Record<string, any> = {
       title: wedding.title || `${wedding.brideName} & ${wedding.groomName}'s Wedding`,

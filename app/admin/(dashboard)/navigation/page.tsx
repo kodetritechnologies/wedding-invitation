@@ -285,7 +285,7 @@ export default function SuperAdminNavigationPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800 pb-4">
         <div>
-          <h2 className="text-base font-bold text-white flex items-center gap-2">
+          <h2 className="text-lg font-bold text-white flex items-center gap-2">
             <Navigation className="w-5 h-5 text-amber-400" />
             Header Navigation Menu
           </h2>
@@ -454,7 +454,7 @@ export default function SuperAdminNavigationPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs overflow-y-auto">
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl my-6">
             <div className="px-6 py-4 border-b border-zinc-800 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <Navigation className="w-4 h-4 text-amber-500" />
                 {editingItem ? "Edit Navigation Item" : "Add Navigation Item"}
               </h3>

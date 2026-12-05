@@ -18,7 +18,10 @@ import {
   Sparkles,
   LayoutTemplate,
   Eye,
+  Download,
 } from "lucide-react";
+import ShareInvitationButton from "@/components/dashboard/ShareInvitationButton";
+import { downloadWeddingCardPdf, shareWeddingCardPdf } from "@/lib/downloadWeddingPdf";
 
 interface EventItem {
   _id: string;
@@ -76,6 +79,8 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
   const [rsvpStats, setRsvpStats] = useState<RsvpStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [sharingPdf, setSharingPdf] = useState(false);
   const [activeTab, setActiveTab] = useState<"itinerary" | "guests" | "template" | "settings">("itinerary");
 
   // Template State
@@ -338,7 +343,7 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
   const publicUrl = typeof window !== "undefined" ? `${window.location.origin}/w/${wedding.slug}` : `/w/${wedding.slug}`;
 
   return (
-    <div className="space-y-6 font-['Poppins',sans-serif]">
+    <div className="space-y-6 font-sans">
       {/* Wedding Header Card */}
       <div className="bg-white rounded-2xl border border-[#EADBCE] shadow-xs overflow-hidden">
         <div className="h-1 w-full bg-gradient-to-r from-[#6B0D14] via-[#D6A64B] to-[#6B0D14]" />
@@ -346,7 +351,7 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-base sm:text-lg font-semibold text-[#6B0D14] tracking-tight">
+                <h1 className="text-xl sm:text-2xl font-bold text-[#6B0D14] tracking-tight">
                   {wedding.brideName} &amp; {wedding.groomName}
                 </h1>
                 <button
@@ -378,23 +383,83 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                onClick={() => handleCopyLink(publicUrl)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#EADBCE] bg-[#FAF4EB]/60 hover:bg-[#FAF4EB] text-xs font-semibold text-stone-700 transition cursor-pointer"
-              >
-                {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-[#D6A64B]" />}
-                <span>{copiedLink ? "Copied Link!" : "Copy Public URL"}</span>
-              </button>
+              {typeof wedding.templateId === "object" && wedding.templateId?.format === "pdf" ? (
+                <>
+                  <button
+                    type="button"
+                    disabled={sharingPdf || downloadingPdf}
+                    onClick={async () => {
+                      setSharingPdf(true);
+                      try {
+                        await shareWeddingCardPdf(
+                          `/api/public/wedding/${encodeURIComponent(wedding.slug)}/render`,
+                          `${wedding.slug}-invitation.pdf`,
+                          wedding.title || `${wedding.brideName} & ${wedding.groomName}`
+                        );
+                      } finally {
+                        setSharingPdf(false);
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#25D366] hover:bg-[#1DAA54] text-white text-xs font-semibold shadow-sm transition cursor-pointer disabled:opacity-60"
+                  >
+                    {sharingPdf ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Share2 className="w-3.5 h-3.5" />
+                    )}
+                    <span>{sharingPdf ? "Preparing PDF..." : "Share PDF"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={downloadingPdf || sharingPdf}
+                    onClick={async () => {
+                      setDownloadingPdf(true);
+                      try {
+                        await downloadWeddingCardPdf(
+                          `/api/public/wedding/${encodeURIComponent(wedding.slug)}/render`,
+                          `${wedding.slug}-invitation.pdf`
+                        );
+                      } finally {
+                        setDownloadingPdf(false);
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition cursor-pointer disabled:opacity-60"
+                  >
+                    {downloadingPdf ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Download className="w-3.5 h-3.5" />
+                    )}
+                    <span>{downloadingPdf ? "Generating PDF..." : "Download PDF"}</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <ShareInvitationButton
+                    slug={wedding.slug}
+                    title={wedding.title || `${wedding.brideName} & ${wedding.groomName}`}
+                    variant="pill"
+                  />
 
-              <a
-                href={`/w/${wedding.slug}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#6B0D14] hover:bg-[#5A0A10] text-[#FFF3DA] text-xs font-semibold border border-[#D6A64B]/60 shadow-sm transition"
-              >
-                <span>View Live Invitation</span>
-                <ExternalLink className="w-3.5 h-3.5 text-[#EBB95E]" />
-              </a>
+                  <button
+                    onClick={() => handleCopyLink(publicUrl)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#EADBCE] bg-[#FAF4EB]/60 hover:bg-[#FAF4EB] text-xs font-semibold text-stone-700 transition cursor-pointer"
+                  >
+                    {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-[#D6A64B]" />}
+                    <span>{copiedLink ? "Copied Link!" : "Copy Public URL"}</span>
+                  </button>
+
+                  <a
+                    href={`/w/${wedding.slug}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#6B0D14] hover:bg-[#5A0A10] text-[#FFF3DA] text-xs font-semibold border border-[#D6A64B]/60 shadow-sm transition"
+                  >
+                    <span>View Live Invitation</span>
+                    <ExternalLink className="w-3.5 h-3.5 text-[#EBB95E]" />
+                  </a>
+                </>
+              )}
             </div>
           </div>
 
@@ -469,7 +534,7 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
       {activeTab === "itinerary" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-base font-semibold text-[#6B0D14]">Wedding Functions &amp; Events</h2>
+            <h2 className="text-lg font-semibold text-[#6B0D14]">Wedding Functions &amp; Events</h2>
             <button
               onClick={() => setShowAddEventModal(true)}
               className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#6B0D14] hover:bg-[#5A0A10] text-[#FFF3DA] text-xs font-semibold rounded-full border border-[#D6A64B]/50 shadow-xs cursor-pointer transition"
@@ -567,7 +632,7 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
       {activeTab === "guests" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-base font-semibold text-[#6B0D14]">Invited Guests &amp; Headcount</h2>
+            <h2 className="text-lg font-semibold text-[#6B0D14]">Invited Guests &amp; Headcount</h2>
             <button
               onClick={() => setShowAddGuestModal(true)}
               className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#6B0D14] hover:bg-[#5A0A10] text-[#FFF3DA] text-xs font-semibold rounded-full border border-[#D6A64B]/50 shadow-xs cursor-pointer transition"
@@ -662,7 +727,7 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
       {activeTab === "template" && (
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <h2 className="text-base font-semibold text-[#6B0D14] flex items-center gap-2">
+            <h2 className="text-lg font-semibold text-[#6B0D14] flex items-center gap-2">
               <LayoutTemplate className="w-5 h-5 text-[#D6A64B]" />
               <span>Website Theme &amp; Details</span>
             </h2>
@@ -887,7 +952,7 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
           <div className="bg-[#50080E] text-[#FDFBF7] rounded-t-2xl px-4 py-3 flex items-center justify-between border-b border-[#D6A64B]/30">
             <div className="flex items-center gap-2">
               <Eye className="w-4 h-4 text-[#D6A64B]" />
-              <h3 className="text-sm font-semibold text-[#FDF2D0]">
+              <h3 className="text-base font-semibold text-[#FDF2D0]">
                 Live Preview: {wedding.brideName} &amp; {wedding.groomName}&apos;s Card
               </h3>
             </div>

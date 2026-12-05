@@ -59,9 +59,12 @@ body {
 
 .intro {
   font-family: 'Libre Baskerville', 'Playfair Display', Georgia, serif;
-  font-size: 3.75cqw;
-  line-height: 1.6;
+  font-size: 3.6cqw;
+  line-height: 1.45;
   top: 30.7%;
+  left: 14%;
+  right: 14%;
+  white-space: normal;
 }
 
 .name {
@@ -101,7 +104,7 @@ body {
   top: 60.9%;
 }
 
-.c2 {
+.card.c2 {
   background-image: url('../images/embedded-2.jpg');
 }
 
@@ -114,9 +117,12 @@ body {
 
 .c2 .inv {
   font-family: 'Libre Baskerville', 'Playfair Display', Georgia, serif;
-  font-size: 3.7cqw;
-  line-height: 1.6;
+  font-size: 3.6cqw;
+  line-height: 1.45;
   top: 24.6%;
+  left: 16%;
+  right: 16%;
+  white-space: normal;
 }
 
 .c2 .bn {
@@ -140,6 +146,10 @@ body {
 .c2 .par {
   font-family: 'Libre Baskerville', 'Playfair Display', Georgia, serif;
   font-size: 2.2cqw;
+  line-height: 1.3;
+  left: 12%;
+  right: 12%;
+  white-space: normal;
 }
 
 .c2 .q1 { top: 41.3%; }
@@ -147,7 +157,7 @@ body {
 .c2 .q3 { top: 58%; }
 .c2 .q4 { top: 60.4%; }
 
-.c3 {
+.card.c3 {
   background-image: url('../images/embedded-3.jpg');
 }
 
@@ -168,7 +178,11 @@ body {
 
 .c3 .dt {
   font-family: 'Libre Baskerville', 'Playfair Display', Georgia, serif;
-  font-size: 2.8cqw;
+  font-size: 2.75cqw;
+  line-height: 1.25;
+  left: 12%;
+  right: 12%;
+  white-space: normal;
 }
 
 .c3 .e1 { top: 24.4%; }

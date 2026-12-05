@@ -37,7 +37,7 @@ export default function NotFound() {
 
           {/* QUICK CATEGORY LINKS */}
           <div className="bg-white p-6 rounded-2xl border border-stone-200/80 shadow-sm mb-8 text-left">
-            <h3 className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-3">
+            <h3 className="text-sm font-semibold text-stone-500 uppercase tracking-wider mb-3">
               Lokpriya Categories
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

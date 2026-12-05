@@ -10,7 +10,12 @@ import {
   ExternalLink,
   ChevronRight,
   ChevronLeft,
+  Download,
+  Loader2,
+  Share2,
 } from "lucide-react";
+import ShareInvitationButton from "@/components/dashboard/ShareInvitationButton";
+import { downloadWeddingCardPdf, shareWeddingCardPdf } from "@/lib/downloadWeddingPdf";
 
 interface WeddingItem {
   _id: string;
@@ -25,6 +30,12 @@ interface WeddingItem {
   clientId?: {
     name: string;
   };
+  templateId?: {
+    _id?: string;
+    name?: string;
+    slug?: string;
+    format?: string;
+  } | string;
 }
 
 export default function WeddingsPage() {
@@ -33,6 +44,8 @@ export default function WeddingsPage() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalRecords, setTotalRecords] = useState(0);
+  const [downloadingPdfId, setDownloadingPdfId] = useState<string | null>(null);
+  const [sharingPdfId, setSharingPdfId] = useState<string | null>(null);
 
   const loadData = async (targetPage = page) => {
     try {
@@ -107,6 +120,7 @@ export default function WeddingsPage() {
               <thead>
                 <tr className="bg-[#FAF4EB]/80 border-b border-[#EADBCE] text-[11px] font-semibold uppercase tracking-wider text-[#6B0D14]">
                   <th className="py-3.5 px-4">Couple</th>
+                  <th className="py-3.5 px-4">Type</th>
                   <th className="py-3.5 px-4 whitespace-nowrap">Wedding Date</th>
                   <th className="py-3.5 px-4">Venue</th>
                   <th className="py-3.5 px-4">Status</th>
@@ -120,6 +134,11 @@ export default function WeddingsPage() {
                     month: "short",
                     year: "numeric",
                   });
+                  const templateFormat = (
+                    (typeof w.templateId === "object" && w.templateId?.format) ||
+                    "website"
+                  ).toLowerCase();
+                  const isPdf = templateFormat === "pdf";
 
                   return (
                     <tr key={w._id} className="hover:bg-[#FAF4EB]/40 transition">
@@ -134,6 +153,20 @@ export default function WeddingsPage() {
                             </span>
                           )}
                         </div>
+                      </td>
+
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <span
+                          className={`text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full border ${
+                            templateFormat === "pdf"
+                              ? "bg-rose-50 text-[#6B0D14] border-rose-200"
+                              : templateFormat === "video"
+                              ? "bg-purple-50 text-purple-700 border-purple-200"
+                              : "bg-[#FAF4EB] text-stone-700 border-[#EADBCE]"
+                          }`}
+                        >
+                          {templateFormat}
+                        </span>
                       </td>
 
                       <td className="py-3.5 px-4 whitespace-nowrap text-stone-700 font-medium">
@@ -166,15 +199,75 @@ export default function WeddingsPage() {
 
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <div className="inline-flex items-center justify-end gap-3">
-                          <a
-                            href={`/w/${w.slug}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-xs font-medium text-stone-600 hover:text-[#6B0D14] inline-flex items-center gap-1 transition"
-                          >
-                            <span>View</span>
-                            <ExternalLink className="w-3.5 h-3.5 text-[#D6A64B]" />
-                          </a>
+                          {isPdf ? (
+                            <>
+                              <button
+                                type="button"
+                                disabled={sharingPdfId === w._id}
+                                onClick={async () => {
+                                  setSharingPdfId(w._id);
+                                  try {
+                                    await shareWeddingCardPdf(
+                                      `/api/public/wedding/${encodeURIComponent(w.slug)}/render`,
+                                      `${w.slug}-invitation.pdf`,
+                                      w.title || `${w.brideName} & ${w.groomName}`
+                                    );
+                                  } finally {
+                                    setSharingPdfId(null);
+                                  }
+                                }}
+                                title="Share PDF"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#25D366] hover:bg-[#1DAA54] text-white text-xs font-semibold transition cursor-pointer disabled:opacity-60"
+                              >
+                                {sharingPdfId === w._id ? (
+                                  <Loader2 className="w-3 h-3 animate-spin" />
+                                ) : (
+                                  <Share2 className="w-3 h-3" />
+                                )}
+                                <span>{sharingPdfId === w._id ? "Preparing..." : "Share PDF"}</span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={downloadingPdfId === w._id}
+                                onClick={async () => {
+                                  setDownloadingPdfId(w._id);
+                                  try {
+                                    await downloadWeddingCardPdf(
+                                      `/api/public/wedding/${encodeURIComponent(w.slug)}/render`,
+                                      `${w.slug}-invitation.pdf`
+                                    );
+                                  } finally {
+                                    setDownloadingPdfId(null);
+                                  }
+                                }}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition cursor-pointer disabled:opacity-60"
+                              >
+                                {downloadingPdfId === w._id ? (
+                                  <Loader2 className="w-3 h-3 animate-spin" />
+                                ) : (
+                                  <Download className="w-3 h-3" />
+                                )}
+                                <span>{downloadingPdfId === w._id ? "Generating..." : "Download PDF"}</span>
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <ShareInvitationButton
+                                slug={w.slug}
+                                title={w.title || `${w.brideName} & ${w.groomName}`}
+                                variant="icon"
+                              />
+                              <a
+                                href={`/w/${w.slug}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-xs font-medium text-stone-600 hover:text-[#6B0D14] inline-flex items-center gap-1 transition"
+                              >
+                                <span>View</span>
+                                <ExternalLink className="w-3.5 h-3.5 text-[#D6A64B]" />
+                              </a>
+                            </>
+                          )}
 
                           <Link
                             href={`/dashboard/weddings/${w._id}`}

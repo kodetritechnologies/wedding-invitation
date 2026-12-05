@@ -854,7 +854,7 @@ function TemplatesContent() {
                   key={item.title}
                   className="bg-white rounded-2xl border border-[#EADBCE] p-5 sm:p-6 shadow-xs space-y-2"
                 >
-                  <h3 className="font-bold text-sm sm:text-base text-[#720E16]">{item.title}</h3>
+                  <h3 className="font-bold text-base sm:text-lg text-[#720E16]">{item.title}</h3>
                   <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">{item.desc}</p>
                 </div>
               ))}
@@ -885,7 +885,7 @@ function TemplatesContent() {
                     {s.step}
                   </span>
                   <div className="space-y-1">
-                    <h3 className="font-bold text-sm sm:text-base text-stone-900">{s.title}</h3>
+                    <h3 className="font-bold text-base sm:text-lg text-stone-900">{s.title}</h3>
                     <p className="text-xs text-stone-600 leading-relaxed">{s.desc}</p>
                   </div>
                 </div>
@@ -917,7 +917,7 @@ function TemplatesContent() {
                 { title: "Eco-Friendly", desc: "Zero paper waste with timeless digital keepsakes." },
               ].map((feat) => (
                 <div key={feat.title} className="bg-white rounded-2xl border border-[#EADBCE] p-4 shadow-xs space-y-1">
-                  <h3 className="font-bold text-xs sm:text-sm text-[#720E16]">{feat.title}</h3>
+                  <h3 className="font-bold text-sm sm:text-base text-[#720E16]">{feat.title}</h3>
                   <p className="text-[11px] sm:text-xs text-stone-600 leading-relaxed">{feat.desc}</p>
                 </div>
               ))}
@@ -955,7 +955,7 @@ function TemplatesContent() {
               <div className="flex items-center justify-between border-b border-[#EADBCE] pb-4 mb-5">
                 <div className="flex items-center gap-2">
                   <SlidersHorizontal className="w-4 h-4 text-[#720E16]" />
-                  <h3 className="font-bold text-sm text-stone-900">Filter Designs</h3>
+                  <h3 className="font-bold text-base text-stone-900">Filter Designs</h3>
                 </div>
                 <button
                   onClick={() => setMobileFilterOpen(false)}
