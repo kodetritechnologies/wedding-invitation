@@ -520,7 +520,7 @@ function TemplatesContent() {
             Already have a printed card? Get exact digital replica in 24h.
           </p>
           <a
-            href="https://wa.me/919826012345?text=Namaste!%20Mujhe%20apne%20printed%20card%20ka%20digital%20replica%20banvana%20hai"
+            href="https://wa.me/916266021949?text=Namaste!%20Mujhe%20apne%20printed%20card%20ka%20digital%20replica%20banvana%20hai"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-xs font-bold text-[#720E16] hover:underline"
@@ -734,7 +734,7 @@ function TemplatesContent() {
                       </button>
                     )}
                     <a
-                      href="https://wa.me/919826012345?text=Namaste!%20Mujhe%20custom%20invitation%20design%20banvana%20hai"
+                      href="https://wa.me/916266021949?text=Namaste!%20Mujhe%20custom%20invitation%20design%20banvana%20hai"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#720E16] hover:bg-[#5A0910] text-white text-xs font-bold transition shadow-sm"

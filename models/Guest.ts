@@ -1,6 +1,24 @@
 import mongoose, { Schema, Document, Model, Types } from "mongoose";
 
 export type RsvpStatus = "pending" | "attending" | "declined";
+export type GuestSide = "bride" | "groom";
+export type GuestCategory =
+  | "family"
+  | "relative"
+  | "friend"
+  | "neighbour"
+  | "office"
+  | "business"
+  | "society"
+  | "other";
+export type DistributionStatus =
+  | "not_sent"
+  | "shared"
+  | "sms_sent"
+  | "delivered"
+  | "viewed"
+  | "rsvp_received";
+export type DistributionChannel = "whatsapp" | "sms" | "link" | "manual";
 
 export interface IGuest extends Document {
   weddingId: Types.ObjectId;
@@ -18,6 +36,16 @@ export interface IGuest extends Document {
   invitationSent: boolean;
   invitationSentAt?: Date;
   submittedAt?: Date;
+  side: GuestSide;
+  category: GuestCategory;
+  familyGroup?: string;
+  expectedMembers: number;
+  address?: string;
+  notes?: string;
+  distributionStatus: DistributionStatus;
+  channel?: DistributionChannel;
+  viewedAt?: Date;
+  viewCount: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -96,6 +124,53 @@ const GuestSchema = new Schema<IGuest>(
     },
     submittedAt: {
       type: Date,
+    },
+    side: {
+      type: String,
+      enum: ["bride", "groom"],
+      default: "bride",
+      index: true,
+    },
+    category: {
+      type: String,
+      enum: ["family", "relative", "friend", "neighbour", "office", "business", "society", "other"],
+      default: "relative",
+      index: true,
+    },
+    familyGroup: {
+      type: String,
+      trim: true,
+    },
+    expectedMembers: {
+      type: Number,
+      default: 1,
+      min: 1,
+    },
+    address: {
+      type: String,
+      trim: true,
+    },
+    notes: {
+      type: String,
+      trim: true,
+    },
+    distributionStatus: {
+      type: String,
+      enum: ["not_sent", "shared", "sms_sent", "delivered", "viewed", "rsvp_received"],
+      default: "not_sent",
+      index: true,
+    },
+    channel: {
+      type: String,
+      enum: ["whatsapp", "sms", "link", "manual"],
+    },
+    viewedAt: {
+      type: Date,
+    },
+    viewCount: {
+      type: Number,
+      default: 0,
+      min: 0,
     },
   },
   {

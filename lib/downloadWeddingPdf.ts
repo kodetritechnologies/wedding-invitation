@@ -1,10 +1,13 @@
-import { toJpeg } from "html-to-image";
-import { jsPDF } from "jspdf";
+import type { jsPDF } from "jspdf";
 
 async function buildWeddingCardPdf(
   renderUrl: string,
   fileName = "wedding-invitation.pdf"
 ): Promise<{ pdf: jsPDF; safeName: string }> {
+  const [{ toJpeg }, { jsPDF: JsPDF }] = await Promise.all([
+    import("html-to-image"),
+    import("jspdf"),
+  ]);
   const res = await fetch(renderUrl, { credentials: "include" });
   if (!res.ok) {
     throw new Error("Failed to load wedding card for PDF export.");
@@ -58,7 +61,7 @@ async function buildWeddingCardPdf(
 
     const CARD_W = 941;
     const CARD_H = 1672;
-    const pdf = new jsPDF({
+    const pdf = new JsPDF({
       orientation: "portrait",
       unit: "px",
       format: [CARD_W, CARD_H],

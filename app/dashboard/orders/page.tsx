@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Receipt, Loader2, ExternalLink, CheckCircle2, Clock, XCircle, Printer } from "lucide-react";
+import { Receipt, Loader2, ExternalLink, CheckCircle2, Clock, XCircle, Printer, X } from "lucide-react";
 
 interface OrderItem {
   _id: string;
@@ -24,6 +24,7 @@ interface OrderItem {
 export default function DashboardOrdersPage() {
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [receiptOrder, setReceiptOrder] = useState<OrderItem | null>(null);
 
   useEffect(() => {
     async function loadOrders() {
@@ -177,23 +178,114 @@ export default function DashboardOrdersPage() {
                       </td>
 
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                        {order.templateSlug ? (
-                          <Link
-                            href={`/customize/${encodeURIComponent(order.templateSlug)}`}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#6B0D14] hover:bg-[#5A0A10] text-[#FFF3DA] border border-[#D6A64B]/50 text-xs font-semibold transition"
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setReceiptOrder(order)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold transition cursor-pointer"
                           >
-                            <span>Customize</span>
-                            <ExternalLink className="w-3 h-3 text-[#EBB95E]" />
-                          </Link>
-                        ) : (
-                          <span className="text-stone-400">—</span>
-                        )}
+                            <Receipt className="w-3.5 h-3.5 text-[#720E16]" />
+                            <span>Receipt</span>
+                          </button>
+                          {order.templateSlug ? (
+                            <Link
+                              href={`/customize/${encodeURIComponent(order.templateSlug)}`}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#6B0D14] hover:bg-[#5A0A10] text-[#FFF3DA] border border-[#D6A64B]/50 text-xs font-semibold transition"
+                            >
+                              <span>Customize</span>
+                              <ExternalLink className="w-3 h-3 text-[#EBB95E]" />
+                            </Link>
+                          ) : null}
+                        </div>
                       </td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
+          </div>
+        </div>
+      )}
+
+      {/* Printable Receipt Modal */}
+      {receiptOrder && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setReceiptOrder(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-white rounded-2xl p-6 space-y-5 shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-stone-200 pb-3">
+              <div>
+                <h3 className="text-lg font-extrabold text-[#2A1715]">
+                  Payment Receipt
+                </h3>
+                <p className="text-xs text-stone-500">
+                  Mangal Patrika • Official Order Summary
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReceiptOrder(null)}
+                className="p-1.5 rounded-lg hover:bg-stone-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-sm">
+              <div className="flex justify-between">
+                <span className="text-stone-500">Order ID</span>
+                <span className="font-mono font-semibold text-stone-900">
+                  {receiptOrder.orderNumber || receiptOrder.orderId || receiptOrder._id}
+                </span>
+              </div>
+              {receiptOrder.payment?.razorpayPaymentId && (
+                <div className="flex justify-between">
+                  <span className="text-stone-500">Payment ID</span>
+                  <span className="font-mono text-xs text-stone-800">
+                    {receiptOrder.payment.razorpayPaymentId}
+                  </span>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span className="text-stone-500">Template</span>
+                <span className="font-semibold text-stone-900">
+                  {receiptOrder.templateTitle || receiptOrder.templateSlug || "Wedding Template"}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-stone-500">Date</span>
+                <span className="text-stone-800">
+                  {new Date(receiptOrder.createdAt).toLocaleDateString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  })}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-stone-500">Status</span>
+                <span className="font-bold uppercase text-xs text-emerald-700">
+                  {receiptOrder.status}
+                </span>
+              </div>
+              <div className="flex justify-between border-t border-stone-200 pt-3 text-base font-black text-[#720E16]">
+                <span>Total Paid</span>
+                <span>₹{receiptOrder.amount}</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="w-full py-2.5 rounded-xl bg-[#720E16] hover:bg-[#50080E] text-white font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer print:hidden"
+            >
+              <Printer className="w-4 h-4" />
+              <span>Print / Save PDF Receipt</span>
+            </button>
           </div>
         </div>
       )}

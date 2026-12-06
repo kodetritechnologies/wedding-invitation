@@ -71,7 +71,7 @@ export default function WebsiteSettingsPage() {
     },
     contact: {
       email: "namaste@Mangal Patrika.com",
-      phone: "+91 98260 12345",
+      phone: "+91 62660 21949",
       whatsapp: "919826012345",
       workingHours: "10 AM - 7 PM IST",
     },

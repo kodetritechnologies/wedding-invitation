@@ -14,6 +14,10 @@ import {
   UserCog,
   Receipt,
   Users,
+  Send,
+  Gift,
+  Image as ImageIcon,
+  Phone,
   Home,
   Sparkles,
   Bell,
@@ -34,7 +38,10 @@ function NavLinks() {
   const navLinks = [
     { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
     { href: "/dashboard/weddings", label: "My Wedding Cards", icon: CalendarHeart },
-    { href: "/dashboard/family-guests", label: "Family & Guests", icon: Users },
+    { href: "/dashboard/guests", label: "Card Distribution", icon: Send },
+    { href: "/dashboard/gallery", label: "Wedding Gallery", icon: ImageIcon },
+    { href: "/dashboard/contacts", label: "Important Contacts", icon: Phone },
+    { href: "/dashboard/family-guests", label: "Shagun Register", icon: Gift },
     { href: "/dashboard/orders", label: "Orders & Receipts", icon: Receipt },
     { href: "/dashboard/profile", label: "Profile", icon: UserCog },
   ];
