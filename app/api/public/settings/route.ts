@@ -25,8 +25,8 @@ export async function GET() {
         },
         contact: {
           email: "namaste@Mangal Patrika.kodetri.com",
-          phone: "+91 98260 12345",
-          whatsapp: "919826012345",
+          phone: "+91 62660 21949",
+          whatsapp: "916266021949",
           workingHours: "Mon - Sun: 10:00 AM - 7:00 PM IST",
         },
         socialLinks: {

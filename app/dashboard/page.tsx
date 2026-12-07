@@ -16,6 +16,7 @@ import {
   Share2,
 } from "lucide-react";
 import ShareInvitationButton from "@/components/dashboard/ShareInvitationButton";
+import OverviewTrackingSection from "@/components/dashboard/OverviewTrackingSection";
 import { downloadWeddingCardPdf, shareWeddingCardPdf } from "@/lib/downloadWeddingPdf";
 
 interface WeddingItem {
@@ -78,6 +79,9 @@ export default function DashboardOverviewPage() {
           <span>Create Wedding Card</span>
         </Link>
       </div>
+
+      {/* 8 Tracking Stats, Recent Activity & Pending Reminders */}
+      <OverviewTrackingSection />
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

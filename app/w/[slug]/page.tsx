@@ -96,6 +96,13 @@ function InvitationContent({ slug }: { slug: string }) {
         setWedding(data.wedding);
         setEvents(data.events || []);
         setResolvedMusicUrl(data.resolvedMusicUrl || "");
+        if (guestCode) {
+          fetch(`/api/public/wedding/${slug}/view`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ guestCode }),
+          }).catch(() => {});
+        }
         if (data.guest) {
           setGuest(data.guest);
           setRsvpName(data.guest.name);

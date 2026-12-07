@@ -3,7 +3,16 @@
 import { useEffect, useState, useRef, use, Suspense } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import Editor from "@monaco-editor/react";
+import dynamic from "next/dynamic";
+
+const Editor = dynamic(() => import("@monaco-editor/react"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-full w-full items-center justify-center bg-[#1e1e1e] text-xs text-stone-400">
+      Loading code editor...
+    </div>
+  ),
+});
 import {
   ArrowLeft,
   Smartphone,

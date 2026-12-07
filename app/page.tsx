@@ -21,14 +21,20 @@ import {
   Music,
   Baby,
   MapPin,
+  Gem,
+  FileText,
+  Link2,
 } from "lucide-react";
-import { GiRing, GiLotus } from "react-icons/gi";
-import { MdBolt, MdDescription, MdLink } from "react-icons/md";
 import PublicHeader from "@/components/public/Header";
 import PublicFooter from "@/components/public/Footer";
 import WishlistButton from "@/components/templates/WishlistButton";
 import TemplateCard, { fetchPurchasedTemplateSlugs } from "@/components/templates/TemplateCard";
-import RazorpayCheckoutModal from "@/components/payment/RazorpayCheckoutModal";
+import dynamic from "next/dynamic";
+
+const RazorpayCheckoutModal = dynamic(
+  () => import("@/components/payment/RazorpayCheckoutModal"),
+  { ssr: false }
+);
 import { FEATURES } from "@/lib/features";
 
 interface TestimonialItem {
@@ -632,7 +638,7 @@ export default function HomePage() {
                   className="px-7 py-3.5 bg-gradient-to-r from-[#DFB76C] via-[#EDD08D] to-[#D5A958] hover:from-[#EDD08D] hover:to-[#DFB76C] text-[#42050D] font-bold rounded-full shadow-lg transition flex items-center justify-center gap-2 text-sm sm:text-base border border-amber-300 min-h-[46px] group"
                 >
                   <span className="font-semibold flex items-center gap-1.5">
-                    <GiRing className="w-4 h-4 text-amber-900" />
+                    <Gem className="w-4 h-4 text-amber-900" />
                     <span>Create Your Invitation</span>
                   </span>
                   <ArrowRight className="w-4 h-4 text-[#42050D] group-hover:translate-x-1 transition-transform" />
@@ -655,7 +661,7 @@ export default function HomePage() {
               {/* 3 Value Props Bar */}
               <div className="pt-4 flex flex-wrap items-center gap-6 sm:gap-8 text-xs sm:text-sm text-amber-100/95 font-medium border-t border-amber-400/20">
                 <div className="flex items-center gap-2.5">
-                  <MdBolt className="w-5 h-5 text-amber-400 shrink-0" />
+                  <Zap className="w-5 h-5 text-amber-400 shrink-0" />
                   <div>
                     <span className="block font-semibold text-white">Instant</span>
                     <span className="text-amber-200/80 text-[11px]">Shareable Link</span>
@@ -663,7 +669,7 @@ export default function HomePage() {
                 </div>
 
                 <div className="flex items-center gap-2.5">
-                  <MdDescription className="w-5 h-5 text-amber-400 shrink-0" />
+                  <FileText className="w-5 h-5 text-amber-400 shrink-0" />
                   <div>
                     <span className="block font-semibold text-white">Download</span>
                     <span className="text-amber-200/80 text-[11px]">PDF</span>
@@ -671,7 +677,7 @@ export default function HomePage() {
                 </div>
 
                 <div className="flex items-center gap-2.5">
-                  <MdLink className="w-5 h-5 text-amber-400 shrink-0" />
+                  <Link2 className="w-5 h-5 text-amber-400 shrink-0" />
                   <div>
                     <span className="block font-semibold text-white">Easy to Share</span>
                     <span className="text-amber-200/80 text-[11px]">Via WhatsApp</span>

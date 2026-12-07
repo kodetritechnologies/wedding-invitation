@@ -22,6 +22,20 @@ export interface IWedding extends Document {
   story?: string;
   familyMessage?: string;
   contactPersons: IContactPerson[];
+  gallery?: Array<{
+    _id?: string;
+    url: string;
+    category: string;
+    caption?: string;
+    showOnInvite: boolean;
+  }>;
+  vendorContacts?: Array<{
+    _id?: string;
+    name: string;
+    phone: string;
+    category: string;
+    notes?: string;
+  }>;
   settings: {
     allowPublicRsvp: boolean;
     showHeadcount: boolean;
@@ -114,6 +128,30 @@ const WeddingSchema = new Schema<IWedding>(
       type: String,
       trim: true,
     },
+    gallery: [
+      {
+        url: { type: String, required: true, trim: true },
+        category: {
+          type: String,
+          enum: ["couple", "engagement", "pre-wedding", "family", "moments"],
+          default: "couple",
+        },
+        caption: { type: String, trim: true },
+        showOnInvite: { type: Boolean, default: true },
+      },
+    ],
+    vendorContacts: [
+      {
+        name: { type: String, required: true, trim: true },
+        phone: { type: String, required: true, trim: true },
+        category: {
+          type: String,
+          enum: ["caterer", "photographer", "decorator", "dj", "pandit", "family"],
+          default: "caterer",
+        },
+        notes: { type: String, trim: true },
+      },
+    ],
     contactPersons: {
       type: [ContactPersonSchema],
       default: [],

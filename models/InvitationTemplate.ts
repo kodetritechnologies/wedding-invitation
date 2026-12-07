@@ -48,6 +48,7 @@ export interface IInvitationTemplate extends Document {
   slug: string;
   description?: string;
   thumbnail?: string;
+  screens?: string[];
   packagePath: string;
   zipPath?: string;
   backupZipPath?: string;
@@ -147,6 +148,10 @@ const InvitationTemplateSchema = new Schema<IInvitationTemplate>(
     thumbnail: {
       type: String,
       trim: true,
+    },
+    screens: {
+      type: [String],
+      default: [],
     },
     packagePath: {
       type: String,
