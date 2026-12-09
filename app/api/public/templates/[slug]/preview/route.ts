@@ -3,16 +3,20 @@ import { dbConnect } from "@/lib/dbConnect";
 import InvitationTemplate from "@/models/InvitationTemplate";
 import { TemplateManager } from "@/lib/template-engine";
 
-function injectPreviewProtection(html: string, page?: number | null): string {
+function injectPreviewProtection(
+  html: string,
+  page?: number | null,
+  showWatermark = true
+): string {
   const watermarkSvg = encodeURIComponent(
-    `<svg xmlns='http://www.w3.org/2000/svg' width='460' height='340' viewBox='0 0 460 340'>
-      <g transform='rotate(-24 230 170)'>
-        <text x='230' y='170' text-anchor='middle' fill='rgba(107,13,20,0.075)' font-family='sans-serif' font-size='14' font-weight='700' letter-spacing='3'>MANGAL PATRIKA PREVIEW</text>
+    `<svg xmlns='http://www.w3.org/2000/svg' width='320' height='220' viewBox='0 0 320 220'>
+      <g transform='rotate(-24 160 110)'>
+        <text x='160' y='110' text-anchor='middle' fill='rgba(107,13,20,0.22)' stroke='rgba(255,248,234,0.28)' stroke-width='0.6' paint-order='stroke' font-family='sans-serif' font-size='16' font-weight='700' letter-spacing='2.5'>MANGAL PATRIKA PREVIEW</text>
       </g>
     </svg>`
   );
-  const protectionSnippet = `
-<style id="mangal-preview-protection-css">
+  const watermarkCss = showWatermark
+    ? `
   #mangal-preview-watermark {
     position: fixed;
     inset: 0;
@@ -22,7 +26,13 @@ function injectPreviewProtection(html: string, page?: number | null): string {
     -webkit-user-select: none;
     background-image: url("data:image/svg+xml,${watermarkSvg}");
     background-repeat: repeat;
-  }
+  }`
+    : "";
+  const watermarkDiv = showWatermark
+    ? `\n<div id="mangal-preview-watermark" aria-hidden="true"></div>`
+    : "";
+  const protectionSnippet = `
+<style id="mangal-preview-protection-css">${watermarkCss}
   #mangal-print-block-msg {
     display: none;
   }
@@ -43,8 +53,7 @@ function injectPreviewProtection(html: string, page?: number | null): string {
       background: #ffffff;
     }
   }
-</style>
-<div id="mangal-preview-watermark" aria-hidden="true"></div>
+</style>${watermarkDiv}
 <div id="mangal-print-block-msg">Preview Mode — Please purchase this template to print or download PDF.</div>
 <script>
   document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
@@ -122,7 +131,8 @@ export async function GET(
     }
 
     const rawHtml = await TemplateManager.generatePreviewHtml(template);
-    const html = injectPreviewProtection(rawHtml, page);
+    const isPdf = String(template.format || "").toLowerCase() === "pdf";
+    const html = injectPreviewProtection(rawHtml, page, isPdf);
 
     return new NextResponse(html, {
       status: 200,

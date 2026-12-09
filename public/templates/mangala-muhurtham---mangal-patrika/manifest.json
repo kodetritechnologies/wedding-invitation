@@ -1,0 +1,108 @@
+{
+  "name": "Mangala Muhurtham - Mangal Patrika",
+  "description": "An exquisite, culturally rich South Indian wedding invitation featuring traditional motifs, a gold scratch-off date reveal, and immersive event ceremonies.",
+  "category": "wedding",
+  "entry": "index.html",
+  "version": "1.0.0",
+  "customerFields": [
+    {
+      "key": "groomName",
+      "label": "Groom Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Enter groom's name",
+      "defaultValue": "Arjun Krishnan"
+    },
+    {
+      "key": "brideName",
+      "label": "Bride Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Enter bride's name",
+      "defaultValue": "Ananya Iyer"
+    },
+    {
+      "key": "weddingDate",
+      "label": "Wedding Date",
+      "type": "date",
+      "required": true,
+      "placeholder": "Select wedding date",
+      "defaultValue": "2026-12-25"
+    },
+    {
+      "key": "weddingTime",
+      "label": "Wedding Time",
+      "type": "time",
+      "required": true,
+      "placeholder": "Select wedding time",
+      "defaultValue": "10:30 AM"
+    },
+    {
+      "key": "venueName",
+      "label": "Venue Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Enter venue name",
+      "defaultValue": "Grand Palace Convention Hall"
+    },
+    {
+      "key": "venueAddress",
+      "label": "Venue Address",
+      "textarea": true,
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Enter venue address",
+      "defaultValue": "123 Heritage Garden Road, Chennai, Tamil Nadu"
+    },
+    {
+      "key": "groomParents",
+      "label": "Groom's Parents",
+      "type": "text",
+      "required": false,
+      "placeholder": "Mr. & Mrs. Suresh Krishnan",
+      "defaultValue": "Mr. Suresh Krishnan & Mrs. Lakshmi Krishnan"
+    },
+    {
+      "key": "brideParents",
+      "label": "Bride's Parents",
+      "type": "text",
+      "required": false,
+      "placeholder": "Mr. & Mrs. Ramesh Iyer",
+      "defaultValue": "Mr. Ramesh Iyer & Mrs. Meena Iyer"
+    },
+    {
+      "key": "hashtag",
+      "label": "Wedding Hashtag",
+      "type": "text",
+      "required": false,
+      "placeholder": "#ForeverTogether",
+      "defaultValue": "#ForeverTogether"
+    }
+  ],
+  "designSettings": [
+    {
+      "key": "primaryColor",
+      "label": "Primary Color",
+      "type": "color",
+      "default": "#5c0f1c"
+    },
+    {
+      "key": "goldColor",
+      "label": "Gold Accent Color",
+      "type": "color",
+      "default": "#c9a05a"
+    },
+    {
+      "key": "backgroundColor",
+      "label": "Background Color",
+      "type": "color",
+      "default": "#fbe9e0"
+    },
+    {
+      "key": "textColor",
+      "label": "Text Color",
+      "type": "color",
+      "default": "#581b1f"
+    }
+  ]
+}

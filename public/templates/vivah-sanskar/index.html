@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="color-scheme" content="light only">
+	<meta name="supported-color-schemes" content="light">
+	<title>Shubh Aarambh - Mangal Patrika | Wedding Invitation</title>
+	<meta name="description" content="Mangal Patrika - Digital Wedding Invitation for {{groomName}} &amp; {{brideName}}. Join us to celebrate our special day.">
+	<link rel="preload" href="assets/fonts/Poppins-Regular.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="preload" href="assets/fonts/Poppins-Medium.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="preload" href="assets/fonts/Poppins-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="preload" href="assets/fonts/Poppins-Bold.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700;800&amp;family=Poppins:wght@300;400;500;600;700;800&amp;family=Bodoni+Moda:wght@300;400;500;600;700;800&amp;family=Great+Vibes:wght@300;400;500;600;700;800&amp;family=Jost:wght@300;400;500;600;700;800&amp;family=Quicksand:wght@300;400;500;600;700;800&amp;display=swap">
+	<link rel="stylesheet" href="assets/style/style.css">
+</head>
+<body class="invitation-website">
+	<div id="inviteConfig" hidden data-groom-name="{{groomName}}" data-bride-name="{{brideName}}" data-wedding-date="{{weddingDate}}"></div>
+	<div id="im-preview-loader" class="im-preview-loader" aria-hidden="true">
+		<div class="im-preview-loader__inner">
+			<div class="im-preview-loader__ring-wrap">
+				<svg class="im-preview-loader__ring" viewBox="0 0 120 120">
+					<defs>
+						<linearGradient id="im-preview-loader-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+							<stop offset="0%" stop-color="#FF7396"></stop>
+							<stop offset="100%" stop-color="#FF7396"></stop>
+						</linearGradient>
+					</defs>
+					<circle class="im-preview-loader__ring-track" cx="60" cy="60" r="54"></circle>
+					<circle class="im-preview-loader__ring-progress" id="im-preview-loader-ring" cx="60" cy="60" r="54"></circle>
+				</svg>
+				<div class="im-preview-loader__ring-center">
+					<p class="im-preview-loader__percent" id="im-preview-loader-percent">0%</p>
+				</div>
+			</div>
+			<div class="im-preview-loader__divider" aria-hidden="true">
+				<span class="im-preview-loader__divider-line"></span>
+				<span class="im-preview-loader__divider-glyph">&#10047;</span>
+				<span class="im-preview-loader__divider-line"></span>
+			</div>
+			<p class="im-preview-loader__text">Loading assets…</p>
+		</div>
+	</div>
+	<main class="invitation-website-main" id="invitation-website-main">
+		<section style="background-color:#f6e3e6;" class="im-hero-palace im-hero-palace--sway im-hero-palace--zoom" data-parallax="2" data-scroll-next-section-root="true">
+			<div class="im-hero-palace__bg im-hero-palace__bg--has-mobile" style="background-image:url(assets/images/Shubh-Aarambh-Desktop.webp);" aria-hidden="true"></div>
+			<div class="im-hero-palace__stage">
+				<div class="im-hero-palace__layer im-hero-palace__layer--arch" data-depth="1">
+					<span class="im-hero-palace__arch im-hero-palace__arch--placeholder" aria-hidden="true"></span>
+					<div class="im-hero-palace__details">
+						<p class="im-hero-palace__eyebrow" style="font-size:12px;font-family:inherit;font-weight:500;color:#7a5a55">The Wedding Invitation Of</p>
+						<h1 class="im-hero-palace__names">
+							<span class="im-hero-palace__name" style="font-size:54px;font-family:'Cormorant Garamond', serif;font-weight:400;color:#8b3a4b">{{groomName}}</span>
+							<span class="im-hero-palace__ampersand" style="font-size:24px;font-family:'Cormorant Garamond', serif;font-weight:500;color:#b8862f">&amp;</span>
+							<span class="im-hero-palace__name" style="font-size:54px;font-family:'Cormorant Garamond', serif;font-weight:400;color:#8b3a4b">{{brideName}}</span>
+						</h1>
+					</div>
+				</div>
+			</div>
+		</section>
+		<section class="im-wording im-wording--framed">
+			<div class="im-wording__scroll">
+				<div class="im-wording__wrap" data-animate="unroll">
+					<div class="im-wording__paper">
+						<div class="im-wording__inner">
+							<img class="im-wording__icon" src="assets/images/Ganesha-Emblem.png" alt="" width="90" style="width:90px" loading="lazy" decoding="async">
+							<p class="im-wording__shloka" style="font-size:16px;font-family:inherit;font-weight:500;color:#b4673f">वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ,<br />निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥</p>
+							<p class="im-wording__parents im-wording__parents--first" style="font-size:17px;font-family:'Poppins', sans-serif;font-weight:600;color:#9c5530">{{groomParents}}</p>
+							<p class="im-wording__request" style="font-size:16px;font-family:'Cormorant Garamond', serif;font-weight:500;color:#3a2a26">Cordially request the honor of your presence at the wedding celebration of our beloved son</p>
+							<h2 class="im-wording__names">
+								<span class="im-wording__name" style="--im-wording-name-size:34px;font-family:'Bodoni Moda', serif;font-weight:400;color:#8b3a4b">{{groomName}}</span>
+								<span class="im-wording__connector" style="--im-wording-connector-size:42px;font-family:'Great Vibes', cursive;font-weight:400;color:#c27d58">and</span>
+								<span class="im-wording__name" style="--im-wording-name-size:34px;font-family:'Bodoni Moda', serif;font-weight:400;color:#8b3a4b">{{brideName}}</span>
+							</h2>
+							<p class="im-wording__prefix" style="font-size:20px;font-family:'Cormorant Garamond', serif;font-weight:500;color:#3a2a26">Daughter of</p>
+							<p class="im-wording__parents im-wording__parents--second" style="font-size:17px;font-family:'Poppins', sans-serif;font-weight:600;color:#9c5530">{{brideParents}}</p>
+							<div class="im-hashtag">
+								<p class="im-hashtag__tag" style="font-family:'Cormorant Garamond', serif;font-weight:500;--im-hashtag-size:20px;color:#c27d58;">{{hashtag}}</p>
+							</div>
+						</div>
+					</div>
+					<span class="im-wording__roller" aria-hidden="true"></span>
+				</div>
+			</div>
+		</section>
+		<section class="im-couple-profile has-profile-images">
+			<div class="im-couple-profile__inner">
+				<div class="im-couple-profile__heading" data-animate="fade-up">
+					<p class="im-couple-profile__eyebrow im-couple-profile__name--gilded" style="--im-eyebrow-size:24px;font-family:'Great Vibes', cursive;font-weight:400;color:#b8860b">Getting to Know Us</p>
+					<h2 class="im-couple-profile__title" style="font-size:42px;font-family:'Cormorant Garamond', serif;font-weight:500;color:#8b3a4b">Meet The Couple</h2>
+					<div class="im-couple-profile__title-rule"></div>
+					<p class="im-couple-profile__subtitle" style="font-size:18px;font-family:'Jost', sans-serif;font-weight:400;color:#8b3a4b">Two hearts, one beautiful journey together.</p>
+				</div>
+				<div class="im-couple-profile__grid">
+					<div class="im-couple-profile__card-reveal" data-animate="fade-up" data-animate-delay="0">
+						<article class="im-couple-profile__card">
+							<div class="im-couple-profile__photo-wrap">
+								<div class="im-couple-profile__photo-glow"></div>
+								<div class="im-couple-profile__photo-frame">
+									<img decoding="async" src="assets/images/groom.png" alt="{{groomName}}" class="im-couple-profile__photo">
+								</div>
+							</div>
+							<p class="im-couple-profile__label" style="font-size:11px;font-family:inherit;font-weight:500;color:#b8860b">The Groom</p>
+							<h3 class="im-couple-profile__name im-couple-profile__name--gilded" style="font-size:40px;font-family:'Cormorant Garamond', serif;font-weight:500;color:#a0344e">{{groomName}}</h3>
+							<div class="im-couple-profile__parent-info-box">
+								<p class="im-couple-profile__parent-info" style="font-size:14px;font-family:inherit;font-weight:400;color:#785c52">Son of {{groomParents}}</p>
+							</div>
+						</article>
+					</div>
+					<div class="im-couple-profile__connector" data-animate="fade-up" data-animate-delay="0.15">
+						<span class="im-couple-profile__rule im-couple-profile__rule--vertical"></span>
+						<span class="im-couple-profile__connector-heart">♥</span>
+						<span class="im-couple-profile__rule im-couple-profile__rule--vertical"></span>
+					</div>
+					<div class="im-couple-profile__card-reveal" data-animate="fade-up" data-animate-delay="0.1">
+						<article class="im-couple-profile__card">
+							<div class="im-couple-profile__photo-wrap">
+								<div class="im-couple-profile__photo-glow"></div>
+								<div class="im-couple-profile__photo-frame">
+									<img decoding="async" src="assets/images/bride.png" alt="{{brideName}}" class="im-couple-profile__photo">
+								</div>
+							</div>
+							<p class="im-couple-profile__label" style="font-size:11px;font-family:inherit;font-weight:500;color:#b8860b">The Bride</p>
+							<h3 class="im-couple-profile__name im-couple-profile__name--gilded" style="font-size:40px;font-family:'Cormorant Garamond', serif;font-weight:500;color:#a0344e">{{brideName}}</h3>
+							<div class="im-couple-profile__parent-info-box">
+								<p class="im-couple-profile__parent-info" style="font-size:14px;font-family:inherit;font-weight:400;color:#785c52">Daughter of {{brideParents}}</p>
+							</div>
+						</article>
+					</div>
+				</div>
+			</div>
+		</section>
+	</main>
+	<script src="assets/script/main.js"></script>
+</body>
+</html>

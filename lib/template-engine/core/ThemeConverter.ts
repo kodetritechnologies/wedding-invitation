@@ -196,10 +196,11 @@ async function fetchWithRetry(
         return res;
       }
       lastRes = res;
-    } catch (err) {
+    } catch (err: any) {
       clearTimeout(timer);
       lastErr = err;
-      if (attempt === maxRetries) {
+      // Don't retry an aborted/timed-out request on the same model; fall back immediately.
+      if (err?.name === "AbortError" || attempt === maxRetries) {
         throw err;
       }
     }
@@ -210,9 +211,12 @@ async function fetchWithRetry(
 }
 
 async function discoverAvailableModels(apiKey: string): Promise<string[]> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
   try {
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
+      { signal: controller.signal }
     );
     if (!res.ok) return [];
     const data = await res.json();
@@ -231,6 +235,8 @@ async function discoverAvailableModels(apiKey: string): Promise<string[]> {
       .map((m) => m.name.replace(/^models\//, ""));
   } catch {
     return [];
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -246,17 +252,39 @@ async function callGeminiConversion(
   manifest: TemplateManifest;
   files: { path: string; content: string }[];
 }> {
-  const discovered = await discoverAvailableModels(apiKey);
-  const preferred = [
-    process.env.GEMINI_TEXT_MODEL,
-    "gemini-3.8-flash",
+  const envModel = process.env.GEMINI_TEXT_MODEL?.trim();
+  const preferredDefaults = [
     "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
-    ...discovered.filter((m) => m.includes("flash")),
-    ...discovered,
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash",
+    "gemini-3.7-flash",
+    "gemini-3.8-flash",
+    "gemini-2.5-pro",
   ];
+
+  const discovered = await discoverAvailableModels(apiKey);
+  const discoveredSet = new Set(discovered);
+
+  // Filter default fallbacks to models actually available to this API key (if discovery succeeded),
+  // and append any other discovered flash/pro models as additional fallbacks.
+  const validDefaults =
+    discoveredSet.size > 0
+      ? preferredDefaults.filter((m) => discoveredSet.has(m))
+      : preferredDefaults;
+  const extraDiscovered = discovered.filter(
+    (m) =>
+      !validDefaults.includes(m) &&
+      (m.includes("flash") || m.includes("pro")) &&
+      !m.includes("thinking") &&
+      !m.includes("live")
+  );
+
   const candidateModels = Array.from(
-    new Set(preferred.filter((m): m is string => Boolean(m && m.trim())))
+    new Set(
+      [envModel, ...validDefaults, ...extraDiscovered].filter(
+        (m): m is string => Boolean(m && m.trim())
+      )
+    )
   ).slice(0, 6);
 
   const assetMap = [
@@ -333,17 +361,26 @@ Return ONLY valid JSON matching:
 
   let data: any = null;
   let lastError = "";
+  const modelErrors: string[] = [];
   let fatalAuthError: Error | null = null;
+  const deadlineMs = Date.now() + 240_000;
 
   for (const model of candidateModels) {
+    const remainingMs = deadlineMs - Date.now();
+    if (remainingMs < 15_000) {
+      modelErrors.push(`(${model}): Skipped due to overall conversion time budget`);
+      break;
+    }
+    const perModelTimeoutMs = Math.min(75_000, remainingMs);
+
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const supportsThinkingBudget = model.includes("2.5") || model.includes("3.");
+    const supportsZeroThinking = model.includes("2.5-flash");
     const payload = JSON.stringify({
       ...baseRequest,
       generationConfig: {
         temperature: 0.2,
         responseMimeType: "application/json",
-        ...(supportsThinkingBudget ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+        ...(supportsZeroThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
       },
     });
 
@@ -356,7 +393,7 @@ Return ONLY valid JSON matching:
           body: payload,
         },
         1,
-        90000
+        perModelTimeoutMs
       );
 
       if (res.ok) {
@@ -366,6 +403,7 @@ Return ONLY valid JSON matching:
 
       const errText = await res.text();
       lastError = `(${model} - ${res.status}): ${errText.slice(0, 220)}`;
+      modelErrors.push(lastError);
       if (res.status === 401 || res.status === 403) {
         fatalAuthError = new Error(
           `Invalid or unauthorized GEMINI_API_KEY in .env (${res.status}). Please update GEMINI_API_KEY with a valid Google AI Studio key and restart the server.`
@@ -377,7 +415,8 @@ Return ONLY valid JSON matching:
         break;
       }
     } catch (err: any) {
-      lastError = `(${model}): ${err?.name === "AbortError" ? "Request timed out after 90s" : err?.message || "Network error"}`;
+      lastError = `(${model}): ${err?.name === "AbortError" ? `Request timed out after ${Math.round(perModelTimeoutMs / 1000)}s` : err?.message || "Network error"}`;
+      modelErrors.push(lastError);
     }
   }
 
@@ -387,7 +426,7 @@ Return ONLY valid JSON matching:
 
   if (!data) {
     throw new Error(
-      `Gemini API is temporarily busy across fallback models. Please try again in a few seconds. Last error ${lastError}`
+      `Gemini API is temporarily busy across fallback models. Please try again in a few seconds. Errors: ${modelErrors.join(" | ")}`
     );
   }
 
@@ -408,7 +447,38 @@ async function generateThumbnailWithGemini(
   apiKey: string,
   prompt: string
 ): Promise<{ base64: string; mimeType: string } | { warning: string }> {
-  // 1. Try Imagen 3 endpoint
+  // 1. Try gemini-2.5-flash-image first (fast, widely available)
+  try {
+    const res = await fetchWithRetry(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseModalities: ["IMAGE"] },
+        }),
+      },
+      0,
+      25000
+    );
+
+    if (res.ok) {
+      const data = await res.json();
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const imgPart = parts.find((p: any) => p.inlineData?.data);
+      if (imgPart) {
+        return {
+          base64: imgPart.inlineData.data,
+          mimeType: imgPart.inlineData.mimeType || "image/png",
+        };
+      }
+    }
+  } catch {
+    // Fall through to Imagen fallback
+  }
+
+  // 2. Fallback to Imagen if configured
   const imagenModel = process.env.GEMINI_IMAGE_MODEL || "imagen-3.0-generate-002";
   try {
     const res = await fetchWithRetry(
@@ -421,7 +491,8 @@ async function generateThumbnailWithGemini(
           parameters: { sampleCount: 1, aspectRatio: "16:9" },
         }),
       },
-      1
+      0,
+      20000
     );
 
     if (res.ok) {
@@ -431,36 +502,6 @@ async function generateThumbnailWithGemini(
         return {
           base64: pred.bytesBase64Encoded,
           mimeType: pred.mimeType || "image/jpeg",
-        };
-      }
-    }
-  } catch {
-    // Fall through to Gemini native image generation
-  }
-
-  // 2. Fallback to gemini-2.5-flash-image
-  try {
-    const res = await fetchWithRetry(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseModalities: ["IMAGE"] },
-        }),
-      },
-      1
-    );
-
-    if (res.ok) {
-      const data = await res.json();
-      const parts = data?.candidates?.[0]?.content?.parts || [];
-      const imgPart = parts.find((p: any) => p.inlineData?.data);
-      if (imgPart) {
-        return {
-          base64: imgPart.inlineData.data,
-          mimeType: imgPart.inlineData.mimeType || "image/png",
         };
       }
     }

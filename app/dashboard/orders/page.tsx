@@ -2,12 +2,18 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Receipt, Loader2, ExternalLink, CheckCircle2, Clock, XCircle, Printer, X } from "lucide-react";
+import { Receipt, Loader2, ExternalLink, CheckCircle2, Clock, XCircle, Printer, X, Download } from "lucide-react";
+import { downloadOrderInvoicePdf, printOrderInvoice, InvoiceCompanyInfo } from "@/lib/generateInvoicePdf";
 
 interface OrderItem {
   _id: string;
   orderNumber?: string;
   orderId?: string;
+  customer?: {
+    name?: string;
+    email?: string;
+    phone?: string;
+  };
   payment?: {
     razorpayOrderId?: string;
     razorpayPaymentId?: string;
@@ -25,6 +31,37 @@ export default function DashboardOrdersPage() {
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [receiptOrder, setReceiptOrder] = useState<OrderItem | null>(null);
+  const [companyInfo, setCompanyInfo] = useState<InvoiceCompanyInfo>({
+    siteName: "Mangal Patrika",
+    logoUrl: "/uploads/templates/header-logo.png",
+  });
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/public/settings")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.success && data.settings) {
+          setCompanyInfo({
+            siteName: data.settings.siteName || "Mangal Patrika",
+            logoUrl: data.settings.logoUrl || "/uploads/templates/header-logo.png",
+            email: data.settings.contact?.email || "",
+            phone: data.settings.contact?.phone || "",
+            address: data.settings.address?.formattedAddress || "",
+          });
+        }
+      })
+      .catch(() => null);
+  }, []);
+
+  const handleDownloadInvoice = async (order: OrderItem) => {
+    setDownloadingId(order._id);
+    try {
+      await downloadOrderInvoicePdf(order, companyInfo);
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
   useEffect(() => {
     async function loadOrders() {
@@ -207,85 +244,120 @@ export default function DashboardOrdersPage() {
         </div>
       )}
 
-      {/* Printable Receipt Modal */}
+      {/* Printable Invoice Receipt Modal */}
       {receiptOrder && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
           onClick={() => setReceiptOrder(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white rounded-2xl p-6 space-y-5 shadow-2xl"
+            className="w-full max-w-lg bg-white rounded-2xl overflow-hidden shadow-2xl border border-[#EADBCE]"
           >
-            <div className="flex items-center justify-between border-b border-stone-200 pb-3">
-              <div>
-                <h3 className="text-lg font-extrabold text-[#2A1715]">
-                  Payment Receipt
-                </h3>
-                <p className="text-xs text-stone-500">
-                  Mangal Patrika • Official Order Summary
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setReceiptOrder(null)}
-                className="p-1.5 rounded-lg hover:bg-stone-100 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+            <div className="h-1.5 w-full bg-gradient-to-r from-[#6B0D14] via-[#D6A64B] to-[#6B0D14]" />
 
-            <div className="space-y-3 text-sm">
-              <div className="flex justify-between">
-                <span className="text-stone-500">Order ID</span>
-                <span className="font-mono font-semibold text-stone-900">
-                  {receiptOrder.orderNumber || receiptOrder.orderId || receiptOrder._id}
-                </span>
+            <div className="p-6 space-y-5">
+              <div className="flex items-start justify-between border-b border-stone-200 pb-4">
+                <div className="space-y-1">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={companyInfo.logoUrl || "/uploads/templates/header-logo.png"}
+                    alt={companyInfo.siteName || "Mangal Patrika"}
+                    className="h-8 w-auto object-contain mb-1.5"
+                  />
+                  <h3 className="text-lg font-extrabold text-[#6B0D14] tracking-tight">
+                    Official Payment Invoice
+                  </h3>
+                  <p className="text-xs text-stone-500">
+                    {companyInfo.siteName || "Mangal Patrika"} • Order #{receiptOrder.orderNumber || receiptOrder.orderId || receiptOrder._id}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setReceiptOrder(null)}
+                  className="p-1.5 rounded-lg hover:bg-stone-100 cursor-pointer print:hidden"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-              {receiptOrder.payment?.razorpayPaymentId && (
-                <div className="flex justify-between">
-                  <span className="text-stone-500">Payment ID</span>
-                  <span className="font-mono text-xs text-stone-800">
-                    {receiptOrder.payment.razorpayPaymentId}
-                  </span>
+
+              {(receiptOrder.customer?.name || receiptOrder.customer?.email) && (
+                <div className="rounded-xl bg-[#FAF6EE] border border-[#EADBCE] p-3.5 text-xs space-y-1">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#6B0D14]">
+                    Billed To
+                  </p>
+                  {receiptOrder.customer?.name && (
+                    <p className="font-bold text-stone-900">{receiptOrder.customer.name}</p>
+                  )}
+                  <p className="text-stone-600">
+                    {[receiptOrder.customer?.email, receiptOrder.customer?.phone].filter(Boolean).join(" • ")}
+                  </p>
                 </div>
               )}
-              <div className="flex justify-between">
-                <span className="text-stone-500">Template</span>
-                <span className="font-semibold text-stone-900">
-                  {receiptOrder.templateTitle || receiptOrder.templateSlug || "Wedding Template"}
-                </span>
+
+              <div className="space-y-2.5 text-sm">
+                <div className="flex justify-between gap-4">
+                  <span className="text-stone-500">Template</span>
+                  <span className="font-semibold text-stone-900 text-right">
+                    {receiptOrder.templateTitle || receiptOrder.templateSlug || "Wedding Template"}
+                  </span>
+                </div>
+                {receiptOrder.payment?.razorpayPaymentId && (
+                  <div className="flex justify-between gap-4">
+                    <span className="text-stone-500">Payment ID</span>
+                    <span className="font-mono text-xs text-stone-800">
+                      {receiptOrder.payment.razorpayPaymentId}
+                    </span>
+                  </div>
+                )}
+                <div className="flex justify-between gap-4">
+                  <span className="text-stone-500">Date</span>
+                  <span className="text-stone-800">
+                    {new Date(receiptOrder.createdAt).toLocaleDateString("en-IN", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span className="text-stone-500">Status</span>
+                  <span className="font-bold uppercase text-xs text-emerald-700">
+                    {receiptOrder.status}
+                  </span>
+                </div>
+                <div className="flex justify-between border-t border-stone-200 pt-3 text-base font-black text-[#6B0D14]">
+                  <span>Total Paid</span>
+                  <span>₹{receiptOrder.amount}</span>
+                </div>
               </div>
-              <div className="flex justify-between">
-                <span className="text-stone-500">Date</span>
-                <span className="text-stone-800">
-                  {new Date(receiptOrder.createdAt).toLocaleDateString("en-IN", {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                  })}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-stone-500">Status</span>
-                <span className="font-bold uppercase text-xs text-emerald-700">
-                  {receiptOrder.status}
-                </span>
-              </div>
-              <div className="flex justify-between border-t border-stone-200 pt-3 text-base font-black text-[#720E16]">
-                <span>Total Paid</span>
-                <span>₹{receiptOrder.amount}</span>
+
+              <div className="flex flex-col sm:flex-row gap-2.5 pt-1 print:hidden">
+                <button
+                  type="button"
+                  disabled={downloadingId === receiptOrder._id}
+                  onClick={() => handleDownloadInvoice(receiptOrder)}
+                  className="flex-1 py-2.5 px-4 rounded-full bg-gradient-to-r from-[#720E16] to-[#5A0910] hover:from-[#5A0910] hover:to-[#42060B] text-[#FFF3DA] font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer shadow-sm disabled:opacity-60"
+                >
+                  {downloadingId === receiptOrder._id ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Download className="w-4 h-4" />
+                  )}
+                  <span>
+                    {downloadingId === receiptOrder._id ? "Generating PDF..." : "Download PDF Invoice"}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => printOrderInvoice(receiptOrder, companyInfo)}
+                  className="py-2.5 px-4 rounded-full border border-[#EADBCE] bg-white hover:bg-[#FAF4EB] text-[#6B0D14] font-semibold text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Printer className="w-4 h-4 text-[#D6A64B]" />
+                  <span>Print</span>
+                </button>
               </div>
             </div>
-
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="w-full py-2.5 rounded-xl bg-[#720E16] hover:bg-[#50080E] text-white font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer print:hidden"
-            >
-              <Printer className="w-4 h-4" />
-              <span>Print / Save PDF Receipt</span>
-            </button>
           </div>
         </div>
       )}

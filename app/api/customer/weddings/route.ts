@@ -101,6 +101,7 @@ export async function POST(req: NextRequest) {
       venue,
       city,
       slug: customSlug,
+      side,
       story,
       familyMessage,
       contactPersons,
@@ -125,9 +126,12 @@ export async function POST(req: NextRequest) {
     const weddingTitle = title?.trim() || `${brideName.trim()} & ${groomName.trim()} Wedding`;
 
     // Process unique slug
+    const normalizedSide = String(side || "groom").toLowerCase().trim();
     let baseSlug = customSlug
       ? generateSlug(customSlug)
-      : generateSlug(`${brideName}-${groomName}`);
+      : normalizedSide === "bride"
+      ? generateSlug(`${brideName}-weds-${groomName}`)
+      : generateSlug(`${groomName}-weds-${brideName}`);
     if (!baseSlug) baseSlug = `wedding-${Date.now()}`;
 
     let slug = baseSlug;

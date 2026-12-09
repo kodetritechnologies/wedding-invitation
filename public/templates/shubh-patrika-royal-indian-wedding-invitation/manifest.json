@@ -1,0 +1,75 @@
+{
+  "name": "Shubh Patrika Royal Indian Wedding Invitation",
+  "description": "An opulent, traditional Indian wedding invitation featuring rich floral motifs, golden flourishes, immersive video hero, scratch-to-reveal date card, and polaroid gallery.",
+  "category": "wedding",
+  "entry": "index.html",
+  "version": "1.0.0",
+  "customerFields": [
+    {
+      "key": "groomName",
+      "label": "Groom's Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Enter groom's name",
+      "defaultValue": "Kapil Sharma"
+    },
+    {
+      "key": "brideName",
+      "label": "Bride's Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Enter bride's name",
+      "defaultValue": "Sapna Sharma"
+    },
+    {
+      "key": "weddingDate",
+      "label": "Wedding Date",
+      "type": "date",
+      "required": true,
+      "placeholder": "Select wedding date",
+      "defaultValue": "2026-12-25"
+    },
+    {
+      "key": "groomParents",
+      "label": "Groom's Parents",
+      "type": "text",
+      "required": false,
+      "placeholder": "e.g. Mr. Deepak Sharma & Mrs. Poonam Sharma",
+      "defaultValue": "Mr. Deepak Sharma & Mrs. Poonam Sharma"
+    },
+    {
+      "key": "brideParents",
+      "label": "Bride's Parents",
+      "type": "text",
+      "required": false,
+      "placeholder": "e.g. Mr. Pankaj Sharma & Mrs. Divya Sharma",
+      "defaultValue": "Mr. Pankaj Sharma & Mrs. Divya Sharma"
+    }
+  ],
+  "designSettings": [
+    {
+      "key": "primaryColor",
+      "label": "Primary Color",
+      "type": "color",
+      "default": "#8b3a4b"
+    },
+    {
+      "key": "accentColor",
+      "label": "Accent Color",
+      "type": "color",
+      "default": "#b8862f"
+    },
+    {
+      "key": "backgroundColor",
+      "label": "Background Color",
+      "type": "color",
+      "default": "#fbe9e0"
+    },
+    {
+      "key": "textColor",
+      "label": "Text Color",
+      "type": "color",
+      "default": "#3a2a26"
+    }
+  ]
+}

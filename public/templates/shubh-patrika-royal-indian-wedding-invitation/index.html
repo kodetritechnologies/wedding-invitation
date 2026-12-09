@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="color-scheme" content="light only">
+	<meta name="supported-color-schemes" content="light">
+	<meta name='robots' content='index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' />
+	<link rel='dns-prefetch' href='https://unpkg.com/' />
+	<link rel='dns-prefetch' href='https://fonts.googleapis.com/' />
+	<link rel='preload' as='style' onload="this.onload=null;this.rel='stylesheet'" id='invitation-management-google-fonts-css' href='https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700;800&#038;family=Poppins:wght@300;400;500;600;700;800&#038;family=Bodoni+Moda:wght@300;400;500;600;700;800&#038;family=Great+Vibes:wght@300;400;500;600;700;800&#038;family=Jost:wght@300;400;500;600;700;800&#038;family=Cinzel:wght@300;400;500;600;700;800&#038;family=Quicksand:wght@300;400;500;600;700;800&#038;display=swap' media='all' />
+	<meta name="google-site-verification" content="QNLSxaum4HQfU3SiiC80yEMaGKeMbYpyJQBn4-SOVvc" />
+	<link rel="stylesheet" href="assets/style/style.css" />
+</head>
+<body class="wp-singular invitation_mgmt-template-default single single-invitation_mgmt">
+
+<div id="inviteConfig" hidden data-groom-name="{{groomName}}" data-bride-name="{{brideName}}" data-wedding-date="{{weddingDate}}"></div>
+
+<main class="invitation-website-main" id="invitation-website-main">
+	<section style="background-color:#fbe9e0;" class="im-hero-video-nc im-hero-video-nc--content-bottom is-waiting-tap is-scroll-locked wp-block-invitation-management-hero-video-no-cover" data-content-reveal-time="6" data-play-on-tap="true" data-video-sound="false" data-lock-scroll="true">
+		<video class="im-hero-video-nc__video" src="assets/media/Shubh-Patrika-v5.mp4" poster="assets/images/hero-poster-3.jpg" muted playsinline disablepictureinpicture preload="auto"></video>
+		<img decoding="async" class="im-hero-video-nc__poster-overlay" src="assets/images/hero-poster-3.jpg" alt="">
+		<div class="im-hero-video-nc__overlay-bottom"></div>
+		<div class="im-hero-video-nc__content">
+			<p class="im-hero-video-nc__eyebrow">You are cordially invited to the wedding of</p>
+			<h1 class="im-hero-video-nc__name">{{groomName}}</h1>
+			<div class="im-hero-video-nc__ampersand">&amp;</div>
+			<h1 class="im-hero-video-nc__name">{{brideName}}</h1>
+			<p class="im-hero-video-nc__date">{{weddingDate}}</p>
+		</div>
+		<button type="button" class="im-hero-video-nc__tap" data-hero-tap aria-label="Tap to Open">
+			<span class="im-hero-video-nc__tap-pill">
+				<span class="im-hero-video-nc__tap-text">Tap to Open</span>
+			</span>
+		</button>
+	</section>
+
+	<section class="im-wording im-wording--framed wp-block-invitation-management-couple-invitation-wording">
+		<div class="im-wording__scroll">
+			<div class="im-wording__wrap" data-animate="unroll">
+				<div class="im-wording__paper">
+					<div class="im-wording__inner">
+						<img class="im-wording__icon" src="assets/images/Ganesha-Emblem.png" alt="" width="90" loading="lazy">
+						<p class="im-wording__shloka">वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ,<br />निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥</p>
+						<p class="im-wording__parents">{{groomParents}}</p>
+						<p class="im-wording__request">Cordially request the honor of your presence at the wedding celebration</p>
+						<h2 class="im-wording__names">
+							<span class="im-wording__name">{{groomName}}</span>
+							<span class="im-wording__connector">and</span>
+							<span class="im-wording__name">{{brideName}}</span>
+						</h2>
+						<p class="im-wording__parents">{{brideParents}}</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+</main>
+<script src="assets/script/main.js"></script>
+</body>
+</html>

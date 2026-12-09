@@ -128,7 +128,11 @@ export async function POST(req: NextRequest) {
       }
       await wedding.save();
     } else {
-      let baseSlug = generateSlug(`${groomName}-${brideName}`);
+      const side = String(customerData?.side || "groom").toLowerCase().trim();
+      let baseSlug =
+        side === "bride"
+          ? generateSlug(`${brideName}-weds-${groomName}`)
+          : generateSlug(`${groomName}-weds-${brideName}`);
       if (!baseSlug) baseSlug = `wedding-${Date.now()}`;
 
       let uniqueSlug = baseSlug;
