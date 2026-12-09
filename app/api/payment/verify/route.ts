@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { dbConnect } from "@/lib/dbConnect";
 import Payment from "@/models/Payment";
+import { resolvePaymentMode } from "@/lib/payment-mode";
 import Order from "@/models/Order";
+import Customer from "@/models/Customer";
 import { getAuthAdmin, signToken } from "@/lib/auth";
 import { linkOrCreateCustomerAccount } from "@/lib/order-account";
 
@@ -28,7 +30,7 @@ export async function POST(req: NextRequest) {
     const settings = await Payment.findOne().lean();
 
     if (isDemo) {
-      if (settings?.mode === "live") {
+      if (resolvePaymentMode(settings?.mode) === "live") {
         return NextResponse.json(
           { success: false, error: "Demo payment is disabled in LIVE mode." },
           { status: 403 }
@@ -57,8 +59,9 @@ export async function POST(req: NextRequest) {
       let issuedToken: string | null = null;
       let linkedUser: { id: string; name: string; email: string } | null = null;
       const auth = getAuthAdmin(req);
+      const validCustomer = auth?.userId ? await Customer.exists({ _id: auth.userId }) : null;
 
-      if (auth?.userId) {
+      if (auth?.userId && validCustomer) {
         if (!demoOrder.customerId) {
           demoOrder.customerId = auth.userId as any;
           await demoOrder.save();
@@ -108,7 +111,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const isLive = settings.mode === "live";
+    const isLive = resolvePaymentMode(settings.mode) === "live";
     const keySecret = isLive ? settings.liveKeySecret : settings.testKeySecret;
 
     if (!keySecret) {
@@ -168,8 +171,9 @@ export async function POST(req: NextRequest) {
 
     if (updatedOrder) {
       const auth = getAuthAdmin(req);
+      const validCustomer = auth?.userId ? await Customer.exists({ _id: auth.userId }) : null;
 
-      if (auth?.userId) {
+      if (auth?.userId && validCustomer) {
         if (!updatedOrder.customerId) {
           updatedOrder.customerId = auth.userId as any;
           await updatedOrder.save();

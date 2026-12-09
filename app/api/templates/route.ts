@@ -48,7 +48,7 @@ export async function GET(req: NextRequest) {
     }
 
     const templates = await InvitationTemplate.find(query)
-      .select("name slug description thumbnail category format price likesCount isDefault manifest designSettings createdAt")
+      .select("name slug description thumbnail screens category format price likesCount isDefault manifest designSettings createdAt")
       .sort({ createdAt: -1 })
       .lean();
 

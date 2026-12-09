@@ -2,12 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { Eye, Check } from "lucide-react";
-
-const PdfPreviewModal = dynamic(() => import("./PdfPreviewModal"), {
-  ssr: false,
-});
+import PdfPreviewModal from "./PdfPreviewModal";
 
 export async function fetchPurchasedTemplateSlugs(): Promise<Set<string>> {
   try {
@@ -46,6 +42,7 @@ export interface TemplateCardProps {
   previewUrl?: string;
   customizeUrl?: string;
   isPurchased?: boolean;
+  likesCount?: number;
 }
 
 export default function TemplateCard({
@@ -59,6 +56,7 @@ export default function TemplateCard({
   previewUrl,
   customizeUrl,
   isPurchased = false,
+  likesCount = 0,
 }: TemplateCardProps) {
   const [pdfModalOpen, setPdfModalOpen] = useState(false);
   const editHref = customizeUrl || `/customize/${encodeURIComponent(slug)}`;
@@ -196,6 +194,7 @@ export default function TemplateCard({
           screens={screens}
           editHref={editHref}
           isPurchased={isPurchased}
+          likesCount={likesCount}
         />
       )}
     </div>

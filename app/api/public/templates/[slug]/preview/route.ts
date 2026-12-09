@@ -3,7 +3,7 @@ import { dbConnect } from "@/lib/dbConnect";
 import InvitationTemplate from "@/models/InvitationTemplate";
 import { TemplateManager } from "@/lib/template-engine";
 
-function injectPreviewProtection(html: string): string {
+function injectPreviewProtection(html: string, page?: number | null): string {
   const watermarkSvg = encodeURIComponent(
     `<svg xmlns='http://www.w3.org/2000/svg' width='460' height='340' viewBox='0 0 460 340'>
       <g transform='rotate(-24 230 170)'>
@@ -55,19 +55,66 @@ function injectPreviewProtection(html: string): string {
   });
 </script>`;
 
-  if (html.includes("</body>")) {
-    return html.replace("</body>", `${protectionSnippet}\n</body>`);
+  const pageIsolationSnippet =
+    page && page > 0
+      ? `
+<style id="mangal-preview-page-css">
+  html, body {
+    overflow: hidden !important;
+    height: 100vh !important;
+    min-height: 100vh !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
-  return `${html}${protectionSnippet}`;
+  .card {
+    display: none !important;
+    height: 100vh !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+  }
+  .card:nth-of-type(${page}) {
+    display: block !important;
+  }
+</style>
+<script>
+  (function() {
+    var targetIdx = ${page - 1};
+    function isolatePage() {
+      var cards = document.querySelectorAll('.card');
+      var list = cards.length ? cards : document.querySelectorAll('main, section');
+      if (!list.length) return;
+      var safeIdx = Math.min(Math.max(targetIdx, 0), list.length - 1);
+      for (var i = 0; i < list.length; i++) {
+        list[i].style.setProperty('display', i === safeIdx ? 'block' : 'none', 'important');
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', isolatePage);
+    } else {
+      isolatePage();
+    }
+  })();
+</script>`
+      : "";
+
+  const fullSnippet = `${protectionSnippet}${pageIsolationSnippet}`;
+
+  if (html.includes("</body>")) {
+    return html.replace("</body>", `${fullSnippet}\n</body>`);
+  }
+  return `${html}${fullSnippet}`;
 }
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
     await dbConnect();
     const { slug } = await params;
+    const pageParam = req.nextUrl.searchParams.get("page");
+    const parsedPage = pageParam ? Number.parseInt(pageParam, 10) : NaN;
+    const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : null;
 
     const template = await InvitationTemplate.findOne({ slug });
     if (!template) {
@@ -75,7 +122,7 @@ export async function GET(
     }
 
     const rawHtml = await TemplateManager.generatePreviewHtml(template);
-    const html = injectPreviewProtection(rawHtml);
+    const html = injectPreviewProtection(rawHtml, page);
 
     return new NextResponse(html, {
       status: 200,

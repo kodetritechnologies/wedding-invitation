@@ -1,27 +1,27 @@
-# VivahVaani vs. MyInvitations.io — Poori Comparison, Project Flow & Kya Baaki Hai (Hinglish)
+# Mangal Patrika vs. MyInvitations.io — Poori Comparison, Project Flow & Kya Baaki Hai (Hinglish)
 
 > **Reference Website:** `https://myinvitations.io/`  
-> **Hamara Project:** **VivahVaani** (`e:\Amantran\wedding-invitation`)  
+> **Hamara Project:** **Mangal Patrika** (`e:\Amantran\wedding-invitation`)  
 > **Is File Ka Purpose:** Dono websites ka seedha comparison, kya unke paas hai jo hamare paas nahi hai, kya hamare paas unse better hai, hume kya improve karna chahiye (aur kya copy nahi karna chahiye), aur hamare project ka poora flow.
 
 ---
 
-## 1. Seedha Comparison (MyInvitations.io vs. VivahVaani)
+## 1. Seedha Comparison (MyInvitations.io vs. Mangal Patrika)
 
-| Feature / Cheez | MyInvitations.io (Reference) | VivahVaani (Hamara Project) | Kaun Aage Hai? |
+| Feature / Cheez | MyInvitations.io (Reference) | Mangal Patrika (Hamara Project) | Kaun Aage Hai? |
 | :--- | :--- | :--- | :--- |
 | **Main Product** | Video Invitations + PDF E-Cards | Interactive Website Invites + PDF/Video catalog | **Alag Focus** (Hamara Web Invite zyada smart hai) |
-| **Interactive Web Invite (`/w/[slug]`)** | ❌ Zyadatar static PDF ya Video | ✅ Poora interactive mobile-first web patrika | **VivahVaani** |
-| **Live RSVP & Khane Ka Headcount** | ❌ Basic / manual | ✅ Live RSVP tracker + plate count + guest blessings | **VivahVaani** |
-| **VIP Personalized Guest Link** | ❌ Sabko ek jaisa card jata hai | ✅ Har mehmaan ka alag link (`?guest=<code>`) — naam ke saath | **VivahVaani** |
-| **1-Click Google Maps GPS** | ❌ Sirf likha hua address | ✅ Har function ke saath 1-click Google Maps link | **VivahVaani** |
-| **Multi-Day Functions (Haldi/Sangeet)** | ⚠️ PDF/Video ke pages | ✅ Har function ka alag interactive card + dress code | **VivahVaani** |
-| **Kharidne Ke Baad Live Edit** | ❌ Dobara render/download karna padta hai | ✅ Dashboard se jitni baar chahein FREE live edit | **VivahVaani** |
+| **Interactive Web Invite (`/w/[slug]`)** | ❌ Zyadatar static PDF ya Video | ✅ Poora interactive mobile-first web patrika | **Mangal Patrika** |
+| **Live RSVP & Khane Ka Headcount** | ❌ Basic / manual | ✅ Live RSVP tracker + plate count + guest blessings | **Mangal Patrika** |
+| **VIP Personalized Guest Link** | ❌ Sabko ek jaisa card jata hai | ✅ Har mehmaan ka alag link (`?guest=<code>`) — naam ke saath | **Mangal Patrika** |
+| **1-Click Google Maps GPS** | ❌ Sirf likha hua address | ✅ Har function ke saath 1-click Google Maps link | **Mangal Patrika** |
+| **Multi-Day Functions (Haldi/Sangeet)** | ⚠️ PDF/Video ke pages | ✅ Har function ka alag interactive card + dress code | **Mangal Patrika** |
+| **Kharidne Ke Baad Live Edit** | ❌ Dobara render/download karna padta hai | ✅ Dashboard se jitni baar chahein FREE live edit | **Mangal Patrika** |
 | **HD Video Invitation Maker** | ✅ Photo + music daal kar HD MP4 video banta hai | ⚠️ Catalog me format hai, par automatic video generator nahi | **MyInvitations.io** |
 | **Regional Languages** | ✅ Hindi, Tamil, Telugu, Punjabi, English, etc. | ⚠️ Abhi Hinglish/English + Sanskrit shlokas | **MyInvitations.io** |
 | **Payment Se Pehle Preview** | ✅ Watermark ke saath preview | ✅ Live interactive preview (`/api/public/templates/[slug]/preview`) | **Barabar** |
-| **Pricing Model** | One-time pay per template (₹399–₹500+) | One-time Pay-Per-Template (₹199 PDF, ₹399–₹599 Web, ₹999 VIP) | **VivahVaani** (Zyada saaf) |
-| **Admin & Agency Dashboard** | Sirf unka internal system | ✅ Poora Super Admin + Client/Agency Dashboard | **VivahVaani** |
+| **Pricing Model** | One-time pay per template (₹399–₹500+) | One-time Pay-Per-Template (₹199 PDF, ₹399–₹599 Web, ₹999 VIP) | **Mangal Patrika** (Zyada saaf) |
+| **Admin & Agency Dashboard** | Sirf unka internal system | ✅ Poora Super Admin + Client/Agency Dashboard | **Mangal Patrika** |
 
 ---
 

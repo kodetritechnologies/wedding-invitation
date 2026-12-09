@@ -3,6 +3,7 @@ import { Poppins } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import FloatingWhatsApp from "@/components/public/FloatingWhatsApp";
+import { AuthProvider } from "@/components/auth/AuthContext";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -57,10 +58,12 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col font-sans antialiased text-stone-700 bg-white selection:bg-[#720E16] selection:text-white">
-        {children}
-        <Suspense fallback={null}>
-          <FloatingWhatsApp />
-        </Suspense>
+        <AuthProvider>
+          {children}
+          <Suspense fallback={null}>
+            <FloatingWhatsApp />
+          </Suspense>
+        </AuthProvider>
       </body>
     </html>
   );

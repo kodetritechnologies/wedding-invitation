@@ -1261,7 +1261,6 @@ function CustomizeContent({ slug }: { slug: string }) {
                       {pdfSteps.map((stepFields, idx) => {
                         const isActive = idx === safePdfStepIndex;
                         const isCompleted = idx < safePdfStepIndex;
-                        const firstLabel = stepFields[0]?.label || `Step ${idx + 1}`;
                         return (
                           <button
                             key={idx}
@@ -1286,10 +1285,7 @@ function CustomizeContent({ slug }: { slug: string }) {
                             >
                               {isCompleted ? <Check className="w-3 h-3" /> : idx + 1}
                             </span>
-                            <span>
-                              Step {idx + 1}: {firstLabel}
-                              {stepFields.length > 1 ? ` (+${stepFields.length - 1})` : ""}
-                            </span>
+                            <span>Step {idx + 1}</span>
                           </button>
                         );
                       })}
@@ -1305,18 +1301,13 @@ function CustomizeContent({ slug }: { slug: string }) {
                       </div>
                       <div>
                         <h2 className="font-serif text-lg sm:text-xl font-bold text-[#720E16]">
-                          Step {safePdfStepIndex + 1} of {pdfSteps.length} — PDF Invitation Details
+                          Step {safePdfStepIndex + 1} of {pdfSteps.length} — Invitation Details
                         </h2>
                         <p className="text-xs text-stone-500">
-                          Fields {pdfFieldStartIndex + 1}–
-                          {pdfFieldStartIndex + currentPdfFields.length} of{" "}
-                          {pdfCustomerFields.length} in this PDF theme.
+                          Fill in the details for this section below.
                         </p>
                       </div>
                     </div>
-                    <span className="hidden sm:inline-flex items-center px-3 py-1 rounded-full bg-[#720E16]/10 text-[#720E16] text-xs font-semibold">
-                      PDF Theme
-                    </span>
                   </div>
 
                   <div className="p-5 sm:p-7">

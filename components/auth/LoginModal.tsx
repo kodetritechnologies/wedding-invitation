@@ -11,6 +11,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import OtpInputBoxes from "@/components/auth/OtpInputBoxes";
+import { useAuth } from "@/components/auth/AuthContext";
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -25,6 +26,7 @@ export default function LoginModal({
   onSuccess,
   redirectAfterLogin = "/dashboard",
 }: LoginModalProps) {
+  const { setUser, refreshUser } = useAuth();
   const [identifier, setIdentifier] = useState("");
   const [otp, setOtp] = useState("");
   const [step, setStep] = useState<"identifier" | "otp">("identifier");
@@ -71,12 +73,11 @@ export default function LoginModal({
     const errs: { identifier?: string } = {};
     const val = identifier.trim();
     const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
-    const digits = val.replace(/[^0-9]/g, "");
 
     if (!val) {
-      errs.identifier = "Kripya apna email ya mobile number enter karein.";
-    } else if (!isEmail && digits.length < 10) {
-      errs.identifier = "Valid email (name@gmail.com) ya 10-digit mobile number enter karein.";
+      errs.identifier = "Please enter your email address.";
+    } else if (!isEmail) {
+      errs.identifier = "Please enter a valid email address (e.g. name@gmail.com).";
     }
 
     setFieldErrors(errs);
@@ -97,9 +98,9 @@ export default function LoginModal({
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || "OTP bhejne me dikkat aayi.");
+        throw new Error(data.error || "Failed to send OTP. Please try again.");
       }
-      setTestModeHint(data.message || "OTP aapke email par bhej diya gaya hai.");
+      setTestModeHint(data.message || "OTP has been sent to your email.");
       setStep("otp");
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Something went wrong");
@@ -114,7 +115,7 @@ export default function LoginModal({
 
     const cleanOtp = otp.replace(/\D/g, "");
     if (cleanOtp.length !== 4) {
-      setFieldErrors({ otp: "Kripya 4-digit OTP enter karein." });
+      setFieldErrors({ otp: "Please enter the 4-digit OTP." });
       return;
     }
 
@@ -123,6 +124,7 @@ export default function LoginModal({
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ identifier: identifier.trim(), otp: otp.trim() }),
       });
 
@@ -132,13 +134,16 @@ export default function LoginModal({
         throw new Error(data.error || "OTP verification failed.");
       }
 
-      if (data.token) {
-        localStorage.setItem("shaadi_auth_token", data.token);
-        localStorage.setItem("token", data.token);
+      const u = data.user || data.admin;
+      if (u) {
+        setUser({ id: u.id, name: u.name, email: u.email });
+      }
+      void refreshUser();
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("profile-updated"));
       }
 
-      if (onSuccess && (data.user || data.admin)) {
-        const u = data.user || data.admin;
+      if (onSuccess && u) {
         onSuccess({ name: u.name, email: u.email });
       }
 
@@ -187,8 +192,8 @@ export default function LoginModal({
             className="h-12 w-auto mx-auto object-contain"
           />
 
-          <h2 id="modal-login-title" className="text-xl font-semibold text-stone-900 tracking-normal">
-            Apne Account Me Login Karein
+          <h2 id="modal-login-title" className="font-sans text-xl sm:text-2xl font-bold tracking-tight text-[#720E16]">
+            Sign In to Your Account
           </h2>
         </div>
 
@@ -205,12 +210,13 @@ export default function LoginModal({
           <form onSubmit={handleSendOtp} noValidate className="space-y-4 text-xs">
             <div>
               <label className="block text-xs font-semibold text-stone-700 uppercase tracking-wider mb-1.5">
-                Email ya Mobile Number
+                Email Address
               </label>
               <div className="relative">
                 <Mail className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 ${fieldErrors.identifier ? "text-red-500" : "text-stone-400"}`} />
                 <input
-                  type="text"
+                  type="email"
+                  autoComplete="email"
                   autoFocus
                   value={identifier}
                   onChange={(e) => {
@@ -219,7 +225,7 @@ export default function LoginModal({
                       setFieldErrors((prev) => ({ ...prev, identifier: undefined }));
                     }
                   }}
-                  placeholder="name@gmail.com ya 9826012345"
+                  placeholder="name@gmail.com"
                   className={`w-full pl-10 pr-4 py-2.5 rounded-xl border bg-white focus:outline-none text-stone-800 text-xs sm:text-sm transition ${
                     fieldErrors.identifier
                       ? "border-red-400 focus:ring-2 focus:ring-red-400/30 focus:border-red-500 bg-red-50/20"
@@ -323,7 +329,7 @@ export default function LoginModal({
         {/* Footer links */}
         <div className="pt-3 border-t border-stone-200 text-center text-xs text-stone-500">
           <p>
-            Naya account banana chahte hain?{" "}
+            Don&apos;t have an account?{" "}
             <Link
               href="/register"
               onClick={onClose}

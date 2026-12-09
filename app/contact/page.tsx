@@ -1,19 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import {
   Mail,
   Phone,
   MapPin,
   Clock,
-  Sparkles,
   CheckCircle2,
   Send,
   Loader2,
   MessageCircle,
-  HelpCircle,
-  ArrowRight,
   AlertCircle,
 } from "lucide-react";
 import PublicHeader from "@/components/public/Header";
@@ -72,29 +68,29 @@ export default function ContactPage() {
 
     // Name validation
     if (!name.trim()) {
-      errs.name = "Kripya apna naam darj karein";
+      errs.name = "Please enter your name";
     } else if (name.trim().length < 2) {
-      errs.name = "Naam kam se kam 2 aksharon ka hona chahiye";
+      errs.name = "Name must be at least 2 characters";
     }
 
     // Phone validation
     const cleanPhone = phone.replace(/[\s-]/g, "");
     if (!phone.trim()) {
-      errs.phone = "Kripya apna mobile / WhatsApp number darj karein";
+      errs.phone = "Please enter your mobile / WhatsApp number";
     } else if (!/^\+?[0-9]{10,14}$/.test(cleanPhone)) {
-      errs.phone = "Kripya 10 ankon ka valid mobile number darj karein";
+      errs.phone = "Please enter a valid 10-digit mobile number";
     }
 
     // Email validation (optional field, but if entered, must be valid email format)
     if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      errs.email = "Kripya valid email address darj karein (jaise: amit@example.com)";
+      errs.email = "Please enter a valid email address (e.g. amit@example.com)";
     }
 
     // Message validation
     if (!message.trim()) {
-      errs.message = "Kripya apna sandesh ya sawal darj karein";
+      errs.message = "Please enter your message or question";
     } else if (message.trim().length < 5) {
-      errs.message = "Sandesh kam se kam 5 aksharon ka hona chahiye";
+      errs.message = "Message must be at least 5 characters";
     }
 
     setErrors(errs);
@@ -145,104 +141,172 @@ export default function ContactPage() {
       <PublicHeader />
 
       <main className="flex-1">
-        {/* HERO */}
-        <section className="relative overflow-hidden pt-12 pb-14 px-6 sm:px-8 border-b border-amber-900/10 bg-gradient-to-b from-[#FFFDF9] via-[#FAF6EE] to-[#F5EFEB]">
-          <div className="absolute inset-0 bg-[radial-gradient(#C5A059_0.75px,transparent_1px)] [background-size:24px_24px] opacity-20 pointer-events-none" />
-          <div className="max-w-4xl mx-auto text-center relative z-10">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200 uppercase tracking-widest mb-4">
-              <Sparkles className="w-3.5 h-3.5 text-rose-600" /> Hum Aapki Sahayata Ke Liye Hain
-            </span>
-            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-stone-900 mb-4">
-              Sampark Karein & Sahayata Payein
-            </h1>
-            <p className="text-base sm:text-lg text-stone-600 max-w-2xl mx-auto leading-relaxed">
-              Kavya card design chunne me sahayata chahiye, custom Sanskrit shlok jodhna hai ya koi takneeki prashn hai?
-              Hamari team WhatsApp, phone aur email par sahayata ke liye uplabdh hai.
-            </p>
+        {/* HERO BANNER */}
+        <section
+          className="relative overflow-hidden py-14 sm:py-20 px-6 sm:px-8 bg-[#4A060C] text-[#FFF8EA] border-b border-[#D6A64B]/30"
+          style={{
+            backgroundImage: "url('/assets/bg/royal-maroon-bg.png')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+          }}
+        >
+          {/* Left-heavy Royal Maroon Gradient Scrim for Crisp Text Contrast */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#42040A]/92 via-[#5A0A10]/80 to-[#42040A]/55 lg:via-[#5A0A10]/70 lg:to-transparent pointer-events-none" />
+
+          {/* Left Corner Mandala Accent */}
+          <div className="absolute top-0 left-0 w-36 sm:w-48 lg:w-56 h-auto pointer-events-none opacity-35 select-none hidden sm:block rotate-180">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/corner-mandal.png" alt="" className="w-full h-auto object-contain" />
+          </div>
+
+          <div className="max-w-6xl mx-auto relative z-10">
+            <div className="max-w-xl text-left space-y-4">
+              <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#FFF8EA]">
+                Contact Us &amp;{" "}
+                <span className="bg-gradient-to-b from-[#F3C96F] to-[#C98F32] bg-clip-text text-transparent">
+                  Get Support
+                </span>
+              </h1>
+
+              <p className="text-sm sm:text-base text-[#FFF3DA]/90 leading-relaxed">
+                Need help choosing an invitation card design, adding a custom Sanskrit shloka, or have any technical questions?
+                Our team is available on WhatsApp, phone, and email to assist you.
+              </p>
+            </div>
           </div>
         </section>
 
         {/* MAIN CONTENT */}
-        <section className="py-14 px-6 sm:px-8 max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <section className="py-12 sm:py-16 px-4 sm:px-8 bg-gradient-to-b from-[#FAF5EC] via-[#FDFBF7] to-[#FAF5EC]">
+          <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             {/* LEFT CONTACT INFO CARDS */}
-            <div className="lg:col-span-5 space-y-6">
-              {/* Phone, Email, Office Details */}
-              <div className="p-6 rounded-2xl bg-white border border-stone-200/80 shadow-sm space-y-5">
-                <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-stone-100 text-stone-700 flex items-center justify-center shrink-0">
-                    <Phone className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-medium text-stone-500 uppercase tracking-wider">Direct Call</div>
-                    <a href={`tel:${contactPhone}`} className="text-sm font-semibold text-stone-900 hover:text-rose-700 transition-colors">
-                      {contactPhone}
-                    </a>
-                    <p className="text-xs text-stone-500 mt-0.5">Mon - Sat (10:00 AM - 7:00 PM IST)</p>
-                  </div>
+            <div className="lg:col-span-5 space-y-5">
+              {/* Royal Contact Info Card */}
+              <div className="rounded-3xl bg-[#FFFDF9] border border-[#D6A64B]/35 shadow-sm overflow-hidden">
+                <div className="bg-gradient-to-br from-[#720E16] via-[#5A0A10] to-[#42050A] px-6 py-5 border-b-2 border-[#D6A64B]/45">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#F3C96F]">
+                    Contact Information
+                  </span>
+                  <h2 className="text-xl font-bold text-[#FFF8EA] mt-0.5">
+                    Get in Touch
+                  </h2>
+                  <p className="text-xs text-[#FFF3DA]/80 mt-1">
+                    Reach out to our team for design, customization, or order support.
+                  </p>
                 </div>
 
-                <div className="flex items-start gap-3 pt-4 border-t border-stone-100">
-                  <div className="w-9 h-9 rounded-lg bg-stone-100 text-stone-700 flex items-center justify-center shrink-0">
-                    <Mail className="w-4 h-4" />
+                <div className="p-6 space-y-5">
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-10 h-10 rounded-xl bg-[#FAF4EB] border border-[#D6A64B]/35 text-[#720E16] flex items-center justify-center shrink-0">
+                      <Phone className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-bold text-[#720E16]/80 uppercase tracking-wider">
+                        Direct Call
+                      </div>
+                      {contactPhone ? (
+                        <a
+                          href={`tel:${contactPhone}`}
+                          className="text-sm font-semibold text-stone-900 hover:text-[#720E16] transition-colors block mt-0.5"
+                        >
+                          {contactPhone}
+                        </a>
+                      ) : (
+                        <span className="text-sm text-stone-500 block mt-0.5">Available via inquiry</span>
+                      )}
+                      <p className="text-xs text-stone-500 mt-0.5">Mon - Sat (10:00 AM - 7:00 PM IST)</p>
+                    </div>
                   </div>
-                  <div>
-                    <div className="text-xs font-medium text-stone-500 uppercase tracking-wider">Email Inquiry</div>
-                    <a href={`mailto:${contactEmail}`} className="text-sm font-semibold text-stone-900 hover:text-rose-700 transition-colors">
-                      {contactEmail}
-                    </a>
-                    <p className="text-xs text-stone-500 mt-0.5">24 ghanton me email reply</p>
-                  </div>
-                </div>
 
-                <div className="flex items-start gap-3 pt-4 border-t border-stone-100">
-                  <div className="w-9 h-9 rounded-lg bg-stone-100 text-stone-700 flex items-center justify-center shrink-0">
-                    <Clock className="w-4 h-4" />
+                  <div className="flex items-start gap-3.5 pt-4 border-t border-[#EFE5D6]">
+                    <div className="w-10 h-10 rounded-xl bg-[#FAF4EB] border border-[#D6A64B]/35 text-[#720E16] flex items-center justify-center shrink-0">
+                      <Mail className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-bold text-[#720E16]/80 uppercase tracking-wider">
+                        Email Inquiry
+                      </div>
+                      {contactEmail ? (
+                        <a
+                          href={`mailto:${contactEmail}`}
+                          className="text-sm font-semibold text-stone-900 hover:text-[#720E16] transition-colors break-all block mt-0.5"
+                        >
+                          {contactEmail}
+                        </a>
+                      ) : (
+                        <span className="text-sm text-stone-500 block mt-0.5">Available via form</span>
+                      )}
+                      <p className="text-xs text-stone-500 mt-0.5">Email replies within 24 hours</p>
+                    </div>
                   </div>
-                  <div>
-                    <div className="text-xs font-medium text-stone-500 uppercase tracking-wider">Karyalay Samay</div>
-                    <div className="text-sm font-medium text-stone-900">{workingHours}</div>
-                    <p className="text-xs text-stone-500 mt-0.5">Sunday: WhatsApp emergency assistance only</p>
-                  </div>
-                </div>
 
-                <div className="flex items-start gap-3 pt-4 border-t border-stone-100">
-                  <div className="w-9 h-9 rounded-lg bg-stone-100 text-stone-700 flex items-center justify-center shrink-0">
-                    <MapPin className="w-4 h-4" />
+                  <div className="flex items-start gap-3.5 pt-4 border-t border-[#EFE5D6]">
+                    <div className="w-10 h-10 rounded-xl bg-[#FAF4EB] border border-[#D6A64B]/35 text-[#720E16] flex items-center justify-center shrink-0">
+                      <Clock className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-bold text-[#720E16]/80 uppercase tracking-wider">
+                        Office Hours
+                      </div>
+                      <div className="text-sm font-semibold text-stone-900 mt-0.5">
+                        {workingHours || "10:00 AM - 7:00 PM IST"}
+                      </div>
+                      <p className="text-xs text-stone-500 mt-0.5">Sunday: WhatsApp emergency assistance only</p>
+                    </div>
                   </div>
-                  <div>
-                    <div className="text-xs font-medium text-stone-500 uppercase tracking-wider">Registered Karyalay</div>
-                    <p className="text-xs text-stone-700 leading-relaxed mt-0.5">{contactAddress}</p>
+
+                  <div className="flex items-start gap-3.5 pt-4 border-t border-[#EFE5D6]">
+                    <div className="w-10 h-10 rounded-xl bg-[#FAF4EB] border border-[#D6A64B]/35 text-[#720E16] flex items-center justify-center shrink-0">
+                      <MapPin className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-bold text-[#720E16]/80 uppercase tracking-wider">
+                        Registered Office
+                      </div>
+                      <p className="text-xs text-stone-600 leading-relaxed mt-0.5">
+                        {contactAddress || "Indore, Madhya Pradesh, India"}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              {/* FAQ Quick Link */}
-              <div className="p-5 rounded-2xl bg-amber-50/60 border border-amber-200/70 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <HelpCircle className="w-5 h-5 text-amber-800" />
-                  <div>
-                    <p className="text-xs font-bold text-amber-950">Aam Sawal (FAQs)?</p>
-                    <p className="text-xs text-amber-800">Card share karne aur pricing se jude sawal</p>
+              {/* Quick WhatsApp Support Card */}
+              {contactWhatsapp && (
+                <div className="rounded-2xl bg-[#FFFDF9] border border-[#D6A64B]/35 p-5 shadow-xs flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0">
+                      <MessageCircle className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-stone-900">Instant WhatsApp Support</p>
+                      <p className="text-xs text-stone-500 truncate">Quick replies for urgent inquiries</p>
+                    </div>
                   </div>
+                  <a
+                    href={`https://wa.me/${contactWhatsapp.replace(/[^0-9]/g, "")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="shrink-0 px-4 py-2 rounded-full bg-[#25D366] hover:bg-[#1EB958] text-white text-xs font-bold shadow-xs transition"
+                  >
+                    Chat Now
+                  </a>
                 </div>
-                <Link href="/#faq" className="text-xs font-semibold text-rose-700 hover:underline inline-flex items-center gap-1">
-                  Check FAQs <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
+              )}
             </div>
 
             {/* RIGHT: CONTACT FORM */}
             <div className="lg:col-span-7">
-              <div className="bg-white p-8 sm:p-10 rounded-3xl border border-stone-200 shadow-sm relative">
+              <div className="bg-[#FFFDF9] p-6 sm:p-10 rounded-3xl border border-[#D6A64B]/35 shadow-md relative">
                 {submitted ? (
-                  <div className="text-center py-12">
-                    <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
-                      <CheckCircle2 className="w-9 h-9" />
+                  <div className="text-center py-14 px-4">
+                    <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+                      <CheckCircle2 className="w-8 h-8" />
                     </div>
-                    <h3 className="text-2xl font-bold text-stone-900 mb-2">Sandesh Prapt Hua!</h3>
+                    <h3 className="text-2xl font-bold text-[#720E16] mb-2">Message Received!</h3>
                     <p className="text-stone-600 text-sm max-w-md mx-auto mb-6 leading-relaxed">
-                      Dhanyawad. Aapka sandesh surakshit tarike se save kar liya gaya hai. Hamari team aapse jald hi sampark karegi.
+                      Thank you for reaching out to {brandName}. Your message has been saved securely and our team will get back to you shortly.
                     </p>
                     <button
                       onClick={() => {
@@ -253,17 +317,20 @@ export default function ContactPage() {
                         setMessage("");
                         setErrors({});
                       }}
-                      className="px-6 py-2.5 rounded-xl bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800 transition-colors"
+                      className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#720E16] to-[#5A0910] hover:from-[#5A0910] hover:to-[#42060B] text-[#FFF3DA] text-xs font-bold shadow-sm transition cursor-pointer"
                     >
-                      Naya Sandesh Bhejein
+                      Send Another Message
                     </button>
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} noValidate className="space-y-5">
-                    <div>
-                      <h2 className="text-xl font-bold text-stone-900">Hamein Sandesh Bhejein</h2>
+                    <div className="pb-4 border-b border-[#EFE5D6]">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#C98F32]">
+                        Inquiry Form
+                      </span>
+                      <h2 className="text-2xl font-bold text-[#720E16] mt-0.5">Send Us a Message</h2>
                       <p className="text-xs text-stone-500 mt-1">
-                        Form bharein aur hamari wedding coordination team aapse direct sampark karegi.
+                        Fill out the form below and our wedding coordination team will reach out to you directly.
                       </p>
                     </div>
 
@@ -289,7 +356,7 @@ export default function ContactPage() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-xs font-medium text-stone-700 mb-1.5">
-                          Aapka Naam <span className="text-rose-600">*</span>
+                          Your Name <span className="text-rose-600">*</span>
                         </label>
                         <input
                           type="text"
@@ -298,11 +365,11 @@ export default function ContactPage() {
                             setName(e.target.value);
                             if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
                           }}
-                          placeholder="Jaise: Amit Sharma"
-                          className={`w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 transition ${
+                          placeholder="e.g. Amit Sharma"
+                          className={`w-full px-4 py-2.5 rounded-xl border bg-white text-sm focus:outline-none focus:ring-2 transition ${
                             errors.name
                               ? "border-rose-500 bg-rose-50/20 focus:ring-rose-500/20 focus:border-rose-600"
-                              : "border-stone-300 focus:ring-rose-500/20 focus:border-rose-600"
+                              : "border-[#E2D4C0] focus:ring-[#720E16]/15 focus:border-[#720E16]"
                           }`}
                         />
                         {errors.name && (
@@ -325,10 +392,10 @@ export default function ContactPage() {
                             if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
                           }}
                           placeholder="+91 98765 43210"
-                          className={`w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 transition ${
+                          className={`w-full px-4 py-2.5 rounded-xl border bg-white text-sm focus:outline-none focus:ring-2 transition ${
                             errors.phone
                               ? "border-rose-500 bg-rose-50/20 focus:ring-rose-500/20 focus:border-rose-600"
-                              : "border-stone-300 focus:ring-rose-500/20 focus:border-rose-600"
+                              : "border-[#E2D4C0] focus:ring-[#720E16]/15 focus:border-[#720E16]"
                           }`}
                         />
                         {errors.phone && (
@@ -351,10 +418,10 @@ export default function ContactPage() {
                             if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
                           }}
                           placeholder="amit@example.com (Optional)"
-                          className={`w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 transition ${
+                          className={`w-full px-4 py-2.5 rounded-xl border bg-white text-sm focus:outline-none focus:ring-2 transition ${
                             errors.email
                               ? "border-rose-500 bg-rose-50/20 focus:ring-rose-500/20 focus:border-rose-600"
-                              : "border-stone-300 focus:ring-rose-500/20 focus:border-rose-600"
+                              : "border-[#E2D4C0] focus:ring-[#720E16]/15 focus:border-[#720E16]"
                           }`}
                         />
                         {errors.email && (
@@ -366,37 +433,37 @@ export default function ContactPage() {
                       </div>
 
                       <div>
-                        <label className="block text-xs font-medium text-stone-700 mb-1.5">Aapka Role</label>
+                        <label className="block text-xs font-medium text-stone-700 mb-1.5">Your Role</label>
                         <select
                           value={role}
                           onChange={(e) => setRole(e.target.value)}
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-600 bg-white transition"
+                          className="w-full px-4 py-2.5 rounded-xl border border-[#E2D4C0] text-sm focus:outline-none focus:ring-2 focus:ring-[#720E16]/15 focus:border-[#720E16] bg-white transition"
                         >
-                          <option value="couple">Dulha / Dulhan (Bride or Groom)</option>
-                          <option value="family">Parivar ke Sadasya (Parents/Family)</option>
+                          <option value="couple">Bride or Groom</option>
+                          <option value="family">Family Member (Parents / Family)</option>
                           <option value="planner">Wedding Planner / Event Manager</option>
                           <option value="vendor">Card Printer / Photographer</option>
-                          <option value="other">Anya (Other)</option>
+                          <option value="other">Other</option>
                         </select>
                       </div>
                     </div>
 
                     <div>
                       <label className="block text-xs font-medium text-stone-700 mb-1.5">
-                        Karyakram Ki Sambhavit Taarikh (Event Date)
+                        Expected Event Date
                       </label>
                       <input
                         type="text"
                         value={eventDate}
                         onChange={(e) => setEventDate(e.target.value)}
-                        placeholder="Jaise: 24 December 2026 ya Shubh Muhurat"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-600 transition"
+                        placeholder="e.g. 24 December 2026"
+                        className="w-full px-4 py-2.5 rounded-xl border border-[#E2D4C0] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#720E16]/15 focus:border-[#720E16] transition"
                       />
                     </div>
 
                     <div>
                       <label className="block text-xs font-medium text-stone-700 mb-1.5">
-                        Aapka Sandesh ya Sawal <span className="text-rose-600">*</span>
+                        Your Message or Question <span className="text-rose-600">*</span>
                       </label>
                       <textarea
                         rows={4}
@@ -405,11 +472,11 @@ export default function ContactPage() {
                           setMessage(e.target.value);
                           if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }));
                         }}
-                        placeholder="Aapko kaisa card design chahiye, Sanskrit shlok jodhna hai ya koi specific requirements hain..."
-                        className={`w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 transition ${
+                        placeholder="Tell us what kind of card design you need, any custom Sanskrit shloka, or specific requirements..."
+                        className={`w-full px-4 py-2.5 rounded-xl border bg-white text-sm focus:outline-none focus:ring-2 transition ${
                           errors.message
                             ? "border-rose-500 bg-rose-50/20 focus:ring-rose-500/20 focus:border-rose-600"
-                            : "border-stone-300 focus:ring-rose-500/20 focus:border-rose-600"
+                            : "border-[#E2D4C0] focus:ring-[#720E16]/15 focus:border-[#720E16]"
                         }`}
                       />
                       {errors.message && (
@@ -423,22 +490,22 @@ export default function ContactPage() {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="w-full py-3.5 px-6 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-semibold text-sm transition-all shadow-md shadow-rose-900/10 flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+                      className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#720E16] to-[#5A0910] hover:from-[#5A0910] hover:to-[#42060B] text-[#FFF3DA] font-bold text-sm transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
                     >
                       {submitting ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
-                          Sandesh Bheja Ja Raha Hai...
+                          Sending Message...
                         </>
                       ) : (
                         <>
                           <Send className="w-4 h-4" />
-                          Sandesh Bhejein
+                          Send Message
                         </>
                       )}
                     </button>
                     <p className="text-[11px] text-stone-400 text-center">
-                      Aapka data 100% surakshit hai. Hum kabhi bhi spam nahi karte.
+                      Your data is 100% secure. We never send spam.
                     </p>
                   </form>
                 )}

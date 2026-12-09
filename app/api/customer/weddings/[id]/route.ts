@@ -105,7 +105,7 @@ export async function PUT(req: NextRequest, context: RouteContext) {
       const userMatch: Record<string, unknown>[] = [{ customerId: auth.userId }];
       if (
         account?.email &&
-        !account.email.endsWith("@guest.vivahvaani.in") &&
+        !account.email.endsWith("@guest.mangalpatrika.in") &&
         !account.email.endsWith("@guest.Mangal Patrika.in")
       ) {
         userMatch.push({ "customer.email": account.email.toLowerCase().trim() });

@@ -1,4 +1,4 @@
-# MOBILE AUDIT REPORT — VivahVaani (`wedding-invitation`)
+# MOBILE AUDIT REPORT — Mangal Patrika (`wedding-invitation`)
 
 > **Status:** Initial Static & Typography Audit Complete | **Live 390px Browser Audit:** Pending Chrome Remote Debugging  
 > **Rules Reference:** See `MOBILE_RULES.md`

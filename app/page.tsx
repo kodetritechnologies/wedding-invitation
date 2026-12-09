@@ -53,6 +53,7 @@ interface DynamicTemplateItem {
   slug: string;
   description?: string;
   thumbnail?: string;
+  screens?: string[];
   category?: string;
   format?: "website" | "video" | "pdf";
   price?: number;
@@ -1171,7 +1172,7 @@ export default function HomePage() {
             />
           </div>
 
-          <div className="max-w-7xl mx-auto space-y-10 relative z-10">
+          <div className="max-w-7xl mx-auto space-y-10 relative">
             {/* Header with Traditional Lotus divider */}
             <div className="text-center max-w-3xl mx-auto space-y-3">
               {/* Top Ornamental Lotus Motif */}
@@ -1275,11 +1276,13 @@ export default function HomePage() {
                       slug={template.slug}
                       title={template.name}
                       thumbnail={template.thumbnail}
+                      screens={template.screens}
                       format={format}
                       category={template.category || "wedding"}
                       price={price}
                       previewUrl={`/preview/${encodeURIComponent(template.slug)}`}
                       isPurchased={purchasedSlugs.has(template.slug)}
+                      likesCount={template.likesCount || 0}
                     />
                   );
                 })
@@ -1316,7 +1319,7 @@ export default function HomePage() {
           {/* Overlay */}
           <div className="absolute inset-0 pointer-events-none opacity-50 bg-gradient-to-b from-[#5F0A11]/70 via-[#590910]/40 to-[#5A0A10]/80" />
 
-          <div className="max-w-6xl mx-auto relative z-10 space-y-12">
+          <div className="max-w-6xl mx-auto relative space-y-12">
 
             {/* ── Header ── */}
             <div className="text-center max-w-3xl mx-auto space-y-4">
@@ -1461,7 +1464,7 @@ export default function HomePage() {
           }}
         >
           {/* Subtle Ambient Overlay if needed */}
-          <div className="max-w-6xl mx-auto space-y-12 relative z-10">
+          <div className="max-w-6xl mx-auto space-y-12 relative">
             {/* Header: Lotus motif, subtitle, headline & description */}
             <div className="text-center max-w-2xl mx-auto space-y-3">
               {/* Top Golden Lotus Motif with Thin Flanking Rules */}

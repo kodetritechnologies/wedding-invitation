@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useAuth } from "@/components/auth/AuthContext";
 import {
   X,
   ShoppingBag,
@@ -56,6 +57,7 @@ export default function RazorpayCheckoutModal({
   template,
   onSuccess,
 }: RazorpayCheckoutModalProps) {
+  const { setUser, refreshUser } = useAuth();
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
@@ -68,6 +70,13 @@ export default function RazorpayCheckoutModal({
     currency: string;
     demoAvailable?: boolean;
   } | null>(null);
+  const [siteBranding, setSiteBranding] = useState<{
+    siteName: string;
+    logoUrl: string;
+  }>({
+    siteName: "Mangal Patrika",
+    logoUrl: "/uploads/templates/header-logo.png",
+  });
 
   const [processing, setProcessing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -113,15 +122,23 @@ export default function RazorpayCheckoutModal({
       // Pre-load Razorpay script
       loadRazorpayScript();
 
-      // Prefill customer details if already logged in
-      const token =
-        typeof window !== "undefined"
-          ? localStorage.getItem("shaadi_auth_token") || localStorage.getItem("token")
-          : null;
-      const authHeaders: Record<string, string> = {};
-      if (token) authHeaders["Authorization"] = `Bearer ${token}`;
+      // Load site branding logo & name for checkout modal & Razorpay popup
+      fetch("/api/public/settings")
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data?.success && data.settings) {
+            setSiteBranding({
+              siteName: data.settings.siteName || "Mangal Patrika",
+              logoUrl: data.settings.logoUrl || "/uploads/templates/header-logo.png",
+            });
+          }
+        })
+        .catch(() => {
+          // keep default branding
+        });
 
-      fetch("/api/auth/me", { headers: authHeaders, credentials: "include" })
+      // Prefill customer details if already logged in via httpOnly cookie
+      fetch("/api/auth/me", { credentials: "include" })
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
           const u = data?.user || data?.admin;
@@ -130,7 +147,7 @@ export default function RazorpayCheckoutModal({
             if (u.phone) setCustomerPhone((prev) => prev || u.phone);
             if (
               u.email &&
-              !String(u.email).endsWith("@guest.vivahvaani.in") &&
+              !String(u.email).endsWith("@guest.mangalpatrika.in") &&
               !String(u.email).endsWith("@guest.Mangal Patrika.in")
             ) {
               setCustomerEmail((prev) => prev || u.email);
@@ -199,21 +216,10 @@ export default function RazorpayCheckoutModal({
     try {
       setProcessing(true);
 
-      const existingToken =
-        typeof window !== "undefined"
-          ? localStorage.getItem("shaadi_auth_token") || localStorage.getItem("token")
-          : null;
-      const requestHeaders: Record<string, string> = {
-        "Content-Type": "application/json",
-      };
-      if (existingToken) {
-        requestHeaders["Authorization"] = `Bearer ${existingToken}`;
-      }
-
-      // 1. Create Order on Backend
+      // 1. Create Order on Backend (cookie session included automatically)
       const orderRes = await fetch("/api/payment/create-order", {
         method: "POST",
-        headers: requestHeaders,
+        headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
           templateSlug: template.slug,
@@ -240,7 +246,7 @@ export default function RazorpayCheckoutModal({
       if (orderData.isDemo) {
         const verifyRes = await fetch("/api/payment/verify", {
           method: "POST",
-          headers: requestHeaders,
+          headers: { "Content-Type": "application/json" },
           credentials: "include",
           body: JSON.stringify({
             isDemo: true,
@@ -251,9 +257,14 @@ export default function RazorpayCheckoutModal({
 
         const verifyData = await verifyRes.json();
         if (verifyData.success) {
-          if (verifyData.token && typeof window !== "undefined") {
-            localStorage.setItem("shaadi_auth_token", verifyData.token);
-            localStorage.setItem("token", verifyData.token);
+          if (verifyData.user) {
+            setUser({
+              id: verifyData.user.id,
+              name: verifyData.user.name,
+              email: verifyData.user.email,
+            });
+          } else {
+            await refreshUser();
           }
           setCompletedOrder({
             ...verifyData.order,
@@ -283,13 +294,20 @@ export default function RazorpayCheckoutModal({
       }
 
       // 3. Configure Razorpay Standard Checkout Options
+      const rawLogo = siteBranding.logoUrl || "/uploads/templates/header-logo.png";
+      const absoluteLogoUrl = /^https?:\/\//i.test(rawLogo)
+        ? rawLogo
+        : typeof window !== "undefined"
+        ? `${window.location.origin}${rawLogo.startsWith("/") ? rawLogo : `/${rawLogo}`}`
+        : rawLogo;
+
       const options = {
         key: orderData.keyId,
         amount: orderData.amount,
         currency: orderData.currency || "INR",
-        name: "Mangal Patrika",
+        name: siteBranding.siteName || "Mangal Patrika",
         description: `Wedding Patrika: ${template.title}`,
-        image: "/favicon.png",
+        image: absoluteLogoUrl,
         order_id: orderData.orderId,
         prefill: {
           name: customerName,
@@ -316,7 +334,7 @@ export default function RazorpayCheckoutModal({
             // 4. Verify payment on Backend
             const verifyRes = await fetch("/api/payment/verify", {
               method: "POST",
-              headers: requestHeaders,
+              headers: { "Content-Type": "application/json" },
               credentials: "include",
               body: JSON.stringify({
                 razorpay_order_id: response.razorpay_order_id,
@@ -329,9 +347,14 @@ export default function RazorpayCheckoutModal({
             const verifyData = await verifyRes.json();
 
             if (verifyData.success) {
-              if (verifyData.token && typeof window !== "undefined") {
-                localStorage.setItem("shaadi_auth_token", verifyData.token);
-                localStorage.setItem("token", verifyData.token);
+              if (verifyData.user) {
+                setUser({
+                  id: verifyData.user.id,
+                  name: verifyData.user.name,
+                  email: verifyData.user.email,
+                });
+              } else {
+                await refreshUser();
               }
               setCompletedOrder({
                 ...verifyData.order,
@@ -410,12 +433,12 @@ export default function RazorpayCheckoutModal({
               <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
                 Payment Verified &amp; Confirmed
               </span>
-              <h3 className=" font-bold text-xl text-stone-900 mt-2">
-                Shubh Aarambh! Order Confirmed
+              <h3 className="font-bold text-xl text-stone-900 mt-2">
+                Order Confirmed!
               </h3>
               <p className="text-xs text-stone-600 mt-1 leading-relaxed">
-                Aapka payment safalta-purvak receive ho gaya hai. Aapka design{" "}
-                <strong>{template.title}</strong> activate ho gaya hai.
+                Your payment has been received successfully. Your design{" "}
+                <strong>{template.title}</strong> is now active.
               </p>
             </div>
 
@@ -477,11 +500,14 @@ export default function RazorpayCheckoutModal({
              ---------------------------------------------------- */
           <form onSubmit={handlePayNow} noValidate className="space-y-4">
             {/* Header */}
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                Razorpay Secure Checkout
-              </span>
-              <h3 className="text-lg font-bold text-stone-900 mt-1.5">
+            <div className="space-y-2.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={siteBranding.logoUrl}
+                alt={siteBranding.siteName}
+                className="h-9 w-auto object-contain"
+              />
+              <h3 className="text-lg font-bold text-stone-900">
                 {template.title}
               </h3>
             </div>

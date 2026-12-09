@@ -45,6 +45,7 @@ interface TemplateCardItem {
   likesCount?: number;
   badge?: string;
   thumbnail?: string;
+  screens?: string[];
   description: string;
   features: string[];
   bgGradient: string;
@@ -232,6 +233,7 @@ function TemplatesContent() {
               price: t.price || 399,
               badge: idx === 0 ? "POPULAR" : idx < 3 ? "NEW" : undefined,
               thumbnail: t.thumbnail,
+              screens: Array.isArray(t.screens) ? t.screens : undefined,
               description:
                 t.description ||
                 "Interactive invitation website with live guest RSVP headcount, Google Maps turn-by-turn navigation, and Vedic motifs.",
@@ -753,11 +755,13 @@ function TemplatesContent() {
                         slug={item.slug}
                         title={item.title}
                         thumbnail={item.thumbnail}
+                        screens={item.screens}
                         format={item.format}
                         category={item.category}
                         price={item.price}
                         previewUrl={item.previewUrl}
                         isPurchased={purchasedSlugs.has(item.slug)}
+                        likesCount={item.likesCount || 0}
                       />
                     ))}
                   </div>

@@ -15,27 +15,28 @@ import {
 } from "lucide-react";
 import { MdShare, MdGroup, MdAutoAwesome } from "react-icons/md";
 import LoginModal from "@/components/auth/LoginModal";
+import { useAuth } from "@/components/auth/AuthContext";
 
 const HIGHLIGHTS = [
   {
     icon: MdAutoAwesome,
     title: "Free Digital Wedding Card",
-    desc: "Shandar royal digital patrika bilkul free banayein",
+    desc: "Create your royal digital wedding invitation for free",
   },
   {
     icon: MdShare,
     title: "1-Click WhatsApp Share",
-    desc: "Sabhi rishtedaron aur doston ko ek click me invite karein",
+    desc: "Invite all your relatives and friends in just one click",
   },
   {
     icon: MdGroup,
     title: "Live RSVP & Headcount",
-    desc: "Aane wale mehmano ki sankhya real-time track karein",
+    desc: "Track confirmed guests and headcount in real time",
   },
   {
     icon: MapPin,
     title: "Google Maps GPS Navigation",
-    desc: "Mehman bina kisi pareshani ke direct venue pahunchein",
+    desc: "Help guests reach your venue effortlessly with live maps",
   },
 ];
 
@@ -47,6 +48,7 @@ export default function RegisterPage() {
   const [success, setSuccess] = useState(false);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [error, setError] = useState("");
+  const { setUser, refreshUser } = useAuth();
   const [fieldErrors, setFieldErrors] = useState<{
     name?: string;
     phone?: string;
@@ -61,21 +63,21 @@ export default function RegisterPage() {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!nameTrimmed) {
-      errs.name = "Kripya apna shubh naam enter karein.";
+      errs.name = "Please enter your full name.";
     } else if (nameTrimmed.length < 3) {
-      errs.name = "Naam kam se kam 3 aksharon ka hona chahiye.";
+      errs.name = "Name must be at least 3 characters.";
     }
 
     if (!phoneDigits) {
-      errs.phone = "Kripya WhatsApp mobile number enter karein.";
+      errs.phone = "Please enter your WhatsApp mobile number.";
     } else if (phoneDigits.length !== 10) {
-      errs.phone = "Sirf 10 ankon ka valid mobile number enter karein.";
+      errs.phone = "Please enter a valid 10-digit mobile number.";
     }
 
     if (!emailTrimmed) {
-      errs.email = "Kripya email address enter karein.";
+      errs.email = "Please enter your email address.";
     } else if (!emailRegex.test(emailTrimmed)) {
-      errs.email = "Valid email enter karein (jaise name@gmail.com).";
+      errs.email = "Please enter a valid email address (e.g. name@gmail.com).";
     }
 
     setFieldErrors(errs);
@@ -100,6 +102,7 @@ export default function RegisterPage() {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({
           name: name.trim(),
           email: email.trim(),
@@ -110,9 +113,13 @@ export default function RegisterPage() {
       if (!res.ok || !data.success) {
         throw new Error(data.error || "Registration failed");
       }
-      if (data.token) {
-        localStorage.setItem("shaadi_auth_token", data.token);
-        localStorage.setItem("token", data.token);
+      const u = data.user || data.admin;
+      if (u) {
+        setUser({ id: u.id, name: u.name, email: u.email });
+      }
+      void refreshUser();
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("profile-updated"));
       }
       setSuccess(true);
       setTimeout(() => {
@@ -249,13 +256,13 @@ export default function RegisterPage() {
           </Link>
 
           <div className="flex items-center gap-2">
-            <span className="hidden sm:inline text-xs text-stone-500">Pehle se account hai?</span>
+            <span className="hidden sm:inline text-xs text-stone-500">Already have an account?</span>
             <button
               type="button"
               onClick={() => setLoginModalOpen(true)}
               className="text-xs font-semibold px-3 py-1 rounded-full border border-amber-500/40 bg-white hover:bg-amber-50/50 text-[#7A0E1A] shadow-xs transition-all cursor-pointer"
             >
-              Sign In Karein
+              Sign In
             </button>
           </div>
         </header>
@@ -266,8 +273,8 @@ export default function RegisterPage() {
 
             {/* Form Header */}
             <div className="mb-4 text-center">
-              <h1 className="text-xl sm:text-2xl font-semibold text-stone-900 tracking-normal leading-tight">
-                Apna Free Account Banayein
+              <h1 className="font-sans text-xl sm:text-2xl font-bold text-[#720E16] tracking-tight leading-tight">
+                Create Your Free Account
               </h1>
             </div>
 
@@ -283,7 +290,7 @@ export default function RegisterPage() {
             {success && (
               <div className="mb-2 p-2 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-2">
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-500" />
-                <span>Account ban gaya! Dashboard khul raha hai...</span>
+                <span>Account created! Redirecting to your dashboard...</span>
               </div>
             )}
 
@@ -293,7 +300,7 @@ export default function RegisterPage() {
               {/* Name Field */}
               <div>
                 <label className="block text-[10.5px] font-bold text-stone-700 uppercase tracking-wider mb-0.5">
-                  Aapka Shubh Naam <span className="text-rose-600">*</span>
+                  Full Name <span className="text-rose-600">*</span>
                 </label>
                 <div className="relative">
                   <User
@@ -399,12 +406,12 @@ export default function RegisterPage() {
                 {loading ? (
                   <>
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-200" />
-                    <span>Account Ban Raha Hai...</span>
+                    <span>Creating Account...</span>
                   </>
                 ) : success ? (
                   <>
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300" />
-                    <span>Account Ready! Shubh Aarambh...</span>
+                    <span>Account Ready! Redirecting...</span>
                   </>
                 ) : (
                   <>
@@ -417,27 +424,27 @@ export default function RegisterPage() {
 
             {/* Sign In Prompt */}
             <p className="mt-2.5 text-center text-xs text-stone-600">
-              Pehle se account hai?{" "}
+              Already have an account?{" "}
               <button
                 type="button"
                 onClick={() => setLoginModalOpen(true)}
                 className="text-[#7A0E1A] font-bold hover:underline cursor-pointer ml-0.5"
               >
-                Sign In karein →
+                Sign In →
               </button>
             </p>
 
             {/* Terms & Privacy micro-text */}
             <p className="mt-1 text-center text-[10px] text-stone-400 leading-tight">
-              Register karke aap hamare{" "}
+              By registering, you agree to our{" "}
               <Link href="/terms" className="underline hover:text-stone-600">
                 Terms
               </Link>{" "}
-              aur{" "}
+              and{" "}
               <Link href="/privacy" className="underline hover:text-stone-600">
                 Privacy Policy
-              </Link>{" "}
-              se agree karte hain.
+              </Link>
+              .
             </p>
           </div>
         </main>

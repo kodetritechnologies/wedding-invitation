@@ -13,35 +13,32 @@ export async function POST(req: NextRequest) {
 
     if (!identifier) {
       return NextResponse.json(
-        { success: false, error: "Email ya mobile number enter karein." },
+        { success: false, error: "Please enter your email address." },
         { status: 400 }
       );
     }
 
     const normalized = identifier.toLowerCase();
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized);
 
-    if (role === "admin") {
-      if (normalized !== ALLOWED_ADMIN_EMAIL) {
-        return NextResponse.json(
-          {
-            success: false,
-            error: `Sirf authorized admin (${ALLOWED_ADMIN_EMAIL}) hi login kar sakte hain.`,
-          },
-          { status: 403 }
-        );
-      }
-    } else {
-      const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized);
-      const digits = identifier.replace(/[^0-9]/g, "");
-      if (!isEmail && digits.length < 10) {
-        return NextResponse.json(
-          {
-            success: false,
-            error: "Valid email address ya 10-digit mobile number enter karein.",
-          },
-          { status: 400 }
-        );
-      }
+    if (!isEmail) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Please enter a valid email address.",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (role === "admin" && normalized !== ALLOWED_ADMIN_EMAIL) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Only authorized admin (${ALLOWED_ADMIN_EMAIL}) can log in.`,
+        },
+        { status: 403 }
+      );
     }
 
     const testMode = isOtpTestMode();
@@ -76,7 +73,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: "OTP aapke email par bhej diya gaya hai.",
+      message: "OTP has been sent to your email.",
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Failed to send OTP";

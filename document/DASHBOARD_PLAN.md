@@ -1,4 +1,4 @@
-# VivahVaani — Customer Dashboard Improvement Plan
+# Mangal Patrika — Customer Dashboard Improvement Plan
 
 > **Status:** Core Dashboard Phases 1–4 Complete ✅ (Bonus Features & Paid Auto-Notification APIs Pending)  
 > **Brand Theme:** Background `#FDFBF7` / `#FAF6EE` | Primary Maroon `#720E16` | Dark Maroon `#50080E` | Antique Gold `#D6A64B` | Text `#2A1715`
