@@ -75,7 +75,7 @@ export default function RazorpayCheckoutModal({
     logoUrl: string;
   }>({
     siteName: "Mangal Patrika",
-    logoUrl: "/uploads/templates/header-logo.png",
+    logoUrl: "/uploads/templates/header-logo.webp",
   });
 
   const [processing, setProcessing] = useState(false);
@@ -129,7 +129,7 @@ export default function RazorpayCheckoutModal({
           if (data?.success && data.settings) {
             setSiteBranding({
               siteName: data.settings.siteName || "Mangal Patrika",
-              logoUrl: data.settings.logoUrl || "/uploads/templates/header-logo.png",
+              logoUrl: data.settings.logoUrl || "/uploads/templates/header-logo.webp",
             });
           }
         })
@@ -294,7 +294,7 @@ export default function RazorpayCheckoutModal({
       }
 
       // 3. Configure Razorpay Standard Checkout Options
-      const rawLogo = siteBranding.logoUrl || "/uploads/templates/header-logo.png";
+      const rawLogo = siteBranding.logoUrl || "/uploads/templates/header-logo.webp";
       const absoluteLogoUrl = /^https?:\/\//i.test(rawLogo)
         ? rawLogo
         : typeof window !== "undefined"

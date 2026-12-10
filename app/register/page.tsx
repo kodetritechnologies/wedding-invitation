@@ -150,7 +150,7 @@ export default function RegisterPage() {
         <div
           className="absolute inset-0 bg-cover bg-center transition-transform duration-700 hover:scale-105"
           style={{
-            backgroundImage: "url('/assets/steps/d6ac1b076954f2df18dbcdc119c7f878.jpg')",
+            backgroundImage: "url('/assets/steps/d6ac1b076954f2df18dbcdc119c7f878.webp')",
           }}
           aria-hidden="true"
         />
@@ -169,7 +169,7 @@ export default function RegisterPage() {
         <div
           className="absolute inset-0 opacity-[0.035] pointer-events-none"
           style={{
-            backgroundImage: "url('/assets/steps/maroon-damask-bg.png')",
+            backgroundImage: "url('/assets/steps/maroon-damask-bg.webp')",
             backgroundSize: "320px 320px",
           }}
           aria-hidden="true"
@@ -178,7 +178,7 @@ export default function RegisterPage() {
         {/* Ornate Golden Mandala Flourish */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/assets/steps/Ornate_Golden_Lotus_Mandala-removebg-preview.png"
+          src="/assets/steps/Ornate_Golden_Lotus_Mandala-removebg-preview.webp"
           alt=""
           aria-hidden="true"
           className="absolute -bottom-24 -left-24 w-72 opacity-20 pointer-events-none select-none"
@@ -189,7 +189,7 @@ export default function RegisterPage() {
           <Link href="/" className="inline-block transition-transform hover:scale-105">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/uploads/templates/footer-logo.png"
+              src="/uploads/templates/footer-logo.webp"
               alt="Mangal Patrika"
               className="h-8 sm:h-9 w-auto object-contain drop-shadow-[0_2px_12px_rgba(212,163,69,0.5)]"
             />

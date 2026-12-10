@@ -145,7 +145,7 @@ export default function ContactPage() {
         <section
           className="relative overflow-hidden py-14 sm:py-20 px-6 sm:px-8 bg-[#4A060C] text-[#FFF8EA] border-b border-[#D6A64B]/30"
           style={{
-            backgroundImage: "url('/assets/bg/royal-maroon-bg.png')",
+            backgroundImage: "url('/assets/bg/royal-maroon-bg.webp')",
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
@@ -157,7 +157,7 @@ export default function ContactPage() {
           {/* Left Corner Mandala Accent */}
           <div className="absolute top-0 left-0 w-36 sm:w-48 lg:w-56 h-auto pointer-events-none opacity-35 select-none hidden sm:block rotate-180">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/corner-mandal.png" alt="" className="w-full h-auto object-contain" />
+            <img src="/corner-mandal.webp" alt="" className="w-full h-auto object-contain" />
           </div>
 
           <div className="max-w-6xl mx-auto relative z-10">

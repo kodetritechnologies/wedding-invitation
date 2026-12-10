@@ -170,7 +170,7 @@ export default function SuperAdminLoginPage() {
           <div className="inline-block mb-1">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/logo-dark.png"
+              src="/logo-dark.webp"
               alt="Mangal Patrika"
               className="h-16 w-auto mx-auto object-contain drop-shadow-[0_2px_10px_rgba(245,158,11,0.2)]"
             />

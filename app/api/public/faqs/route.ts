@@ -11,21 +11,35 @@ export async function GET(req: NextRequest) {
 
     if (slug) {
       const group = await Faq.findOne({ slug }).lean();
-      return NextResponse.json({
-        success: true,
-        faq: group || null,
-        faqs: group?.items || [],
-      });
+      return NextResponse.json(
+        {
+          success: true,
+          faq: group || null,
+          faqs: group?.items || [],
+        },
+        {
+          headers: {
+            "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+          },
+        }
+      );
     }
 
     const groups = await Faq.find().sort({ createdAt: 1 }).lean();
     const faqs = groups.flatMap((g) => g.items || []);
 
-    return NextResponse.json({
-      success: true,
-      groups,
-      faqs,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        groups,
+        faqs,
+      },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+        },
+      }
+    );
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Failed to load FAQs";
     return NextResponse.json({ success: false, error: message }, { status: 500 });

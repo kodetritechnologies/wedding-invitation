@@ -79,7 +79,7 @@ export async function downloadOrderInvoicePdf(
   const brandEmail = company.email || "support@mangalpatrika.com";
   const brandPhone = company.phone || "";
   const brandAddress = company.address || "Indore, Madhya Pradesh, India";
-  const logoSrc = company.logoUrl || "/uploads/templates/header-logo.png";
+  const logoSrc = company.logoUrl || "/uploads/templates/header-logo.webp";
 
   const invoiceNo =
     order.orderNumber ||
@@ -410,7 +410,7 @@ export function printOrderInvoice(
   const brandEmail = company.email || "support@mangalpatrika.com";
   const brandPhone = company.phone || "";
   const brandAddress = company.address || "Indore, Madhya Pradesh, India";
-  const rawLogo = company.logoUrl || "/uploads/templates/header-logo.png";
+  const rawLogo = company.logoUrl || "/uploads/templates/header-logo.webp";
   const logoSrc = /^https?:\/\//i.test(rawLogo)
     ? rawLogo
     : `${window.location.origin}${rawLogo.startsWith("/") ? rawLogo : `/${rawLogo}`}`;

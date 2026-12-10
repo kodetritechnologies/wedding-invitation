@@ -59,7 +59,7 @@ export default function WebsiteSettingsPage() {
   const [siteSettings, setSiteSettings] = useState<SiteSettingsState>({
     siteName: "Mangal Patrika",
     siteTagline: "Har Shaadi Ki Shuruaat, Ek Khoobsurat Nimantran",
-    logoUrl: "/logo.png",
+    logoUrl: "/logo.webp",
     logoText: "Mangal Patrika",
     faviconUrl: "/favicon.ico",
     address: {
@@ -509,7 +509,7 @@ export default function WebsiteSettingsPage() {
               <div className="relative">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/whatsapp.png"
+                  src="/whatsapp.webp"
                   alt="WhatsApp"
                   className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 object-contain"
                 />

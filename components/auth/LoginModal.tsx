@@ -187,7 +187,7 @@ export default function LoginModal({
         <div className="text-center space-y-2 pt-1">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/uploads/templates/header-logo.png"
+            src="/uploads/templates/header-logo.webp"
             alt="Mangal Patrika"
             className="h-12 w-auto mx-auto object-contain"
           />

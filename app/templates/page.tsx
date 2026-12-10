@@ -29,6 +29,7 @@ import PublicFooter from "@/components/public/Footer";
 import WishlistButton from "@/components/templates/WishlistButton";
 import TemplateCard, { fetchPurchasedTemplateSlugs } from "@/components/templates/TemplateCard";
 import RazorpayCheckoutModal from "@/components/payment/RazorpayCheckoutModal";
+import { fetchPublicCategories, fetchPublicTemplates } from "@/lib/publicDataCache";
 
 interface CategoryTab {
   id: string;
@@ -186,19 +187,16 @@ function TemplatesContent() {
   useEffect(() => {
     async function loadCategories() {
       try {
-        const res = await fetch("/api/public/categories");
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success && Array.isArray(data.categories) && data.categories.length > 0) {
-            const mappedTabs: CategoryTab[] = [
-              { id: "all", label: "All Celebrations" },
-              ...data.categories.map((c: { slug: string; name: string }) => ({
-                id: c.slug.toLowerCase(),
-                label: c.name,
-              })),
-            ];
-            setCategoryTabs(mappedTabs);
-          }
+        const data = await fetchPublicCategories<{ slug: string; name: string }>();
+        if (data?.success && Array.isArray(data.categories) && data.categories.length > 0) {
+          const mappedTabs: CategoryTab[] = [
+            { id: "all", label: "All Celebrations" },
+            ...data.categories.map((c: { slug: string; name: string }) => ({
+              id: c.slug.toLowerCase(),
+              label: c.name,
+            })),
+          ];
+          setCategoryTabs(mappedTabs);
         }
       } catch {
         // Keep default tabs
@@ -212,10 +210,8 @@ function TemplatesContent() {
     async function loadDb() {
       try {
         setLoading(true);
-        const res = await fetch("/api/templates");
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success && Array.isArray(data.templates)) {
+        const data = await fetchPublicTemplates<any>();
+        if (data?.success && Array.isArray(data.templates)) {
             const gradients = [
               "from-[#4a080e] via-[#6e131b] to-[#300509]",
               "from-[#063327] via-[#094d3b] to-[#042019]",
@@ -254,9 +250,6 @@ function TemplatesContent() {
           } else {
             setDbTemplates([]);
           }
-        } else {
-          setDbTemplates([]);
-        }
       } catch {
         setDbTemplates([]);
       } finally {
@@ -560,7 +553,7 @@ function TemplatesContent() {
         <div className="w-full border-b border-[#c9a96e]/30">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/Elegant Indian Wedding Invitations.png"
+            src="/images/Elegant Indian Wedding Invitations.webp"
             alt="Wedding Invitation Templates Banner"
             className="w-full object-cover max-h-[280px] sm:max-h-[340px] lg:max-h-[400px]"
           />

@@ -33,7 +33,7 @@ export default function DashboardOrdersPage() {
   const [receiptOrder, setReceiptOrder] = useState<OrderItem | null>(null);
   const [companyInfo, setCompanyInfo] = useState<InvoiceCompanyInfo>({
     siteName: "Mangal Patrika",
-    logoUrl: "/uploads/templates/header-logo.png",
+    logoUrl: "/uploads/templates/header-logo.webp",
   });
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
@@ -44,7 +44,7 @@ export default function DashboardOrdersPage() {
         if (data?.success && data.settings) {
           setCompanyInfo({
             siteName: data.settings.siteName || "Mangal Patrika",
-            logoUrl: data.settings.logoUrl || "/uploads/templates/header-logo.png",
+            logoUrl: data.settings.logoUrl || "/uploads/templates/header-logo.webp",
             email: data.settings.contact?.email || "",
             phone: data.settings.contact?.phone || "",
             address: data.settings.address?.formattedAddress || "",
@@ -261,7 +261,7 @@ export default function DashboardOrdersPage() {
                 <div className="space-y-1">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={companyInfo.logoUrl || "/uploads/templates/header-logo.png"}
+                    src={companyInfo.logoUrl || "/uploads/templates/header-logo.webp"}
                     alt={companyInfo.siteName || "Mangal Patrika"}
                     className="h-8 w-auto object-contain mb-1.5"
                   />

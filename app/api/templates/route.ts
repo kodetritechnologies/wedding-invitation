@@ -48,7 +48,7 @@ export async function GET(req: NextRequest) {
     }
 
     const templates = await InvitationTemplate.find(query)
-      .select("name slug description thumbnail screens category format price likesCount isDefault manifest designSettings createdAt")
+      .select("name slug description thumbnail screens category format price likesCount isDefault createdAt")
       .sort({ createdAt: -1 })
       .lean();
 
@@ -59,11 +59,18 @@ export async function GET(req: NextRequest) {
       templates[0] ||
       null;
 
-    return NextResponse.json({
-      success: true,
-      templates,
-      defaultTemplate,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        templates,
+        defaultTemplate,
+      },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+        },
+      }
+    );
   } catch (err: any) {
     return NextResponse.json(
       { success: false, error: err.message || "Failed to fetch templates" },

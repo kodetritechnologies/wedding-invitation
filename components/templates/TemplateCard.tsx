@@ -75,7 +75,7 @@ export default function TemplateCard({
         <Link href={editHref} className="block w-full h-full">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={thumbnail || "/images/ganesh-cover.jpg"}
+            src={thumbnail || "/images/ganesh-cover.webp"}
             alt={title}
             loading="lazy"
             decoding="async"
@@ -190,7 +190,7 @@ export default function TemplateCard({
           title={title}
           slug={slug}
           price={price}
-          thumbnail={thumbnail || "/images/ganesh-cover.jpg"}
+          thumbnail={thumbnail || "/images/ganesh-cover.webp"}
           screens={screens}
           editHref={editHref}
           isPurchased={isPurchased}

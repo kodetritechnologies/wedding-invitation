@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { MdLocationOn } from "react-icons/md";
+import { fetchPublicSettings, fetchPublicCategories } from "@/lib/publicDataCache";
 
 interface FooterSettings {
   siteName: string;
@@ -33,7 +34,7 @@ export default function PublicFooter() {
 
   const [settings, setSettings] = useState<FooterSettings>({
     siteName: "Mangal Patrika",
-    logoUrl: "/uploads/templates/footer-logo.png",
+    logoUrl: "/uploads/templates/footer-logo.webp",
     address: {
       formattedAddress: "",
     },
@@ -51,35 +52,32 @@ export default function PublicFooter() {
   useEffect(() => {
     async function fetchFooterSettings() {
       try {
-        const res = await fetch("/api/public/settings");
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success && data.settings) {
-            const currentYear = new Date().getFullYear();
-            setSettings({
-              siteName: data.settings.siteName || "Mangal Patrika",
-              logoUrl: "/uploads/templates/footer-logo.png",
-              address: {
-                formattedAddress:
-                  data.settings.address?.formattedAddress || "",
-              },
-              contact: {
-                email: data.settings.contact?.email || "",
-                phone: data.settings.contact?.phone || "",
-                whatsapp: data.settings.contact?.whatsapp || "",
-                workingHours: data.settings.contact?.workingHours || "",
-              },
-              socialLinks: data.settings.socialLinks || {},
-              footer: {
-                copyrightText:
-                  data.settings.footer?.copyrightText
-                    ?.replace(/ShaadiConnect|Mangal Patrika/g, data.settings.siteName || "Mangal Patrika")
-                    ?.replace(/A Product by/gi, "Partner by") ||
-                  `© ${currentYear} ${data.settings.siteName || "Mangal Patrika"}. Partner by Kodetri Technologies.`,
-                tagline: data.settings.footer?.tagline || "",
-              },
-            });
-          }
+        const data = await fetchPublicSettings();
+        if (data?.success && data.settings) {
+          const currentYear = new Date().getFullYear();
+          setSettings({
+            siteName: data.settings.siteName || "Mangal Patrika",
+            logoUrl: "/uploads/templates/footer-logo.webp",
+            address: {
+              formattedAddress:
+                data.settings.address?.formattedAddress || "",
+            },
+            contact: {
+              email: data.settings.contact?.email || "",
+              phone: data.settings.contact?.phone || "",
+              whatsapp: data.settings.contact?.whatsapp || "",
+              workingHours: data.settings.contact?.workingHours || "",
+            },
+            socialLinks: data.settings.socialLinks || {},
+            footer: {
+              copyrightText:
+                data.settings.footer?.copyrightText
+                  ?.replace(/ShaadiConnect|Mangal Patrika/g, data.settings.siteName || "Mangal Patrika")
+                  ?.replace(/A Product by/gi, "Partner by") ||
+                `© ${currentYear} ${data.settings.siteName || "Mangal Patrika"}. Partner by Kodetri Technologies.`,
+              tagline: data.settings.footer?.tagline || "",
+            },
+          });
         }
       } catch {
         // Fallback to default state
@@ -92,19 +90,16 @@ export default function PublicFooter() {
   useEffect(() => {
     async function loadFooterCategories() {
       try {
-        const res = await fetch("/api/public/categories");
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success && Array.isArray(data.categories)) {
-            setFooterCategories(
-              data.categories.map((c: { name: string; slug?: string }) => ({
-                name: c.name,
-                href: `/templates?category=${c.slug || ""}`,
-              }))
-            );
-          } else {
-            setFooterCategories([]);
-          }
+        const data = await fetchPublicCategories<{ name: string; slug?: string }>();
+        if (data?.success && Array.isArray(data.categories)) {
+          setFooterCategories(
+            data.categories.map((c: { name: string; slug?: string }) => ({
+              name: c.name,
+              href: `/templates?category=${c.slug || ""}`,
+            }))
+          );
+        } else {
+          setFooterCategories([]);
         }
       } catch {
         setFooterCategories([]);
@@ -137,7 +132,7 @@ export default function PublicFooter() {
       <div
         className="absolute inset-0 pointer-events-none opacity-[0.06] bg-repeat mix-blend-overlay"
         style={{
-          backgroundImage: "url('/assets/steps/bg-textured.png')",
+          backgroundImage: "url('/assets/steps/bg-textured.webp')",
           backgroundSize: "320px 320px",
         }}
         aria-hidden="true"
@@ -196,8 +191,10 @@ export default function PublicFooter() {
             <Link href="/" className="inline-flex items-center gap-2 group focus:outline-none">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/uploads/templates/footer-logo.png"
+                src="/uploads/templates/footer-logo.webp"
                 alt={settings.siteName}
+                loading="lazy"
+                decoding="async"
                 className="h-16 sm:h-20 w-auto max-w-[260px] object-contain drop-shadow-[0_4px_16px_rgba(214,166,75,0.35)] group-hover:brightness-110 transition duration-200"
               />
             </Link>
@@ -333,7 +330,7 @@ export default function PublicFooter() {
         <div
           className="w-full h-36 sm:h-48 md:h-56 lg:h-64 bg-repeat-x bg-bottom opacity-20"
           style={{
-            backgroundImage: "url('/assets/bg/footer-bg.png')",
+            backgroundImage: "url('/assets/bg/footer-bg.webp')",
             backgroundSize: "contain",
           }}
           aria-label="Indian Heritage Palace Architecture"

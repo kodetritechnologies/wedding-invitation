@@ -7,6 +7,7 @@ import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import LoginModal from "@/components/auth/LoginModal";
 import { useAuth } from "@/components/auth/AuthContext";
+import { fetchPublicSettings, fetchPublicNavigation } from "@/lib/publicDataCache";
 
 interface HeaderSettings {
   siteName: string;
@@ -117,7 +118,7 @@ export default function PublicHeader() {
 
   const [settings, setSettings] = useState<HeaderSettings>({
     siteName: "Mangal Patrika",
-    logoUrl: "/uploads/templates/header-logo.png",
+    logoUrl: "/uploads/templates/header-logo.webp",
     announcementBar: {
       enabled: true,
       text: "✦ विवाहवाणी • हर शादी की शुरुआत, एक खूबसूरत निमंत्रण ✦",
@@ -130,22 +131,19 @@ export default function PublicHeader() {
   useEffect(() => {
     async function fetchHeaderSettings() {
       try {
-        const res = await fetch("/api/public/settings");
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success && data.settings) {
-            setSettings({
-              siteName: data.settings.siteName || "Mangal Patrika",
-              logoUrl: "/uploads/templates/header-logo.png",
-              announcementBar: data.settings.announcementBar || {
-                enabled: true,
-                text: "✦ विवाहवाणी • हर शादी की शुरुआत, एक खूबसूरत निमंत्रण ✦",
-              },
-              contact: {
-                whatsapp: data.settings.contact?.whatsapp || "",
-              },
-            });
-          }
+        const data = await fetchPublicSettings();
+        if (data?.success && data.settings) {
+          setSettings({
+            siteName: data.settings.siteName || "Mangal Patrika",
+            logoUrl: "/uploads/templates/header-logo.webp",
+            announcementBar: data.settings.announcementBar || {
+              enabled: true,
+              text: "✦ विवाहवाणी • हर शादी की शुरुआत, एक खूबसूरत निमंत्रण ✦",
+            },
+            contact: {
+              whatsapp: data.settings.contact?.whatsapp || "",
+            },
+          });
         }
       } catch {
         // Fallback to default state
@@ -159,14 +157,9 @@ export default function PublicHeader() {
   useEffect(() => {
     async function fetchNav() {
       try {
-        const res = await fetch("/api/public/navigation");
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success && Array.isArray(data.navItems) && data.navItems.length > 0) {
-            setNavItems(data.navItems);
-          } else {
-            setNavItems(DEFAULT_NAV_ITEMS);
-          }
+        const data = await fetchPublicNavigation<NavItem>();
+        if (data?.success && Array.isArray(data.navItems) && data.navItems.length > 0) {
+          setNavItems(data.navItems);
         } else {
           setNavItems(DEFAULT_NAV_ITEMS);
         }

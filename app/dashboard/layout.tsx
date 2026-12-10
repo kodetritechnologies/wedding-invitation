@@ -200,7 +200,7 @@ export default function DashboardLayout({
         {/* Subtle Palace Silhouette at Bottom */}
         <div
           className="absolute inset-x-0 bottom-0 h-44 pointer-events-none opacity-15 bg-no-repeat bg-bottom bg-contain"
-          style={{ backgroundImage: "url('/assets/bg/footer-bg.png')" }}
+          style={{ backgroundImage: "url('/assets/bg/footer-bg.webp')" }}
           aria-hidden="true"
         />
 
@@ -210,7 +210,7 @@ export default function DashboardLayout({
             <Link href="/" className="flex items-center justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/uploads/templates/footer-logo.png"
+                src="/uploads/templates/footer-logo.webp"
                 alt="Mangal Patrika"
                 className="h-12 w-auto max-w-[170px] object-contain drop-shadow-[0_2px_10px_rgba(214,166,75,0.3)]"
               />

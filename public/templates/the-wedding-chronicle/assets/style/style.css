@@ -17,8 +17,8 @@ html{scroll-snap-type:y mandatory;}
   container-type:inline-size; overflow:hidden;
   font-family:"Cormorant Garamond","Playfair Display",Georgia,serif;
 }
-.p1{ background-image:url("../images/embedded-1.jpg"); }
-.p2{ background-image:url("../images/embedded-2.jpg"); }
+.p1{ background-image:url("../images/embedded-1.webp"); }
+.p2{ background-image:url("../images/embedded-2.webp"); }
 
 .text{
   position:absolute; left:10%; right:10%; text-align:center; margin:0;
@@ -42,7 +42,7 @@ html{scroll-snap-type:y mandatory;}
 .amp{ margin:0; font-style:italic; font-weight:600; color:var(--gold); font-size:4.8cqw; line-height:1; }
 
 /* page 3 */
-.p3{ background-image:url("../images/embedded-3.jpg"); }
+.p3{ background-image:url("../images/embedded-3.webp"); }
 .om{
   position:absolute; top:8.2%; left:0; right:0; margin:0; text-align:center; color:var(--gold);
   font-family:"Noto Serif Devanagari","Noto Sans Devanagari","Cormorant Garamond",serif; font-size:8.5cqw; line-height:1; font-weight:600;

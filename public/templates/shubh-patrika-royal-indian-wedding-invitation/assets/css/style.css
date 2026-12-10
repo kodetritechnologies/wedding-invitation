@@ -2087,7 +2087,7 @@ body .im-hero-video-nc__overlay-bottom{
 .im-hero-video-nc:before {
     position: absolute;
     content: '';
-    background-image: url(../images/hero-poster-3.jpg);
+    background-image: url(../images/hero-poster-3.webp);
     width: 100%;
     height: 100%;
     top: 0;
@@ -2128,7 +2128,7 @@ body .im-hero-video-nc.is-opened .im-hero-video-nc__eyebrow{
 .im-wording:before{
     position: absolute;
     content: '';
-    background-image: url(../images/footer-garland.png);
+    background-image: url(../images/footer-garland.webp);
     width: 100%;
     height: 85px;
     top: -4px;
@@ -2319,7 +2319,7 @@ body .im-couple-profile__mini-rule-row{
 body .im-couple-profile__photo-wrap::before{
     position: absolute;
     content: '';
-    background-image: url(../images/Ornate-Golden-Diamond-Floral-Frame.png);
+    background-image: url(../images/Ornate-Golden-Diamond-Floral-Frame.webp);
     width: calc(100% + 50%);
     height: calc(100% + 50%);
     top: -25%;
@@ -2357,7 +2357,7 @@ body .im-gallery-hanging__eyebrow::before,
 .im-events-arch__eyebrow::before{
     position: absolute;
     content: '';
-    background-image: url(../images/Golden-Temple-Divider-Ornament.png);
+    background-image: url(../images/Golden-Temple-Divider-Ornament.webp);
     width: 180px;
     height: 60px;
     background-size: contain;
@@ -2679,7 +2679,7 @@ body .im-gold-scratch__corner + span.im-gold-scratch__fleuron svg{
 body .im-gold-scratch__corner + span.im-gold-scratch__fleuron:before {
     position: absolute;
     content: '';
-    background-image: url(../images/Ganesha-Emblem.png);
+    background-image: url(../images/Ganesha-Emblem.webp);
     background-size: contain;
     width: 50px;
     height: 42px;
@@ -2692,7 +2692,7 @@ body .im-gold-scratch__corner + span.im-gold-scratch__fleuron:before {
 .im-gold-scratch__content:after {
     position: absolute;
     content: '';
-    background-image: url(../images/Ganesha-Emblem.png);
+    background-image: url(../images/Ganesha-Emblem.webp);
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
@@ -2764,7 +2764,7 @@ body .im-gallery-coverflow{
 .im-gallery-polaroid__card:before {
     position: absolute;
     content: '';
-    background-image: url(../images/Ornament.png);
+    background-image: url(../images/Ornament.webp);
     width: 100px;
     height: 100px;
     background-size: contain;
@@ -2821,7 +2821,7 @@ body .im-banana-leaf {
 body .im-banana-leaf::before{
       position: absolute;
     content: '';
-    background-image: url(../images/footer-garland.png);
+    background-image: url(../images/footer-garland.webp);
     width: 100%;
     height: 85px;
     bottom: -71px;
@@ -2864,7 +2864,7 @@ body .im-banana-leaf__meta svg{
 article.im-banana-leaf__card:before {
     position: absolute;
     content: '';
-    background-image: url(../images/Ganesha-Emblem.png);
+    background-image: url(../images/Ganesha-Emblem.webp);
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
@@ -3133,7 +3133,7 @@ body .im-venue-map{
   .hero-section,
   .mi-hero-section,
   [class*="hero-video-no-cover"] {
-    background-image: url(../images/hero-poster-3.jpg);
+    background-image: url(../images/hero-poster-3.webp);
     background-position: center bottom !important;
     background-size: cover !important;
     background-repeat: no-repeat !important;

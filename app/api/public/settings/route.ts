@@ -55,10 +55,17 @@ export async function GET() {
     const safeSettings = JSON.parse(JSON.stringify(settings)) as Record<string, unknown>;
     delete safeSettings.smtp;
 
-    return NextResponse.json({
-      success: true,
-      settings: safeSettings,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        settings: safeSettings,
+      },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+        },
+      }
+    );
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Failed to load site settings";
     return NextResponse.json({ success: false, error: message }, { status: 500 });
