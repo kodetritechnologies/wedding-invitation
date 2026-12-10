@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { Search, ExternalLink, Loader2, ChevronLeft, ChevronRight, Filter, Trash2 } from "lucide-react";
+import { notify } from "@/lib/toast";
 
 interface WeddingRecord {
   _id: string;
@@ -110,16 +111,17 @@ export default function WeddingsPage() {
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        alert(data.error || "Failed to delete wedding");
+        notify.error(data.error || "Failed to delete wedding");
         return;
       }
 
       const nextPage = weddings.length === 1 && page > 1 ? page - 1 : page;
       setPage(nextPage);
       await fetchWeddings(nextPage);
+      notify.success("Wedding deleted successfully");
     } catch (err) {
       console.error("Failed to delete wedding", err);
-      alert("Failed to delete wedding");
+      notify.error("Failed to delete wedding");
     } finally {
       setDeletingId(null);
     }

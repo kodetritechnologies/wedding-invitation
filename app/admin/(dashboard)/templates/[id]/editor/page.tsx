@@ -4,6 +4,7 @@ import { useEffect, useState, useRef, use, Suspense } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
+import { notify } from "@/lib/toast";
 
 const Editor = dynamic(() => import("@monaco-editor/react"), {
   ssr: false,
@@ -290,10 +291,10 @@ function TemplateEditorContent({ id }: { id: string }) {
         setFileCode(data.content);
         setOriginalFileCode(data.content);
       } else {
-        alert(data.error || "Failed to read file");
+        notify.error(data.error || "Failed to read file");
       }
     } catch (err: any) {
-      alert(err.message || "Error reading file");
+      notify.error(err.message || "Error reading file");
     } finally {
       setLoadingFile(false);
     }
@@ -326,12 +327,13 @@ function TemplateEditorContent({ id }: { id: string }) {
 
       setOriginalFileCode(fileCode);
       setCodeSavedSuccess(true);
+      notify.success("File saved successfully");
       setTimeout(() => setCodeSavedSuccess(false), 3000);
 
       // Reload live iframe to reflect HTML/CSS/JS code changes
       refreshIframe();
     } catch (err: any) {
-      alert(err.message || "Error saving file");
+      notify.error(err.message || "Error saving file");
     } finally {
       setSavingFile(false);
     }
@@ -486,13 +488,13 @@ function TemplateEditorContent({ id }: { id: string }) {
       });
       const data = await res.json();
       if (data.success) {
-        alert(data.message);
+        notify.success(data.message || "Template deleted");
         router.push("/admin/templates");
       } else {
-        alert(data.error || "Failed to delete template");
+        notify.error(data.error || "Failed to delete template");
       }
     } catch (err: any) {
-      alert(err.message || "Failed to delete template");
+      notify.error(err.message || "Failed to delete template");
     }
   };
 

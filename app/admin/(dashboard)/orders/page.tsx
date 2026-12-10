@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { notify } from "@/lib/toast";
 import {
   ShoppingBag,
   Search,
@@ -116,14 +117,15 @@ export default function AdminOrdersPage() {
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        alert(data.error || "Failed to delete order");
+        notify.error(data.error || "Failed to delete order");
         return;
       }
 
       await loadOrders(true);
+      notify.success("Order deleted successfully");
     } catch (err) {
       console.error("Failed to delete order", err);
-      alert("Failed to delete order");
+      notify.error("Failed to delete order");
     } finally {
       setDeletingId(null);
     }

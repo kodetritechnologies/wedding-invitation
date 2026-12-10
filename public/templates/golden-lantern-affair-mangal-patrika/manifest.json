@@ -1,0 +1,83 @@
+{
+  "name": "Golden Lantern Affair – Mangal Patrika",
+  "description": "An opulent Indian wedding invitation template featuring glowing lanterns, falling golden petals, and traditional Indian wedding ceremonies.",
+  "category": "wedding",
+  "entry": "index.html",
+  "version": "1.0.0",
+  "customerFields": [
+    {
+      "key": "groom_name",
+      "label": "Groom Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Enter groom's name",
+      "defaultValue": "Kapil Sharma"
+    },
+    {
+      "key": "bride_name",
+      "label": "Bride Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Enter bride's name",
+      "defaultValue": "Sapna Sharma"
+    },
+    {
+      "key": "wedding_date",
+      "label": "Wedding Date",
+      "type": "text",
+      "required": true,
+      "placeholder": "e.g., 25th December 2026",
+      "defaultValue": "25th December 2026"
+    },
+    {
+      "key": "groom_parents",
+      "label": "Groom's Parents",
+      "type": "text",
+      "required": false,
+      "placeholder": "Son of Mr. & Mrs.",
+      "defaultValue": "Son of Mr. Deepak Sharma & Mrs. Poonam Sharma"
+    },
+    {
+      "key": "bride_parents",
+      "label": "Bride's Parents",
+      "type": "text",
+      "required": false,
+      "placeholder": "Daughter of Mr. & Mrs.",
+      "defaultValue": "Daughter of Mr. Pankaj Sharma & Mrs. Divya Sharma"
+    },
+    {
+      "key": "hashtag",
+      "label": "Wedding Hashtag",
+      "type": "text",
+      "required": false,
+      "placeholder": "#Hashtag",
+      "defaultValue": "#ForeverTogether"
+    }
+  ],
+  "designSettings": [
+    {
+      "key": "primaryColor",
+      "label": "Primary Color",
+      "type": "color",
+      "default": "#cb882e"
+    },
+    {
+      "key": "accentColor",
+      "label": "Accent Color",
+      "type": "color",
+      "default": "#721022"
+    },
+    {
+      "key": "backgroundColor",
+      "label": "Background Color",
+      "type": "color",
+      "default": "#f8f6f1"
+    },
+    {
+      "key": "textColor",
+      "label": "Text Color",
+      "type": "color",
+      "default": "#56322b"
+    }
+  ]
+}

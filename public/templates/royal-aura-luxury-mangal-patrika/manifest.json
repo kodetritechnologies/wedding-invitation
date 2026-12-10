@@ -1,0 +1,91 @@
+{
+  "name": "Royal Aura Luxury – Mangal Patrika",
+  "description": "An opulent royal Indian wedding invitation template featuring rich deep red and gold tones, traditional elements, full event itinerary, and RSVP management.",
+  "category": "wedding",
+  "entry": "index.html",
+  "version": "1.0.0",
+  "customerFields": [
+    {
+      "key": "groomName",
+      "label": "Groom's Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Enter groom's name",
+      "defaultValue": "Kapil Sharma"
+    },
+    {
+      "key": "brideName",
+      "label": "Bride's Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Enter bride's name",
+      "defaultValue": "Sapna Sharma"
+    },
+    {
+      "key": "weddingDate",
+      "label": "Wedding Date",
+      "type": "text",
+      "required": true,
+      "placeholder": "e.g. 25th December 2026",
+      "defaultValue": "25th December 2026"
+    },
+    {
+      "key": "groomParents",
+      "label": "Groom's Parents",
+      "type": "text",
+      "required": false,
+      "placeholder": "Son of Mr. & Mrs...",
+      "defaultValue": "Son of Mr. Deepak Sharma & Mrs. Poonam Sharma"
+    },
+    {
+      "key": "brideParents",
+      "label": "Bride's Parents",
+      "type": "text",
+      "required": false,
+      "placeholder": "Daughter of Mr. & Mrs...",
+      "defaultValue": "Daughter of Mr. Pankaj Sharma & Mrs. Divya Sharma"
+    },
+    {
+      "key": "venueName",
+      "label": "Venue Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "e.g. Suryagarh Palace, Jaisalmer",
+      "defaultValue": "Suryagarh Palace, Jaisalmer"
+    },
+    {
+      "key": "heroMusic",
+      "label": "Background Music",
+      "type": "audio",
+      "required": false,
+      "placeholder": "",
+      "defaultValue": "assets/media/Wedding_Mashup_Instrumental.mp3"
+    }
+  ],
+  "designSettings": [
+    {
+      "key": "primaryColor",
+      "label": "Primary Color",
+      "type": "color",
+      "default": "#7a2a35"
+    },
+    {
+      "key": "accentColor",
+      "label": "Accent Gold Color",
+      "type": "color",
+      "default": "#b8860b"
+    },
+    {
+      "key": "backgroundColor",
+      "label": "Background Color",
+      "type": "color",
+      "default": "#200406"
+    },
+    {
+      "key": "textColor",
+      "label": "Text Color",
+      "type": "color",
+      "default": "#f5e1bf"
+    }
+  ]
+}

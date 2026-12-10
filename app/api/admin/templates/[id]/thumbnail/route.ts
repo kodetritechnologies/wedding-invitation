@@ -4,6 +4,7 @@ import { dbConnect } from "@/lib/dbConnect";
 import InvitationTemplate from "@/models/InvitationTemplate";
 import fs from "fs/promises";
 import path from "path";
+import { convertImageBufferToWebp } from "@/lib/imageUpload";
 
 // POST /api/admin/templates/[id]/thumbnail - Upload featured image/thumbnail for a template
 export async function POST(
@@ -55,12 +56,17 @@ export async function POST(
       const uploadsDir = path.join(process.cwd(), "public", "uploads", "templates");
       await fs.mkdir(uploadsDir, { recursive: true });
 
+      const arrayBuffer = await file.arrayBuffer();
+      const { buffer: finalBuffer, ext: finalExt } = await convertImageBufferToWebp(
+        Buffer.from(arrayBuffer),
+        ext
+      );
+
       const safeSlug = template.slug.replace(/[^a-z0-9_-]/g, "-");
-      const filename = `${safeSlug}-thumb-${Date.now()}${ext}`;
+      const filename = `${safeSlug}-thumb-${Date.now()}${finalExt}`;
       const filePath = path.join(uploadsDir, filename);
 
-      const arrayBuffer = await file.arrayBuffer();
-      await fs.writeFile(filePath, Buffer.from(arrayBuffer));
+      await fs.writeFile(filePath, finalBuffer);
 
       const publicUrl = `/uploads/templates/${filename}`;
       template.thumbnail = publicUrl;

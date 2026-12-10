@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/api-guard";
 import { dbConnect } from "@/lib/dbConnect";
 import InvitationTemplate from "@/models/InvitationTemplate";
 import { TemplateManager } from "@/lib/template-engine";
+import { convertImageBufferToWebp } from "@/lib/imageUpload";
 
 export async function POST(req: NextRequest) {
   return requireAdmin(req, async (_req, ctx) => {
@@ -52,12 +53,13 @@ export async function POST(req: NextRequest) {
       if (thumbnailBase64) {
         const uploadsDir = path.join(process.cwd(), "public", "uploads", "templates");
         await fs.mkdir(uploadsDir, { recursive: true });
-        const ext = thumbnailMimeType?.includes("png") ? ".png" : ".jpg";
-        const filename = `${cleanSlug}-thumb-${Date.now()}${ext}`;
-        await fs.writeFile(
-          path.join(uploadsDir, filename),
-          Buffer.from(thumbnailBase64, "base64")
+        const origExt = thumbnailMimeType?.includes("png") ? ".png" : ".jpg";
+        const { buffer: finalBuffer, ext: finalExt } = await convertImageBufferToWebp(
+          Buffer.from(thumbnailBase64, "base64"),
+          origExt
         );
+        const filename = `${cleanSlug}-thumb-${Date.now()}${finalExt}`;
+        await fs.writeFile(path.join(uploadsDir, filename), finalBuffer);
         thumbnailUrl = `/uploads/templates/${filename}`;
       }
 

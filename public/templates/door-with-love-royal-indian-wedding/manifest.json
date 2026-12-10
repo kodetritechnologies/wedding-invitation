@@ -1,0 +1,83 @@
+{
+  "name": "Door With Love – Royal Indian Wedding",
+  "description": "An enchanting, interactive royal wedding invitation template featuring an opening door animation, video banners, custom countdown, and detailed event schedule.",
+  "category": "wedding",
+  "entry": "index.html",
+  "version": "1.0.0",
+  "customerFields": [
+    {
+      "key": "groom_name",
+      "label": "Groom's Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Enter groom's name",
+      "defaultValue": "Kapil Sharma"
+    },
+    {
+      "key": "bride_name",
+      "label": "Bride's Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Enter bride's name",
+      "defaultValue": "Sapna Sharma"
+    },
+    {
+      "key": "wedding_date",
+      "label": "Wedding Date",
+      "type": "text",
+      "required": true,
+      "placeholder": "e.g., 25th December 2026",
+      "defaultValue": "25th December 2026"
+    },
+    {
+      "key": "groom_parents",
+      "label": "Groom's Parents",
+      "type": "text",
+      "required": false,
+      "placeholder": "Son of...",
+      "defaultValue": "Son of Mr. Deepak Sharma & Mrs. Poonam Sharma"
+    },
+    {
+      "key": "bride_parents",
+      "label": "Bride's Parents",
+      "type": "text",
+      "required": false,
+      "placeholder": "Daughter of...",
+      "defaultValue": "Daughter of Mr. Pankaj Sharma & Mrs. Divya Sharma"
+    },
+    {
+      "key": "event_venue",
+      "label": "Main Venue Address",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "Enter venue address",
+      "defaultValue": "Kahala Phata, Sam Road, Jaisalmer, Rajasthan 345001, India"
+    }
+  ],
+  "designSettings": [
+    {
+      "key": "primaryColor",
+      "label": "Primary Color",
+      "type": "color",
+      "default": "#3a0f16"
+    },
+    {
+      "key": "accentColor",
+      "label": "Accent Gold",
+      "type": "color",
+      "default": "#c9a55d"
+    },
+    {
+      "key": "backgroundColor",
+      "label": "Background Color",
+      "type": "color",
+      "default": "#fbe9e0"
+    },
+    {
+      "key": "textColor",
+      "label": "Text Color",
+      "type": "color",
+      "default": "#3a2b2b"
+    }
+  ]
+}

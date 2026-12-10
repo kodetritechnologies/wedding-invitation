@@ -1,0 +1,99 @@
+{
+  "name": "Royal Nikah – Mangal Patrika",
+  "description": "An opulent, traditional Muslim wedding and Nikah invitation template featuring arch-framed imagery, gold scratch reveal date card, polaroid gallery, and event route timeline.",
+  "category": "wedding",
+  "entry": "index.html",
+  "version": "1.0.0",
+  "customerFields": [
+    {
+      "key": "groomName",
+      "label": "Groom's Full Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Mohammed Zaid",
+      "defaultValue": "Mohammed Zaid"
+    },
+    {
+      "key": "brideName",
+      "label": "Bride's Full Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Ayesha Fatima",
+      "defaultValue": "Ayesha Fatima"
+    },
+    {
+      "key": "groomParents",
+      "label": "Groom's Parents",
+      "type": "text",
+      "required": true,
+      "placeholder": "Mr. Farhan Khan & Mrs. Nida Farhan",
+      "defaultValue": "Mr. Farhan Khan & Mrs. Nida Farhan"
+    },
+    {
+      "key": "brideParents",
+      "label": "Bride's Parents",
+      "type": "text",
+      "required": true,
+      "placeholder": "Mr. Imran Ahmed & Mrs. Sana Imran",
+      "defaultValue": "Mr. Imran Ahmed & Mrs. Sana Imran"
+    },
+    {
+      "key": "weddingDate",
+      "label": "Nikah Date",
+      "type": "text",
+      "required": true,
+      "placeholder": "16 February 2027",
+      "defaultValue": "16 February 2027"
+    },
+    {
+      "key": "weddingTime",
+      "label": "Nikah Time",
+      "type": "text",
+      "required": true,
+      "placeholder": "7:00 PM",
+      "defaultValue": "7:00 PM"
+    },
+    {
+      "key": "venueName",
+      "label": "Main Venue Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Al-Noor Banquet Hall",
+      "defaultValue": "Al-Noor Banquet Hall"
+    },
+    {
+      "key": "venueAddress",
+      "label": "Venue Address",
+      "type": "textarea",
+      "required": true,
+      "placeholder": "11, Habibullah Estate Rd, Hazratganj, Lucknow",
+      "defaultValue": "12 Garden Road, Hazratganj, Lucknow, Uttar Pradesh"
+    }
+  ],
+  "designSettings": [
+    {
+      "key": "primaryColor",
+      "label": "Primary Color",
+      "type": "color",
+      "default": "#5e1424"
+    },
+    {
+      "key": "accentColor",
+      "label": "Accent Gold Color",
+      "type": "color",
+      "default": "#b8860b"
+    },
+    {
+      "key": "backgroundColor",
+      "label": "Background Color",
+      "type": "color",
+      "default": "#f6e3e6"
+    },
+    {
+      "key": "textColor",
+      "label": "Text Color",
+      "type": "color",
+      "default": "#3a2a26"
+    }
+  ]
+}
