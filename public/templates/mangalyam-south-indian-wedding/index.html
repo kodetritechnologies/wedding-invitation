@@ -1,1 +1,1809 @@
-<!DOCTYPE html><html lang="en-US"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="light only" name="color-scheme"/><meta content="light" name="supported-color-schemes"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/><link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800&family=Jost:wght@300;400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet"/><link href="assets/style/style.css" rel="stylesheet"/></head><body class="wp-singular invitation_mgmt-template-default single single-invitation_mgmt postid-98605 wp-custom-logo wp-embed-responsive wp-theme-my-invitations theme-my-invitations invitation-website woocommerce-no-js woocommerce-active ipw-dynamic-mode"><div id="inviteConfig" hidden data-groom-name="{{groomName}}" data-bride-name="{{brideName}}" data-wedding-date="{{weddingDate}}" data-wedding-time="{{weddingTime}}"></div><main class="invitation-website-main" id="invitation-website-main"><section class="im-hero-video-nc im-hero-video-nc--content-top is-waiting-tap is-scroll-locked ticss-a06026aa wp-block-invitation-management-hero-video-no-cover" data-content-reveal-time="8" data-lock-scroll="true" data-play-on-tap="true" data-scroll-next-section-root="true" data-video-sound="false" style="background-color:var(--background-color, #fbe9e0);"><video class="im-hero-video-nc__video" disablepictureinpicture="" muted="" playsinline="" poster="assets/images/hero-poster-1.jpg" preload="auto" src="assets/media/Mangalyam-Cover-Video.mp4"></video><img alt="" class="im-hero-video-nc__poster-overlay" decoding="async" src="assets/images/hero-poster-1.jpg"/><div class="im-hero-video-nc__content"><p class="im-hero-video-nc__eyebrow">A Divine Union of Two Hearts</p><h1 class="im-hero-video-nc__name">{{groomName}}</h1><div class="im-hero-video-nc__ampersand">&amp;</div><h1 class="im-hero-video-nc__name">{{brideName}}</h1><p class="im-hero-video-nc__date">25th December 2026</p></div><button aria-label="Tap To Open" class="im-hero-video-nc__tap" data-hero-tap="" type="button"><span class="im-hero-video-nc__tap-pill"><span>Tap To Open</span></span></button></section><section class="im-wording ticss-f54c1b4f wp-block-invitation-management-couple-invitation-wording"><div class="im-wording__inner"><img alt="" class="im-wording__icon" decoding="async" loading="lazy" src="assets/images/GOD.webp" style="width:220px" width="220"/><p class="im-wording__shloka">॥ श्री गणेशाय नमः ॥<br/>वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ,<br/>निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥</p><p class="im-wording__parents im-wording__parents--first">{{groomParents}}</p><p class="im-wording__request">Cordially request the honor of your presence at the wedding celebration of our beloved son</p><h2 class="im-wording__names"><span class="im-wording__name">{{groomName}}</span><span class="im-wording__connector">&amp;</span><span class="im-wording__name">{{brideName}}</span></h2><p class="im-wording__prefix">Daughter of</p><p class="im-wording__parents im-wording__parents--second">{{brideParents}}</p><div class="im-hashtag"><p class="im-hashtag__tag">{{hashtag}}</p></div></div></section></main><script src="assets/script/main.js"></script></body></html>
+<!DOCTYPE html>
+
+<html lang="en-US">
+
+<head>
+    <title>{{groomName}} &amp; {{brideName}} - Mangalyam</title>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta content="light only" name="color-scheme" />
+    <meta content="light" name="supported-color-schemes" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800&family=Jost:wght@300;400;500;600;700&family=Great+Vibes&display=swap"
+        rel="stylesheet" />
+    <link href="assets/css/style.css" rel="stylesheet" />
+</head>
+
+<body
+    class="wp-singular invitation_mgmt-template-default single single-invitation_mgmt postid-98605 wp-custom-logo wp-embed-responsive wp-theme-my-invitations theme-my-invitations invitation-website woocommerce-no-js woocommerce-active ipw-dynamic-mode">
+    <div aria-hidden="true" class="im-preview-loader" id="im-preview-loader">
+        <div class="im-preview-loader__inner">
+            <div class="im-preview-loader__ring-wrap">
+                <svg class="im-preview-loader__ring" viewbox="0 0 120 120">
+                    <defs>
+                        <lineargradient id="im-preview-loader-gradient" x1="0%" x2="100%" y1="0%" y2="100%">
+                            <stop offset="0%" stop-color="#FF7396"></stop>
+                            <stop offset="100%" stop-color="#FF7396"></stop>
+                        </lineargradient>
+                    </defs>
+                    <circle class="im-preview-loader__ring-track" cx="60" cy="60" r="54"></circle>
+                    <circle class="im-preview-loader__ring-progress" cx="60" cy="60" id="im-preview-loader-ring" r="54">
+                    </circle>
+                </svg>
+                <div class="im-preview-loader__ring-center">
+                    <p class="im-preview-loader__percent" id="im-preview-loader-percent">0%</p>
+                </div>
+            </div>
+            <div aria-hidden="true" class="im-preview-loader__divider">
+                <span class="im-preview-loader__divider-line"></span>
+                <span class="im-preview-loader__divider-glyph">✿</span>
+                <span class="im-preview-loader__divider-line"></span>
+            </div>
+            <p class="im-preview-loader__text">Loading assets…</p>
+        </div>
+    </div>
+    <main class="invitation-website-main" id="invitation-website-main">
+        <div class="wp-block-invitation-management-petal-field-basic im-petal-field ticss-9f7a1444"><img alt=""
+                class="im-petal-field__petal im-petal-field__petal--icon" decoding="async"
+                src="assets/images/midnight-waltz-rosePetal.webp"
+                style="left:9.360662364633754%;width:15.855459914595324px;height:15.855459914595324px;animation-delay:0.8028075221227482s;animation-duration:24.407811949087773s;--im-petal-drift:-86.17410582781304px" /><img
+                alt="" class="im-petal-field__petal im-petal-field__petal--icon" decoding="async"
+                src="assets/images/midnight-waltz-rosePetal.webp"
+                style="left:33.573129419528414%;width:12.917511181765503px;height:12.917511181765503px;animation-delay:12.407811949087773s;animation-duration:13.516193265502807s;--im-petal-drift:-2.588147292844951px" /><img
+                alt="" class="im-petal-field__petal im-petal-field__petal--icon" decoding="async"
+                src="assets/images/midnight-waltz-rosePetal.webp"
+                style="left:5.734339443733916%;width:21.665558698078303px;height:21.665558698078303px;animation-delay:1.5161932655028068s;animation-duration:18.83529971772805s;--im-petal-drift:-10.658768611319829px" /><img
+                alt="" class="im-petal-field__petal im-petal-field__petal--icon" decoding="async"
+                src="assets/images/midnight-waltz-rosePetal.webp"
+                style="left:88.6272282077698%;width:13.45527335323423px;height:13.45527335323423px;animation-delay:6.835299717728049s;animation-duration:18.321714724734193s;--im-petal-drift:-108.27624136349186px" /><img
+                alt="" class="im-petal-field__petal im-petal-field__petal--icon" decoding="async"
+                src="assets/images/midnight-waltz-rosePetal.webp"
+                style="left:10.82995189644862%;width:17.464905256542476px;height:17.464905256542476px;animation-delay:6.321714724734193s;animation-duration:12.109693731414154s;--im-petal-drift:-102.50848688214319px" /><img
+                alt="" class="im-petal-field__petal im-petal-field__petal--icon" decoding="async"
+                src="assets/images/midnight-waltz-rosePetal.webp"
+                style="left:48.823569412343204%;width:17.07775625107239px;height:17.07775625107239px;animation-delay:0.10969373141415417s;animation-duration:12.476732652954524s;--im-petal-drift:48.53171290946193px" /><img
+                alt="" class="im-petal-field__petal im-petal-field__petal--icon" decoding="async"
+                src="assets/images/midnight-waltz-rosePetal.webp"
+                style="left:45.155105176672805%;width:12.395030349165234px;height:12.395030349165234px;animation-delay:0.4767326529545244s;animation-duration:22.088381730602123s;--im-petal-drift:73.57266729930416px" /><img
+                alt="" class="im-petal-field__petal im-petal-field__petal--icon" decoding="async"
+                src="assets/images/midnight-waltz-rosePetal.webp"
+                style="left:0.7835266529582441%;width:12.671710461282268px;height:12.671710461282268px;animation-delay:10.088381730602123s;animation-duration:23.68189700995572s;--im-petal-drift:88.72088797477772px" /><img
+                alt="" class="im-petal-field__petal im-petal-field__petal--icon" decoding="async"
+                src="assets/images/midnight-waltz-rosePetal.webp"
+                style="left:3.40523323538946%;width:19.917133189946835px;height:19.917133189946835px;animation-delay:11.68189700995572s;animation-duration:24.645874689304037s;--im-petal-drift:11.87571618531365px" /><img
+                alt="" class="im-petal-field__petal im-petal-field__petal--icon" decoding="async"
+                src="assets/images/midnight-waltz-rosePetal.webp"
+                style="left:72.05986950430088%;width:21.118351808128907px;height:21.118351808128907px;animation-delay:12.645874689304037s;animation-duration:19.75572739361087s;--im-petal-drift:34.420995710534044px" /><img
+                alt="" class="im-petal-field__petal im-petal-field__petal--icon" decoding="async"
+                src="assets/images/midnight-waltz-rosePetal.webp"
+                style="left:83.44212149968371%;width:21.84501439552177px;height:21.84501439552177px;animation-delay:7.755727393610869s;animation-duration:21.190426999761257s;--im-petal-drift:40.51207648939453px" /><img
+                alt="" class="im-petal-field__petal im-petal-field__petal--icon" decoding="async"
+                src="assets/images/midnight-waltz-rosePetal.webp"
+                style="left:90.3276763521717%;width:18.158739118875438px;height:18.158739118875438px;animation-delay:9.190426999761257s;animation-duration:21.57804123114329s;--im-petal-drift:98.10766391747165px" /><img
+                alt="" class="im-petal-field__petal im-petal-field__petal--icon" decoding="async"
+                src="assets/images/midnight-waltz-rosePetal.webp"
+                style="left:55.398052811506204%;width:19.24023981154869px;height:19.24023981154869px;animation-delay:9.578041231143288s;animation-duration:25.243214976566378s;--im-petal-drift:18.8801103818696px" /><img
+                alt="" class="im-petal-field__petal im-petal-field__petal--icon" decoding="async"
+                src="assets/images/midnight-waltz-rosePetal.webp"
+                style="left:65.64590714115184%;width:19.532429938271108px;height:19.532429938271108px;animation-delay:13.243214976566378s;animation-duration:20.201461569755338s;--im-petal-drift:-53.165036938735284px" /><img
+                alt="" class="im-petal-field__petal im-petal-field__petal--icon" decoding="async"
+                src="assets/images/midnight-waltz-rosePetal.webp"
+                style="left:68.41458022245206%;width:22.295299550453457px;height:22.295299550453457px;animation-delay:8.201461569755338s;animation-duration:15.616770376625936s;--im-petal-drift:-97.79900552413892px" /><img
+                alt="" class="im-petal-field__petal im-petal-field__petal--icon" decoding="async"
+                src="assets/images/midnight-waltz-rosePetal.webp"
+                style="left:94.59439268975984%;width:18.494741037452567px;height:18.494741037452567px;animation-delay:3.6167703766259365s;animation-duration:12.77642692119116s;--im-petal-drift:36.9857350300299px" />
+        </div>
+        <section
+            class="im-hero-video-nc im-hero-video-nc--content-top is-waiting-tap is-scroll-locked ticss-a06026aa wp-block-invitation-management-hero-video-no-cover"
+            data-content-reveal-time="8" data-lock-scroll="true" data-play-on-tap="true"
+            data-scroll-next-section-root="true" data-video-sound="false"
+            style="background-color:#fbe9e0;--im-hvnc-tap:#ffffff">
+            <video class="im-hero-video-nc__video" disablepictureinpicture="" muted="" playsinline=""
+                poster="assets/images/hero-poster-1.jpg" preload="auto"
+                src="assets/media/Mangalyam-Cover-Video.mp4"></video>
+            <img alt="" class="im-hero-video-nc__poster-overlay" decoding="async"
+                src="assets/images/hero-poster-1.jpg" />
+            <div class="im-hero-video-nc__overlay-bottom"></div>
+            <div aria-hidden="true" class="im-hero-video-nc__petals">
+                <span class="im-hero-video-nc__petal"
+                    style="left:92.169038981592%;width:8.6866180322831px;height:11.58222588581px;--im-petal-x-mid:-11.363965709461px;animation-duration:23.255672259373s;animation-delay:8.7652148218185s"></span>
+                <span class="im-hero-video-nc__petal"
+                    style="left:5.7218169356929%;width:12.484804572072px;height:12.26086772987px;--im-petal-x-mid:-15.380013010199px;animation-duration:31.544197649113s;animation-delay:2.5066123970464s"></span>
+                <span class="im-hero-video-nc__petal"
+                    style="left:55.822258858097%;width:15.513041275844px;height:11.396245510638px;--im-petal-x-mid:-28.886063161845px;animation-duration:23.06906248958s;animation-delay:9.0186075109959s"></span>
+                <span class="im-hero-video-nc__petal"
+                    style="left:37.373371433932%;width:11.94933159864px;height:7.7904374264617px;--im-petal-x-mid:38.419093538614px;animation-duration:28.166037023533s;animation-delay:1.9006949477334s"></span>
+                <span class="im-hero-video-nc__petal"
+                    style="left:45.347951621079%;width:19.658148236835px;height:10.418164043577px;--im-petal-x-mid:23.433958257374px;animation-duration:21.287515177508s;animation-delay:13.791147777163s"></span>
+                <span class="im-hero-video-nc__petal"
+                    style="left:62.608677298704%;width:10.148524911754px;height:12.441862507854px;--im-petal-x-mid:-32.781246764571px;animation-duration:31.761311784765s;animation-delay:13.741288446632s"></span>
+                <span class="im-hero-video-nc__petal"
+                    style="left:16.558013014492%;width:17.792302317597px;height:11.560305865656px;--im-petal-x-mid:-30.428488180769px;animation-duration:25.214731463115s;animation-delay:6.3431494964752s"></span>
+                <span class="im-hero-video-nc__petal"
+                    style="left:32.911096655334%;width:19.122545805149px;height:7.357639248381px;--im-petal-x-mid:-19.2868577021px;animation-duration:25.546466053929s;animation-delay:1.9954269967566s"></span>
+                <span class="im-hero-video-nc__petal"
+                    style="left:53.962455057626%;width:15.730235012918px;height:6.0031755661621px;--im-petal-x-mid:43.336854099725px;animation-duration:28.735543923482s;animation-delay:5.6650128094625s"></span>
+                <span class="im-hero-video-nc__petal"
+                    style="left:97.151235306956%;width:17.12452776765px;height:15.850819840831px;--im-petal-x-mid:8.6988715533516px;animation-duration:20.835198976041s;animation-delay:2.3773315834005s"></span>
+                <span class="im-hero-video-nc__petal"
+                    style="left:82.118956956401%;width:15.930517161767px;height:10.18043519574px;--im-petal-x-mid:17.524340251912px;animation-duration:29.966399384895s;animation-delay:8.3666617589442s"></span>
+                <span class="im-hero-video-nc__petal"
+                    style="left:17.904374264617%;width:9.6291670980572px;height:15.815206033309px;--im-petal-x-mid:-32.172255020851px;animation-duration:18.71695045766s;animation-delay:2.4257400167699s"></span>
+                <span class="im-hero-video-nc__petal"
+                    style="left:99.517180290059%;width:13.94388748621px;height:13.682051603588px;--im-petal-x-mid:28.079859874563px;animation-duration:17.240434627456s;animation-delay:2.5782615260396s"></span>
+                <span class="im-hero-video-nc__petal"
+                    style="left:81.60251931331%;width:9.9428682425641px;height:10.530821068911px;--im-petal-x-mid:-2.2795522680099px;animation-duration:21.885605133837s;animation-delay:1.317041369839s"></span>
+                <span class="im-hero-video-nc__petal"
+                    style="left:44.181640559873%;width:19.820983838574px;height:13.959714952176px;--im-petal-x-mid:-29.717153675665px;animation-duration:25.518281800178s;animation-delay:11.415802619194s"></span>
+                <span class="im-hero-video-nc__petal"
+                    style="left:92.687881709571%;width:11.428418973053px;height:7.4253049976833px;--im-petal-x-mid:-37.074949492453px;animation-duration:27.74207106058s;animation-delay:12.99086297641s"></span>
+                <span class="im-hero-video-nc__petal"
+                    style="left:43.419561401242%;width:10.407174299646px;height:7.1589095591989px;--im-petal-x-mid:-10.073760860723px;animation-duration:22.02171964536s;animation-delay:1.105112270925s"></span>
+                <span class="im-hero-video-nc__petal"
+                    style="left:64.418625107646%;width:19.778247213297px;height:10.046437721045px;--im-petal-x-mid:-29.405956767223px;animation-duration:29.046631564794s;animation-delay:10.036157312425s"></span>
+            </div>
+            <div aria-hidden="true" class="im-hero-video-nc__sparkles">
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:0%;left:0%;width:3px;height:3px;animation-delay:0s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:53%;left:37%;width:4px;height:4px;animation-delay:0.3s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:6%;left:74%;width:5px;height:5px;animation-delay:0.6s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:59%;left:11%;width:6px;height:6px;animation-delay:0.9s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:12%;left:48%;width:7px;height:7px;animation-delay:1.2s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:65%;left:85%;width:3px;height:3px;animation-delay:1.5s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:18%;left:22%;width:4px;height:4px;animation-delay:1.8s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:71%;left:59%;width:5px;height:5px;animation-delay:2.1s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:24%;left:96%;width:6px;height:6px;animation-delay:2.4s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:77%;left:33%;width:7px;height:7px;animation-delay:2.7s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:30%;left:70%;width:3px;height:3px;animation-delay:0s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:83%;left:7%;width:4px;height:4px;animation-delay:0.3s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:36%;left:44%;width:5px;height:5px;animation-delay:0.6s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:89%;left:81%;width:6px;height:6px;animation-delay:0.9s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:42%;left:18%;width:7px;height:7px;animation-delay:1.2s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:95%;left:55%;width:3px;height:3px;animation-delay:1.5s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:48%;left:92%;width:4px;height:4px;animation-delay:1.8s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:1%;left:29%;width:5px;height:5px;animation-delay:2.1s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:54%;left:66%;width:6px;height:6px;animation-delay:2.4s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:7%;left:3%;width:7px;height:7px;animation-delay:2.7s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:60%;left:40%;width:3px;height:3px;animation-delay:0s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:13%;left:77%;width:4px;height:4px;animation-delay:0.3s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:66%;left:14%;width:5px;height:5px;animation-delay:0.6s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:19%;left:51%;width:6px;height:6px;animation-delay:0.9s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:72%;left:88%;width:7px;height:7px;animation-delay:1.2s"></span>
+                <span class="im-hero-video-nc__sparkle"
+                    style="top:25%;left:25%;width:3px;height:3px;animation-delay:1.5s"></span>
+            </div>
+            <div aria-hidden="true" class="im-hero-video-nc__lantern im-hero-video-nc__lantern--hide-sm"
+                style="left:8%;animation-delay:0s">
+                <div class="im-hero-video-nc__lantern-string"></div>
+                <div class="im-hero-video-nc__lantern-body">
+                    <div class="im-hero-video-nc__lantern-glow"></div>
+                </div>
+                <div class="im-hero-video-nc__lantern-tassel"></div>
+            </div>
+            <div aria-hidden="true" class="im-hero-video-nc__lantern im-hero-video-nc__lantern--hide-lg"
+                style="left:22%;animation-delay:1.2s">
+                <div class="im-hero-video-nc__lantern-string"></div>
+                <div class="im-hero-video-nc__lantern-body">
+                    <div class="im-hero-video-nc__lantern-glow"></div>
+                </div>
+                <div class="im-hero-video-nc__lantern-tassel"></div>
+            </div>
+            <div aria-hidden="true" class="im-hero-video-nc__lantern im-hero-video-nc__lantern--hide-sm"
+                style="right:10%;animation-delay:0.6s">
+                <div class="im-hero-video-nc__lantern-string"></div>
+                <div class="im-hero-video-nc__lantern-body">
+                    <div class="im-hero-video-nc__lantern-glow"></div>
+                </div>
+                <div class="im-hero-video-nc__lantern-tassel"></div>
+            </div>
+            <div aria-hidden="true" class="im-hero-video-nc__lantern im-hero-video-nc__lantern--hide-lg"
+                style="right:24%;animation-delay:1.8s">
+                <div class="im-hero-video-nc__lantern-string"></div>
+                <div class="im-hero-video-nc__lantern-body">
+                    <div class="im-hero-video-nc__lantern-glow"></div>
+                </div>
+                <div class="im-hero-video-nc__lantern-tassel"></div>
+            </div>
+            <div class="im-hero-video-nc__content">
+                <p class="im-hero-video-nc__eyebrow"
+                    style="font-size:12px;font-family:'Quicksand', sans-serif;font-weight:600;color:#9e141e">A Divine
+                    Union of Two Hearts</p>
+                <h1 class="im-hero-video-nc__name"
+                    style="font-size:44px;font-family:'Cormorant Garamond', serif;font-weight:600;color:#9e141e">Arjun
+                    Krishnan</h1>
+                <div class="im-hero-video-nc__ampersand"
+                    style="font-size:28px;font-family:'Playfair Display', serif;font-weight:400;color:#b8862f">&amp;
+                </div>
+                <h1 class="im-hero-video-nc__name"
+                    style="font-size:44px;font-family:'Cormorant Garamond', serif;font-weight:600;color:#9e141e">Ananya
+                    Iyer</h1>
+                <div aria-hidden="true" class="im-hero-video-nc__floral-divider">
+                    <span class="im-hero-video-nc__floral-line im-hero-video-nc__floral-line--start"></span>
+                    <span class="im-hero-video-nc__floral-glyph">❦</span>
+                    <span class="im-hero-video-nc__floral-glyph im-hero-video-nc__floral-glyph--flower">✿</span>
+                    <span class="im-hero-video-nc__floral-glyph">❦</span>
+                    <span class="im-hero-video-nc__floral-line im-hero-video-nc__floral-line--end"></span>
+                </div>
+                <p class="im-hero-video-nc__date"
+                    style="font-size:13px;font-family:inherit;font-weight:400;color:#6b5d52">{{weddingDate}}</p>
+            </div>
+            <button aria-label="Tap To Open" class="im-hero-video-nc__tap" data-hero-tap="" type="button">
+                <span class="im-hero-video-nc__tap-pill">
+                    <span aria-hidden="true" class="im-hero-video-nc__tap-icon"><svg fill="currentColor" height="18"
+                            viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z">
+                            </path>
+                        </svg></span>
+                    <span class="im-hero-video-nc__tap-text">Tap To Open</span>
+                </span>
+            </button>
+            <button aria-label="Scroll down" class="im-hero-video-nc__scroll" data-scroll-next-section="true"
+                type="button">
+                <span>Scroll</span>
+                <svg aria-hidden="true" fill="none" height="26" stroke="currentColor" stroke-linecap="round"
+                    stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="26"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path d="m6 9 6 6 6-6"></path>
+                </svg> </button>
+        </section>
+        <section class="im-wording ticss-f54c1b4f wp-block-invitation-management-couple-invitation-wording">
+            <div class="im-wording__inner">
+                <img alt="" class="im-wording__icon" data-animate="fade-up" data-animate-delay="0" decoding="async"
+                    loading="lazy" src="assets/images/GOD.webp" style="width:220px" width="220" />
+                <p class="im-wording__shloka" data-animate="fade-up" data-animate-delay="0.12"
+                    style="font-size:16px;font-family:inherit;font-weight:500;color:#5a0b18">॥ श्री गणेशाय नमः ॥<br />
+                    वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ,<br />
+                    निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥</p>
+                <p class="im-wording__parents im-wording__parents--first" data-animate="fade-up"
+                    data-animate-delay="0.24"
+                    style="font-size:24px;font-family:'Cormorant Garamond', serif;font-weight:500;color:#5a0b18">Mr.
+                    Suresh Krishnan &amp; Mrs. Lakshmi Krishnan</p>
+                <p class="im-wording__request" data-animate="fade-up" data-animate-delay="0.36"
+                    style="font-size:17px;font-family:'Cormorant Garamond', serif;font-weight:500;color:#7a4a32">
+                    Cordially request the honor of your presence at the wedding celebration of our beloved son</p>
+                <h2 class="im-wording__names" data-animate="fade-up" data-animate-delay="0.48">
+                    <span class="im-wording__name"
+                        style="--im-wording-name-size:53px;font-family:'Cormorant Garamond', serif;font-weight:600;color:#5a0b18">Arjun
+                        Krishnan</span>
+                    <span class="im-wording__connector"
+                        style="--im-wording-connector-size:24px;font-family:'Playfair Display', serif;font-weight:400;color:#c8562a">&amp;</span>
+                    <span class="im-wording__name"
+                        style="--im-wording-name-size:53px;font-family:'Cormorant Garamond', serif;font-weight:600;color:#5a0b18">Ananya
+                        Iyer</span>
+                </h2>
+                <p class="im-wording__prefix" data-animate="fade-up" data-animate-delay="0.6"
+                    style="font-size:24px;font-family:'Cormorant Garamond', serif;font-weight:500;color:#7a4a32">
+                    Daughter of</p>
+                <p class="im-wording__parents im-wording__parents--second" data-animate="fade-up"
+                    data-animate-delay="0.72"
+                    style="font-size:24px;font-family:'Cormorant Garamond', serif;font-weight:500;color:#5a0b18">Mr.
+                    Ramesh Iyer &amp; Mrs. Meena Iyer</p>
+                <div class="im-hashtag" data-animate="fade-up" data-animate-delay="0.84">
+                    <p class="im-hashtag__tag"
+                        style="font-family:'Cormorant Garamond', serif;font-weight:500;--im-hashtag-size:20px;color:#c27d58;">
+                        {{hashtag}}</p>
+                </div>
+            </div>
+        </section>
+        <section
+            class="im-couple-profile has-profile-images ticss-7226a49a wp-block-invitation-management-couple-two-column-profile-cards">
+            <div class="im-couple-profile__floating-hearts">
+                <span class="im-couple-profile__floating-heart"
+                    style="left:56.816620763857%;font-size:12.328254125081px;animation-delay:1.2041428669472s;animation-duration:9.867871614988s">
+                    <svg aria-hidden="true" class="lucide lucide-heart fill-current" fill="#fac9cc" height="24"
+                        stroke="#fac9cc" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                        </path>
+                    </svg> </span>
+                <span class="im-couple-profile__floating-heart"
+                    style="left:34.237308821321%;font-size:17.482052896288px;animation-delay:3.8202800419094s;animation-duration:7.8664251233931s">
+                    <svg aria-hidden="true" class="lucide lucide-heart fill-current" fill="#fac9cc" height="24"
+                        stroke="#fac9cc" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                        </path>
+                    </svg> </span>
+                <span class="im-couple-profile__floating-heart"
+                    style="left:73.290639233892%;font-size:23.489888539538px;animation-delay:3.1041083449381s;animation-duration:6.5958167998178s">
+                    <svg aria-hidden="true" class="lucide lucide-heart fill-current" fill="#fac9cc" height="24"
+                        stroke="#fac9cc" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                        </path>
+                    </svg> </span>
+                <span class="im-couple-profile__floating-heart"
+                    style="left:78.144539514324%;font-size:12.357228871901px;animation-delay:0.44033366636722s;animation-duration:7.6251556436182s">
+                    <svg aria-hidden="true" class="lucide lucide-heart fill-current" fill="#fac9cc" height="24"
+                        stroke="#fac9cc" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                        </path>
+                    </svg> </span>
+                <span class="im-couple-profile__floating-heart"
+                    style="left:21.135571566992%;font-size:23.125849703327px;animation-delay:1.1799668189487s;animation-duration:8.9373272948433s">
+                    <svg aria-hidden="true" class="lucide lucide-heart fill-current" fill="#fac9cc" height="24"
+                        stroke="#fac9cc" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                        </path>
+                    </svg> </span>
+                <span class="im-couple-profile__floating-heart"
+                    style="left:1.7394813767169%;font-size:18.260177302174px;animation-delay:4.7064686064259s;animation-duration:9.4580549446982s">
+                    <svg aria-hidden="true" class="lucide lucide-heart fill-current" fill="#fac9cc" height="24"
+                        stroke="#fac9cc" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                        </path>
+                    </svg> </span>
+                <span class="im-couple-profile__floating-heart"
+                    style="left:17.983690911205%;font-size:23.835441721021px;animation-delay:1.1630715275678s;animation-duration:8.52100674143s">
+                    <svg aria-hidden="true" class="lucide lucide-heart fill-current" fill="#fac9cc" height="24"
+                        stroke="#fac9cc" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                        </path>
+                    </svg> </span>
+                <span class="im-couple-profile__floating-heart"
+                    style="left:67.787888454041%;font-size:16.485701674595px;animation-delay:4.0999432336539s;animation-duration:7.4273426586296s">
+                    <svg aria-hidden="true" class="lucide lucide-heart fill-current" fill="#fac9cc" height="24"
+                        stroke="#fac9cc" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                        </path>
+                    </svg> </span>
+            </div>
+            <div class="im-couple-profile__inner">
+                <div class="im-couple-profile__heading" data-animate="fade-up">
+                    <p class="im-couple-profile__eyebrow im-couple-profile__name--gilded"
+                        style="--im-eyebrow-size:24px;font-family:'Great Vibes', cursive;font-weight:400;color:#b8860b">
+                        Getting to Know Us</p>
+                    <h2 class="im-couple-profile__title"
+                        style="font-size:42px;font-family:'Cormorant Garamond', serif;font-weight:500;color:#5a0b18">
+                        Meet The Couple</h2>
+                    <div class="im-couple-profile__title-rule"></div>
+                    <p class="im-couple-profile__subtitle"
+                        style="font-size:18px;font-family:'Jost', sans-serif;font-weight:400;color:#5a0b18">Two hearts,
+                        one beautiful journey together.</p>
+                    <div class="im-hashtag">
+                        <p class="im-hashtag__tag" style="font-weight:500;--im-hashtag-size:20px;color:#5a0b18;">
+                            {{hashtag}}</p>
+                    </div>
+                </div>
+                <div class="im-couple-profile__grid">
+                    <div class="im-couple-profile__card-reveal" data-animate="fade-up" data-animate-delay="0">
+                        <article class="im-couple-profile__card">
+                            <div class="im-couple-profile__card-sparkles">
+                                <span class="im-couple-profile__sparkle"
+                                    style="top:83.442121499684%;left:16.319599046255%;width:3.1017104147468px;height:3.1017104147468px;animation-delay:1.0411456390866s"></span>
+                                <span class="im-couple-profile__sparkle"
+                                    style="top:90.327676352172%;left:9.5142343387124%;width:3.1160862846154px;height:3.1160862846154px;animation-delay:2.3987829210819s"></span>
+                                <span class="im-couple-profile__sparkle"
+                                    style="top:55.398052811506%;left:55.401286450797%;width:3.2385493159818px;height:3.2385493159818px;animation-delay:0.07331081389566s"></span>
+                                <span class="im-couple-profile__sparkle"
+                                    style="top:65.645907141152%;left:81.694956621504%;width:4.3094148194796px;height:4.3094148194796px;animation-delay:2.6572649134614s"></span>
+                                <span class="im-couple-profile__sparkle"
+                                    style="top:68.414580222452%;left:23.200597017421%;width:7.1359757333703px;height:7.1359757333703px;animation-delay:1.6371348935645s"></span>
+                                <span class="im-couple-profile__sparkle"
+                                    style="top:94.59439268976%;left:84.558341806405%;width:4.2317726787296px;height:4.2317726787296px;animation-delay:0.6200336611073s"></span>
+                                <span class="im-couple-profile__sparkle"
+                                    style="top:58.581868355395%;left:3.9847477208241%;width:6.5082277325637px;height:6.5082277325637px;animation-delay:1.3770627595732s"></span>
+                                <span class="im-couple-profile__sparkle"
+                                    style="top:25.834074118757%;left:1.020323834382%;width:4.3680270036275px;height:4.3680270036275px;animation-delay:0.17890077678021s"></span>
+                                <span class="im-couple-profile__sparkle"
+                                    style="top:5.5459065799369%;left:73.953664654982%;width:3.9598422329145px;height:3.9598422329145px;animation-delay:1.5542341060209s"></span>
+                                <span class="im-couple-profile__sparkle"
+                                    style="top:66.811697740923%;left:60.604950474226%;width:5.2936948774441px;height:5.2936948774441px;animation-delay:0.44954183223308s"></span>
+                            </div>
+                            <div class="im-couple-profile__photo-wrap">
+                                <div class="im-couple-profile__photo-glow"></div>
+                                <div class="im-couple-profile__photo-frame" data-animate="clip-circle"
+                                    data-animate-delay="0.2" data-animate-duration="0.9">
+                                    <img alt="{{groomName}}" class="im-couple-profile__photo" decoding="async"
+                                        src="assets/images/groom-photo.webp" />
+                                </div>
+                            </div>
+                            <p class="im-couple-profile__label"
+                                style="font-size:11px;font-family:inherit;font-weight:500;color:#b8860b">The Groom</p>
+                            <h3 class="im-couple-profile__name im-couple-profile__name--gilded"
+                                style="font-size:40px;font-family:'Cormorant Garamond', serif;font-weight:500;color:#5a0b18">
+                                {{groomName}}</h3>
+                            <div class="im-couple-profile__mini-rule-row">
+                                <span class="im-couple-profile__mini-rule"></span>
+                                <span class="im-couple-profile__mini-heart"><svg aria-hidden="true"
+                                        class="lucide lucide-heart fill-current" fill="#fac9cc" height="14"
+                                        stroke="#fac9cc" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        viewbox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
+                                        <path
+                                            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                                        </path>
+                                    </svg></span>
+                                <span class="im-couple-profile__mini-rule"></span>
+                            </div>
+                            <div class="im-couple-profile__parent-info-box">
+                                <p class="im-couple-profile__parent-info"
+                                    style="font-size:14px;font-family:inherit;font-weight:400;color:#7a4a32">Son of Mr.
+                                    Suresh Krishnan &amp; Mrs. Lakshmi Krishnan</p>
+                            </div>
+                        </article>
+                    </div>
+                    <div class="im-couple-profile__connector" data-animate="fade-up" data-animate-delay="0.15">
+                        <span class="im-couple-profile__rule im-couple-profile__rule--vertical"></span>
+                        <span class="im-couple-profile__connector-heart" data-animate="zoom-loop"
+                            data-animate-duration="0.9" data-animate-scale="1.15">
+                            <svg aria-hidden="true" class="lucide lucide-heart fill-current" fill="#fac9cc" height="24"
+                                stroke="#fac9cc" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                                </path>
+                            </svg> </span>
+                        <span class="im-couple-profile__rule im-couple-profile__rule--vertical"></span>
+                    </div>
+                    <div class="im-couple-profile__card-reveal" data-animate="fade-up" data-animate-delay="0.1">
+                        <article class="im-couple-profile__card">
+                            <div class="im-couple-profile__card-sparkles">
+                                <span class="im-couple-profile__sparkle"
+                                    style="top:59.699122214806%;left:22.689351253211%;width:4.8066793185426px;height:4.8066793185426px;animation-delay:2.8733099167293s"></span>
+                                <span class="im-couple-profile__sparkle"
+                                    style="top:24.96099924756%;left:65.330394703415%;width:3.3218993330483px;height:3.3218993330483px;animation-delay:1.7925605613073s"></span>
+                                <span class="im-couple-profile__sparkle"
+                                    style="top:86.393239581957%;left:69.118812851957%;width:6.1443322876294px;height:6.1443322876294px;animation-delay:1.9453973487834s"></span>
+                                <span class="im-couple-profile__sparkle"
+                                    style="top:49.545119074173%;left:74.430812668288%;width:4.2193380508688px;height:4.2193380508688px;animation-delay:2.6913149218017s"></span>
+                                <span class="im-couple-profile__sparkle"
+                                    style="top:48.318391037174%;left:16.690526489401%;width:5.7058658079477px;height:5.7058658079477px;animation-delay:2.0837984389218s"></span>
+                                <span class="im-couple-profile__sparkle"
+                                    style="top:90.381732283277%;left:1.6273789893603%;width:6.2278486889845px;height:6.2278486889845px;animation-delay:2.5014947405434s"></span>
+                                <span class="im-couple-profile__sparkle"
+                                    style="top:41.730045837176%;left:52.424712373249%;width:5.8323894923687px;height:5.8323894923687px;animation-delay:1.2878462147619s"></span>
+                                <span class="im-couple-profile__sparkle"
+                                    style="top:48.798955231905%;left:60.201478927047%;width:6.0987916102458px;height:6.0987916102458px;animation-delay:1.7104834737838s"></span>
+                                <span class="im-couple-profile__sparkle"
+                                    style="top:91.75411539909%;left:53.117450840364%;width:7.7133922419744px;height:7.7133922419744px;animation-delay:0.74650106301124s"></span>
+                                <span class="im-couple-profile__sparkle"
+                                    style="top:0.57581059809308%;left:98.780380189419%;width:4.1753462819615px;height:4.1753462819615px;animation-delay:1.9759629630425s"></span>
+                            </div>
+                            <div class="im-couple-profile__photo-wrap">
+                                <div class="im-couple-profile__photo-glow"></div>
+                                <div class="im-couple-profile__photo-frame" data-animate="clip-circle"
+                                    data-animate-delay="0.2" data-animate-duration="0.9">
+                                    <img alt="{{brideName}}" class="im-couple-profile__photo" decoding="async"
+                                        src="assets/images/bride-photo.webp" />
+                                </div>
+                            </div>
+                            <p class="im-couple-profile__label"
+                                style="font-size:11px;font-family:inherit;font-weight:500;color:#b8860b">The Bride</p>
+                            <h3 class="im-couple-profile__name im-couple-profile__name--gilded"
+                                style="font-size:40px;font-family:'Cormorant Garamond', serif;font-weight:500;color:#5a0b18">
+                                {{brideName}}</h3>
+                            <div class="im-couple-profile__mini-rule-row">
+                                <span class="im-couple-profile__mini-rule"></span>
+                                <span class="im-couple-profile__mini-heart"><svg aria-hidden="true"
+                                        class="lucide lucide-heart fill-current" fill="#fac9cc" height="14"
+                                        stroke="#fac9cc" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        viewbox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
+                                        <path
+                                            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                                        </path>
+                                    </svg></span>
+                                <span class="im-couple-profile__mini-rule"></span>
+                            </div>
+                            <div class="im-couple-profile__parent-info-box">
+                                <p class="im-couple-profile__parent-info"
+                                    style="font-size:14px;font-family:inherit;font-weight:400;color:#785c52">Daughter of
+                                    {{brideParents}}</p>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+                <p class="im-couple-profile__center-text im-couple-profile__name--gilded" data-animate="fade-up"
+                    data-animate-delay="0.2"
+                    style="font-size:28px;font-family:'Great Vibes', cursive;font-weight:400;color:#5a0b18">“Two hearts,
+                    one beautiful journey — tied with a sacred thread and a garland of jasmine.”</p>
+            </div>
+        </section>
+        <section
+            class="im-door-countdown ticss-580c3664 wp-block-invitation-management-save-the-date-scratch-with-door">
+            <div aria-hidden="true" class="im-door-countdown__sparkles">
+                <span class="im-door-countdown__sparkle"
+                    style="top:0%;left:0%;width:3px;height:3px;animation-delay:0s"></span>
+                <span class="im-door-countdown__sparkle"
+                    style="top:53%;left:37%;width:4px;height:4px;animation-delay:0.3s"></span>
+                <span class="im-door-countdown__sparkle"
+                    style="top:6%;left:74%;width:5px;height:5px;animation-delay:0.6s"></span>
+                <span class="im-door-countdown__sparkle"
+                    style="top:59%;left:11%;width:6px;height:6px;animation-delay:0.9s"></span>
+                <span class="im-door-countdown__sparkle"
+                    style="top:12%;left:48%;width:7px;height:7px;animation-delay:1.2s"></span>
+                <span class="im-door-countdown__sparkle"
+                    style="top:65%;left:85%;width:3px;height:3px;animation-delay:1.5s"></span>
+                <span class="im-door-countdown__sparkle"
+                    style="top:18%;left:22%;width:4px;height:4px;animation-delay:1.8s"></span>
+                <span class="im-door-countdown__sparkle"
+                    style="top:71%;left:59%;width:5px;height:5px;animation-delay:2.1s"></span>
+                <span class="im-door-countdown__sparkle"
+                    style="top:24%;left:96%;width:6px;height:6px;animation-delay:2.4s"></span>
+                <span class="im-door-countdown__sparkle"
+                    style="top:77%;left:33%;width:7px;height:7px;animation-delay:2.7s"></span>
+                <span class="im-door-countdown__sparkle"
+                    style="top:30%;left:70%;width:3px;height:3px;animation-delay:0s"></span>
+                <span class="im-door-countdown__sparkle"
+                    style="top:83%;left:7%;width:4px;height:4px;animation-delay:0.3s"></span>
+                <span class="im-door-countdown__sparkle"
+                    style="top:36%;left:44%;width:5px;height:5px;animation-delay:0.6s"></span>
+                <span class="im-door-countdown__sparkle"
+                    style="top:89%;left:81%;width:6px;height:6px;animation-delay:0.9s"></span>
+                <span class="im-door-countdown__sparkle"
+                    style="top:42%;left:18%;width:7px;height:7px;animation-delay:1.2s"></span>
+                <span class="im-door-countdown__sparkle"
+                    style="top:95%;left:55%;width:3px;height:3px;animation-delay:1.5s"></span>
+                <span class="im-door-countdown__sparkle"
+                    style="top:48%;left:92%;width:4px;height:4px;animation-delay:1.8s"></span>
+                <span class="im-door-countdown__sparkle"
+                    style="top:1%;left:29%;width:5px;height:5px;animation-delay:2.1s"></span>
+            </div>
+            <div class="im-door-countdown__inner">
+                <div class="im-door-countdown__heading" data-animate="fade-up">
+                    <p class="im-door-countdown__eyebrow im-door-countdown__name--gilded"
+                        style="--im-door-eyebrow-size:24px;font-family:'Great Vibes', cursive;font-weight:400">A Little
+                        Surprise</p>
+                    <h2 class="im-door-countdown__title"
+                        style="font-size:42px;font-family:'Cormorant Garamond', serif;font-weight:600;color:#ffffff">
+                        Save The Date</h2>
+                    <div class="im-door-countdown__title-rule"></div>
+                    <p class="im-door-countdown__subtitle"
+                        style="font-size:18px;font-family:'Cormorant Garamond', serif;font-weight:400;color:#ffffff">
+                        Behind this seal lies a date that will begin our forever. Pull down to discover our special day.
+                    </p>
+                </div>
+                <div class="im-door-card__wrap" data-animate="fade-up">
+                    <div class="im-door-card__card" style="background-color:#fffdf8;border-color:#e7c9a9">
+                        <div class="im-door-card__content">
+                            <p class="im-door-card__emoji">🎉</p>
+                            <p class="im-door-card__reveal-label"
+                                style="font-size:12px;font-family:'Cormorant Garamond', serif;font-weight:700;color:#ffffff">
+                                We're Getting Married</p>
+                            <p class="im-door-card__date"
+                                style="font-size:40px;font-family:'Quicksand', sans-serif;font-weight:600;color:#ffffff">
+                                {{weddingDate}}</p>
+                            <p class="im-door-card__time"
+                                style="font-size:14px;font-family:'Quicksand', sans-serif;font-weight:500;color:#ffffff">
+                                7:00 PM</p>
+                            <div class="im-door-countdown__grid" data-countdown="2027-02-16T07:00">
+                                <div class="im-door-countdown__unit">
+                                    <div class="im-door-countdown__circle" data-countdown-pulse=""
+                                        style="background-color:rgba(255,253,248,0.65);border-color:#e7c9a9">
+                                        <span class="im-door-countdown__number" data-countdown-days=""
+                                            style="font-size:26px;font-family:'Quicksand', sans-serif;font-weight:600;color:#fbf1e4">00</span>
+                                        <span class="im-door-countdown__unit-label"
+                                            style="font-size:9px;font-family:inherit;font-weight:400;color:#fbf1e4">Days</span>
+                                    </div>
+                                </div>
+                                <div class="im-door-countdown__unit">
+                                    <div class="im-door-countdown__circle" data-countdown-pulse=""
+                                        style="background-color:rgba(255,253,248,0.65);border-color:#e7c9a9">
+                                        <span class="im-door-countdown__number" data-countdown-hours=""
+                                            style="font-size:26px;font-family:'Quicksand', sans-serif;font-weight:600;color:#fbf1e4">00</span>
+                                        <span class="im-door-countdown__unit-label"
+                                            style="font-size:9px;font-family:inherit;font-weight:400;color:#fbf1e4">Hours</span>
+                                    </div>
+                                </div>
+                                <div class="im-door-countdown__unit">
+                                    <div class="im-door-countdown__circle" data-countdown-pulse=""
+                                        style="background-color:rgba(255,253,248,0.65);border-color:#e7c9a9">
+                                        <span class="im-door-countdown__number" data-countdown-mins=""
+                                            style="font-size:26px;font-family:'Quicksand', sans-serif;font-weight:600;color:#fbf1e4">00</span>
+                                        <span class="im-door-countdown__unit-label"
+                                            style="font-size:9px;font-family:inherit;font-weight:400;color:#fbf1e4">Minutes</span>
+                                    </div>
+                                </div>
+                                <div class="im-door-countdown__unit">
+                                    <div class="im-door-countdown__circle" data-countdown-pulse=""
+                                        style="background-color:rgba(255,253,248,0.65);border-color:#e7c9a9">
+                                        <span class="im-door-countdown__number" data-countdown-secs=""
+                                            style="font-size:26px;font-family:'Quicksand', sans-serif;font-weight:600;color:#fbf1e4">00</span>
+                                        <span class="im-door-countdown__unit-label"
+                                            style="font-size:9px;font-family:inherit;font-weight:400;color:#fbf1e4">Seconds</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div aria-hidden="true" class="im-door-card__door im-door-card__door--left"
+                            style="background-color:#3a0f16;border-color:rgba(201,165,93,0.35)"></div>
+                        <div aria-hidden="true" class="im-door-card__door im-door-card__door--right"
+                            style="background-color:#3a0f16;border-color:rgba(201,165,93,0.35)"></div>
+                        <div class="im-door-card__pull" style="color:#b8860b">
+                            <span aria-hidden="true" class="im-door-card__pull-string"></span>
+                            <span class="im-door-card__pull-swing">
+                                <span aria-label="Pull down to open" class="im-door-card__pull-ring"
+                                    data-door-pull-handle="" role="button" tabindex="0">
+                                    <span aria-hidden="true" class="im-door-card__pull-dot"></span>
+                                    <span aria-hidden="true" class="im-door-card__pull-label"
+                                        style="color:#b8860b">Pull</span>
+                                </span>
+                                <span aria-hidden="true" class="im-door-card__pull-tassel">
+                                    <span></span><span></span><span></span><span></span>
+                                </span>
+                            </span>
+                            <span aria-hidden="true" class="im-door-card__pull-hint-text" style="color:#b8860b">Pull
+                                Down to Reveal</span>
+                            <span aria-hidden="true" class="im-door-card__pull-arrow">↓</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section
+            class="im-gallery-coverflow im-gallery-stack ticss-e43cc410 wp-block-invitation-management-gallery-sticky-stack"
+            data-coverflow-layout="stack"
+            style="--im-stack-count:6;--im-stack-step:60svh;--im-stack-card:#fffdf8;--im-stack-radius:14px;--im-stack-accent:#a5824a">
+            <div class="im-gallery-stack__track" data-stack-track="">
+                <div class="im-gallery-stack__sticky">
+                    <div class="im-gallery-coverflow__heading im-gallery-stack__heading">
+                        <p class="im-gallery-coverflow__eyebrow"
+                            style="--im-cf-eyebrow-size:24px;font-family:'Great Vibes', cursive;font-weight:500;color:#b8860b">
+                            Captured Moments</p>
+                        <h2 class="im-gallery-coverflow__title"
+                            style="font-size:42px;font-family:'Cormorant Garamond', serif;font-weight:400;color:#5a0b18">
+                            Photo Memories</h2>
+                        <div class="im-gallery-coverflow__title-rule"></div>
+                        <p class="im-gallery-coverflow__subtitle"
+                            style="font-size:18px;font-family:'Jost', sans-serif;font-weight:400;color:#5a0b18">Every
+                            smile, every laugh, every stolen glance — captured forever.</p>
+                    </div>
+                    <div class="im-gallery-coverflow__stage im-gallery-stack__stage">
+                        <div aria-hidden="true" class="im-gallery-stack__lamps">
+                            <svg class="im-gallery-stack__wires" preserveaspectratio="none" viewbox="0 0 400 960"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path d="M -20 25 Q 180 95, 420 120" fill="none" opacity="0.8" stroke="#3E301F"
+                                    stroke-width="1.3" vector-effect="non-scaling-stroke"></path>
+                                <path d="M -20 28 Q 180 98, 420 123" fill="none" opacity="0.45" stroke="#C59A4E"
+                                    stroke-dasharray="2 4" stroke-width="0.6" vector-effect="non-scaling-stroke"></path>
+                                <path d="M -20 780 Q 180 850, 420 890" fill="none" opacity="0.8" stroke="#3E301F"
+                                    stroke-width="1.3" vector-effect="non-scaling-stroke"></path>
+                                <path d="M -20 783 Q 180 853, 420 893" fill="none" opacity="0.45" stroke="#C59A4E"
+                                    stroke-dasharray="2 4" stroke-width="0.6" vector-effect="non-scaling-stroke"></path>
+                            </svg>
+                            <span class="im-gallery-stack__lamp" style="left:10%;top:4.792%;animation-delay:0s">
+                                <span class="im-gallery-stack__lamp-cap"></span>
+                                <span class="im-gallery-stack__lamp-glass"><span
+                                        class="im-gallery-stack__lamp-filament"></span></span>
+                            </span>
+                            <span class="im-gallery-stack__lamp" style="left:28.75%;top:6.875%;animation-delay:0.12s">
+                                <span class="im-gallery-stack__lamp-cap"></span>
+                                <span class="im-gallery-stack__lamp-glass"><span
+                                        class="im-gallery-stack__lamp-filament"></span></span>
+                            </span>
+                            <span class="im-gallery-stack__lamp" style="left:47.5%;top:8.75%;animation-delay:0.24s">
+                                <span class="im-gallery-stack__lamp-cap"></span>
+                                <span class="im-gallery-stack__lamp-glass"><span
+                                        class="im-gallery-stack__lamp-filament"></span></span>
+                            </span>
+                            <span class="im-gallery-stack__lamp" style="left:66.25%;top:10.208%;animation-delay:0.36s">
+                                <span class="im-gallery-stack__lamp-cap"></span>
+                                <span class="im-gallery-stack__lamp-glass"><span
+                                        class="im-gallery-stack__lamp-filament"></span></span>
+                            </span>
+                            <span class="im-gallery-stack__lamp" style="left:86.25%;top:11.458%;animation-delay:0.48s">
+                                <span class="im-gallery-stack__lamp-cap"></span>
+                                <span class="im-gallery-stack__lamp-glass"><span
+                                        class="im-gallery-stack__lamp-filament"></span></span>
+                            </span>
+                            <span class="im-gallery-stack__lamp" style="left:10%;top:83.438%;animation-delay:0.6s">
+                                <span class="im-gallery-stack__lamp-cap"></span>
+                                <span class="im-gallery-stack__lamp-glass"><span
+                                        class="im-gallery-stack__lamp-filament"></span></span>
+                            </span>
+                            <span class="im-gallery-stack__lamp" style="left:28.75%;top:85.625%;animation-delay:0.72s">
+                                <span class="im-gallery-stack__lamp-cap"></span>
+                                <span class="im-gallery-stack__lamp-glass"><span
+                                        class="im-gallery-stack__lamp-filament"></span></span>
+                            </span>
+                            <span class="im-gallery-stack__lamp" style="left:47.5%;top:87.813%;animation-delay:0.84s">
+                                <span class="im-gallery-stack__lamp-cap"></span>
+                                <span class="im-gallery-stack__lamp-glass"><span
+                                        class="im-gallery-stack__lamp-filament"></span></span>
+                            </span>
+                            <span class="im-gallery-stack__lamp" style="left:66.25%;top:89.583%;animation-delay:0.96s">
+                                <span class="im-gallery-stack__lamp-cap"></span>
+                                <span class="im-gallery-stack__lamp-glass"><span
+                                        class="im-gallery-stack__lamp-filament"></span></span>
+                            </span>
+                            <span class="im-gallery-stack__lamp" style="left:86.25%;top:91.25%;animation-delay:1.08s">
+                                <span class="im-gallery-stack__lamp-cap"></span>
+                                <span class="im-gallery-stack__lamp-glass"><span
+                                        class="im-gallery-stack__lamp-filament"></span></span>
+                            </span>
+                        </div>
+                        <button aria-label="Open photo 1" class="im-gallery-stack__card" data-photo-index="0"
+                            data-stack-card="" style="--im-stack-tilt:-2.6deg;z-index:1" type="button">
+                            <span class="im-gallery-stack__photo-wrap">
+                                <img alt="" class="im-gallery-stack__photo" decoding="async" draggable="false"
+                                    src="assets/images/gallery4-south.png" />
+                            </span>
+                        </button>
+                        <button aria-label="Open photo 2" class="im-gallery-stack__card is-waiting" data-photo-index="1"
+                            data-stack-card="" style="--im-stack-tilt:2.2deg;z-index:2" type="button">
+                            <span class="im-gallery-stack__photo-wrap">
+                                <img alt="" class="im-gallery-stack__photo" decoding="async" draggable="false"
+                                    src="assets/images/gallery3-south.webp" />
+                            </span>
+                        </button>
+                        <button aria-label="Open photo 3" class="im-gallery-stack__card is-waiting" data-photo-index="2"
+                            data-stack-card="" style="--im-stack-tilt:-1.4deg;z-index:3" type="button">
+                            <span class="im-gallery-stack__photo-wrap">
+                                <img alt="" class="im-gallery-stack__photo" decoding="async" draggable="false"
+                                    loading="lazy" src="assets/images/gallery1-south.webp" />
+                            </span>
+                        </button>
+                        <button aria-label="Open photo 4" class="im-gallery-stack__card is-waiting" data-photo-index="3"
+                            data-stack-card="" style="--im-stack-tilt:3deg;z-index:4" type="button">
+                            <span class="im-gallery-stack__photo-wrap">
+                                <img alt="" class="im-gallery-stack__photo" decoding="async" draggable="false"
+                                    loading="lazy" src="assets/images/gallery2-south.webp" />
+                            </span>
+                        </button>
+                        <button aria-label="Open photo 5" class="im-gallery-stack__card is-waiting" data-photo-index="4"
+                            data-stack-card="" style="--im-stack-tilt:-3.2deg;z-index:5" type="button">
+                            <span class="im-gallery-stack__photo-wrap">
+                                <img alt="" class="im-gallery-stack__photo" decoding="async" draggable="false"
+                                    loading="lazy" src="assets/images/groom-photo.webp" />
+                            </span>
+                        </button>
+                        <button aria-label="Open photo 6" class="im-gallery-stack__card is-waiting" data-photo-index="5"
+                            data-stack-card="" style="--im-stack-tilt:1.6deg;z-index:6" type="button">
+                            <span class="im-gallery-stack__photo-wrap">
+                                <img alt="" class="im-gallery-stack__photo" decoding="async" draggable="false"
+                                    loading="lazy" src="assets/images/bride-photo.webp" />
+                            </span>
+                        </button>
+                    </div>
+                    <div aria-hidden="true" class="im-gallery-stack__progress">
+                        <span class="im-gallery-stack__counter" data-stack-counter="">01 / 06</span>
+                        <span class="im-gallery-stack__hint">Scroll <span
+                                class="im-gallery-stack__hint-arrow">↓</span></span>
+                    </div>
+                </div>
+            </div>
+            <div aria-hidden="true" aria-label="Photo gallery" aria-modal="true" class="im-gallery-coverflow__lightbox"
+                role="dialog">
+                <div class="im-gallery-coverflow__lightbox-viewport" data-lightbox-viewport="">
+                    <div class="im-gallery-coverflow__lightbox-track" data-lightbox-track="">
+                        <div class="im-gallery-coverflow__lightbox-slide">
+                            <img alt="" class="im-gallery-coverflow__lightbox-img"
+                                data-src="/templates/mangalyam-south-indian-wedding/assets/images/gallery4-south.png" draggable="false" />
+                        </div>
+                        <div class="im-gallery-coverflow__lightbox-slide">
+                            <img alt="" class="im-gallery-coverflow__lightbox-img"
+                                data-src="/templates/mangalyam-south-indian-wedding/assets/images/gallery3-south.webp" draggable="false" />
+                        </div>
+                        <div class="im-gallery-coverflow__lightbox-slide">
+                            <img alt="" class="im-gallery-coverflow__lightbox-img"
+                                data-src="/templates/mangalyam-south-indian-wedding/assets/images/gallery1-south.webp" draggable="false" />
+                        </div>
+                        <div class="im-gallery-coverflow__lightbox-slide">
+                            <img alt="" class="im-gallery-coverflow__lightbox-img"
+                                data-src="/templates/mangalyam-south-indian-wedding/assets/images/gallery2-south.webp" draggable="false" />
+                        </div>
+                        <div class="im-gallery-coverflow__lightbox-slide">
+                            <img alt="" class="im-gallery-coverflow__lightbox-img"
+                                data-src="/templates/mangalyam-south-indian-wedding/assets/images/groom-photo.webp" draggable="false" />
+                        </div>
+                        <div class="im-gallery-coverflow__lightbox-slide">
+                            <img alt="" class="im-gallery-coverflow__lightbox-img"
+                                data-src="/templates/mangalyam-south-indian-wedding/assets/images/bride-photo.webp" draggable="false" />
+                        </div>
+                    </div>
+                </div>
+                <button aria-label="Previous photo"
+                    class="im-gallery-coverflow__lightbox-nav im-gallery-coverflow__lightbox-nav--prev"
+                    data-lightbox-prev="" type="button">
+                    <svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path d="m15 6-6 6 6 6"></path>
+                    </svg> </button>
+                <button aria-label="Next photo"
+                    class="im-gallery-coverflow__lightbox-nav im-gallery-coverflow__lightbox-nav--next"
+                    data-lightbox-next="" type="button">
+                    <svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="18"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path d="m9 6 6 6-6 6"></path>
+                    </svg> </button>
+                <p aria-live="polite" class="im-gallery-coverflow__lightbox-counter" data-lightbox-counter=""></p>
+                <button aria-label="Close photo" class="im-gallery-coverflow__lightbox-close" type="button">×</button>
+            </div>
+        </section>
+        <section
+            style="background-color:#2a1424;--im-scroll-width:360px;--im-scroll-photo-border:#fffaf3;--im-scroll-frame:url('assets/images/South-Indian-Wedding-Scroll-Frame.webp');--im-scroll-hw:1.7759;--im-scroll-slice-top:20;--im-scroll-slice-bottom:26;--im-scroll-slice-side:17;--im-scroll-slices:20% 17% 26% fill;--im-scroll-content-top:13;--im-scroll-top-roller:11;--im-scroll-roller-top:84.9;--im-scroll-roller-bottom:92.3;--im-btn-edge:#d4a64a;--im-btn-dir-bg:#8e1c3f;--im-btn-dir-color:#fff3dc;--im-btn-cal-bg:#fff6e6;--im-btn-cal-color:#7a1236"
+            class="im-events-scroll im-events-scroll--framed ticss-033c798a wp-block-invitation-management-event-scroll-cards">
+            <div class="im-events-scroll__inner">
+                <div class="im-events-scroll__heading" data-animate="fade-up">
+                    <p class="im-events-scroll__eyebrow"
+                        style="font-size:24px;font-family:'Great Vibes', cursive;font-weight:400;color:#b8860b">
+                        Celebrations</p>
+                    <h2 class="im-events-scroll__title"
+                        style="font-size:42px;font-family:'Cormorant Garamond', serif;font-weight:400;color:#ffffff">
+                        Wedding Functions</h2>
+                    <p class="im-events-scroll__subtitle"
+                        style="font-size:15px;font-family:'Jost', sans-serif;font-weight:400;color:#ffffff">We would
+                        love to see you at each one.</p>
+                </div>
+                <div class="im-events-scroll__list">
+                    <article class="im-events-scroll__item">
+                        <div class="im-events-scroll__wrap" data-animate="unroll" data-animate-delay="0">
+                            <div class="im-events-scroll__paper">
+                                <div class="im-events-scroll__content">
+                                    <p class="im-events-scroll__card-eyebrow"
+                                        style="font-size:13px;font-family:inherit;font-weight:500;color:#c08a5a">Wedding
+                                        Event · 01</p>
+                                    <h3 class="im-events-scroll__name"
+                                        style="font-size:52px;font-family:'Great Vibes', cursive;font-weight:400;color:#8b3a4b">
+                                        Haldi</h3>
+                                    <span aria-hidden="true" class="im-events-scroll__divider"><span>❦</span></span>
+                                    <p class="im-events-scroll__note"
+                                        style="font-size:18px;font-family:'Cormorant Garamond', serif;font-weight:400;color:#7a5a55">
+                                        Turmeric, marigolds and laughter — a golden morning to bless the couple.</p>
+                                    <ul class="im-events-scroll__meta"
+                                        style="font-size:15px;font-family:inherit;font-weight:400;color:#3a2a26">
+                                        <li class="im-events-scroll__meta-row">
+                                            <svg aria-hidden="true" fill="none" height="18" stroke="#c08a5a"
+                                                stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                <rect height="18" rx="2" width="18" x="3" y="4"></rect>
+                                                <path d="M16 2v4"></path>
+                                                <path d="M8 2v4"></path>
+                                                <path d="M3 10h18"></path>
+                                                <path d="M8 14h.01"></path>
+                                                <path d="M12 14h.01"></path>
+                                                <path d="M16 14h.01"></path>
+                                            </svg> <span>Sun, 20 Dec 2026</span>
+                                        </li>
+                                        <li class="im-events-scroll__meta-row">
+                                            <svg aria-hidden="true" fill="none" height="18" stroke="#c08a5a"
+                                                stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                <circle cx="12" cy="12" r="10"></circle>
+                                                <path d="M12 6v6l4 2"></path>
+                                            </svg> <span>6:00 PM onwards</span>
+                                        </li>
+                                        <li class="im-events-scroll__meta-row">
+                                            <svg aria-hidden="true" fill="none" height="18" stroke="#c08a5a"
+                                                stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                                                <circle cx="12" cy="10" r="3"></circle>
+                                            </svg> <span class="im-events-scroll__venue">
+                                                <span class="im-events-scroll__venue-address">Telungu Palayam Rd,
+                                                    Jayaram Nagar, Selvapuram North</span>
+                                            </span>
+                                        </li>
+                                    </ul>
+                                    <div class="im-events-scroll__actions">
+                                        <a class="im-events-scroll__btn im-events-scroll__btn--directions"
+                                            href="https://www.google.com/maps/dir/28.567969,77.4816688/Shri+Vasavi+Mithra+Mahal,+Telungu+Palayam+Rd,+Jayaram+Nagar,+Selvapuram+North,+Coimbatore,+Tamil+Nadu+641039/@19.499861,67.0506096,5z/data=!3m1!4b1!4m9!4m8!1m1!4e1!1m5!1m1!1s0x3ba859f342ec2973:0xea864e351e8aadcf!2m2!1d76.9260013!2d10.9884937?entry=ttu&amp;g_ep=EgoyMDI2MTEwMy4wIKXMDSoASAFQAw%3D%3D"
+                                            rel="noopener noreferrer" target="_blank">
+                                            <span aria-hidden="true" class="im-events-scroll__btn-edge"></span>
+                                            <span aria-hidden="true" class="im-events-scroll__btn-fill"></span>
+                                            <span class="im-events-scroll__btn-label">
+                                                <svg aria-hidden="true" fill="none" height="18" stroke="currentColor"
+                                                    stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                    viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                    <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                                                </svg> Get Directions </span>
+                                        </a>
+                                        <a class="im-events-scroll__btn im-events-scroll__btn--calendar"
+                                            href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Haldi&amp;details=Turmeric%2C%20marigolds%20and%20laughter%20%E2%80%94%20a%20golden%20morning%20to%20bless%20the%20couple.&amp;location=Telungu%20Palayam%20Rd%2C%20Jayaram%20Nagar%2C%20Selvapuram%20North&amp;ctz=Asia%2FKolkata&amp;dates=20261220T180000/20261220T210000"
+                                            rel="noopener noreferrer" target="_blank">
+                                            <span aria-hidden="true" class="im-events-scroll__btn-edge"></span>
+                                            <span aria-hidden="true" class="im-events-scroll__btn-fill"></span>
+                                            <span class="im-events-scroll__btn-label">
+                                                <svg aria-hidden="true" fill="none" height="18" stroke="currentColor"
+                                                    stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                    viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8">
+                                                    </path>
+                                                    <path d="M16 2v4"></path>
+                                                    <path d="M8 2v4"></path>
+                                                    <path d="M3 10h18"></path>
+                                                    <path d="M19 16v6"></path>
+                                                    <path d="M16 19h6"></path>
+                                                </svg> Add to Calendar </span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <span aria-hidden="true" class="im-events-scroll__roller"></span>
+                        </div>
+                    </article>
+                    <article class="im-events-scroll__item">
+                        <div class="im-events-scroll__wrap" data-animate="unroll" data-animate-delay="0.25">
+                            <div class="im-events-scroll__paper">
+                                <div class="im-events-scroll__content">
+                                    <p class="im-events-scroll__card-eyebrow"
+                                        style="font-size:13px;font-family:inherit;font-weight:500;color:#c08a5a">Wedding
+                                        Event · 02</p>
+                                    <h3 class="im-events-scroll__name"
+                                        style="font-size:52px;font-family:'Great Vibes', cursive;font-weight:400;color:#8b3a4b">
+                                        Mehndi</h3>
+                                    <span aria-hidden="true" class="im-events-scroll__divider"><span>❦</span></span>
+                                    <p class="im-events-scroll__note"
+                                        style="font-size:18px;font-family:'Cormorant Garamond', serif;font-weight:400;color:#7a5a55">
+                                        Intricate henna, jasmine strands and songs under the evening trees.</p>
+                                    <ul class="im-events-scroll__meta"
+                                        style="font-size:15px;font-family:inherit;font-weight:400;color:#3a2a26">
+                                        <li class="im-events-scroll__meta-row">
+                                            <svg aria-hidden="true" fill="none" height="18" stroke="#c08a5a"
+                                                stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                <rect height="18" rx="2" width="18" x="3" y="4"></rect>
+                                                <path d="M16 2v4"></path>
+                                                <path d="M8 2v4"></path>
+                                                <path d="M3 10h18"></path>
+                                                <path d="M8 14h.01"></path>
+                                                <path d="M12 14h.01"></path>
+                                                <path d="M16 14h.01"></path>
+                                            </svg> <span>Fri, 12 Feb 2027</span>
+                                        </li>
+                                        <li class="im-events-scroll__meta-row">
+                                            <svg aria-hidden="true" fill="none" height="18" stroke="#c08a5a"
+                                                stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                <circle cx="12" cy="12" r="10"></circle>
+                                                <path d="M12 6v6l4 2"></path>
+                                            </svg> <span>9:00 AM</span>
+                                        </li>
+                                        <li class="im-events-scroll__meta-row">
+                                            <svg aria-hidden="true" fill="none" height="18" stroke="#c08a5a"
+                                                stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                                                <circle cx="12" cy="10" r="3"></circle>
+                                            </svg> <span class="im-events-scroll__venue">
+                                                <span class="im-events-scroll__venue-address">Telungu Palayam Rd,
+                                                    Jayaram Nagar, Selvapuram North</span>
+                                            </span>
+                                        </li>
+                                    </ul>
+                                    <div class="im-events-scroll__actions">
+                                        <a class="im-events-scroll__btn im-events-scroll__btn--directions"
+                                            href="https://www.google.com/maps/dir/28.567969,77.4816688/Shri+Vasavi+Mithra+Mahal,+Telungu+Palayam+Rd,+Jayaram+Nagar,+Selvapuram+North,+Coimbatore,+Tamil+Nadu+641039/@19.499861,67.0506096,5z/data=!3m1!4b1!4m9!4m8!1m1!4e1!1m5!1m1!1s0x3ba859f342ec2973:0xea864e351e8aadcf!2m2!1d76.9260013!2d10.9884937?entry=ttu&amp;g_ep=EgoyMDI2MTEwMy4wIKXMDSoASAFQAw%3D%3D"
+                                            rel="noopener noreferrer" target="_blank">
+                                            <span aria-hidden="true" class="im-events-scroll__btn-edge"></span>
+                                            <span aria-hidden="true" class="im-events-scroll__btn-fill"></span>
+                                            <span class="im-events-scroll__btn-label">
+                                                <svg aria-hidden="true" fill="none" height="18" stroke="currentColor"
+                                                    stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                    viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                    <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                                                </svg> Get Directions </span>
+                                        </a>
+                                        <a class="im-events-scroll__btn im-events-scroll__btn--calendar"
+                                            href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Mehndi&amp;details=Intricate%20henna%2C%20jasmine%20strands%20and%20songs%20under%20the%20evening%20trees.&amp;location=Telungu%20Palayam%20Rd%2C%20Jayaram%20Nagar%2C%20Selvapuram%20North&amp;ctz=Asia%2FKolkata&amp;dates=20270212T090000/20270212T120000"
+                                            rel="noopener noreferrer" target="_blank">
+                                            <span aria-hidden="true" class="im-events-scroll__btn-edge"></span>
+                                            <span aria-hidden="true" class="im-events-scroll__btn-fill"></span>
+                                            <span class="im-events-scroll__btn-label">
+                                                <svg aria-hidden="true" fill="none" height="18" stroke="currentColor"
+                                                    stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                    viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8">
+                                                    </path>
+                                                    <path d="M16 2v4"></path>
+                                                    <path d="M8 2v4"></path>
+                                                    <path d="M3 10h18"></path>
+                                                    <path d="M19 16v6"></path>
+                                                    <path d="M16 19h6"></path>
+                                                </svg> Add to Calendar </span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <span aria-hidden="true" class="im-events-scroll__roller"></span>
+                        </div>
+                    </article>
+                    <article class="im-events-scroll__item">
+                        <div class="im-events-scroll__wrap" data-animate="unroll" data-animate-delay="0.5">
+                            <div class="im-events-scroll__paper">
+                                <div class="im-events-scroll__content">
+                                    <p class="im-events-scroll__card-eyebrow"
+                                        style="font-size:13px;font-family:inherit;font-weight:500;color:#c08a5a">Wedding
+                                        Event · 03</p>
+                                    <h3 class="im-events-scroll__name"
+                                        style="font-size:52px;font-family:'Great Vibes', cursive;font-weight:400;color:#8b3a4b">
+                                        Sangeet</h3>
+                                    <span aria-hidden="true" class="im-events-scroll__divider"><span>❦</span></span>
+                                    <p class="im-events-scroll__note"
+                                        style="font-size:18px;font-family:'Cormorant Garamond', serif;font-weight:400;color:#7a5a55">
+                                        Music, dance and a night of celebration with family and friends.</p>
+                                    <ul class="im-events-scroll__meta"
+                                        style="font-size:15px;font-family:inherit;font-weight:400;color:#3a2a26">
+                                        <li class="im-events-scroll__meta-row">
+                                            <svg aria-hidden="true" fill="none" height="18" stroke="#c08a5a"
+                                                stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                <rect height="18" rx="2" width="18" x="3" y="4"></rect>
+                                                <path d="M16 2v4"></path>
+                                                <path d="M8 2v4"></path>
+                                                <path d="M3 10h18"></path>
+                                                <path d="M8 14h.01"></path>
+                                                <path d="M12 14h.01"></path>
+                                                <path d="M16 14h.01"></path>
+                                            </svg> <span>Sun, 14 Feb 2027</span>
+                                        </li>
+                                        <li class="im-events-scroll__meta-row">
+                                            <svg aria-hidden="true" fill="none" height="18" stroke="#c08a5a"
+                                                stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                <circle cx="12" cy="12" r="10"></circle>
+                                                <path d="M12 6v6l4 2"></path>
+                                            </svg> <span>7:00 PM</span>
+                                        </li>
+                                        <li class="im-events-scroll__meta-row">
+                                            <svg aria-hidden="true" fill="none" height="18" stroke="#c08a5a"
+                                                stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                                                <circle cx="12" cy="10" r="3"></circle>
+                                            </svg> <span class="im-events-scroll__venue">
+                                                <span class="im-events-scroll__venue-address">Telungu Palayam Rd,
+                                                    Jayaram Nagar, Selvapuram North</span>
+                                            </span>
+                                        </li>
+                                    </ul>
+                                    <div class="im-events-scroll__actions">
+                                        <a class="im-events-scroll__btn im-events-scroll__btn--directions"
+                                            href="https://www.google.com/maps/dir/28.567969,77.4816688/Shri+Vasavi+Mithra+Mahal,+Telungu+Palayam+Rd,+Jayaram+Nagar,+Selvapuram+North,+Coimbatore,+Tamil+Nadu+641039/@19.499861,67.0506096,5z/data=!3m1!4b1!4m9!4m8!1m1!4e1!1m5!1m1!1s0x3ba859f342ec2973:0xea864e351e8aadcf!2m2!1d76.9260013!2d10.9884937?entry=ttu&amp;g_ep=EgoyMDI2MTEwMy4wIKXMDSoASAFQAw%3D%3D"
+                                            rel="noopener noreferrer" target="_blank">
+                                            <span aria-hidden="true" class="im-events-scroll__btn-edge"></span>
+                                            <span aria-hidden="true" class="im-events-scroll__btn-fill"></span>
+                                            <span class="im-events-scroll__btn-label">
+                                                <svg aria-hidden="true" fill="none" height="18" stroke="currentColor"
+                                                    stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                    viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                    <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                                                </svg> Get Directions </span>
+                                        </a>
+                                        <a class="im-events-scroll__btn im-events-scroll__btn--calendar"
+                                            href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Sangeet&amp;details=Music%2C%20dance%20and%20a%20night%20of%20celebration%20with%20family%20and%20friends.&amp;location=Telungu%20Palayam%20Rd%2C%20Jayaram%20Nagar%2C%20Selvapuram%20North&amp;ctz=Asia%2FKolkata&amp;dates=20270214T190000/20270214T220000"
+                                            rel="noopener noreferrer" target="_blank">
+                                            <span aria-hidden="true" class="im-events-scroll__btn-edge"></span>
+                                            <span aria-hidden="true" class="im-events-scroll__btn-fill"></span>
+                                            <span class="im-events-scroll__btn-label">
+                                                <svg aria-hidden="true" fill="none" height="18" stroke="currentColor"
+                                                    stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                    viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8">
+                                                    </path>
+                                                    <path d="M16 2v4"></path>
+                                                    <path d="M8 2v4"></path>
+                                                    <path d="M3 10h18"></path>
+                                                    <path d="M19 16v6"></path>
+                                                    <path d="M16 19h6"></path>
+                                                </svg> Add to Calendar </span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <span aria-hidden="true" class="im-events-scroll__roller"></span>
+                        </div>
+                    </article>
+                    <article class="im-events-scroll__item">
+                        <div class="im-events-scroll__wrap" data-animate="unroll" data-animate-delay="0">
+                            <div class="im-events-scroll__paper">
+                                <div class="im-events-scroll__content">
+                                    <p class="im-events-scroll__card-eyebrow"
+                                        style="font-size:13px;font-family:inherit;font-weight:500;color:#c08a5a">Wedding
+                                        Event · 04</p>
+                                    <h3 class="im-events-scroll__name"
+                                        style="font-size:52px;font-family:'Great Vibes', cursive;font-weight:400;color:#8b3a4b">
+                                        Wedding</h3>
+                                    <span aria-hidden="true" class="im-events-scroll__divider"><span>❦</span></span>
+                                    <p class="im-events-scroll__note"
+                                        style="font-size:18px;font-family:'Cormorant Garamond', serif;font-weight:400;color:#7a5a55">
+                                        The sacred thaali ceremony under the floral mandapam, amid nadaswaram and
+                                        blessings.</p>
+                                    <ul class="im-events-scroll__meta"
+                                        style="font-size:15px;font-family:inherit;font-weight:400;color:#3a2a26">
+                                        <li class="im-events-scroll__meta-row">
+                                            <svg aria-hidden="true" fill="none" height="18" stroke="#c08a5a"
+                                                stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                <rect height="18" rx="2" width="18" x="3" y="4"></rect>
+                                                <path d="M16 2v4"></path>
+                                                <path d="M8 2v4"></path>
+                                                <path d="M3 10h18"></path>
+                                                <path d="M8 14h.01"></path>
+                                                <path d="M12 14h.01"></path>
+                                                <path d="M16 14h.01"></path>
+                                            </svg> <span>{{weddingDate}}</span>
+                                        </li>
+                                        <li class="im-events-scroll__meta-row">
+                                            <svg aria-hidden="true" fill="none" height="18" stroke="#c08a5a"
+                                                stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                <circle cx="12" cy="12" r="10"></circle>
+                                                <path d="M12 6v6l4 2"></path>
+                                            </svg> <span>7:00 PM</span>
+                                        </li>
+                                        <li class="im-events-scroll__meta-row">
+                                            <svg aria-hidden="true" fill="none" height="18" stroke="#c08a5a"
+                                                stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                                                <circle cx="12" cy="10" r="3"></circle>
+                                            </svg> <span class="im-events-scroll__venue">
+                                                <span class="im-events-scroll__venue-address">Telungu Palayam Rd,
+                                                    Jayaram Nagar, Selvapuram North</span>
+                                            </span>
+                                        </li>
+                                    </ul>
+                                    <div class="im-events-scroll__actions">
+                                        <a class="im-events-scroll__btn im-events-scroll__btn--directions"
+                                            href="https://www.google.com/maps/dir/28.567969,77.4816688/Shri+Vasavi+Mithra+Mahal,+Telungu+Palayam+Rd,+Jayaram+Nagar,+Selvapuram+North,+Coimbatore,+Tamil+Nadu+641039/@19.499861,67.0506096,5z/data=!3m1!4b1!4m9!4m8!1m1!4e1!1m5!1m1!1s0x3ba859f342ec2973:0xea864e351e8aadcf!2m2!1d76.9260013!2d10.9884937?entry=ttu&amp;g_ep=EgoyMDI2MTEwMy4wIKXMDSoASAFQAw%3D%3D"
+                                            rel="noopener noreferrer" target="_blank">
+                                            <span aria-hidden="true" class="im-events-scroll__btn-edge"></span>
+                                            <span aria-hidden="true" class="im-events-scroll__btn-fill"></span>
+                                            <span class="im-events-scroll__btn-label">
+                                                <svg aria-hidden="true" fill="none" height="18" stroke="currentColor"
+                                                    stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                    viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                    <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                                                </svg> Get Directions </span>
+                                        </a>
+                                        <a class="im-events-scroll__btn im-events-scroll__btn--calendar"
+                                            href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Wedding&amp;details=The%20sacred%20thaali%20ceremony%20under%20the%20floral%20mandapam%2C%20amid%20nadaswaram%20and%20blessings.&amp;location=Telungu%20Palayam%20Rd%2C%20Jayaram%20Nagar%2C%20Selvapuram%20North&amp;ctz=Asia%2FKolkata&amp;dates=20270216T190000/20270216T220000"
+                                            rel="noopener noreferrer" target="_blank">
+                                            <span aria-hidden="true" class="im-events-scroll__btn-edge"></span>
+                                            <span aria-hidden="true" class="im-events-scroll__btn-fill"></span>
+                                            <span class="im-events-scroll__btn-label">
+                                                <svg aria-hidden="true" fill="none" height="18" stroke="currentColor"
+                                                    stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                    viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8">
+                                                    </path>
+                                                    <path d="M16 2v4"></path>
+                                                    <path d="M8 2v4"></path>
+                                                    <path d="M3 10h18"></path>
+                                                    <path d="M19 16v6"></path>
+                                                    <path d="M16 19h6"></path>
+                                                </svg> Add to Calendar </span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <span aria-hidden="true" class="im-events-scroll__roller"></span>
+                        </div>
+                    </article>
+                    <article class="im-events-scroll__item">
+                        <div class="im-events-scroll__wrap" data-animate="unroll" data-animate-delay="0.25">
+                            <div class="im-events-scroll__paper">
+                                <div class="im-events-scroll__content">
+                                    <p class="im-events-scroll__card-eyebrow"
+                                        style="font-size:13px;font-family:inherit;font-weight:500;color:#c08a5a">Wedding
+                                        Event · 05</p>
+                                    <h3 class="im-events-scroll__name"
+                                        style="font-size:52px;font-family:'Great Vibes', cursive;font-weight:400;color:#8b3a4b">
+                                        Reception</h3>
+                                    <span aria-hidden="true" class="im-events-scroll__divider"><span>❦</span></span>
+                                    <p class="im-events-scroll__note"
+                                        style="font-size:18px;font-family:'Cormorant Garamond', serif;font-weight:400;color:#7a5a55">
+                                        An elegant evening to greet the newlyweds and share a festive feast.</p>
+                                    <ul class="im-events-scroll__meta"
+                                        style="font-size:15px;font-family:inherit;font-weight:400;color:#3a2a26">
+                                        <li class="im-events-scroll__meta-row">
+                                            <svg aria-hidden="true" fill="none" height="18" stroke="#c08a5a"
+                                                stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                <rect height="18" rx="2" width="18" x="3" y="4"></rect>
+                                                <path d="M16 2v4"></path>
+                                                <path d="M8 2v4"></path>
+                                                <path d="M3 10h18"></path>
+                                                <path d="M8 14h.01"></path>
+                                                <path d="M12 14h.01"></path>
+                                                <path d="M16 14h.01"></path>
+                                            </svg> <span>Thu, 18 Feb 2027</span>
+                                        </li>
+                                        <li class="im-events-scroll__meta-row">
+                                            <svg aria-hidden="true" fill="none" height="18" stroke="#c08a5a"
+                                                stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                <circle cx="12" cy="12" r="10"></circle>
+                                                <path d="M12 6v6l4 2"></path>
+                                            </svg> <span>7:00 PM</span>
+                                        </li>
+                                        <li class="im-events-scroll__meta-row">
+                                            <svg aria-hidden="true" fill="none" height="18" stroke="#c08a5a"
+                                                stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                                                <circle cx="12" cy="10" r="3"></circle>
+                                            </svg> <span class="im-events-scroll__venue">
+                                                <span class="im-events-scroll__venue-address">Telungu Palayam Rd,
+                                                    Jayaram Nagar, Selvapuram North</span>
+                                            </span>
+                                        </li>
+                                    </ul>
+                                    <div class="im-events-scroll__actions">
+                                        <a class="im-events-scroll__btn im-events-scroll__btn--directions"
+                                            href="https://www.google.com/maps/dir/28.567969,77.4816688/Shri+Vasavi+Mithra+Mahal,+Telungu+Palayam+Rd,+Jayaram+Nagar,+Selvapuram+North,+Coimbatore,+Tamil+Nadu+641039/@19.499861,67.0506096,5z/data=!3m1!4b1!4m9!4m8!1m1!4e1!1m5!1m1!1s0x3ba859f342ec2973:0xea864e351e8aadcf!2m2!1d76.9260013!2d10.9884937?entry=ttu&amp;g_ep=EgoyMDI2MTEwMy4wIKXMDSoASAFQAw%3D%3D"
+                                            rel="noopener noreferrer" target="_blank">
+                                            <span aria-hidden="true" class="im-events-scroll__btn-edge"></span>
+                                            <span aria-hidden="true" class="im-events-scroll__btn-fill"></span>
+                                            <span class="im-events-scroll__btn-label">
+                                                <svg aria-hidden="true" fill="none" height="18" stroke="currentColor"
+                                                    stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                    viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                    <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                                                </svg> Get Directions </span>
+                                        </a>
+                                        <a class="im-events-scroll__btn im-events-scroll__btn--calendar"
+                                            href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Reception&amp;details=An%20elegant%20evening%20to%20greet%20the%20newlyweds%20and%20share%20a%20festive%20feast.&amp;location=Telungu%20Palayam%20Rd%2C%20Jayaram%20Nagar%2C%20Selvapuram%20North&amp;ctz=Asia%2FKolkata&amp;dates=20270218T190000/20270218T220000"
+                                            rel="noopener noreferrer" target="_blank">
+                                            <span aria-hidden="true" class="im-events-scroll__btn-edge"></span>
+                                            <span aria-hidden="true" class="im-events-scroll__btn-fill"></span>
+                                            <span class="im-events-scroll__btn-label">
+                                                <svg aria-hidden="true" fill="none" height="18" stroke="currentColor"
+                                                    stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                    viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8">
+                                                    </path>
+                                                    <path d="M16 2v4"></path>
+                                                    <path d="M8 2v4"></path>
+                                                    <path d="M3 10h18"></path>
+                                                    <path d="M19 16v6"></path>
+                                                    <path d="M16 19h6"></path>
+                                                </svg> Add to Calendar </span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <span aria-hidden="true" class="im-events-scroll__roller"></span>
+                        </div>
+                    </article>
+                    <article class="im-events-scroll__item">
+                        <div class="im-events-scroll__wrap" data-animate="unroll" data-animate-delay="0.5">
+                            <div class="im-events-scroll__paper">
+                                <div class="im-events-scroll__content">
+                                    <p class="im-events-scroll__card-eyebrow"
+                                        style="font-size:13px;font-family:inherit;font-weight:500;color:#c08a5a">Wedding
+                                        Event · 06</p>
+                                    <h3 class="im-events-scroll__name"
+                                        style="font-size:52px;font-family:'Great Vibes', cursive;font-weight:400;color:#8b3a4b">
+                                        Custom Event</h3>
+                                    <span aria-hidden="true" class="im-events-scroll__divider"><span>❦</span></span>
+                                    <p class="im-events-scroll__note"
+                                        style="font-size:18px;font-family:'Cormorant Garamond', serif;font-weight:400;color:#7a5a55">
+                                        Celebrate this memorable occasion with us as we create beautiful moments
+                                        together.</p>
+                                    <ul class="im-events-scroll__meta"
+                                        style="font-size:15px;font-family:inherit;font-weight:400;color:#3a2a26">
+                                        <li class="im-events-scroll__meta-row">
+                                            <svg aria-hidden="true" fill="none" height="18" stroke="#c08a5a"
+                                                stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                <rect height="18" rx="2" width="18" x="3" y="4"></rect>
+                                                <path d="M16 2v4"></path>
+                                                <path d="M8 2v4"></path>
+                                                <path d="M3 10h18"></path>
+                                                <path d="M8 14h.01"></path>
+                                                <path d="M12 14h.01"></path>
+                                                <path d="M16 14h.01"></path>
+                                            </svg> <span>Thu, 18 Feb 2027</span>
+                                        </li>
+                                        <li class="im-events-scroll__meta-row">
+                                            <svg aria-hidden="true" fill="none" height="18" stroke="#c08a5a"
+                                                stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                <circle cx="12" cy="12" r="10"></circle>
+                                                <path d="M12 6v6l4 2"></path>
+                                            </svg> <span>7:00 PM</span>
+                                        </li>
+                                        <li class="im-events-scroll__meta-row">
+                                            <svg aria-hidden="true" fill="none" height="18" stroke="#c08a5a"
+                                                stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                                                <circle cx="12" cy="10" r="3"></circle>
+                                            </svg> <span class="im-events-scroll__venue">
+                                                <span class="im-events-scroll__venue-address">Telungu Palayam Rd,
+                                                    Jayaram Nagar, Selvapuram North</span>
+                                            </span>
+                                        </li>
+                                    </ul>
+                                    <div class="im-events-scroll__actions">
+                                        <a class="im-events-scroll__btn im-events-scroll__btn--directions"
+                                            href="https://www.google.com/maps/dir/28.567969,77.4816688/Shri+Vasavi+Mithra+Mahal,+Telungu+Palayam+Rd,+Jayaram+Nagar,+Selvapuram+North,+Coimbatore,+Tamil+Nadu+641039/@19.499861,67.0506096,5z/data=!3m1!4b1!4m9!4m8!1m1!4e1!1m5!1m1!1s0x3ba859f342ec2973:0xea864e351e8aadcf!2m2!1d76.9260013!2d10.9884937?entry=ttu&amp;g_ep=EgoyMDI2MTEwMy4wIKXMDSoASAFQAw%3D%3D"
+                                            rel="noopener noreferrer" target="_blank">
+                                            <span aria-hidden="true" class="im-events-scroll__btn-edge"></span>
+                                            <span aria-hidden="true" class="im-events-scroll__btn-fill"></span>
+                                            <span class="im-events-scroll__btn-label">
+                                                <svg aria-hidden="true" fill="none" height="18" stroke="currentColor"
+                                                    stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                    viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                    <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                                                </svg> Get Directions </span>
+                                        </a>
+                                        <a class="im-events-scroll__btn im-events-scroll__btn--calendar"
+                                            href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Custom%20Event&amp;details=Celebrate%20this%20memorable%20occasion%20with%20us%20as%20we%20create%20beautiful%20moments%20together.&amp;location=Telungu%20Palayam%20Rd%2C%20Jayaram%20Nagar%2C%20Selvapuram%20North&amp;ctz=Asia%2FKolkata&amp;dates=20270218T190000/20270218T220000"
+                                            rel="noopener noreferrer" target="_blank">
+                                            <span aria-hidden="true" class="im-events-scroll__btn-edge"></span>
+                                            <span aria-hidden="true" class="im-events-scroll__btn-fill"></span>
+                                            <span class="im-events-scroll__btn-label">
+                                                <svg aria-hidden="true" fill="none" height="18" stroke="currentColor"
+                                                    stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                                    viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8">
+                                                    </path>
+                                                    <path d="M16 2v4"></path>
+                                                    <path d="M8 2v4"></path>
+                                                    <path d="M3 10h18"></path>
+                                                    <path d="M19 16v6"></path>
+                                                    <path d="M16 19h6"></path>
+                                                </svg> Add to Calendar </span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <span aria-hidden="true" class="im-events-scroll__roller"></span>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+        <section class="im-guest-rsvp ticss-4fb22967 wp-block-invitation-management-guest-rsvp">
+            <div class="im-guest-rsvp__inner">
+                <div class="im-guest-rsvp__heading" data-animate="fade-up">
+                    <p class="im-guest-rsvp__eyebrow"
+                        style="font-size:24px;font-family:'Great Vibes', cursive;font-weight:400;color:#b8860b">Kindly
+                        Respond</p>
+                    <h2 class="im-guest-rsvp__title"
+                        style="font-size:42px;font-family:'Cormorant Garamond', serif;font-weight:400;color:#5a0b18">
+                        Will You Be Joining Us?</h2>
+                    <div class="im-guest-rsvp__title-rule"></div>
+                    <p class="im-guest-rsvp__subtitle"
+                        style="font-size:15px;font-family:'Jost', sans-serif;font-weight:400;color:#5a0b18">We would
+                        love to know if you'll be celebrating with us.</p>
+                </div>
+                <div class="im-guest-rsvp__grid">
+                    <div class="im-guest-rsvp__card" data-animate="fade-up"
+                        style="background-color:#fffdf8;border-color:#e7c9a9">
+                        <form class="im-guest-rsvp__form" data-attending="coming"
+                            data-declined-note="We’ll miss you, but thank you for letting us know."
+                            data-edit-text="Edit your response"
+                            data-success-message="Your RSVP has been received successfully."
+                            data-success-note="We’re so glad you’ll be part of our special celebration. See you there!"
+                            data-update-prompt="Looks like you've already responded. Update your answer?" novalidate=""
+                            style="--im-rsvp-accent:#721022;--im-rsvp-button-text:#ffffff">
+                            <div aria-label="Will you join us?" class="im-guest-rsvp__choices" role="group">
+                                <button aria-pressed="true" class="im-guest-rsvp__choice" data-value="coming"
+                                    type="button">
+                                    <span class="im-guest-rsvp__choice-icon"><svg aria-hidden="true" fill="none"
+                                            height="14" stroke="currentColor" stroke-linecap="round"
+                                            stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24" width="14"
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M20 6 9 17l-5-5"></path>
+                                        </svg></span>
+                                    <span>With joy, we will be there</span>
+                                </button>
+                                <button aria-pressed="false" class="im-guest-rsvp__choice" data-value="not_coming"
+                                    type="button">
+                                    <span class="im-guest-rsvp__choice-icon"><svg aria-hidden="true" fill="none"
+                                            height="14" stroke="currentColor" stroke-linecap="round"
+                                            stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24" width="14"
+                                            xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M18 6 6 18"></path>
+                                            <path d="M6 6l12 12"></path>
+                                        </svg></span>
+                                    <span>With regret, we cannot</span>
+                                </button>
+                            </div>
+                            <div class="im-guest-rsvp__details">
+                                <div class="im-guest-rsvp__events">
+                                    <p class="im-guest-rsvp__events-label">Which celebration(s) will you join?</p>
+                                    <div class="im-guest-rsvp__events-list">
+                                        <label class="im-guest-rsvp__event-option im-guest-rsvp__event-option--all">
+                                            <input data-rsvp-all-events="" type="checkbox" />
+                                            <span aria-hidden="true" class="im-guest-rsvp__event-box"><svg
+                                                    aria-hidden="true" fill="none" height="14" stroke="currentColor"
+                                                    stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                                    viewbox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M20 6 9 17l-5-5"></path>
+                                                </svg></span>
+                                            <span class="im-guest-rsvp__event-name">All Events</span>
+                                        </label>
+                                        <label class="im-guest-rsvp__event-option">
+                                            <input name="selected_events[]" type="checkbox" value="Haldi" />
+                                            <span aria-hidden="true" class="im-guest-rsvp__event-box"><svg
+                                                    aria-hidden="true" fill="none" height="14" stroke="currentColor"
+                                                    stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                                    viewbox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M20 6 9 17l-5-5"></path>
+                                                </svg></span>
+                                            <span class="im-guest-rsvp__event-name">Haldi</span>
+                                        </label>
+                                        <label class="im-guest-rsvp__event-option">
+                                            <input name="selected_events[]" type="checkbox" value="Mehndi" />
+                                            <span aria-hidden="true" class="im-guest-rsvp__event-box"><svg
+                                                    aria-hidden="true" fill="none" height="14" stroke="currentColor"
+                                                    stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                                    viewbox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M20 6 9 17l-5-5"></path>
+                                                </svg></span>
+                                            <span class="im-guest-rsvp__event-name">Mehndi</span>
+                                        </label>
+                                        <label class="im-guest-rsvp__event-option">
+                                            <input name="selected_events[]" type="checkbox" value="Sangeet" />
+                                            <span aria-hidden="true" class="im-guest-rsvp__event-box"><svg
+                                                    aria-hidden="true" fill="none" height="14" stroke="currentColor"
+                                                    stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                                    viewbox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M20 6 9 17l-5-5"></path>
+                                                </svg></span>
+                                            <span class="im-guest-rsvp__event-name">Sangeet</span>
+                                        </label>
+                                        <label class="im-guest-rsvp__event-option">
+                                            <input name="selected_events[]" type="checkbox" value="Wedding" />
+                                            <span aria-hidden="true" class="im-guest-rsvp__event-box"><svg
+                                                    aria-hidden="true" fill="none" height="14" stroke="currentColor"
+                                                    stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                                    viewbox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M20 6 9 17l-5-5"></path>
+                                                </svg></span>
+                                            <span class="im-guest-rsvp__event-name">Wedding</span>
+                                        </label>
+                                        <label class="im-guest-rsvp__event-option">
+                                            <input name="selected_events[]" type="checkbox" value="Reception" />
+                                            <span aria-hidden="true" class="im-guest-rsvp__event-box"><svg
+                                                    aria-hidden="true" fill="none" height="14" stroke="currentColor"
+                                                    stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                                    viewbox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M20 6 9 17l-5-5"></path>
+                                                </svg></span>
+                                            <span class="im-guest-rsvp__event-name">Reception</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="im-guest-rsvp__field">
+                                    <label for="im-guest-rsvp-1-name">Your Name <span aria-hidden="true"
+                                            class="im-guest-rsvp__req">*</span></label>
+                                    <input autocomplete="name" id="im-guest-rsvp-1-name" name="guest_name"
+                                        placeholder="Full name" required="" type="text" />
+                                </div>
+                                <div class="im-guest-rsvp__row">
+                                    <div class="im-guest-rsvp__field im-guest-rsvp__field--guests">
+                                        <label for="im-guest-rsvp-1-count">Number of Guests <span aria-hidden="true"
+                                                class="im-guest-rsvp__req">*</span></label>
+                                        <div class="im-guest-rsvp__stepper">
+                                            <button aria-label="One guest fewer" class="im-guest-rsvp__step"
+                                                data-step="-1" disabled="" type="button">−</button>
+                                            <input id="im-guest-rsvp-1-count" inputmode="numeric" max="20" min="1"
+                                                name="guest_count" step="1" type="number" value="1" />
+                                            <button aria-label="One guest more" class="im-guest-rsvp__step"
+                                                data-step="1" type="button">+</button>
+                                        </div>
+                                    </div>
+                                    <div class="im-guest-rsvp__field im-guest-rsvp__field--mobile">
+                                        <label for="im-guest-rsvp-1-mobile">Mobile Number (optional)</label>
+                                        <div class="im-guest-rsvp__phone">
+                                            <select aria-label="Country code" name="guest_mobile_code">
+                                                <option title="India" value="+91">+91</option>
+                                                <option title="USA / Canada" value="+1">+1</option>
+                                                <option title="United Kingdom" value="+44">+44</option>
+                                                <option title="UAE" value="+971">+971</option>
+                                                <option title="Saudi Arabia" value="+966">+966</option>
+                                                <option title="Qatar" value="+974">+974</option>
+                                                <option title="Oman" value="+968">+968</option>
+                                                <option title="Kuwait" value="+965">+965</option>
+                                                <option title="Bahrain" value="+973">+973</option>
+                                                <option title="Australia" value="+61">+61</option>
+                                                <option title="New Zealand" value="+64">+64</option>
+                                                <option title="Singapore" value="+65">+65</option>
+                                                <option title="Malaysia" value="+60">+60</option>
+                                                <option title="Nepal" value="+977">+977</option>
+                                                <option title="Bangladesh" value="+880">+880</option>
+                                                <option title="Sri Lanka" value="+94">+94</option>
+                                                <option title="Germany" value="+49">+49</option>
+                                                <option title="France" value="+33">+33</option>
+                                                <option title="Netherlands" value="+31">+31</option>
+                                                <option title="South Africa" value="+27">+27</option>
+                                            </select>
+                                            <input autocomplete="tel-national" id="im-guest-rsvp-1-mobile"
+                                                inputmode="tel" name="guest_mobile" placeholder="Enter mobile number"
+                                                type="tel" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div aria-live="polite" class="im-guest-rsvp__confirm" hidden="">
+                                    <p class="im-guest-rsvp__confirm-text"></p>
+                                    <div class="im-guest-rsvp__confirm-actions">
+                                        <button
+                                            class="im-guest-rsvp__button im-guest-rsvp__button--solid im-guest-rsvp__confirm-yes"
+                                            type="button">Yes, update</button>
+                                        <button
+                                            class="im-guest-rsvp__button im-guest-rsvp__button--outline im-guest-rsvp__confirm-no"
+                                            type="button">Cancel</button>
+                                    </div>
+                                </div>
+                                <div aria-live="polite" class="im-guest-rsvp__preview-banner" hidden="">
+                                    <svg aria-hidden="true" fill="none" height="14" stroke="#721022"
+                                        stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                        viewbox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                    <p></p>
+                                </div>
+                                <p class="im-guest-rsvp__error" hidden="" role="alert"></p>
+                                <button class="im-guest-rsvp__button im-guest-rsvp__button--solid im-guest-rsvp__submit"
+                                    data-sending-text="Sending…" disabled=""
+                                    style="background-color:#721022;color:#ffffff" type="submit">Send RSVP</button>
+                            </div>
+                        </form>
+                        <div aria-live="polite" class="im-guest-rsvp__done" hidden="">
+                            <span aria-hidden="true" class="im-guest-rsvp__done-icon"><svg aria-hidden="true"
+                                    fill="none" height="14" stroke="currentColor" stroke-linecap="round"
+                                    stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24" width="14"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M20 6 9 17l-5-5"></path>
+                                </svg></span>
+                            <span aria-hidden="true" class="im-guest-rsvp__done-rule">
+                                <svg fill="none" height="18" stroke="currentColor" stroke-linecap="round"
+                                    stroke-linejoin="round" stroke-width="1.3" viewbox="0 0 34 18" width="34"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M17 3c-2.5 3-2.5 7 0 11 2.5-4 2.5-8 0-11Z"></path>
+                                    <path d="M15.2 13.6C12 13 9.6 10.6 9 7.4c3 .4 5.6 2.4 6.6 5.2"></path>
+                                    <path d="M18.8 13.6C22 13 24.4 10.6 25 7.4c-3 .4-5.6 2.4-6.6 5.2"></path>
+                                    <path d="M8 14.5c-2.2 0-3.6-1-4.4-2.6M26 14.5c2.2 0 3.6-1 4.4-2.6"></path>
+                                </svg>
+                            </span>
+                            <p class="im-guest-rsvp__done-title">Thank You!</p>
+                            <p class="im-guest-rsvp__done-text"></p>
+                            <p class="im-guest-rsvp__done-note" hidden=""></p>
+                            <span aria-hidden="true" class="im-guest-rsvp__done-rule im-guest-rsvp__done-rule--heart">
+                                <svg fill="none" height="20" stroke="currentColor" stroke-linecap="round"
+                                    stroke-linejoin="round" stroke-width="1.6" viewbox="0 0 24 24" width="20"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z">
+                                    </path>
+                                </svg>
+                            </span>
+                            <button class="im-guest-rsvp__edit-link" type="button">Edit your response</button>
+                        </div>
+                    </div>
+                    <div class="im-guest-rsvp__map-card" data-animate="fade-up" data-animate-delay="0.1"
+                        style="background-color:#fffdf8;border-color:#e7c9a9">
+                        <div class="im-guest-rsvp__map" data-accent="#721022" data-im-guest-rsvp-map=""
+                            data-markers='[{"lat":11.1933874,"lng":76.91873,"venue":"","mapUrl":"","address":"Telungu Palayam Rd, Jayaram Nagar, Selvapuram North, Coimbatore, Tamil Nadu 641039","events":[{"title":"Haldi","date":"Sun, 20 Dec 2026","time":"6:00 PM onwards"},{"title":"Mehndi","date":"Fri, 12 Feb 2027","time":"9:00 AM"},{"title":"Wedding","date":"Mon, 15 Feb 2027","time":"7:00 PM"}]},{"lat":11.0145096,"lng":76.944263,"venue":"","mapUrl":"","address":"Thadagam Road, R.S. Puram, Coimbatore, Tamil Nadu 641039","events":[{"title":"Sangeet","date":"Sun, 14 Feb 2027","time":"7:00 PM"},{"title":"Reception","date":"{{weddingDate}}","time":"7:00 PM"}]}]'>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="im-wedding-quote ticss-cc2197e9 wp-block-invitation-management-wedding-quote-basic">
+            <div class="im-wedding-quote__inner" data-animate="fade-up">
+                <p class="im-wedding-quote__text"
+                    style="font-size:55px;font-family:'Great Vibes', cursive;font-weight:400;color:#b8860b">“Two souls,
+                    one heart, one beautiful journey.”</p>
+                <div class="im-wedding-quote__rule"></div>
+            </div>
+        </section>
+        <footer class="im-love-footer ticss-49ff811c wp-block-invitation-management-thankyou-basic-with-love"
+            style="background-image:linear-gradient(135deg, #200406, #3a1420)">
+            <div aria-hidden="true" class="im-love-footer__floating-hearts">
+                <span class="im-love-footer__floating-heart"
+                    style="left:92.169038981592%;animation-delay:3.3493355314858s;animation-duration:6.8686685716966s">
+                    <svg aria-hidden="true" fill="#e88ba0" height="12" stroke="#e88ba0" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="12"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                        </path>
+                    </svg> </span>
+                <span class="im-love-footer__floating-heart"
+                    style="left:5.7218169356929%;animation-delay:3.7565206379222s;animation-duration:6.6455548327667s">
+                    <svg aria-hidden="true" fill="#e88ba0" height="17" stroke="#e88ba0" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="17"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                        </path>
+                    </svg> </span>
+                <span class="im-love-footer__floating-heart"
+                    style="left:55.822258858097%;animation-delay:3.2377473063825s;animation-duration:5.8952187132309s">
+                    <svg aria-hidden="true" fill="#e88ba0" height="22" stroke="#e88ba0" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="22"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                        </path>
+                    </svg> </span>
+                <span class="im-love-footer__floating-heart"
+                    style="left:37.373371433932%;animation-delay:1.074262455877s;animation-duration:9.6343940854786s">
+                    <svg aria-hidden="true" fill="#e88ba0" height="17" stroke="#e88ba0" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="17"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                        </path>
+                    </svg> </span>
+                <span class="im-love-footer__floating-heart"
+                    style="left:45.347951621079%;animation-delay:2.6508984261463s;animation-duration:8.8018865698541s">
+                    <svg aria-hidden="true" fill="#e88ba0" height="27" stroke="#e88ba0" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="27"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                        </path>
+                    </svg> </span>
+                <span class="im-love-footer__floating-heart"
+                    style="left:62.608677298704%;animation-delay:3.8651175047125s;animation-duration:5.6788196241905s">
+                    <svg aria-hidden="true" fill="#e88ba0" height="14" stroke="#e88ba0" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="14"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                        </path>
+                    </svg> </span>
+                <span class="im-love-footer__floating-heart"
+                    style="left:16.558013014492%;animation-delay:3.3361835193937s;animation-duration:5.8095284344017s">
+                    <svg aria-hidden="true" fill="#e88ba0" height="25" stroke="#e88ba0" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="25"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                        </path>
+                    </svg> </span>
+                <span class="im-love-footer__floating-heart"
+                    style="left:32.911096655334%;animation-delay:0.81458354902861s;animation-duration:6.4285079054389s">
+                    <svg aria-hidden="true" fill="#e88ba0" height="26" stroke="#e88ba0" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="26"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                        </path>
+                    </svg> </span>
+                <span class="im-love-footer__floating-heart"
+                    style="left:53.962455057626%;animation-delay:0.0019053396972595s;animation-duration:9.9076030055403s">
+                    <svg aria-hidden="true" fill="#e88ba0" height="22" stroke="#e88ba0" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="22"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                        </path>
+                    </svg> </span>
+                <span class="im-love-footer__floating-heart"
+                    style="left:97.151235306956%;animation-delay:5.9104919044985s;animation-duration:7.9832706418529s">
+                    <svg aria-hidden="true" fill="#e88ba0" height="24" stroke="#e88ba0" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="24"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+                        </path>
+                    </svg> </span>
+            </div>
+            <div class="im-love-footer__inner" data-animate="fade-up">
+                <div aria-hidden="true" class="im-love-footer__initials-circle"
+                    style="color:#ffffff;font-size:26px;font-family:Georgia, 'Times New Roman', serif">
+                    <span class="im-love-footer__initials-text">A &amp; A</span>
+                </div>
+                <p class="im-love-footer__names"
+                    style="font-size:36px;font-family:'Cormorant Garamond', serif;font-weight:400;color:#5a0b18">Arjun
+                    &amp; Ananya</p>
+                <div aria-hidden="true" class="im-love-footer__floral-divider">
+                    <span class="im-love-footer__floral-line im-love-footer__floral-line--start"></span>
+                    <span class="im-love-footer__floral-glyph">❦</span>
+                    <span class="im-love-footer__floral-glyph im-love-footer__floral-glyph--flower">✿</span>
+                    <span class="im-love-footer__floral-glyph">❦</span>
+                    <span class="im-love-footer__floral-line im-love-footer__floral-line--end"></span>
+                </div>
+                <p class="im-love-footer__thank-you"
+                    style="font-size:28px;font-family:'Cormorant Garamond', serif;font-weight:500;color:#5a0b18">"Thank
+                    You for Being Part of Our Celebration"</p>
+                <div class="im-love-footer__event-info"
+                    style="font-size:13px;font-family:'Jost', sans-serif;font-weight:400;color:#5a0b18">
+                    <p class="im-love-footer__event-date">{{weddingDate}}</p>
+                    <p class="im-love-footer__event-venue">Telungu Palayam Rd, Jayaram Nagar, Selvapuram North</p>
+                </div>
+            </div>
+            <a class="im-love-footer__branding im-love-footer__branding--center" href="https://mangalpatrika.kodetri.com/"
+                rel="noopener noreferrer" style="font-size:11px;font-family:inherit;font-weight:500;color:#8b3a4b"
+                target="_blank">✦ Mangal Patrika ✦</a>
+        </footer>
+        <div class="im-music-toggle wp-block-invitation-management-music-basic" data-fade-in="1" data-fade-out="1"
+            data-start-from-cover="true" data-start-on-load="false" data-volume="0.8">
+            <audio class="im-music-toggle__audio" loop="" preload="auto" src="assets/media/south-song.mp3"></audio>
+            <button aria-label="Play background music" class="im-music-toggle__btn"
+                style="background-color:rgba(255,255,255,0.7);color:#3a2f28" type="button">
+                <span class="im-music-toggle__icon im-music-toggle__icon--note"><svg aria-hidden="true" fill="none"
+                        height="18" stroke="#3a2f28" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        viewbox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M9 18V5l12-2v13"></path>
+                        <circle cx="6" cy="18" r="3"></circle>
+                        <circle cx="18" cy="16" r="3"></circle>
+                    </svg></span>
+                <span aria-hidden="true" class="im-music-toggle__icon im-music-toggle__icon--equalizer">
+                    <span class="im-music-toggle__bar"></span>
+                    <span class="im-music-toggle__bar"></span>
+                    <span class="im-music-toggle__bar"></span>
+                    <span class="im-music-toggle__bar"></span>
+                </span>
+            </button>
+        </div>
+    </main>
+    <script defer src="assets/js/main.js"></script>
+
+<script>
+(function() {
+  function initMangalEnhancements() {
+    var data = window.__MANGAL_CUSTOMER_DATA__ || {};
+    // Avoid duplicate floating music button when RenderingEngine injects #mangal-music-toggle
+    if (document.getElementById('mangal-music-toggle')) {
+      var tplMusic = document.querySelector('.im-music-player');
+      if (tplMusic) tplMusic.style.display = 'none';
+    }
+    // Sync countdown target date from customerData.weddingDate if provided
+    if (data.weddingDate) {
+      var parsed = Date.parse(data.weddingDate);
+      if (!isNaN(parsed)) {
+        var d = new Date(parsed);
+        var iso = d.toISOString().split('T')[0] + 'T07:00';
+        var grid = document.querySelector('[data-countdown]');
+        if (grid) grid.setAttribute('data-countdown', iso);
+      }
+    }
+    // Hydrate custom couple photos if uploaded
+    if (data.couplePhotos) {
+      var photos = document.querySelectorAll('.im-couple-profile__photo');
+      if (photos[0] && data.couplePhotos.groomPhoto) photos[0].src = data.couplePhotos.groomPhoto;
+      if (photos[1] && data.couplePhotos.bridePhoto) photos[1].src = data.couplePhotos.bridePhoto;
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMangalEnhancements);
+  } else {
+    initMangalEnhancements();
+  }
+})();
+</script>
+
+</body>
+
+</html>

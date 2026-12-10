@@ -91,7 +91,7 @@ export default function TemplatePreviewShell({ slug, title }: TemplatePreviewShe
         html, body {
           scrollbar-width: none !important;
           -ms-overflow-style: none !important;
-          overflow-x: hidden !important;
+          overflow-x: clip !important;
           max-width: 100% !important;
         }
         html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar {

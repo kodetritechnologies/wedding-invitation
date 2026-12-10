@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-US">
+
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,17 +8,31 @@
 	<meta name="supported-color-schemes" content="light">
 	<title>Shubh Aarambh - Mangal Patrika | Wedding Invitation</title>
 	<meta name="description" content="Mangal Patrika - Digital Wedding Invitation for {{groomName}} &amp; {{brideName}}. Join us to celebrate our special day.">
+	<meta property="og:title" content="Shubh Aarambh - Mangal Patrika | Wedding Invitation">
+	<meta property="og:description" content="Mangal Patrika - Digital Wedding Invitation for {{groomName}} &amp; {{brideName}}. Join us to celebrate our special day.">
+	<meta property="og:site_name" content="Mangal Patrika">
+
+	<!-- Icons -->
+
+
+	<!-- Local Poppins Font Preload -->
 	<link rel="preload" href="assets/fonts/Poppins-Regular.woff2" as="font" type="font/woff2" crossorigin>
 	<link rel="preload" href="assets/fonts/Poppins-Medium.woff2" as="font" type="font/woff2" crossorigin>
 	<link rel="preload" href="assets/fonts/Poppins-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
 	<link rel="preload" href="assets/fonts/Poppins-Bold.woff2" as="font" type="font/woff2" crossorigin>
+
+	<!-- Google Fonts -->
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700;800&amp;family=Poppins:wght@300;400;500;600;700;800&amp;family=Bodoni+Moda:wght@300;400;500;600;700;800&amp;family=Great+Vibes:wght@300;400;500;600;700;800&amp;family=Jost:wght@300;400;500;600;700;800&amp;family=Quicksand:wght@300;400;500;600;700;800&amp;display=swap">
-	<link rel="stylesheet" href="assets/style/style.css">
+	<link rel="stylesheet"
+		href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700;800&amp;family=Poppins:wght@300;400;500;600;700;800&amp;family=Bodoni+Moda:wght@300;400;500;600;700;800&amp;family=Great+Vibes:wght@300;400;500;600;700;800&amp;family=Jost:wght@300;400;500;600;700;800&amp;family=Quicksand:wght@300;400;500;600;700;800&amp;display=swap">
+
+	<!-- Stylesheet -->
+	<link rel="stylesheet" href="assets/css/style.css">
 </head>
+
 <body class="invitation-website">
-	<div id="inviteConfig" hidden data-groom-name="{{groomName}}" data-bride-name="{{brideName}}" data-wedding-date="{{weddingDate}}"></div>
+
 	<div id="im-preview-loader" class="im-preview-loader" aria-hidden="true">
 		<div class="im-preview-loader__inner">
 			<div class="im-preview-loader__ring-wrap">
@@ -29,7 +44,8 @@
 						</linearGradient>
 					</defs>
 					<circle class="im-preview-loader__ring-track" cx="60" cy="60" r="54"></circle>
-					<circle class="im-preview-loader__ring-progress" id="im-preview-loader-ring" cx="60" cy="60" r="54"></circle>
+					<circle class="im-preview-loader__ring-progress" id="im-preview-loader-ring" cx="60" cy="60" r="54">
+					</circle>
 				</svg>
 				<div class="im-preview-loader__ring-center">
 					<p class="im-preview-loader__percent" id="im-preview-loader-percent">0%</p>
@@ -43,41 +59,201 @@
 			<p class="im-preview-loader__text">Loading assets…</p>
 		</div>
 	</div>
+	
 	<main class="invitation-website-main" id="invitation-website-main">
-		<section style="background-color:#f6e3e6;" class="im-hero-palace im-hero-palace--sway im-hero-palace--zoom" data-parallax="2" data-scroll-next-section-root="true">
-			<div class="im-hero-palace__bg im-hero-palace__bg--has-mobile" style="background-image:url(assets/images/Shubh-Aarambh-Desktop.webp);" aria-hidden="true"></div>
+
+		<div class="im-petal-field"><img decoding="async" class="im-petal-field__petal im-petal-field__petal--icon"
+				src="assets/images/midnight-waltz-rosePetal.webp" alt=""
+				style="left:9.360662364633754%;width:15.855459914595324px;height:15.855459914595324px;animation-delay:0.8028075221227482s;animation-duration:24.407811949087773s;--im-petal-drift:-86.17410582781304px" /><img
+				decoding="async" class="im-petal-field__petal im-petal-field__petal--icon"
+				src="assets/images/midnight-waltz-rosePetal.webp" alt=""
+				style="left:33.573129419528414%;width:12.917511181765503px;height:12.917511181765503px;animation-delay:12.407811949087773s;animation-duration:13.516193265502807s;--im-petal-drift:-2.588147292844951px" /><img
+				decoding="async" class="im-petal-field__petal im-petal-field__petal--icon"
+				src="assets/images/midnight-waltz-rosePetal.webp" alt=""
+				style="left:5.734339443733916%;width:21.665558698078303px;height:21.665558698078303px;animation-delay:1.5161932655028068s;animation-duration:18.83529971772805s;--im-petal-drift:-10.658768611319829px" /><img
+				decoding="async" class="im-petal-field__petal im-petal-field__petal--icon"
+				src="assets/images/midnight-waltz-rosePetal.webp" alt=""
+				style="left:88.6272282077698%;width:13.45527335323423px;height:13.45527335323423px;animation-delay:6.835299717728049s;animation-duration:18.321714724734193s;--im-petal-drift:-108.27624136349186px" /><img
+				decoding="async" class="im-petal-field__petal im-petal-field__petal--icon"
+				src="assets/images/midnight-waltz-rosePetal.webp" alt=""
+				style="left:10.82995189644862%;width:17.464905256542476px;height:17.464905256542476px;animation-delay:6.321714724734193s;animation-duration:12.109693731414154s;--im-petal-drift:-102.50848688214319px" /><img
+				decoding="async" class="im-petal-field__petal im-petal-field__petal--icon"
+				src="assets/images/midnight-waltz-rosePetal.webp" alt=""
+				style="left:48.823569412343204%;width:17.07775625107239px;height:17.07775625107239px;animation-delay:0.10969373141415417s;animation-duration:12.476732652954524s;--im-petal-drift:48.53171290946193px" /><img
+				decoding="async" class="im-petal-field__petal im-petal-field__petal--icon"
+				src="assets/images/midnight-waltz-rosePetal.webp" alt=""
+				style="left:45.155105176672805%;width:12.395030349165234px;height:12.395030349165234px;animation-delay:0.4767326529545244s;animation-duration:22.088381730602123s;--im-petal-drift:73.57266729930416px" /><img
+				decoding="async" class="im-petal-field__petal im-petal-field__petal--icon"
+				src="assets/images/midnight-waltz-rosePetal.webp" alt=""
+				style="left:0.7835266529582441%;width:12.671710461282268px;height:12.671710461282268px;animation-delay:10.088381730602123s;animation-duration:23.68189700995572s;--im-petal-drift:88.72088797477772px" /><img
+				decoding="async" class="im-petal-field__petal im-petal-field__petal--icon"
+				src="assets/images/midnight-waltz-rosePetal.webp" alt=""
+				style="left:3.40523323538946%;width:19.917133189946835px;height:19.917133189946835px;animation-delay:11.68189700995572s;animation-duration:24.645874689304037s;--im-petal-drift:11.87571618531365px" /><img
+				decoding="async" class="im-petal-field__petal im-petal-field__petal--icon"
+				src="assets/images/midnight-waltz-rosePetal.webp" alt=""
+				style="left:72.05986950430088%;width:21.118351808128907px;height:21.118351808128907px;animation-delay:12.645874689304037s;animation-duration:19.75572739361087s;--im-petal-drift:34.420995710534044px" /><img
+				decoding="async" class="im-petal-field__petal im-petal-field__petal--icon"
+				src="assets/images/midnight-waltz-rosePetal.webp" alt=""
+				style="left:83.44212149968371%;width:21.84501439552177px;height:21.84501439552177px;animation-delay:7.755727393610869s;animation-duration:21.190426999761257s;--im-petal-drift:40.51207648939453px" /><img
+				decoding="async" class="im-petal-field__petal im-petal-field__petal--icon"
+				src="assets/images/midnight-waltz-rosePetal.webp" alt=""
+				style="left:90.3276763521717%;width:18.158739118875438px;height:18.158739118875438px;animation-delay:9.190426999761257s;animation-duration:21.57804123114329s;--im-petal-drift:98.10766391747165px" /><img
+				decoding="async" class="im-petal-field__petal im-petal-field__petal--icon"
+				src="assets/images/midnight-waltz-rosePetal.webp" alt=""
+				style="left:55.398052811506204%;width:19.24023981154869px;height:19.24023981154869px;animation-delay:9.578041231143288s;animation-duration:25.243214976566378s;--im-petal-drift:18.8801103818696px" /><img
+				decoding="async" class="im-petal-field__petal im-petal-field__petal--icon"
+				src="assets/images/midnight-waltz-rosePetal.webp" alt=""
+				style="left:65.64590714115184%;width:19.532429938271108px;height:19.532429938271108px;animation-delay:13.243214976566378s;animation-duration:20.201461569755338s;--im-petal-drift:-53.165036938735284px" /><img
+				decoding="async" class="im-petal-field__petal im-petal-field__petal--icon"
+				src="assets/images/midnight-waltz-rosePetal.webp" alt=""
+				style="left:68.41458022245206%;width:22.295299550453457px;height:22.295299550453457px;animation-delay:8.201461569755338s;animation-duration:15.616770376625936s;--im-petal-drift:-97.79900552413892px" /><img
+				decoding="async" class="im-petal-field__petal im-petal-field__petal--icon"
+				src="assets/images/midnight-waltz-rosePetal.webp" alt=""
+				style="left:94.59439268975984%;width:18.494741037452567px;height:18.494741037452567px;animation-delay:3.6167703766259365s;animation-duration:12.77642692119116s;--im-petal-drift:36.9857350300299px" />
+		</div>
+
+
+		<div style="position:fixed;z-index:99999;background-color:#000000" class="im-cover-video" data-duration="10">
+			<video class="im-cover-video__video" src="assets/media/Shubh-Aarambh.mp4"
+				poster="assets/images/cover-poster-2.jpg" playsinline disablepictureinpicture preload="auto"></video>
+			<img decoding="async" class="im-cover-video__poster-overlay" src="assets/images/cover-poster-2.jpg" alt="">
+
+		</div>
+
+
+		<section
+			style="background-color:#f6e3e6;--im-palace-ratio:0.62;--im-palace-stage-h:94svh;--im-palace-couple-h:52%;--im-palace-couple-b:3%;--im-palace-flower-w:34%;--im-palace-flower-b:-2%;--im-palace-flower-out:4%;--im-palace-details-top:30%;--im-palace-backdrop:0.75;--im-palace-details-top-m:27%;--im-palace-couple-h-m:44%;--im-palace-flower-w-m:46vw;--im-palace-details-w:56%;--im-palace-bird:#5a3a44"
+			class="im-hero-palace im-hero-palace--sway im-hero-palace--zoom" data-parallax="2"
+			data-scroll-next-section-root="true">
+			<noscript>
+				<style>
+					.im-hero-palace .im-hero-palace__arch,
+					.im-hero-palace .im-hero-palace__details>*,
+					.im-hero-palace .im-hero-palace__couple,
+					.im-hero-palace .im-hero-palace__flower,
+					.im-hero-palace .im-hero-palace__birds,
+					.im-hero-palace .im-hero-palace__details::before {
+						opacity: 1;
+						translate: none;
+						scale: none
+					}
+				</style>
+			</noscript>
+
+			<div class="im-hero-palace__bg im-hero-palace__bg--has-mobile"
+				style="background-image:url(assets/images/Shubh-Aarambh-Desktop.webp);--im-palace-bg-mobile:url(assets/images/Shubh-Aarambh-Mobile.jpg)"
+				aria-hidden="true"></div>
+
+			<div class="im-hero-palace__birds im-hero-palace__birds--image" aria-hidden="true"
+				style="--im-bird-sheet:url(assets/images/Doves-in-Flight.webp);--im-bird-frames:6;--im-bird-cell:0.5">
+				<span class="im-hero-palace__bird"
+					style="top:25.12%;width:56.1px;animation-duration:22.80s;animation-delay:-8.52s;--im-bird-flap:1.46s;--im-bird-wing:0.73s;--im-bird-wing-at:-0.12s"><span
+						class="im-hero-palace__bird-sprite"></span></span>
+				<span class="im-hero-palace__bird"
+					style="top:4.37%;width:58.5px;animation-duration:27.23s;animation-delay:-8.96s;--im-bird-flap:1.88s;--im-bird-wing:0.63s;--im-bird-wing-at:-0.52s"><span
+						class="im-hero-palace__bird-sprite"></span></span>
+				<span class="im-hero-palace__bird"
+					style="top:16.40%;width:55.4px;animation-duration:30.77s;animation-delay:-5.51s;--im-bird-flap:1.45s;--im-bird-wing:0.73s;--im-bird-wing-at:-0.41s"><span
+						class="im-hero-palace__bird-sprite"></span></span>
+				<span class="im-hero-palace__bird"
+					style="top:11.97%;width:42.4px;animation-duration:26.61s;animation-delay:-24.66s;--im-bird-flap:1.71s;--im-bird-wing:0.62s;--im-bird-wing-at:-0.10s"><span
+						class="im-hero-palace__bird-sprite"></span></span>
+				<span class="im-hero-palace__bird"
+					style="top:13.88%;width:51.9px;animation-duration:35.60s;animation-delay:-27.07s;--im-bird-flap:1.36s;--im-bird-wing:0.80s;--im-bird-wing-at:-0.46s"><span
+						class="im-hero-palace__bird-sprite"></span></span>
+				<span class="im-hero-palace__bird"
+					style="top:18.03%;width:59.2px;animation-duration:24.51s;animation-delay:-3.33s;--im-bird-flap:1.89s;--im-bird-wing:0.80s;--im-bird-wing-at:-0.36s"><span
+						class="im-hero-palace__bird-sprite"></span></span>
+				<span class="im-hero-palace__bird"
+					style="top:6.97%;width:56.0px;animation-duration:33.42s;animation-delay:-5.41s;--im-bird-flap:1.56s;--im-bird-wing:0.69s;--im-bird-wing-at:-0.08s"><span
+						class="im-hero-palace__bird-sprite"></span></span>
+			</div>
+
+
 			<div class="im-hero-palace__stage">
 				<div class="im-hero-palace__layer im-hero-palace__layer--arch" data-depth="1">
 					<span class="im-hero-palace__arch im-hero-palace__arch--placeholder" aria-hidden="true"></span>
+
 					<div class="im-hero-palace__details">
-						<p class="im-hero-palace__eyebrow" style="font-size:12px;font-family:inherit;font-weight:500;color:#7a5a55">The Wedding Invitation Of</p>
+						<p class="im-hero-palace__eyebrow"
+							style="font-size:12px;font-family:inherit;font-weight:500;color:#7a5a55">The Wedding
+							Invitation Of</p>
+
 						<h1 class="im-hero-palace__names">
-							<span class="im-hero-palace__name" style="font-size:54px;font-family:'Cormorant Garamond', serif;font-weight:400;color:#8b3a4b">{{groomName}}</span>
-							<span class="im-hero-palace__ampersand" style="font-size:24px;font-family:'Cormorant Garamond', serif;font-weight:500;color:#b8862f">&amp;</span>
-							<span class="im-hero-palace__name" style="font-size:54px;font-family:'Cormorant Garamond', serif;font-weight:400;color:#8b3a4b">{{brideName}}</span>
+							<span class="im-hero-palace__name"
+								style="font-size:54px;font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:400;color:#8b3a4b">Kapil
+								Sharma</span>
+							<span class="im-hero-palace__ampersand"
+								style="font-size:24px;font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:500;color:#b8862f">&amp;</span>
+							<span class="im-hero-palace__name"
+								style="font-size:54px;font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:400;color:#8b3a4b">Sapna
+								Sharma</span>
 						</h1>
 					</div>
 				</div>
+
+
 			</div>
+
+			<button type="button" class="im-hero-palace__motion" data-palace-motion>
+				<span aria-hidden="true">&#10024;</span> Tap to feel the magic </button>
+
+			<button type="button" class="im-hero-palace__scroll" data-scroll-next-section="true"
+				aria-label="Scroll down">
+				<span>Scroll</span>
+				<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none"
+					stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+					aria-hidden="true">
+					<path d="m6 9 6 6 6-6" />
+				</svg> </button>
 		</section>
-		<section class="im-wording im-wording--framed">
+
+
+		<section
+			style="--im-scroll-width:560px;--im-scroll-frame:url(assets/images/Scroll-Frame.webp);--im-scroll-hw:1.7768;--im-scroll-slice-top:20;--im-scroll-slice-bottom:26;--im-scroll-slice-side:17;--im-scroll-slices:20% 17% 26% fill;--im-scroll-content-top:13;--im-scroll-top-roller:11;--im-scroll-roller-top:84.9;--im-scroll-roller-bottom:92.3"
+			class="im-wording im-wording--framed">
 			<div class="im-wording__scroll">
 				<div class="im-wording__wrap" data-animate="unroll">
 					<div class="im-wording__paper">
 						<div class="im-wording__inner">
-							<img class="im-wording__icon" src="assets/images/Ganesha-Emblem.png" alt="" width="90" style="width:90px" loading="lazy" decoding="async">
-							<p class="im-wording__shloka" style="font-size:16px;font-family:inherit;font-weight:500;color:#b4673f">वक्रतुण्ड महाकाय सूर्यकोटि समप्रभ,<br />निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥</p>
-							<p class="im-wording__parents im-wording__parents--first" style="font-size:17px;font-family:'Poppins', sans-serif;font-weight:600;color:#9c5530">{{groomParents}}</p>
-							<p class="im-wording__request" style="font-size:16px;font-family:'Cormorant Garamond', serif;font-weight:500;color:#3a2a26">Cordially request the honor of your presence at the wedding celebration of our beloved son</p>
+							<img class="im-wording__icon" src="assets/images/Ganesha-Emblem.png" alt="" width="90"
+								style="width:90px" loading="lazy" decoding="async">
+
+							<p class="im-wording__shloka"
+								style="font-size:16px;font-family:inherit;font-weight:500;color:#b4673f">वक्रतुण्ड
+								महाकाय सूर्यकोटि समप्रभ,<br />
+								निर्विघ्नं कुरु मे देव सर्वकार्येषु सर्वदा ॥</p>
+
+							<p class="im-wording__parents im-wording__parents--first"
+								style="font-size:17px;font-family:&#039;Poppins&#039;, sans-serif;font-weight:600;color:#9c5530">
+								{{groomParents}}</p>
+							<p class="im-wording__request"
+								style="font-size:16px;font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:500;color:#3a2a26">
+								Cordially request the honor of your presence at the wedding celebration of our beloved
+								son</p>
+
 							<h2 class="im-wording__names">
-								<span class="im-wording__name" style="--im-wording-name-size:34px;font-family:'Bodoni Moda', serif;font-weight:400;color:#8b3a4b">{{groomName}}</span>
-								<span class="im-wording__connector" style="--im-wording-connector-size:42px;font-family:'Great Vibes', cursive;font-weight:400;color:#c27d58">and</span>
-								<span class="im-wording__name" style="--im-wording-name-size:34px;font-family:'Bodoni Moda', serif;font-weight:400;color:#8b3a4b">{{brideName}}</span>
+								<span class="im-wording__name"
+									style="--im-wording-name-size:34px;font-family:&#039;Bodoni Moda&#039;, serif;font-weight:400;color:#8b3a4b">Kapil
+									Sharma</span>
+								<span class="im-wording__connector"
+									style="--im-wording-connector-size:42px;font-family:&#039;Great Vibes&#039;, cursive;font-weight:400;color:#c27d58">and</span>
+								<span class="im-wording__name"
+									style="--im-wording-name-size:34px;font-family:&#039;Bodoni Moda&#039;, serif;font-weight:400;color:#8b3a4b">Sapna
+									Sharma</span>
 							</h2>
-							<p class="im-wording__prefix" style="font-size:20px;font-family:'Cormorant Garamond', serif;font-weight:500;color:#3a2a26">Daughter of</p>
-							<p class="im-wording__parents im-wording__parents--second" style="font-size:17px;font-family:'Poppins', sans-serif;font-weight:600;color:#9c5530">{{brideParents}}</p>
+
+							<p class="im-wording__prefix"
+								style="font-size:20px;font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:500;color:#3a2a26">
+								Daughter of</p>
+
+							<p class="im-wording__parents im-wording__parents--second"
+								style="font-size:17px;font-family:&#039;Poppins&#039;, sans-serif;font-weight:600;color:#9c5530">
+								{{brideParents}}</p>
 							<div class="im-hashtag">
-								<p class="im-hashtag__tag" style="font-family:'Cormorant Garamond', serif;font-weight:500;--im-hashtag-size:20px;color:#c27d58;">{{hashtag}}</p>
+								<p class="im-hashtag__tag"
+									style="font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:500;--im-hashtag-size:20px;color:#c27d58;">
+									{{hashtag}}</p>
 							</div>
 						</div>
 					</div>
@@ -85,54 +261,1700 @@
 				</div>
 			</div>
 		</section>
+
+
 		<section class="im-couple-profile has-profile-images">
+			<div class="im-couple-profile__floating-hearts">
+				<span class="im-couple-profile__floating-heart"
+					style="left:56.816620763857%;font-size:12.328254125081px;animation-delay:1.2041428669472s;animation-duration:9.867871614988s">
+					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#fac9cc"
+						stroke="#fac9cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+						class="lucide lucide-heart fill-current" aria-hidden="true">
+						<path
+							d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+						</path>
+					</svg> </span>
+				<span class="im-couple-profile__floating-heart"
+					style="left:34.237308821321%;font-size:17.482052896288px;animation-delay:3.8202800419094s;animation-duration:7.8664251233931s">
+					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#fac9cc"
+						stroke="#fac9cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+						class="lucide lucide-heart fill-current" aria-hidden="true">
+						<path
+							d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+						</path>
+					</svg> </span>
+				<span class="im-couple-profile__floating-heart"
+					style="left:73.290639233892%;font-size:23.489888539538px;animation-delay:3.1041083449381s;animation-duration:6.5958167998178s">
+					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#fac9cc"
+						stroke="#fac9cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+						class="lucide lucide-heart fill-current" aria-hidden="true">
+						<path
+							d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+						</path>
+					</svg> </span>
+				<span class="im-couple-profile__floating-heart"
+					style="left:78.144539514324%;font-size:12.357228871901px;animation-delay:0.44033366636722s;animation-duration:7.6251556436182s">
+					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#fac9cc"
+						stroke="#fac9cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+						class="lucide lucide-heart fill-current" aria-hidden="true">
+						<path
+							d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+						</path>
+					</svg> </span>
+				<span class="im-couple-profile__floating-heart"
+					style="left:21.135571566992%;font-size:23.125849703327px;animation-delay:1.1799668189487s;animation-duration:8.9373272948433s">
+					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#fac9cc"
+						stroke="#fac9cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+						class="lucide lucide-heart fill-current" aria-hidden="true">
+						<path
+							d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+						</path>
+					</svg> </span>
+				<span class="im-couple-profile__floating-heart"
+					style="left:1.7394813767169%;font-size:18.260177302174px;animation-delay:4.7064686064259s;animation-duration:9.4580549446982s">
+					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#fac9cc"
+						stroke="#fac9cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+						class="lucide lucide-heart fill-current" aria-hidden="true">
+						<path
+							d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+						</path>
+					</svg> </span>
+				<span class="im-couple-profile__floating-heart"
+					style="left:17.983690911205%;font-size:23.835441721021px;animation-delay:1.1630715275678s;animation-duration:8.52100674143s">
+					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#fac9cc"
+						stroke="#fac9cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+						class="lucide lucide-heart fill-current" aria-hidden="true">
+						<path
+							d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+						</path>
+					</svg> </span>
+				<span class="im-couple-profile__floating-heart"
+					style="left:67.787888454041%;font-size:16.485701674595px;animation-delay:4.0999432336539s;animation-duration:7.4273426586296s">
+					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#fac9cc"
+						stroke="#fac9cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+						class="lucide lucide-heart fill-current" aria-hidden="true">
+						<path
+							d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+						</path>
+					</svg> </span>
+			</div>
+
 			<div class="im-couple-profile__inner">
 				<div class="im-couple-profile__heading" data-animate="fade-up">
-					<p class="im-couple-profile__eyebrow im-couple-profile__name--gilded" style="--im-eyebrow-size:24px;font-family:'Great Vibes', cursive;font-weight:400;color:#b8860b">Getting to Know Us</p>
-					<h2 class="im-couple-profile__title" style="font-size:42px;font-family:'Cormorant Garamond', serif;font-weight:500;color:#8b3a4b">Meet The Couple</h2>
+					<p class="im-couple-profile__eyebrow im-couple-profile__name--gilded"
+						style="--im-eyebrow-size:24px;font-family:&#039;Great Vibes&#039;, cursive;font-weight:400;color:#b8860b">
+						Getting to Know Us</p>
+
+					<h2 class="im-couple-profile__title"
+						style="font-size:42px;font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:500;color:#8b3a4b">
+						Meet The Couple</h2>
+
 					<div class="im-couple-profile__title-rule"></div>
-					<p class="im-couple-profile__subtitle" style="font-size:18px;font-family:'Jost', sans-serif;font-weight:400;color:#8b3a4b">Two hearts, one beautiful journey together.</p>
+
+					<p class="im-couple-profile__subtitle"
+						style="font-size:18px;font-family:&#039;Jost&#039;, sans-serif;font-weight:400;color:#8b3a4b">
+						Two hearts, one beautiful journey together.</p>
+
+					<div class="im-hashtag">
+						<p class="im-hashtag__tag" style="font-weight:500;--im-hashtag-size:20px;color:#a0344e;">
+							{{hashtag}}</p>
+					</div>
 				</div>
+
 				<div class="im-couple-profile__grid">
 					<div class="im-couple-profile__card-reveal" data-animate="fade-up" data-animate-delay="0">
 						<article class="im-couple-profile__card">
+							<div class="im-couple-profile__card-sparkles">
+								<span class="im-couple-profile__sparkle"
+									style="top:83.442121499684%;left:16.319599046255%;width:3.1017104147468px;height:3.1017104147468px;animation-delay:1.0411456390866s"></span>
+								<span class="im-couple-profile__sparkle"
+									style="top:90.327676352172%;left:9.5142343387124%;width:3.1160862846154px;height:3.1160862846154px;animation-delay:2.3987829210819s"></span>
+								<span class="im-couple-profile__sparkle"
+									style="top:55.398052811506%;left:55.401286450797%;width:3.2385493159818px;height:3.2385493159818px;animation-delay:0.07331081389566s"></span>
+								<span class="im-couple-profile__sparkle"
+									style="top:65.645907141152%;left:81.694956621504%;width:4.3094148194796px;height:4.3094148194796px;animation-delay:2.6572649134614s"></span>
+								<span class="im-couple-profile__sparkle"
+									style="top:68.414580222452%;left:23.200597017421%;width:7.1359757333703px;height:7.1359757333703px;animation-delay:1.6371348935645s"></span>
+								<span class="im-couple-profile__sparkle"
+									style="top:94.59439268976%;left:84.558341806405%;width:4.2317726787296px;height:4.2317726787296px;animation-delay:0.6200336611073s"></span>
+								<span class="im-couple-profile__sparkle"
+									style="top:58.581868355395%;left:3.9847477208241%;width:6.5082277325637px;height:6.5082277325637px;animation-delay:1.3770627595732s"></span>
+								<span class="im-couple-profile__sparkle"
+									style="top:25.834074118757%;left:1.020323834382%;width:4.3680270036275px;height:4.3680270036275px;animation-delay:0.17890077678021s"></span>
+								<span class="im-couple-profile__sparkle"
+									style="top:5.5459065799369%;left:73.953664654982%;width:3.9598422329145px;height:3.9598422329145px;animation-delay:1.5542341060209s"></span>
+								<span class="im-couple-profile__sparkle"
+									style="top:66.811697740923%;left:60.604950474226%;width:5.2936948774441px;height:5.2936948774441px;animation-delay:0.44954183223308s"></span>
+							</div>
+
 							<div class="im-couple-profile__photo-wrap">
 								<div class="im-couple-profile__photo-glow"></div>
-								<div class="im-couple-profile__photo-frame">
-									<img decoding="async" src="assets/images/groom.png" alt="{{groomName}}" class="im-couple-profile__photo">
+								<div class="im-couple-profile__photo-frame" data-animate="clip-circle"
+									data-animate-duration="0.9" data-animate-delay="0.2">
+									<img decoding="async" src="assets/images/groom.png" alt="{{groomName}}"
+										class="im-couple-profile__photo">
 								</div>
 							</div>
-							<p class="im-couple-profile__label" style="font-size:11px;font-family:inherit;font-weight:500;color:#b8860b">The Groom</p>
-							<h3 class="im-couple-profile__name im-couple-profile__name--gilded" style="font-size:40px;font-family:'Cormorant Garamond', serif;font-weight:500;color:#a0344e">{{groomName}}</h3>
+
+							<p class="im-couple-profile__label"
+								style="font-size:11px;font-family:inherit;font-weight:500;color:#b8860b">The Groom</p>
+
+							<h3 class="im-couple-profile__name im-couple-profile__name--gilded"
+								style="font-size:40px;font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:500;color:#a0344e">
+								{{groomName}}</h3>
+
+							<div class="im-couple-profile__mini-rule-row">
+								<span class="im-couple-profile__mini-rule"></span>
+								<span class="im-couple-profile__mini-heart"><svg xmlns="http://www.w3.org/2000/svg"
+										width="14" height="14" viewBox="0 0 24 24" fill="#fac9cc" stroke="#fac9cc"
+										stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+										class="lucide lucide-heart fill-current" aria-hidden="true">
+										<path
+											d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+										</path>
+									</svg></span>
+								<span class="im-couple-profile__mini-rule"></span>
+							</div>
+
 							<div class="im-couple-profile__parent-info-box">
-								<p class="im-couple-profile__parent-info" style="font-size:14px;font-family:inherit;font-weight:400;color:#785c52">Son of {{groomParents}}</p>
+								<p class="im-couple-profile__parent-info"
+									style="font-size:14px;font-family:inherit;font-weight:400;color:#785c52">Son of Mr.
+									Deepak Sharma &amp; Mrs. Poonam Sharma</p>
 							</div>
 						</article>
 					</div>
+
 					<div class="im-couple-profile__connector" data-animate="fade-up" data-animate-delay="0.15">
 						<span class="im-couple-profile__rule im-couple-profile__rule--vertical"></span>
-						<span class="im-couple-profile__connector-heart">♥</span>
+						<span class="im-couple-profile__connector-heart" data-animate="zoom-loop"
+							data-animate-scale="1.15" data-animate-duration="0.9">
+							<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+								fill="#fac9cc" stroke="#fac9cc" stroke-width="2" stroke-linecap="round"
+								stroke-linejoin="round" class="lucide lucide-heart fill-current" aria-hidden="true">
+								<path
+									d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+								</path>
+							</svg> </span>
 						<span class="im-couple-profile__rule im-couple-profile__rule--vertical"></span>
 					</div>
+
 					<div class="im-couple-profile__card-reveal" data-animate="fade-up" data-animate-delay="0.1">
 						<article class="im-couple-profile__card">
+							<div class="im-couple-profile__card-sparkles">
+								<span class="im-couple-profile__sparkle"
+									style="top:59.699122214806%;left:22.689351253211%;width:4.8066793185426px;height:4.8066793185426px;animation-delay:2.8733099167293s"></span>
+								<span class="im-couple-profile__sparkle"
+									style="top:24.96099924756%;left:65.330394703415%;width:3.3218993330483px;height:3.3218993330483px;animation-delay:1.7925605613073s"></span>
+								<span class="im-couple-profile__sparkle"
+									style="top:86.393239581957%;left:69.118812851957%;width:6.1443322876294px;height:6.1443322876294px;animation-delay:1.9453973487834s"></span>
+								<span class="im-couple-profile__sparkle"
+									style="top:49.545119074173%;left:74.430812668288%;width:4.2193380508688px;height:4.2193380508688px;animation-delay:2.6913149218017s"></span>
+								<span class="im-couple-profile__sparkle"
+									style="top:48.318391037174%;left:16.690526489401%;width:5.7058658079477px;height:5.7058658079477px;animation-delay:2.0837984389218s"></span>
+								<span class="im-couple-profile__sparkle"
+									style="top:90.381732283277%;left:1.6273789893603%;width:6.2278486889845px;height:6.2278486889845px;animation-delay:2.5014947405434s"></span>
+								<span class="im-couple-profile__sparkle"
+									style="top:41.730045837176%;left:52.424712373249%;width:5.8323894923687px;height:5.8323894923687px;animation-delay:1.2878462147619s"></span>
+								<span class="im-couple-profile__sparkle"
+									style="top:48.798955231905%;left:60.201478927047%;width:6.0987916102458px;height:6.0987916102458px;animation-delay:1.7104834737838s"></span>
+								<span class="im-couple-profile__sparkle"
+									style="top:91.75411539909%;left:53.117450840364%;width:7.7133922419744px;height:7.7133922419744px;animation-delay:0.74650106301124s"></span>
+								<span class="im-couple-profile__sparkle"
+									style="top:0.57581059809308%;left:98.780380189419%;width:4.1753462819615px;height:4.1753462819615px;animation-delay:1.9759629630425s"></span>
+							</div>
+
 							<div class="im-couple-profile__photo-wrap">
 								<div class="im-couple-profile__photo-glow"></div>
-								<div class="im-couple-profile__photo-frame">
-									<img decoding="async" src="assets/images/bride.png" alt="{{brideName}}" class="im-couple-profile__photo">
+								<div class="im-couple-profile__photo-frame" data-animate="clip-circle"
+									data-animate-duration="0.9" data-animate-delay="0.2">
+									<img decoding="async" src="assets/images/bride.png" alt="{{brideName}}"
+										class="im-couple-profile__photo">
 								</div>
 							</div>
-							<p class="im-couple-profile__label" style="font-size:11px;font-family:inherit;font-weight:500;color:#b8860b">The Bride</p>
-							<h3 class="im-couple-profile__name im-couple-profile__name--gilded" style="font-size:40px;font-family:'Cormorant Garamond', serif;font-weight:500;color:#a0344e">{{brideName}}</h3>
+
+							<p class="im-couple-profile__label"
+								style="font-size:11px;font-family:inherit;font-weight:500;color:#b8860b">The Bride</p>
+
+							<h3 class="im-couple-profile__name im-couple-profile__name--gilded"
+								style="font-size:40px;font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:500;color:#a0344e">
+								{{brideName}}</h3>
+
+							<div class="im-couple-profile__mini-rule-row">
+								<span class="im-couple-profile__mini-rule"></span>
+								<span class="im-couple-profile__mini-heart"><svg xmlns="http://www.w3.org/2000/svg"
+										width="14" height="14" viewBox="0 0 24 24" fill="#fac9cc" stroke="#fac9cc"
+										stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+										class="lucide lucide-heart fill-current" aria-hidden="true">
+										<path
+											d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5">
+										</path>
+									</svg></span>
+								<span class="im-couple-profile__mini-rule"></span>
+							</div>
+
 							<div class="im-couple-profile__parent-info-box">
-								<p class="im-couple-profile__parent-info" style="font-size:14px;font-family:inherit;font-weight:400;color:#785c52">Daughter of {{brideParents}}</p>
+								<p class="im-couple-profile__parent-info"
+									style="font-size:14px;font-family:inherit;font-weight:400;color:#785c52">Daughter of
+									{{brideParents}}</p>
 							</div>
 						</article>
+					</div>
+				</div>
+
+				<p class="im-couple-profile__center-text im-couple-profile__name--gilded" data-animate="fade-up"
+					data-animate-delay="0.2"
+					style="font-size:28px;font-family:&#039;Great Vibes&#039;, cursive;font-weight:400;color:#785c52">
+					“Two hearts, one beautiful journey — tied with a sacred thread and a garland of jasmine.”</p>
+			</div>
+		</section>
+
+
+		<section class="im-door-countdown">
+			<div class="im-door-countdown__sparkles" aria-hidden="true">
+				<span class="im-door-countdown__sparkle"
+					style="top:0%;left:0%;width:3px;height:3px;animation-delay:0s"></span>
+				<span class="im-door-countdown__sparkle"
+					style="top:53%;left:37%;width:4px;height:4px;animation-delay:0.3s"></span>
+				<span class="im-door-countdown__sparkle"
+					style="top:6%;left:74%;width:5px;height:5px;animation-delay:0.6s"></span>
+				<span class="im-door-countdown__sparkle"
+					style="top:59%;left:11%;width:6px;height:6px;animation-delay:0.9s"></span>
+				<span class="im-door-countdown__sparkle"
+					style="top:12%;left:48%;width:7px;height:7px;animation-delay:1.2s"></span>
+				<span class="im-door-countdown__sparkle"
+					style="top:65%;left:85%;width:3px;height:3px;animation-delay:1.5s"></span>
+				<span class="im-door-countdown__sparkle"
+					style="top:18%;left:22%;width:4px;height:4px;animation-delay:1.8s"></span>
+				<span class="im-door-countdown__sparkle"
+					style="top:71%;left:59%;width:5px;height:5px;animation-delay:2.1s"></span>
+				<span class="im-door-countdown__sparkle"
+					style="top:24%;left:96%;width:6px;height:6px;animation-delay:2.4s"></span>
+				<span class="im-door-countdown__sparkle"
+					style="top:77%;left:33%;width:7px;height:7px;animation-delay:2.7s"></span>
+				<span class="im-door-countdown__sparkle"
+					style="top:30%;left:70%;width:3px;height:3px;animation-delay:0s"></span>
+				<span class="im-door-countdown__sparkle"
+					style="top:83%;left:7%;width:4px;height:4px;animation-delay:0.3s"></span>
+				<span class="im-door-countdown__sparkle"
+					style="top:36%;left:44%;width:5px;height:5px;animation-delay:0.6s"></span>
+				<span class="im-door-countdown__sparkle"
+					style="top:89%;left:81%;width:6px;height:6px;animation-delay:0.9s"></span>
+				<span class="im-door-countdown__sparkle"
+					style="top:42%;left:18%;width:7px;height:7px;animation-delay:1.2s"></span>
+				<span class="im-door-countdown__sparkle"
+					style="top:95%;left:55%;width:3px;height:3px;animation-delay:1.5s"></span>
+				<span class="im-door-countdown__sparkle"
+					style="top:48%;left:92%;width:4px;height:4px;animation-delay:1.8s"></span>
+				<span class="im-door-countdown__sparkle"
+					style="top:1%;left:29%;width:5px;height:5px;animation-delay:2.1s"></span>
+			</div>
+
+			<div class="im-door-countdown__inner">
+				<div class="im-door-countdown__heading" data-animate="fade-up">
+					<p class="im-door-countdown__eyebrow im-door-countdown__name--gilded"
+						style="--im-door-eyebrow-size:24px;font-family:&#039;Great Vibes&#039;, cursive;font-weight:400">
+						A Little Surprise</p>
+
+					<h2 class="im-door-countdown__title"
+						style="font-size:42px;font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:600;color:#ffffff">
+						Save The Date</h2>
+
+					<div class="im-door-countdown__title-rule"></div>
+
+					<p class="im-door-countdown__subtitle"
+						style="font-size:18px;font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:400;color:#ffffff">
+						Behind this seal lies a date that will begin our forever. Pull down to discover our special day.
+					</p>
+				</div>
+
+				<div class="im-door-card__wrap" data-animate="fade-up">
+					<div class="im-door-card__card" style="background-color:#fffdf8;border-color:#e7c9a9">
+						<div class="im-door-card__content">
+							<p class="im-door-card__emoji">🎉</p>
+
+							<p class="im-door-card__reveal-label"
+								style="font-size:12px;font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:700;color:#ffffff">
+								We&#039;re Getting Married</p>
+
+							<p class="im-door-card__date"
+								style="font-size:40px;font-family:&#039;Quicksand&#039;, sans-serif;font-weight:600;color:#ffffff">
+								{{weddingDate}}</p>
+
+							<p class="im-door-card__time"
+								style="font-size:14px;font-family:&#039;Quicksand&#039;, sans-serif;font-weight:500;color:#ffffff">
+								7:00 PM</p>
+
+							<div class="im-door-countdown__grid" data-countdown="2027-02-15T07:00">
+								<div class="im-door-countdown__unit">
+									<div class="im-door-countdown__circle" data-countdown-pulse
+										style="background-color:rgba(255,253,248,0.65);border-color:#e7c9a9">
+										<span class="im-door-countdown__number"
+											style="font-size:26px;font-family:&#039;Quicksand&#039;, sans-serif;font-weight:600;color:#fbf1e4"
+											data-countdown-days>00</span>
+										<span class="im-door-countdown__unit-label"
+											style="font-size:9px;font-family:inherit;font-weight:400;color:#fbf1e4">Days</span>
+									</div>
+								</div>
+								<div class="im-door-countdown__unit">
+									<div class="im-door-countdown__circle" data-countdown-pulse
+										style="background-color:rgba(255,253,248,0.65);border-color:#e7c9a9">
+										<span class="im-door-countdown__number"
+											style="font-size:26px;font-family:&#039;Quicksand&#039;, sans-serif;font-weight:600;color:#fbf1e4"
+											data-countdown-hours>00</span>
+										<span class="im-door-countdown__unit-label"
+											style="font-size:9px;font-family:inherit;font-weight:400;color:#fbf1e4">Hours</span>
+									</div>
+								</div>
+								<div class="im-door-countdown__unit">
+									<div class="im-door-countdown__circle" data-countdown-pulse
+										style="background-color:rgba(255,253,248,0.65);border-color:#e7c9a9">
+										<span class="im-door-countdown__number"
+											style="font-size:26px;font-family:&#039;Quicksand&#039;, sans-serif;font-weight:600;color:#fbf1e4"
+											data-countdown-mins>00</span>
+										<span class="im-door-countdown__unit-label"
+											style="font-size:9px;font-family:inherit;font-weight:400;color:#fbf1e4">Minutes</span>
+									</div>
+								</div>
+								<div class="im-door-countdown__unit">
+									<div class="im-door-countdown__circle" data-countdown-pulse
+										style="background-color:rgba(255,253,248,0.65);border-color:#e7c9a9">
+										<span class="im-door-countdown__number"
+											style="font-size:26px;font-family:&#039;Quicksand&#039;, sans-serif;font-weight:600;color:#fbf1e4"
+											data-countdown-secs>00</span>
+										<span class="im-door-countdown__unit-label"
+											style="font-size:9px;font-family:inherit;font-weight:400;color:#fbf1e4">Seconds</span>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<div class="im-door-card__door im-door-card__door--left"
+							style="background-color:#3a0f16;border-color:rgba(201,165,93,0.35)" aria-hidden="true">
+						</div>
+						<div class="im-door-card__door im-door-card__door--right"
+							style="background-color:#3a0f16;border-color:rgba(201,165,93,0.35)" aria-hidden="true">
+						</div>
+
+						<div class="im-door-card__pull" style="color:#b8860b">
+							<span class="im-door-card__pull-string" aria-hidden="true"></span>
+							<span class="im-door-card__pull-swing">
+								<span class="im-door-card__pull-ring" role="button" tabindex="0" data-door-pull-handle
+									aria-label="Pull down to open">
+									<span class="im-door-card__pull-dot" aria-hidden="true"></span>
+									<span class="im-door-card__pull-label" aria-hidden="true"
+										style="color:#b8860b">Pull</span>
+								</span>
+								<span class="im-door-card__pull-tassel" aria-hidden="true">
+									<span></span><span></span><span></span><span></span>
+								</span>
+							</span>
+
+							<span class="im-door-card__pull-hint-text" aria-hidden="true" style="color:#b8860b">Pull
+								Down to Reveal</span>
+
+							<span class="im-door-card__pull-arrow" aria-hidden="true">↓</span>
+						</div>
 					</div>
 				</div>
 			</div>
 		</section>
+
+
+		<section
+			style="--im-stack-count:6;--im-stack-step:60svh;--im-stack-card:#fffdf8;--im-stack-radius:14px;--im-stack-accent:#a5824a"
+			class="im-gallery-coverflow im-gallery-stack" data-coverflow-layout="stack">
+
+			<div class="im-gallery-stack__track" data-stack-track>
+				<div class="im-gallery-stack__sticky">
+					<div class="im-gallery-coverflow__heading im-gallery-stack__heading">
+						<p class="im-gallery-coverflow__eyebrow"
+							style="--im-cf-eyebrow-size:24px;font-family:&#039;Great Vibes&#039;, cursive;font-weight:500;color:#b8860b">
+							Captured Moments</p>
+						<h2 class="im-gallery-coverflow__title"
+							style="font-size:42px;font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:400;color:#8b3a4b">
+							Photo Memories</h2>
+						<div class="im-gallery-coverflow__title-rule"></div>
+						<p class="im-gallery-coverflow__subtitle"
+							style="font-size:18px;font-family:&#039;Jost&#039;, sans-serif;font-weight:400;color:#8b3a4b">
+							Every smile, every laugh, every stolen glance — captured forever.</p>
+					</div>
+
+					<div class="im-gallery-coverflow__stage im-gallery-stack__stage">
+						<div class="im-gallery-stack__lamps" aria-hidden="true">
+							<svg class="im-gallery-stack__wires" viewBox="0 0 400 960" preserveAspectRatio="none"
+								xmlns="http://www.w3.org/2000/svg">
+								<path d="M -20 25 Q 180 95, 420 120" stroke="#3E301F" stroke-width="1.3" fill="none"
+									opacity="0.8" vector-effect="non-scaling-stroke" />
+								<path d="M -20 28 Q 180 98, 420 123" stroke="#C59A4E" stroke-width="0.6"
+									stroke-dasharray="2 4" fill="none" opacity="0.45"
+									vector-effect="non-scaling-stroke" />
+								<path d="M -20 780 Q 180 850, 420 890" stroke="#3E301F" stroke-width="1.3" fill="none"
+									opacity="0.8" vector-effect="non-scaling-stroke" />
+								<path d="M -20 783 Q 180 853, 420 893" stroke="#C59A4E" stroke-width="0.6"
+									stroke-dasharray="2 4" fill="none" opacity="0.45"
+									vector-effect="non-scaling-stroke" />
+							</svg>
+							<span class="im-gallery-stack__lamp" style="left:10%;top:4.792%;animation-delay:0s">
+								<span class="im-gallery-stack__lamp-cap"></span>
+								<span class="im-gallery-stack__lamp-glass"><span
+										class="im-gallery-stack__lamp-filament"></span></span>
+							</span>
+							<span class="im-gallery-stack__lamp" style="left:28.75%;top:6.875%;animation-delay:0.12s">
+								<span class="im-gallery-stack__lamp-cap"></span>
+								<span class="im-gallery-stack__lamp-glass"><span
+										class="im-gallery-stack__lamp-filament"></span></span>
+							</span>
+							<span class="im-gallery-stack__lamp" style="left:47.5%;top:8.75%;animation-delay:0.24s">
+								<span class="im-gallery-stack__lamp-cap"></span>
+								<span class="im-gallery-stack__lamp-glass"><span
+										class="im-gallery-stack__lamp-filament"></span></span>
+							</span>
+							<span class="im-gallery-stack__lamp" style="left:66.25%;top:10.208%;animation-delay:0.36s">
+								<span class="im-gallery-stack__lamp-cap"></span>
+								<span class="im-gallery-stack__lamp-glass"><span
+										class="im-gallery-stack__lamp-filament"></span></span>
+							</span>
+							<span class="im-gallery-stack__lamp" style="left:86.25%;top:11.458%;animation-delay:0.48s">
+								<span class="im-gallery-stack__lamp-cap"></span>
+								<span class="im-gallery-stack__lamp-glass"><span
+										class="im-gallery-stack__lamp-filament"></span></span>
+							</span>
+							<span class="im-gallery-stack__lamp" style="left:10%;top:83.438%;animation-delay:0.6s">
+								<span class="im-gallery-stack__lamp-cap"></span>
+								<span class="im-gallery-stack__lamp-glass"><span
+										class="im-gallery-stack__lamp-filament"></span></span>
+							</span>
+							<span class="im-gallery-stack__lamp" style="left:28.75%;top:85.625%;animation-delay:0.72s">
+								<span class="im-gallery-stack__lamp-cap"></span>
+								<span class="im-gallery-stack__lamp-glass"><span
+										class="im-gallery-stack__lamp-filament"></span></span>
+							</span>
+							<span class="im-gallery-stack__lamp" style="left:47.5%;top:87.813%;animation-delay:0.84s">
+								<span class="im-gallery-stack__lamp-cap"></span>
+								<span class="im-gallery-stack__lamp-glass"><span
+										class="im-gallery-stack__lamp-filament"></span></span>
+							</span>
+							<span class="im-gallery-stack__lamp" style="left:66.25%;top:89.583%;animation-delay:0.96s">
+								<span class="im-gallery-stack__lamp-cap"></span>
+								<span class="im-gallery-stack__lamp-glass"><span
+										class="im-gallery-stack__lamp-filament"></span></span>
+							</span>
+							<span class="im-gallery-stack__lamp" style="left:86.25%;top:91.25%;animation-delay:1.08s">
+								<span class="im-gallery-stack__lamp-cap"></span>
+								<span class="im-gallery-stack__lamp-glass"><span
+										class="im-gallery-stack__lamp-filament"></span></span>
+							</span>
+						</div>
+						<button type="button" class="im-gallery-stack__card" data-stack-card data-photo-index="0"
+							style="--im-stack-tilt:-2.6deg;z-index:1" aria-label="Open photo 1">
+							<span class="im-gallery-stack__photo-wrap">
+								<img class="im-gallery-stack__photo" src="assets/images/gallery-1.png" alt=""
+									decoding="async" draggable="false">
+							</span>
+						</button>
+						<button type="button" class="im-gallery-stack__card is-waiting" data-stack-card
+							data-photo-index="1" style="--im-stack-tilt:2.2deg;z-index:2" aria-label="Open photo 2">
+							<span class="im-gallery-stack__photo-wrap">
+								<img class="im-gallery-stack__photo" src="assets/images/gallery-2.png" alt=""
+									decoding="async" draggable="false">
+							</span>
+						</button>
+						<button type="button" class="im-gallery-stack__card is-waiting" data-stack-card
+							data-photo-index="2" style="--im-stack-tilt:-1.4deg;z-index:3" aria-label="Open photo 3">
+							<span class="im-gallery-stack__photo-wrap">
+								<img class="im-gallery-stack__photo" src="assets/images/gallery-3.png" alt=""
+									loading="lazy" decoding="async" draggable="false">
+							</span>
+						</button>
+						<button type="button" class="im-gallery-stack__card is-waiting" data-stack-card
+							data-photo-index="3" style="--im-stack-tilt:3deg;z-index:4" aria-label="Open photo 4">
+							<span class="im-gallery-stack__photo-wrap">
+								<img class="im-gallery-stack__photo" src="assets/images/gallery-4.png" alt=""
+									loading="lazy" decoding="async" draggable="false">
+							</span>
+						</button>
+						<button type="button" class="im-gallery-stack__card is-waiting" data-stack-card
+							data-photo-index="4" style="--im-stack-tilt:-3.2deg;z-index:5" aria-label="Open photo 5">
+							<span class="im-gallery-stack__photo-wrap">
+								<img class="im-gallery-stack__photo" src="assets/images/gallery-5.png" alt=""
+									loading="lazy" decoding="async" draggable="false">
+							</span>
+						</button>
+						<button type="button" class="im-gallery-stack__card is-waiting" data-stack-card
+							data-photo-index="5" style="--im-stack-tilt:1.6deg;z-index:6" aria-label="Open photo 6">
+							<span class="im-gallery-stack__photo-wrap">
+								<img class="im-gallery-stack__photo" src="assets/images/gallery-6.png" alt=""
+									loading="lazy" decoding="async" draggable="false">
+							</span>
+						</button>
+					</div>
+
+					<div class="im-gallery-stack__progress" aria-hidden="true">
+						<span class="im-gallery-stack__counter" data-stack-counter>01 / 06</span>
+						<span class="im-gallery-stack__hint">Scroll <span
+								class="im-gallery-stack__hint-arrow">&#8595;</span></span>
+					</div>
+				</div>
+			</div>
+
+			<div class="im-gallery-coverflow__lightbox" role="dialog" aria-modal="true" aria-hidden="true"
+				aria-label="Photo gallery">
+				<div class="im-gallery-coverflow__lightbox-viewport" data-lightbox-viewport>
+					<div class="im-gallery-coverflow__lightbox-track" data-lightbox-track>
+						<div class="im-gallery-coverflow__lightbox-slide">
+							<img class="im-gallery-coverflow__lightbox-img" data-src="/templates/vivah-sanskar/assets/images/gallery-1.png"
+								alt="" draggable="false">
+						</div>
+						<div class="im-gallery-coverflow__lightbox-slide">
+							<img class="im-gallery-coverflow__lightbox-img" data-src="/templates/vivah-sanskar/assets/images/gallery-2.png"
+								alt="" draggable="false">
+						</div>
+						<div class="im-gallery-coverflow__lightbox-slide">
+							<img class="im-gallery-coverflow__lightbox-img" data-src="/templates/vivah-sanskar/assets/images/gallery-3.png"
+								alt="" draggable="false">
+						</div>
+						<div class="im-gallery-coverflow__lightbox-slide">
+							<img class="im-gallery-coverflow__lightbox-img" data-src="/templates/vivah-sanskar/assets/images/gallery-4.png"
+								alt="" draggable="false">
+						</div>
+						<div class="im-gallery-coverflow__lightbox-slide">
+							<img class="im-gallery-coverflow__lightbox-img" data-src="/templates/vivah-sanskar/assets/images/gallery-5.png"
+								alt="" draggable="false">
+						</div>
+						<div class="im-gallery-coverflow__lightbox-slide">
+							<img class="im-gallery-coverflow__lightbox-img" data-src="/templates/vivah-sanskar/assets/images/gallery-6.png"
+								alt="" draggable="false">
+						</div>
+					</div>
+				</div>
+				<button type="button"
+					class="im-gallery-coverflow__lightbox-nav im-gallery-coverflow__lightbox-nav--prev"
+					data-lightbox-prev aria-label="Previous photo">
+					<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+						stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+						aria-hidden="true">
+						<path d="m15 6-6 6 6 6" />
+					</svg> </button>
+				<button type="button"
+					class="im-gallery-coverflow__lightbox-nav im-gallery-coverflow__lightbox-nav--next"
+					data-lightbox-next aria-label="Next photo">
+					<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+						stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+						aria-hidden="true">
+						<path d="m9 6 6 6-6 6" />
+					</svg> </button>
+				<p class="im-gallery-coverflow__lightbox-counter" data-lightbox-counter aria-live="polite"></p>
+				<button type="button" class="im-gallery-coverflow__lightbox-close"
+					aria-label="Close photo">&times;</button>
+			</div>
+		</section>
+
+
+		<section
+			style="background-color:#f4c6b8;--im-flipcal-max-w:520px;--im-flipcal-board:#8c1d3a;--im-flipcal-page:#faf3ea;--im-flipcal-page-img:url(assets/images/Subtle-Ivory-Paper-Texture.webp);--im-flipcal-front-img:url(assets/images/Invitation-Backdrop.webp);--im-flipcal-cover-tint:35%;--im-flipcal-counter:#8b3a4b;--im-scroll-photo-border:#fffaf3;--im-btn-edge:#d4a64a;--im-btn-dir-bg:#9e2a4b;--im-btn-dir-color:#fff3e6;--im-btn-cal-bg:#fdf3ec;--im-btn-cal-color:#2b1f1d"
+			class="im-flipcal has-front-img" data-flipcal="">
+			<div class="im-flipcal__track" data-flipcal-track>
+				<div class="im-flipcal__sticky">
+					<div class="im-flipcal__stage">
+						<div class="im-flipcal__calendar">
+							<span class="im-flipcal__board" aria-hidden="true"></span>
+							<span class="im-flipcal__thickness" aria-hidden="true"></span>
+
+							<div class="im-flipcal__pages" data-flipcal-book>
+
+								<div class="im-flipcal__page im-flipcal__page--cover" data-density="hard"
+									data-flipcal-page>
+									<span class="im-flipcal__spine" aria-hidden="true"></span>
+									<p class="im-flipcal__tap-hint" aria-hidden="true"><span
+											class="im-flipcal__tap-dot"></span>Tap the cover to open</p>
+									<div class="im-flipcal__face">
+										<div class="im-flipcal__cover" data-flipcal-content>
+											<img class="im-flipcal__cover-icon" src="assets/images/Ganesha-Emblem-1.png"
+												alt="" style="width:40px" decoding="async">
+											<h2 class="im-flipcal__title"
+												style="font-size:42px;font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:400;color:#8b3a4b;--im-flipcal-title-size:42px">
+												Wedding Functions</h2>
+											<span class="im-flipcal__ornament" aria-hidden="true">&#10086;</span>
+											<p class="im-flipcal__subtitle"
+												style="font-size:18px;font-family:&#039;Jost&#039;, sans-serif;font-weight:400;color:#8b3a4b">
+												We would love to see you at each one.</p>
+											<ol class="im-flipcal__contents">
+												<li>
+													<span class="im-flipcal__contents-name">Haldi</span>
+													<span class="im-flipcal__contents-dots" aria-hidden="true"></span>
+													<span class="im-flipcal__contents-date">Sun, 20 Dec 2026</span>
+												</li>
+												<li>
+													<span class="im-flipcal__contents-name">Mehndi</span>
+													<span class="im-flipcal__contents-dots" aria-hidden="true"></span>
+													<span class="im-flipcal__contents-date">Fri, 12 Feb 2027</span>
+												</li>
+												<li>
+													<span class="im-flipcal__contents-name">Sangeet</span>
+													<span class="im-flipcal__contents-dots" aria-hidden="true"></span>
+													<span class="im-flipcal__contents-date">Sun, 14 Feb 2027</span>
+												</li>
+												<li>
+													<span class="im-flipcal__contents-name">Wedding</span>
+													<span class="im-flipcal__contents-dots" aria-hidden="true"></span>
+													<span class="im-flipcal__contents-date">{{weddingDate}}</span>
+												</li>
+												<li>
+													<span class="im-flipcal__contents-name">Reception</span>
+													<span class="im-flipcal__contents-dots" aria-hidden="true"></span>
+													<span class="im-flipcal__contents-date">Tue, 16 Feb 2027</span>
+												</li>
+												<li>
+													<span class="im-flipcal__contents-name">Custom Event</span>
+													<span class="im-flipcal__contents-dots" aria-hidden="true"></span>
+													<span class="im-flipcal__contents-date">Wed, 17 Feb 2027</span>
+												</li>
+											</ol>
+										</div>
+									</div>
+								</div>
+
+								<div class="im-flipcal__page im-flipcal__page--left" data-flipcal-page>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--prev"
+										data-flipcal-go="-1"><span aria-hidden="true">&lsaquo;</span> Close</button>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--next"
+										data-flipcal-go="1">Next <span aria-hidden="true">&rsaquo;</span></button>
+									<div class="im-flipcal__face">
+										<div class="im-flipcal__content" data-flipcal-content>
+											<span class="im-flipcal__flourish" aria-hidden="true">&#10086;</span>
+											<p class="im-flipcal__card-eyebrow"
+												style="font-size:13px;font-family:&#039;Quicksand&#039;, sans-serif;font-weight:600;color:#6b4434">
+												Event · 01</p>
+											<div class="im-flipcal__media">
+												<span class="im-flipcal__image-clip">
+													<img class="im-flipcal__image"
+														src="assets/images/wedding-haldi.webp" alt="Haldi"
+														decoding="async">
+												</span>
+											</div>
+											<p class="im-flipcal__note"
+												style="font-size:17px;font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:400;color:#8c5c68">
+												Turmeric, marigolds and laughter — a golden morning to bless the couple.
+											</p>
+											<span class="im-flipcal__flourish im-flipcal__flourish--end"
+												aria-hidden="true">&#10086;</span>
+										</div>
+									</div>
+								</div>
+
+								<div class="im-flipcal__page im-flipcal__page--right" data-flipcal-page>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--prev"
+										data-flipcal-go="-1"><span aria-hidden="true">&lsaquo;</span> Close</button>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--next"
+										data-flipcal-go="1">Next <span aria-hidden="true">&rsaquo;</span></button>
+									<div class="im-flipcal__face">
+										<div class="im-flipcal__content" data-flipcal-content>
+											<span class="im-flipcal__flourish" aria-hidden="true">&#10086;</span>
+											<h3 class="im-flipcal__name"
+												style="font-size:44px;font-family:&#039;Great Vibes&#039;, cursive;font-weight:400;color:#8b3a4b;--im-flipcal-name-size:44px">
+												Haldi</h3>
+											<p class="im-flipcal__date"
+												style="font-size:15px;font-family:&#039;Quicksand&#039;, sans-serif;font-weight:600;color:#b8893f">
+												Sun, 20 Dec 2026</p>
+											<span class="im-flipcal__flourish im-flipcal__flourish--diamond"
+												aria-hidden="true">&#10022;</span>
+											<ul class="im-flipcal__meta"
+												style="font-size:14px;font-family:&#039;Jost&#039;, sans-serif;font-weight:400;color:#2b1f1d">
+												<li class="im-flipcal__meta-row">
+													<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+														viewBox="0 0 24 24" fill="none" stroke="#8b3a4b"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<circle cx="12" cy="12" r="10" />
+														<path d="M12 6v6l4 2" />
+													</svg> <span>6:00 PM onwards</span>
+												</li>
+												<li class="im-flipcal__meta-row">
+													<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+														viewBox="0 0 24 24" fill="none" stroke="#8b3a4b"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+														<circle cx="12" cy="10" r="3" />
+													</svg> <span class="im-flipcal__venue">
+														<span class="im-flipcal__venue-address">Suryagarh Palace,
+															Jaisalmer</span>
+													</span>
+												</li>
+											</ul>
+											<div class="im-flipcal__actions">
+												<a class="im-flipcal__btn im-flipcal__btn--directions"
+													href="https://maps.google.com/?q=Jaisalmer" target="_blank"
+													rel="noopener noreferrer">
+													<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+														viewBox="0 0 24 24" fill="none" stroke="currentColor"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<polygon points="3 11 22 2 13 21 11 13 3 11" />
+													</svg> Get Directions </a>
+												<a class="im-flipcal__btn im-flipcal__btn--calendar"
+													href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Haldi&amp;details=Turmeric%2C%20marigolds%20and%20laughter%20%E2%80%94%20a%20golden%20morning%20to%20bless%20the%20couple.&amp;location=Suryagarh%20Palace%2C%20Jaisalmer&amp;ctz=Asia%2FKolkata&amp;dates=20261220T180000/20261220T210000"
+													target="_blank" rel="noopener noreferrer">
+													<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+														viewBox="0 0 24 24" fill="none" stroke="currentColor"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<path
+															d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8" />
+														<path d="M16 2v4" />
+														<path d="M8 2v4" />
+														<path d="M3 10h18" />
+														<path d="M19 16v6" />
+														<path d="M16 19h6" />
+													</svg> Add to Calendar </a>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="im-flipcal__page im-flipcal__page--left" data-flipcal-page>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--prev"
+										data-flipcal-go="-1"><span aria-hidden="true">&lsaquo;</span> Previous</button>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--next"
+										data-flipcal-go="1">Next <span aria-hidden="true">&rsaquo;</span></button>
+									<div class="im-flipcal__face">
+										<div class="im-flipcal__content" data-flipcal-content>
+											<span class="im-flipcal__flourish" aria-hidden="true">&#10086;</span>
+											<p class="im-flipcal__card-eyebrow"
+												style="font-size:13px;font-family:&#039;Quicksand&#039;, sans-serif;font-weight:600;color:#6b4434">
+												Event · 02</p>
+											<div class="im-flipcal__media">
+												<span class="im-flipcal__image-clip">
+													<img class="im-flipcal__image"
+														src="assets/images/wedding-mehndi.webp" alt="Mehndi"
+														decoding="async">
+												</span>
+											</div>
+											<p class="im-flipcal__note"
+												style="font-size:17px;font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:400;color:#8c5c68">
+												Intricate henna, jasmine strands and songs under the evening trees.</p>
+											<span class="im-flipcal__flourish im-flipcal__flourish--end"
+												aria-hidden="true">&#10086;</span>
+										</div>
+									</div>
+								</div>
+
+								<div class="im-flipcal__page im-flipcal__page--right" data-flipcal-page>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--prev"
+										data-flipcal-go="-1"><span aria-hidden="true">&lsaquo;</span> Previous</button>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--next"
+										data-flipcal-go="1">Next <span aria-hidden="true">&rsaquo;</span></button>
+									<div class="im-flipcal__face">
+										<div class="im-flipcal__content" data-flipcal-content>
+											<span class="im-flipcal__flourish" aria-hidden="true">&#10086;</span>
+											<h3 class="im-flipcal__name"
+												style="font-size:44px;font-family:&#039;Great Vibes&#039;, cursive;font-weight:400;color:#8b3a4b;--im-flipcal-name-size:44px">
+												Mehndi</h3>
+											<p class="im-flipcal__date"
+												style="font-size:15px;font-family:&#039;Quicksand&#039;, sans-serif;font-weight:600;color:#b8893f">
+												Fri, 12 Feb 2027</p>
+											<span class="im-flipcal__flourish im-flipcal__flourish--diamond"
+												aria-hidden="true">&#10022;</span>
+											<ul class="im-flipcal__meta"
+												style="font-size:14px;font-family:&#039;Jost&#039;, sans-serif;font-weight:400;color:#2b1f1d">
+												<li class="im-flipcal__meta-row">
+													<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+														viewBox="0 0 24 24" fill="none" stroke="#8b3a4b"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<circle cx="12" cy="12" r="10" />
+														<path d="M12 6v6l4 2" />
+													</svg> <span>9:00 AM</span>
+												</li>
+												<li class="im-flipcal__meta-row">
+													<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+														viewBox="0 0 24 24" fill="none" stroke="#8b3a4b"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+														<circle cx="12" cy="10" r="3" />
+													</svg> <span class="im-flipcal__venue">
+														<span class="im-flipcal__venue-address">Suryagarh Palace,
+															Jaisalmer</span>
+													</span>
+												</li>
+											</ul>
+											<div class="im-flipcal__actions">
+												<a class="im-flipcal__btn im-flipcal__btn--directions"
+													href="https://maps.google.com/?q=Jaisalmer" target="_blank"
+													rel="noopener noreferrer">
+													<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+														viewBox="0 0 24 24" fill="none" stroke="currentColor"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<polygon points="3 11 22 2 13 21 11 13 3 11" />
+													</svg> Get Directions </a>
+												<a class="im-flipcal__btn im-flipcal__btn--calendar"
+													href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Mehndi&amp;details=Intricate%20henna%2C%20jasmine%20strands%20and%20songs%20under%20the%20evening%20trees.&amp;location=Suryagarh%20Palace%2C%20Jaisalmer&amp;ctz=Asia%2FKolkata&amp;dates=20270212T090000/20270212T120000"
+													target="_blank" rel="noopener noreferrer">
+													<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+														viewBox="0 0 24 24" fill="none" stroke="currentColor"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<path
+															d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8" />
+														<path d="M16 2v4" />
+														<path d="M8 2v4" />
+														<path d="M3 10h18" />
+														<path d="M19 16v6" />
+														<path d="M16 19h6" />
+													</svg> Add to Calendar </a>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="im-flipcal__page im-flipcal__page--left" data-flipcal-page>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--prev"
+										data-flipcal-go="-1"><span aria-hidden="true">&lsaquo;</span> Previous</button>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--next"
+										data-flipcal-go="1">Next <span aria-hidden="true">&rsaquo;</span></button>
+									<div class="im-flipcal__face">
+										<div class="im-flipcal__content" data-flipcal-content>
+											<span class="im-flipcal__flourish" aria-hidden="true">&#10086;</span>
+											<p class="im-flipcal__card-eyebrow"
+												style="font-size:13px;font-family:&#039;Quicksand&#039;, sans-serif;font-weight:600;color:#6b4434">
+												Event · 03</p>
+											<div class="im-flipcal__media">
+												<span class="im-flipcal__image-clip">
+													<img class="im-flipcal__image"
+														src="assets/images/wedding-sangeet.webp" alt="Sangeet"
+														decoding="async">
+												</span>
+											</div>
+											<p class="im-flipcal__note"
+												style="font-size:17px;font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:400;color:#8c5c68">
+												Music, dance and a night of celebration with family and friends.</p>
+											<span class="im-flipcal__flourish im-flipcal__flourish--end"
+												aria-hidden="true">&#10086;</span>
+										</div>
+									</div>
+								</div>
+
+								<div class="im-flipcal__page im-flipcal__page--right" data-flipcal-page>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--prev"
+										data-flipcal-go="-1"><span aria-hidden="true">&lsaquo;</span> Previous</button>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--next"
+										data-flipcal-go="1">Next <span aria-hidden="true">&rsaquo;</span></button>
+									<div class="im-flipcal__face">
+										<div class="im-flipcal__content" data-flipcal-content>
+											<span class="im-flipcal__flourish" aria-hidden="true">&#10086;</span>
+											<h3 class="im-flipcal__name"
+												style="font-size:44px;font-family:&#039;Great Vibes&#039;, cursive;font-weight:400;color:#8b3a4b;--im-flipcal-name-size:44px">
+												Sangeet</h3>
+											<p class="im-flipcal__date"
+												style="font-size:15px;font-family:&#039;Quicksand&#039;, sans-serif;font-weight:600;color:#b8893f">
+												Sun, 14 Feb 2027</p>
+											<span class="im-flipcal__flourish im-flipcal__flourish--diamond"
+												aria-hidden="true">&#10022;</span>
+											<ul class="im-flipcal__meta"
+												style="font-size:14px;font-family:&#039;Jost&#039;, sans-serif;font-weight:400;color:#2b1f1d">
+												<li class="im-flipcal__meta-row">
+													<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+														viewBox="0 0 24 24" fill="none" stroke="#8b3a4b"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<circle cx="12" cy="12" r="10" />
+														<path d="M12 6v6l4 2" />
+													</svg> <span>7:00 PM</span>
+												</li>
+												<li class="im-flipcal__meta-row">
+													<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+														viewBox="0 0 24 24" fill="none" stroke="#8b3a4b"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+														<circle cx="12" cy="10" r="3" />
+													</svg> <span class="im-flipcal__venue">
+														<span class="im-flipcal__venue-address">Suryagarh Palace,
+															Jaisalmer</span>
+													</span>
+												</li>
+											</ul>
+											<div class="im-flipcal__actions">
+												<a class="im-flipcal__btn im-flipcal__btn--directions"
+													href="https://maps.google.com/?q=Jaisalmer" target="_blank"
+													rel="noopener noreferrer">
+													<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+														viewBox="0 0 24 24" fill="none" stroke="currentColor"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<polygon points="3 11 22 2 13 21 11 13 3 11" />
+													</svg> Get Directions </a>
+												<a class="im-flipcal__btn im-flipcal__btn--calendar"
+													href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Sangeet&amp;details=Music%2C%20dance%20and%20a%20night%20of%20celebration%20with%20family%20and%20friends.&amp;location=Suryagarh%20Palace%2C%20Jaisalmer&amp;ctz=Asia%2FKolkata&amp;dates=20270214T190000/20270214T220000"
+													target="_blank" rel="noopener noreferrer">
+													<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+														viewBox="0 0 24 24" fill="none" stroke="currentColor"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<path
+															d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8" />
+														<path d="M16 2v4" />
+														<path d="M8 2v4" />
+														<path d="M3 10h18" />
+														<path d="M19 16v6" />
+														<path d="M16 19h6" />
+													</svg> Add to Calendar </a>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="im-flipcal__page im-flipcal__page--left" data-flipcal-page>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--prev"
+										data-flipcal-go="-1"><span aria-hidden="true">&lsaquo;</span> Previous</button>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--next"
+										data-flipcal-go="1">Next <span aria-hidden="true">&rsaquo;</span></button>
+									<div class="im-flipcal__face">
+										<div class="im-flipcal__content" data-flipcal-content>
+											<span class="im-flipcal__flourish" aria-hidden="true">&#10086;</span>
+											<p class="im-flipcal__card-eyebrow"
+												style="font-size:13px;font-family:&#039;Quicksand&#039;, sans-serif;font-weight:600;color:#6b4434">
+												Event · 04</p>
+											<div class="im-flipcal__media">
+												<span class="im-flipcal__image-clip">
+													<img class="im-flipcal__image" src="assets/images/wedding.webp"
+														alt="Wedding" decoding="async">
+												</span>
+											</div>
+											<p class="im-flipcal__note"
+												style="font-size:17px;font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:400;color:#8c5c68">
+												The sacred thaali ceremony under the floral mandapam, amid nadaswaram
+												and blessings.</p>
+											<span class="im-flipcal__flourish im-flipcal__flourish--end"
+												aria-hidden="true">&#10086;</span>
+										</div>
+									</div>
+								</div>
+
+								<div class="im-flipcal__page im-flipcal__page--right" data-flipcal-page>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--prev"
+										data-flipcal-go="-1"><span aria-hidden="true">&lsaquo;</span> Previous</button>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--next"
+										data-flipcal-go="1">Next <span aria-hidden="true">&rsaquo;</span></button>
+									<div class="im-flipcal__face">
+										<div class="im-flipcal__content" data-flipcal-content>
+											<span class="im-flipcal__flourish" aria-hidden="true">&#10086;</span>
+											<h3 class="im-flipcal__name"
+												style="font-size:44px;font-family:&#039;Great Vibes&#039;, cursive;font-weight:400;color:#8b3a4b;--im-flipcal-name-size:44px">
+												Wedding</h3>
+											<p class="im-flipcal__date"
+												style="font-size:15px;font-family:&#039;Quicksand&#039;, sans-serif;font-weight:600;color:#b8893f">
+												{{weddingDate}}</p>
+											<span class="im-flipcal__flourish im-flipcal__flourish--diamond"
+												aria-hidden="true">&#10022;</span>
+											<ul class="im-flipcal__meta"
+												style="font-size:14px;font-family:&#039;Jost&#039;, sans-serif;font-weight:400;color:#2b1f1d">
+												<li class="im-flipcal__meta-row">
+													<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+														viewBox="0 0 24 24" fill="none" stroke="#8b3a4b"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<circle cx="12" cy="12" r="10" />
+														<path d="M12 6v6l4 2" />
+													</svg> <span>7:00 PM</span>
+												</li>
+												<li class="im-flipcal__meta-row">
+													<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+														viewBox="0 0 24 24" fill="none" stroke="#8b3a4b"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+														<circle cx="12" cy="10" r="3" />
+													</svg> <span class="im-flipcal__venue">
+														<span class="im-flipcal__venue-address">Suryagarh Palace,
+															Jaisalmer</span>
+													</span>
+												</li>
+											</ul>
+											<div class="im-flipcal__actions">
+												<a class="im-flipcal__btn im-flipcal__btn--directions"
+													href="https://maps.google.com/?q=Jaisalmer" target="_blank"
+													rel="noopener noreferrer">
+													<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+														viewBox="0 0 24 24" fill="none" stroke="currentColor"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<polygon points="3 11 22 2 13 21 11 13 3 11" />
+													</svg> Get Directions </a>
+												<a class="im-flipcal__btn im-flipcal__btn--calendar"
+													href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Wedding&amp;details=The%20sacred%20thaali%20ceremony%20under%20the%20floral%20mandapam%2C%20amid%20nadaswaram%20and%20blessings.&amp;location=Suryagarh%20Palace%2C%20Jaisalmer&amp;ctz=Asia%2FKolkata&amp;dates=20270215T190000/20270215T220000"
+													target="_blank" rel="noopener noreferrer">
+													<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+														viewBox="0 0 24 24" fill="none" stroke="currentColor"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<path
+															d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8" />
+														<path d="M16 2v4" />
+														<path d="M8 2v4" />
+														<path d="M3 10h18" />
+														<path d="M19 16v6" />
+														<path d="M16 19h6" />
+													</svg> Add to Calendar </a>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="im-flipcal__page im-flipcal__page--left" data-flipcal-page>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--prev"
+										data-flipcal-go="-1"><span aria-hidden="true">&lsaquo;</span> Previous</button>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--next"
+										data-flipcal-go="1">Next <span aria-hidden="true">&rsaquo;</span></button>
+									<div class="im-flipcal__face">
+										<div class="im-flipcal__content" data-flipcal-content>
+											<span class="im-flipcal__flourish" aria-hidden="true">&#10086;</span>
+											<p class="im-flipcal__card-eyebrow"
+												style="font-size:13px;font-family:&#039;Quicksand&#039;, sans-serif;font-weight:600;color:#6b4434">
+												Event · 05</p>
+											<div class="im-flipcal__media">
+												<span class="im-flipcal__image-clip">
+													<img class="im-flipcal__image"
+														src="assets/images/wedding-reception.webp" alt="Reception"
+														decoding="async">
+												</span>
+											</div>
+											<p class="im-flipcal__note"
+												style="font-size:17px;font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:400;color:#8c5c68">
+												An elegant evening to greet the newlyweds and share a festive feast.</p>
+											<span class="im-flipcal__flourish im-flipcal__flourish--end"
+												aria-hidden="true">&#10086;</span>
+										</div>
+									</div>
+								</div>
+
+								<div class="im-flipcal__page im-flipcal__page--right" data-flipcal-page>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--prev"
+										data-flipcal-go="-1"><span aria-hidden="true">&lsaquo;</span> Previous</button>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--next"
+										data-flipcal-go="1">Next <span aria-hidden="true">&rsaquo;</span></button>
+									<div class="im-flipcal__face">
+										<div class="im-flipcal__content" data-flipcal-content>
+											<span class="im-flipcal__flourish" aria-hidden="true">&#10086;</span>
+											<h3 class="im-flipcal__name"
+												style="font-size:44px;font-family:&#039;Great Vibes&#039;, cursive;font-weight:400;color:#8b3a4b;--im-flipcal-name-size:44px">
+												Reception</h3>
+											<p class="im-flipcal__date"
+												style="font-size:15px;font-family:&#039;Quicksand&#039;, sans-serif;font-weight:600;color:#b8893f">
+												Tue, 16 Feb 2027</p>
+											<span class="im-flipcal__flourish im-flipcal__flourish--diamond"
+												aria-hidden="true">&#10022;</span>
+											<ul class="im-flipcal__meta"
+												style="font-size:14px;font-family:&#039;Jost&#039;, sans-serif;font-weight:400;color:#2b1f1d">
+												<li class="im-flipcal__meta-row">
+													<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+														viewBox="0 0 24 24" fill="none" stroke="#8b3a4b"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<circle cx="12" cy="12" r="10" />
+														<path d="M12 6v6l4 2" />
+													</svg> <span>7:00 PM</span>
+												</li>
+												<li class="im-flipcal__meta-row">
+													<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+														viewBox="0 0 24 24" fill="none" stroke="#8b3a4b"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+														<circle cx="12" cy="10" r="3" />
+													</svg> <span class="im-flipcal__venue">
+														<span class="im-flipcal__venue-address">Suryagarh Palace,
+															Jaisalmer</span>
+													</span>
+												</li>
+											</ul>
+											<div class="im-flipcal__actions">
+												<a class="im-flipcal__btn im-flipcal__btn--directions"
+													href="https://maps.google.com/?q=Jaisalmer" target="_blank"
+													rel="noopener noreferrer">
+													<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+														viewBox="0 0 24 24" fill="none" stroke="currentColor"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<polygon points="3 11 22 2 13 21 11 13 3 11" />
+													</svg> Get Directions </a>
+												<a class="im-flipcal__btn im-flipcal__btn--calendar"
+													href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Reception&amp;details=An%20elegant%20evening%20to%20greet%20the%20newlyweds%20and%20share%20a%20festive%20feast.&amp;location=Suryagarh%20Palace%2C%20Jaisalmer&amp;ctz=Asia%2FKolkata&amp;dates=20270216T190000/20270216T220000"
+													target="_blank" rel="noopener noreferrer">
+													<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+														viewBox="0 0 24 24" fill="none" stroke="currentColor"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<path
+															d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8" />
+														<path d="M16 2v4" />
+														<path d="M8 2v4" />
+														<path d="M3 10h18" />
+														<path d="M19 16v6" />
+														<path d="M16 19h6" />
+													</svg> Add to Calendar </a>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="im-flipcal__page im-flipcal__page--left" data-flipcal-page>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--prev"
+										data-flipcal-go="-1"><span aria-hidden="true">&lsaquo;</span> Previous</button>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--next is-end"
+										data-flipcal-go="1">End <span aria-hidden="true">&rsaquo;</span></button>
+									<div class="im-flipcal__face">
+										<div class="im-flipcal__content" data-flipcal-content>
+											<span class="im-flipcal__flourish" aria-hidden="true">&#10086;</span>
+											<p class="im-flipcal__card-eyebrow"
+												style="font-size:13px;font-family:&#039;Quicksand&#039;, sans-serif;font-weight:600;color:#6b4434">
+												Event · 06</p>
+											<div class="im-flipcal__media">
+												<span class="im-flipcal__image-clip">
+													<img class="im-flipcal__image"
+														src="assets/images/wedding-custom.webp" alt="Custom Event"
+														decoding="async">
+												</span>
+											</div>
+											<p class="im-flipcal__note"
+												style="font-size:17px;font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:400;color:#8c5c68">
+												Celebrate this memorable occasion with us as we create beautiful moments
+												together.</p>
+											<span class="im-flipcal__flourish im-flipcal__flourish--end"
+												aria-hidden="true">&#10086;</span>
+										</div>
+									</div>
+								</div>
+
+								<div class="im-flipcal__page im-flipcal__page--right" data-flipcal-page>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--prev"
+										data-flipcal-go="-1"><span aria-hidden="true">&lsaquo;</span> Previous</button>
+									<button type="button" class="im-flipcal__corner im-flipcal__corner--next is-end"
+										data-flipcal-go="1">End <span aria-hidden="true">&rsaquo;</span></button>
+									<div class="im-flipcal__face">
+										<div class="im-flipcal__content" data-flipcal-content>
+											<span class="im-flipcal__flourish" aria-hidden="true">&#10086;</span>
+											<h3 class="im-flipcal__name"
+												style="font-size:44px;font-family:&#039;Great Vibes&#039;, cursive;font-weight:400;color:#8b3a4b;--im-flipcal-name-size:44px">
+												Custom Event</h3>
+											<p class="im-flipcal__date"
+												style="font-size:15px;font-family:&#039;Quicksand&#039;, sans-serif;font-weight:600;color:#b8893f">
+												Wed, 17 Feb 2027</p>
+											<span class="im-flipcal__flourish im-flipcal__flourish--diamond"
+												aria-hidden="true">&#10022;</span>
+											<ul class="im-flipcal__meta"
+												style="font-size:14px;font-family:&#039;Jost&#039;, sans-serif;font-weight:400;color:#2b1f1d">
+												<li class="im-flipcal__meta-row">
+													<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+														viewBox="0 0 24 24" fill="none" stroke="#8b3a4b"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<circle cx="12" cy="12" r="10" />
+														<path d="M12 6v6l4 2" />
+													</svg> <span>7:00 PM</span>
+												</li>
+												<li class="im-flipcal__meta-row">
+													<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+														viewBox="0 0 24 24" fill="none" stroke="#8b3a4b"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+														<circle cx="12" cy="10" r="3" />
+													</svg> <span class="im-flipcal__venue">
+														<span class="im-flipcal__venue-address">Suryagarh Palace,
+															Jaisalmer</span>
+													</span>
+												</li>
+											</ul>
+											<div class="im-flipcal__actions">
+												<a class="im-flipcal__btn im-flipcal__btn--directions"
+													href="https://maps.google.com/?q=Jaisalmer" target="_blank"
+													rel="noopener noreferrer">
+													<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+														viewBox="0 0 24 24" fill="none" stroke="currentColor"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<polygon points="3 11 22 2 13 21 11 13 3 11" />
+													</svg> Get Directions </a>
+												<a class="im-flipcal__btn im-flipcal__btn--calendar"
+													href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Custom%20Event&amp;details=Celebrate%20this%20memorable%20occasion%20with%20us%20as%20we%20create%20beautiful%20moments%20together.&amp;location=Suryagarh%20Palace%2C%20Jaisalmer&amp;ctz=Asia%2FKolkata&amp;dates=20270217T190000/20270217T220000"
+													target="_blank" rel="noopener noreferrer">
+													<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+														viewBox="0 0 24 24" fill="none" stroke="currentColor"
+														stroke-width="1.8" stroke-linecap="round"
+														stroke-linejoin="round" aria-hidden="true">
+														<path
+															d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8" />
+														<path d="M16 2v4" />
+														<path d="M8 2v4" />
+														<path d="M3 10h18" />
+														<path d="M19 16v6" />
+														<path d="M16 19h6" />
+													</svg> Add to Calendar </a>
+											</div>
+										</div>
+									</div>
+								</div>
+
+								<div class="im-flipcal__page im-flipcal__page--cover im-flipcal__page--back"
+									data-density="hard" data-flipcal-page>
+									<span class="im-flipcal__spine" aria-hidden="true"></span>
+									<div class="im-flipcal__face">
+										<div class="im-flipcal__cover" data-flipcal-content>
+											<span class="im-flipcal__ornament" aria-hidden="true">&#10084;</span>
+											<p class="im-flipcal__back-text">We can’t wait to celebrate with you</p>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="im-flipcal__progress">
+						<button type="button" class="im-flipcal__nav im-flipcal__nav--prev" data-flipcal-prev
+							aria-label="Previous page" disabled>
+							<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+								stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="m15 6-6 6 6 6" />
+							</svg>
+						</button>
+						<span class="im-flipcal__counter" data-flipcal-counter aria-live="polite"></span>
+						<button type="button" class="im-flipcal__nav im-flipcal__nav--next" data-flipcal-next
+							aria-label="Next page">
+							<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+								stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="m9 6 6 6-6 6" />
+							</svg>
+						</button>
+					</div>
+				</div>
+			</div>
+		</section>
+
+
+		<section class="im-guest-rsvp">
+			<div class="im-guest-rsvp__inner">
+				<div class="im-guest-rsvp__heading" data-animate="fade-up">
+					<p class="im-guest-rsvp__eyebrow"
+						style="font-size:30px;font-family:&#039;Great Vibes&#039;, cursive;font-weight:400">Kindly
+						Respond</p>
+
+					<h2 class="im-guest-rsvp__title"
+						style="font-size:48px;font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:300;color:#ffffff">
+						Will You Be Joining Us?</h2>
+
+					<div class="im-guest-rsvp__title-rule"></div>
+
+					<p class="im-guest-rsvp__subtitle"
+						style="font-size:15px;font-family:&#039;Jost&#039;, sans-serif;font-weight:400;color:#ffffff">We
+						would love to know if you&#039;ll be celebrating with us.</p>
+				</div>
+
+				<div class="im-guest-rsvp__grid">
+					<div class="im-guest-rsvp__card" data-animate="fade-up"
+						style="background-color:#fffdf8;border-color:#e7c9a9">
+						<form class="im-guest-rsvp__form" novalidate data-submission-id="shubh-aarambh"
+							data-success-message="Your RSVP has been received successfully."
+							data-success-note="We’re so glad you’ll be part of our special celebration. See you there!"
+							data-declined-note="We’ll miss you, but thank you for letting us know."
+							data-update-prompt="Looks like you&#039;ve already responded. Update your answer?"
+							data-edit-text="Edit your response" data-attending="coming"
+							style="--im-rsvp-accent:#721022;--im-rsvp-button-text:#ffffff">
+							<div class="im-guest-rsvp__choices" role="group" aria-label="Will you join us?">
+								<button type="button" class="im-guest-rsvp__choice" data-value="coming"
+									aria-pressed="true">
+									<span class="im-guest-rsvp__choice-icon"><svg xmlns="http://www.w3.org/2000/svg"
+											width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+											stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+											aria-hidden="true">
+											<path d="M20 6 9 17l-5-5" />
+										</svg></span>
+									<span>With joy, we will be there</span>
+								</button>
+								<button type="button" class="im-guest-rsvp__choice" data-value="not_coming"
+									aria-pressed="false">
+									<span class="im-guest-rsvp__choice-icon"><svg xmlns="http://www.w3.org/2000/svg"
+											width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+											stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+											aria-hidden="true">
+											<path d="M18 6 6 18" />
+											<path d="M6 6l12 12" />
+										</svg></span>
+									<span>With regret, we cannot</span>
+								</button>
+							</div>
+
+							<div class="im-guest-rsvp__details">
+								<div class="im-guest-rsvp__events">
+									<p class="im-guest-rsvp__events-label">Which celebration(s) will you join?</p>
+									<div class="im-guest-rsvp__events-list">
+										<label class="im-guest-rsvp__event-option im-guest-rsvp__event-option--all">
+											<input type="checkbox" data-rsvp-all-events>
+											<span class="im-guest-rsvp__event-box" aria-hidden="true"><svg
+													xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+													viewBox="0 0 24 24" fill="none" stroke="currentColor"
+													stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+													aria-hidden="true">
+													<path d="M20 6 9 17l-5-5" />
+												</svg></span>
+											<span class="im-guest-rsvp__event-name">All Events</span>
+										</label>
+										<label class="im-guest-rsvp__event-option">
+											<input type="checkbox" name="selected_events[]" value="Haldi">
+											<span class="im-guest-rsvp__event-box" aria-hidden="true"><svg
+													xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+													viewBox="0 0 24 24" fill="none" stroke="currentColor"
+													stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+													aria-hidden="true">
+													<path d="M20 6 9 17l-5-5" />
+												</svg></span>
+											<span class="im-guest-rsvp__event-name">Haldi</span>
+										</label>
+										<label class="im-guest-rsvp__event-option">
+											<input type="checkbox" name="selected_events[]" value="Mehndi">
+											<span class="im-guest-rsvp__event-box" aria-hidden="true"><svg
+													xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+													viewBox="0 0 24 24" fill="none" stroke="currentColor"
+													stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+													aria-hidden="true">
+													<path d="M20 6 9 17l-5-5" />
+												</svg></span>
+											<span class="im-guest-rsvp__event-name">Mehndi</span>
+										</label>
+										<label class="im-guest-rsvp__event-option">
+											<input type="checkbox" name="selected_events[]" value="Sangeet">
+											<span class="im-guest-rsvp__event-box" aria-hidden="true"><svg
+													xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+													viewBox="0 0 24 24" fill="none" stroke="currentColor"
+													stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+													aria-hidden="true">
+													<path d="M20 6 9 17l-5-5" />
+												</svg></span>
+											<span class="im-guest-rsvp__event-name">Sangeet</span>
+										</label>
+										<label class="im-guest-rsvp__event-option">
+											<input type="checkbox" name="selected_events[]" value="Wedding">
+											<span class="im-guest-rsvp__event-box" aria-hidden="true"><svg
+													xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+													viewBox="0 0 24 24" fill="none" stroke="currentColor"
+													stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+													aria-hidden="true">
+													<path d="M20 6 9 17l-5-5" />
+												</svg></span>
+											<span class="im-guest-rsvp__event-name">Wedding</span>
+										</label>
+										<label class="im-guest-rsvp__event-option">
+											<input type="checkbox" name="selected_events[]" value="Reception">
+											<span class="im-guest-rsvp__event-box" aria-hidden="true"><svg
+													xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+													viewBox="0 0 24 24" fill="none" stroke="currentColor"
+													stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+													aria-hidden="true">
+													<path d="M20 6 9 17l-5-5" />
+												</svg></span>
+											<span class="im-guest-rsvp__event-name">Reception</span>
+										</label>
+									</div>
+								</div>
+
+								<div class="im-guest-rsvp__field">
+									<label for="im-guest-rsvp-1-name">Your Name <span class="im-guest-rsvp__req"
+											aria-hidden="true">*</span></label>
+									<input type="text" id="im-guest-rsvp-1-name" name="guest_name"
+										placeholder="Full name" autocomplete="name" required>
+								</div>
+
+								<div class="im-guest-rsvp__row">
+									<div class="im-guest-rsvp__field im-guest-rsvp__field--guests">
+										<label for="im-guest-rsvp-1-count">Number of Guests <span
+												class="im-guest-rsvp__req" aria-hidden="true">*</span></label>
+										<div class="im-guest-rsvp__stepper">
+											<button type="button" class="im-guest-rsvp__step" data-step="-1"
+												aria-label="One guest fewer" disabled>&minus;</button>
+											<input type="number" id="im-guest-rsvp-1-count" name="guest_count" min="1"
+												max="20" step="1" value="1" inputmode="numeric">
+											<button type="button" class="im-guest-rsvp__step" data-step="1"
+												aria-label="One guest more">+</button>
+										</div>
+									</div>
+
+									<div class="im-guest-rsvp__field im-guest-rsvp__field--mobile">
+										<label for="im-guest-rsvp-1-mobile">Mobile Number (optional)</label>
+										<div class="im-guest-rsvp__phone">
+											<select name="guest_mobile_code" aria-label="Country code">
+												<option value="+91" title="India">+91</option>
+												<option value="+1" title="USA / Canada">+1</option>
+												<option value="+44" title="United Kingdom">+44</option>
+												<option value="+971" title="UAE">+971</option>
+												<option value="+966" title="Saudi Arabia">+966</option>
+												<option value="+974" title="Qatar">+974</option>
+												<option value="+968" title="Oman">+968</option>
+												<option value="+965" title="Kuwait">+965</option>
+												<option value="+973" title="Bahrain">+973</option>
+												<option value="+61" title="Australia">+61</option>
+												<option value="+64" title="New Zealand">+64</option>
+												<option value="+65" title="Singapore">+65</option>
+												<option value="+60" title="Malaysia">+60</option>
+												<option value="+977" title="Nepal">+977</option>
+												<option value="+880" title="Bangladesh">+880</option>
+												<option value="+94" title="Sri Lanka">+94</option>
+												<option value="+49" title="Germany">+49</option>
+												<option value="+33" title="France">+33</option>
+												<option value="+31" title="Netherlands">+31</option>
+												<option value="+27" title="South Africa">+27</option>
+											</select>
+											<input type="tel" id="im-guest-rsvp-1-mobile" name="guest_mobile"
+												placeholder="Enter mobile number" autocomplete="tel-national"
+												inputmode="tel">
+										</div>
+									</div>
+								</div>
+
+								<div class="im-guest-rsvp__confirm" hidden aria-live="polite">
+									<p class="im-guest-rsvp__confirm-text"></p>
+									<div class="im-guest-rsvp__confirm-actions">
+										<button type="button"
+											class="im-guest-rsvp__button im-guest-rsvp__button--solid im-guest-rsvp__confirm-yes">Yes,
+											update</button>
+										<button type="button"
+											class="im-guest-rsvp__button im-guest-rsvp__button--outline im-guest-rsvp__confirm-no">Cancel</button>
+									</div>
+								</div>
+
+								<p class="im-guest-rsvp__error" hidden role="alert"></p>
+
+								<button type="submit"
+									class="im-guest-rsvp__button im-guest-rsvp__button--solid im-guest-rsvp__submit"
+									disabled data-sending-text="Sending…"
+									style="background-color:#721022;color:#ffffff">Send RSVP</button>
+							</div>
+						</form>
+
+						<div class="im-guest-rsvp__done" hidden aria-live="polite">
+							<span class="im-guest-rsvp__done-icon" aria-hidden="true"><svg
+									xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+									fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+									stroke-linejoin="round" aria-hidden="true">
+									<path d="M20 6 9 17l-5-5" />
+								</svg></span>
+							<span class="im-guest-rsvp__done-rule" aria-hidden="true">
+								<svg xmlns="http://www.w3.org/2000/svg" width="34" height="18" viewBox="0 0 34 18"
+									fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"
+									stroke-linejoin="round">
+									<path d="M17 3c-2.5 3-2.5 7 0 11 2.5-4 2.5-8 0-11Z" />
+									<path d="M15.2 13.6C12 13 9.6 10.6 9 7.4c3 .4 5.6 2.4 6.6 5.2" />
+									<path d="M18.8 13.6C22 13 24.4 10.6 25 7.4c-3 .4-5.6 2.4-6.6 5.2" />
+									<path d="M8 14.5c-2.2 0-3.6-1-4.4-2.6M26 14.5c2.2 0 3.6-1 4.4-2.6" />
+								</svg>
+							</span>
+							<p class="im-guest-rsvp__done-title">Thank You!</p>
+							<p class="im-guest-rsvp__done-text"></p>
+							<p class="im-guest-rsvp__done-note" hidden></p>
+							<span class="im-guest-rsvp__done-rule im-guest-rsvp__done-rule--heart" aria-hidden="true">
+								<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+									fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+									stroke-linejoin="round">
+									<path
+										d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+								</svg>
+							</span>
+							<button type="button" class="im-guest-rsvp__edit-link">Edit your response</button>
+						</div>
+					</div>
+
+					<div class="im-guest-rsvp__map-card" style="background-color:#fffdf8;border-color:#e7c9a9"
+						data-animate="fade-up" data-animate-delay="0.1">
+						<div class="im-guest-rsvp__map" data-im-guest-rsvp-map
+							data-markers="[{&quot;lat&quot;:26.9116615,&quot;lng&quot;:70.9124888,&quot;venue&quot;:&quot;&quot;,&quot;mapUrl&quot;:&quot;&quot;,&quot;address&quot;:&quot;Kahala Phata, Jaisalmer \u2013 Sam \u2013 Dhanana Road, Jaisalmer, Rajasthan 345001 &quot;,&quot;events&quot;:[{&quot;title&quot;:&quot;Haldi&quot;,&quot;date&quot;:&quot;Sun, 20 Dec 2026&quot;,&quot;time&quot;:&quot;6:00 PM onwards&quot;},{&quot;title&quot;:&quot;Mehndi&quot;,&quot;date&quot;:&quot;Fri, 12 Feb 2027&quot;,&quot;time&quot;:&quot;9:00 AM&quot;},{&quot;title&quot;:&quot;Wedding&quot;,&quot;date&quot;:&quot;{{weddingDate}}&quot;,&quot;time&quot;:&quot;7:00 PM&quot;}]},{&quot;lat&quot;:26.920967,&quot;lng&quot;:70.8789494,&quot;venue&quot;:&quot;&quot;,&quot;mapUrl&quot;:&quot;&quot;,&quot;address&quot;:&quot;Kanoi, Sam Road, Jaisalmer, Rajasthan 345001&quot;,&quot;events&quot;:[{&quot;title&quot;:&quot;Sangeet&quot;,&quot;date&quot;:&quot;Sun, 14 Feb 2027&quot;,&quot;time&quot;:&quot;7:00 PM&quot;},{&quot;title&quot;:&quot;Reception&quot;,&quot;date&quot;:&quot;Tue, 16 Feb 2027&quot;,&quot;time&quot;:&quot;7:00 PM&quot;}]}]"
+							data-accent="#721022"></div>
+
+
+					</div>
+				</div>
+			</div>
+		</section>
+
+
+		<section class="im-wedding-quote">
+			<div class="im-wedding-quote__inner" data-animate="fade-up">
+				<p class="im-wedding-quote__text"
+					style="font-size:55px;font-family:&#039;Great Vibes&#039;, cursive;font-weight:400;color:#b8860b">
+					&#8220;Two souls, one heart, one beautiful journey.&#8221;</p>
+
+				<div class="im-wedding-quote__rule"></div>
+			</div>
+		</section>
+
+
+		<footer style="background-image:linear-gradient(135deg, #200406, #3a1420)" class="im-love-footer">
+			<div class="im-love-footer__floating-hearts" aria-hidden="true">
+				<span class="im-love-footer__floating-heart"
+					style="left:92.169038981592%;animation-delay:3.3493355314858s;animation-duration:6.8686685716966s">
+					<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="#e88ba0"
+						stroke="#e88ba0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+						aria-hidden="true">
+						<path
+							d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+					</svg> </span>
+				<span class="im-love-footer__floating-heart"
+					style="left:5.7218169356929%;animation-delay:3.7565206379222s;animation-duration:6.6455548327667s">
+					<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="#e88ba0"
+						stroke="#e88ba0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+						aria-hidden="true">
+						<path
+							d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+					</svg> </span>
+				<span class="im-love-footer__floating-heart"
+					style="left:55.822258858097%;animation-delay:3.2377473063825s;animation-duration:5.8952187132309s">
+					<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="#e88ba0"
+						stroke="#e88ba0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+						aria-hidden="true">
+						<path
+							d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+					</svg> </span>
+				<span class="im-love-footer__floating-heart"
+					style="left:37.373371433932%;animation-delay:1.074262455877s;animation-duration:9.6343940854786s">
+					<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="#e88ba0"
+						stroke="#e88ba0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+						aria-hidden="true">
+						<path
+							d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+					</svg> </span>
+				<span class="im-love-footer__floating-heart"
+					style="left:45.347951621079%;animation-delay:2.6508984261463s;animation-duration:8.8018865698541s">
+					<svg xmlns="http://www.w3.org/2000/svg" width="27" height="27" viewBox="0 0 24 24" fill="#e88ba0"
+						stroke="#e88ba0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+						aria-hidden="true">
+						<path
+							d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+					</svg> </span>
+				<span class="im-love-footer__floating-heart"
+					style="left:62.608677298704%;animation-delay:3.8651175047125s;animation-duration:5.6788196241905s">
+					<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="#e88ba0"
+						stroke="#e88ba0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+						aria-hidden="true">
+						<path
+							d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+					</svg> </span>
+				<span class="im-love-footer__floating-heart"
+					style="left:16.558013014492%;animation-delay:3.3361835193937s;animation-duration:5.8095284344017s">
+					<svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="#e88ba0"
+						stroke="#e88ba0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+						aria-hidden="true">
+						<path
+							d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+					</svg> </span>
+				<span class="im-love-footer__floating-heart"
+					style="left:32.911096655334%;animation-delay:0.81458354902861s;animation-duration:6.4285079054389s">
+					<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="#e88ba0"
+						stroke="#e88ba0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+						aria-hidden="true">
+						<path
+							d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+					</svg> </span>
+				<span class="im-love-footer__floating-heart"
+					style="left:53.962455057626%;animation-delay:0.0019053396972595s;animation-duration:9.9076030055403s">
+					<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="#e88ba0"
+						stroke="#e88ba0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+						aria-hidden="true">
+						<path
+							d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+					</svg> </span>
+				<span class="im-love-footer__floating-heart"
+					style="left:97.151235306956%;animation-delay:5.9104919044985s;animation-duration:7.9832706418529s">
+					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#e88ba0"
+						stroke="#e88ba0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+						aria-hidden="true">
+						<path
+							d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+					</svg> </span>
+			</div>
+
+			<div class="im-love-footer__inner" data-animate="fade-up">
+				<div class="im-love-footer__initials-circle"
+					style="color:#ffffff;font-size:26px;font-family:Georgia, &#039;Times New Roman&#039;, serif"
+					aria-hidden="true">
+					<span class="im-love-footer__initials-text">K &amp; S</span>
+				</div>
+
+				<p class="im-love-footer__names"
+					style="font-size:36px;font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:400;color:#8b3a4b">
+					{{groomName}} &amp; {{brideName}}</p>
+
+				<div class="im-love-footer__floral-divider" aria-hidden="true">
+					<span class="im-love-footer__floral-line im-love-footer__floral-line--start"></span>
+					<span class="im-love-footer__floral-glyph">&#10086;</span>
+					<span class="im-love-footer__floral-glyph im-love-footer__floral-glyph--flower">&#10047;</span>
+					<span class="im-love-footer__floral-glyph">&#10086;</span>
+					<span class="im-love-footer__floral-line im-love-footer__floral-line--end"></span>
+				</div>
+
+				<p class="im-love-footer__thank-you"
+					style="font-size:28px;font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:500;color:#8b3a4b">
+					&quot;Thank You for Being Part of Our Celebration&quot;</p>
+
+				<div class="im-love-footer__event-info"
+					style="font-size:13px;font-family:&#039;Jost&#039;, sans-serif;font-weight:400;color:#8b3a4b">
+					<p class="im-love-footer__event-date">{{weddingDate}}</p>
+					<p class="im-love-footer__event-venue">{{weddingLocation}}</p>
+				</div>
+			</div>
+
+			<span class="im-love-footer__branding im-love-footer__branding--center"
+				style="font-size:11px;font-family:inherit;font-weight:500;color:#8b3a4b">✦ Mangal Patrika ✦</span>
+		</footer>
+
+
+		<div class="im-music-toggle" data-volume="0.8" data-start-from-cover="false" data-start-on-load="false"
+			data-fade-in="1" data-fade-out="1">
+			<audio class="im-music-toggle__audio" src="assets/media/background-music.wav" loop preload="auto"></audio>
+
+			<button type="button" class="im-music-toggle__btn"
+				style="background-color:rgba(255,255,255,0.7);color:#3a2f28" aria-label="Play background music">
+				<span class="im-music-toggle__icon im-music-toggle__icon--note"><svg xmlns="http://www.w3.org/2000/svg"
+						width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2f28" stroke-width="2"
+						stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M9 18V5l12-2v13" />
+						<circle cx="6" cy="18" r="3" />
+						<circle cx="18" cy="16" r="3" />
+					</svg></span>
+				<span class="im-music-toggle__icon im-music-toggle__icon--equalizer" aria-hidden="true">
+					<span class="im-music-toggle__bar"></span>
+					<span class="im-music-toggle__bar"></span>
+					<span class="im-music-toggle__bar"></span>
+					<span class="im-music-toggle__bar"></span>
+				</span>
+			</button>
+		</div>
 	</main>
-	<script src="assets/script/main.js"></script>
+
+	<!-- Script -->
+	<script defer src="assets/js/main.js"></script>
+
+<script>
+(function() {
+  function initVivahEnhancements() {
+    var data = window.__MANGAL_CUSTOMER_DATA__ || {};
+    if (data.weddingDate) {
+      var parsed = Date.parse(data.weddingDate);
+      if (!isNaN(parsed)) {
+        var d = new Date(parsed);
+        var iso = d.toISOString().split('T')[0] + 'T07:00';
+        var cd = document.querySelector('[data-countdown]');
+        if (cd) cd.setAttribute('data-countdown', iso);
+      }
+    }
+    if (data.couplePhotos) {
+      var photos = document.querySelectorAll('.im-couple-profile__photo');
+      if (photos[0] && data.couplePhotos.groomPhoto) photos[0].src = data.couplePhotos.groomPhoto;
+      if (photos[1] && data.couplePhotos.bridePhoto) photos[1].src = data.couplePhotos.bridePhoto;
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initVivahEnhancements);
+  } else {
+    initVivahEnhancements();
+  }
+})();
+</script>
+
 </body>
+
 </html>
