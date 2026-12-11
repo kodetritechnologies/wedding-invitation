@@ -16,9 +16,14 @@ import {
   Sparkles,
   Rocket,
   Pencil,
+  QrCode,
+  X,
+  Upload,
 } from "lucide-react";
 import ShareInvitationButton from "@/components/dashboard/ShareInvitationButton";
 import { downloadWeddingCardPdf, shareWeddingCardPdf } from "@/lib/downloadWeddingPdf";
+import { compressImageToDataUrl } from "@/lib/draftStorage";
+import { notify } from "@/lib/toast";
 
 interface WeddingItem {
   _id: string;
@@ -30,6 +35,15 @@ interface WeddingItem {
   city: string;
   slug: string;
   status: string;
+  settings?: {
+    allowPublicRsvp?: boolean;
+    showHeadcount?: boolean;
+    notifyOnRsvp?: boolean;
+    shagunEnabled?: boolean;
+    shagunQrUrl?: string;
+    shagunUpiId?: string;
+    shagunLabel?: string;
+  };
   clientId?: {
     name: string;
   };
@@ -59,6 +73,108 @@ export default function WeddingsPage() {
   const [totalRecords, setTotalRecords] = useState(0);
   const [downloadingPdfId, setDownloadingPdfId] = useState<string | null>(null);
   const [sharingPdfId, setSharingPdfId] = useState<string | null>(null);
+  const [togglingShagunId, setTogglingShagunId] = useState<string | null>(null);
+  const [shagunModalWedding, setShagunModalWedding] = useState<WeddingItem | null>(null);
+  const [shagunForm, setShagunForm] = useState({
+    shagunEnabled: false,
+    shagunQrUrl: "",
+    shagunUpiId: "",
+    shagunLabel: "Shagun & Blessings",
+  });
+  const [savingShagun, setSavingShagun] = useState(false);
+
+  const openShagunModal = (w: WeddingItem, forceEnable = false) => {
+    setShagunModalWedding(w);
+    setShagunForm({
+      shagunEnabled: forceEnable ? true : Boolean(w.settings?.shagunEnabled),
+      shagunQrUrl: w.settings?.shagunQrUrl || "",
+      shagunUpiId: w.settings?.shagunUpiId || "",
+      shagunLabel: w.settings?.shagunLabel || "Shagun & Blessings",
+    });
+  };
+
+  const handleToggleShagun = async (w: WeddingItem) => {
+    const nextEnabled = !w.settings?.shagunEnabled;
+    const hasPaymentInfo = Boolean(w.settings?.shagunQrUrl || w.settings?.shagunUpiId);
+    if (nextEnabled && !hasPaymentInfo) {
+      openShagunModal(w, true);
+      return;
+    }
+
+    try {
+      setTogglingShagunId(w._id);
+      const nextSettings = {
+        allowPublicRsvp: w.settings?.allowPublicRsvp ?? true,
+        showHeadcount: w.settings?.showHeadcount ?? true,
+        notifyOnRsvp: w.settings?.notifyOnRsvp ?? true,
+        ...(w.settings || {}),
+        shagunEnabled: nextEnabled,
+      };
+      const res = await fetch(`/api/customer/weddings/${w._id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ settings: nextSettings }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        notify.error(data.error || "Shagun setting update nahi ho payi");
+        return;
+      }
+      setWeddings((prev) =>
+        prev.map((item) => (item._id === w._id ? { ...item, settings: nextSettings } : item))
+      );
+      notify.success(`Shagun ${nextEnabled ? "ON" : "OFF"} kar diya gaya`);
+    } catch {
+      notify.error("Shagun setting update nahi ho payi");
+    } finally {
+      setTogglingShagunId(null);
+    }
+  };
+
+  const handleShagunQrUpload = async (file: File | undefined) => {
+    if (!file) return;
+    const dataUrl = await compressImageToDataUrl(file, 600, 0.85);
+    if (dataUrl) {
+      setShagunForm((prev) => ({ ...prev, shagunQrUrl: dataUrl }));
+    }
+  };
+
+  const handleSaveShagunModal = async () => {
+    if (!shagunModalWedding) return;
+    try {
+      setSavingShagun(true);
+      const nextSettings = {
+        allowPublicRsvp: shagunModalWedding.settings?.allowPublicRsvp ?? true,
+        showHeadcount: shagunModalWedding.settings?.showHeadcount ?? true,
+        notifyOnRsvp: shagunModalWedding.settings?.notifyOnRsvp ?? true,
+        ...(shagunModalWedding.settings || {}),
+        ...shagunForm,
+      };
+      const res = await fetch(`/api/customer/weddings/${shagunModalWedding._id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ settings: nextSettings }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        notify.error(data.error || "Shagun settings save nahi ho payi");
+        return;
+      }
+      setWeddings((prev) =>
+        prev.map((item) =>
+          item._id === shagunModalWedding._id ? { ...item, settings: nextSettings } : item
+        )
+      );
+      notify.success("Shagun QR settings save ho gayi");
+      setShagunModalWedding(null);
+    } catch {
+      notify.error("Shagun settings save nahi ho payi");
+    } finally {
+      setSavingShagun(false);
+    }
+  };
   const [publishingSlug, setPublishingSlug] = useState<string | null>(null);
   const [publishNotice, setPublishNotice] = useState<string | null>(null);
 
@@ -305,6 +421,7 @@ export default function WeddingsPage() {
                   <th className="py-3.5 px-4 whitespace-nowrap">Wedding Date</th>
                   <th className="py-3.5 px-4">Venue</th>
                   <th className="py-3.5 px-4">Status</th>
+                  <th className="py-3.5 px-4">Shagun QR</th>
                   <th className="py-3.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
@@ -376,6 +493,37 @@ export default function WeddingsPage() {
                         >
                           {w.status}
                         </span>
+                      </td>
+
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={Boolean(w.settings?.shagunEnabled)}
+                            disabled={togglingShagunId === w._id}
+                            onClick={() => handleToggleShagun(w)}
+                            title={w.settings?.shagunEnabled ? "Turn OFF Shagun" : "Turn ON Shagun"}
+                            className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer disabled:opacity-50 ${
+                              w.settings?.shagunEnabled ? "bg-emerald-600" : "bg-stone-300"
+                            }`}
+                          >
+                            <span
+                              className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform shadow-xs ${
+                                w.settings?.shagunEnabled ? "translate-x-4.5" : "translate-x-0.5"
+                              }`}
+                            />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openShagunModal(w)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[#D6A64B]/60 bg-[#FAF4EB] hover:bg-[#F5EBD8] text-[#6B0D14] text-[11px] font-semibold transition cursor-pointer"
+                            title="Configure Shagun QR / UPI"
+                          >
+                            <QrCode className="w-3 h-3 text-[#6B0D14]" />
+                            <span>QR</span>
+                          </button>
+                        </div>
                       </td>
 
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
@@ -500,6 +648,149 @@ export default function WeddingsPage() {
         </div>
       )}
 
+      {shagunModalWedding && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-[#FFFDF9] border border-[#D6A64B]/60 rounded-2xl p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-bold text-[#6B0D14]">Shagun QR &amp; Payment</h3>
+                <p className="text-xs text-stone-500">
+                  {shagunModalWedding.brideName} &amp; {shagunModalWedding.groomName}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShagunModalWedding(null)}
+                className="p-1.5 rounded-lg text-stone-400 hover:text-[#6B0D14] hover:bg-[#FAF4EB] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between p-3 rounded-xl bg-[#FAF4EB] border border-[#EADBCE]">
+              <div>
+                <p className="text-xs font-semibold text-[#6B0D14]">Enable Shagun on Card</p>
+                <p className="text-[11px] text-stone-500">
+                  Card ke last me QR code section dikhega
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={shagunForm.shagunEnabled}
+                onClick={() =>
+                  setShagunForm((prev) => ({ ...prev, shagunEnabled: !prev.shagunEnabled }))
+                }
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                  shagunForm.shagunEnabled ? "bg-emerald-600" : "bg-stone-300"
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform shadow-xs ${
+                    shagunForm.shagunEnabled ? "translate-x-6" : "translate-x-1"
+                  }`}
+                />
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-stone-700 mb-1">
+                Section Heading
+              </label>
+              <input
+                type="text"
+                value={shagunForm.shagunLabel}
+                onChange={(e) =>
+                  setShagunForm((prev) => ({ ...prev, shagunLabel: e.target.value }))
+                }
+                placeholder="Shagun & Blessings"
+                className="w-full px-3 py-2 bg-white border border-[#EADBCE] rounded-xl text-xs text-stone-800 focus:outline-none focus:border-[#6B0D14]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-stone-700 mb-1">
+                UPI ID <span className="text-stone-400 font-normal">(QR na ho to auto QR banega)</span>
+              </label>
+              <input
+                type="text"
+                value={shagunForm.shagunUpiId}
+                onChange={(e) =>
+                  setShagunForm((prev) => ({ ...prev, shagunUpiId: e.target.value }))
+                }
+                placeholder="e.g. rahulsharma@okaxis"
+                className="w-full px-3 py-2 bg-white border border-[#EADBCE] rounded-xl text-xs text-stone-800 focus:outline-none focus:border-[#6B0D14]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-stone-700 mb-1">
+                QR Code Image <span className="text-stone-400 font-normal">(Upload ya URL paste karein)</span>
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={shagunForm.shagunQrUrl}
+                  onChange={(e) =>
+                    setShagunForm((prev) => ({ ...prev, shagunQrUrl: e.target.value }))
+                  }
+                  placeholder="https://... ya QR upload karein"
+                  className="flex-1 px-3 py-2 bg-white border border-[#EADBCE] rounded-xl text-xs text-stone-800 focus:outline-none focus:border-[#6B0D14]"
+                />
+                <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FAF4EB] hover:bg-[#F3E7D2] border border-[#D6A64B]/60 text-xs font-semibold text-[#6B0D14] cursor-pointer shrink-0">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>Upload</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      void handleShagunQrUpload(e.target.files?.[0]);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              </div>
+              {shagunForm.shagunQrUrl && (
+                <div className="mt-2 flex items-center gap-3 p-2 rounded-xl bg-[#FAF4EB] border border-[#EADBCE]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={shagunForm.shagunQrUrl}
+                    alt="QR Preview"
+                    className="w-14 h-14 object-contain rounded bg-white p-1 border border-[#EADBCE]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShagunForm((prev) => ({ ...prev, shagunQrUrl: "" }))}
+                    className="text-[11px] font-semibold text-rose-600 hover:text-rose-700 cursor-pointer"
+                  >
+                    Remove QR
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShagunModalWedding(null)}
+                className="px-4 py-2 rounded-full border border-[#EADBCE] text-xs font-semibold text-stone-600 hover:bg-[#FAF4EB] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveShagunModal}
+                disabled={savingShagun}
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#6B0D14] hover:bg-[#5A0A10] text-[#FFF3DA] text-xs font-semibold border border-[#D6A64B]/60 cursor-pointer disabled:opacity-50"
+              >
+                {savingShagun && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>Save Shagun</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

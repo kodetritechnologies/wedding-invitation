@@ -18,7 +18,7 @@ export async function GET(req: NextRequest, context: RouteContext) {
     const wedding = await Wedding.findOne({
       slug: slug.toLowerCase(),
       status: { $in: ["published", "draft"] },
-    });
+    }).lean<Record<string, any> | null>();
 
     if (!wedding) {
       return new NextResponse("Wedding not found", { status: 404 });
@@ -73,6 +73,9 @@ export async function GET(req: NextRequest, context: RouteContext) {
     }
 
     const html = await TemplateManager.renderWeddingWebsite(wedding, template, guestInfo);
+    if (wedding.settings?.shagunEnabled && !html.includes("mangal-shagun-section")) {
+      console.warn("Shagun enabled but section not injected for:", slug);
+    }
 
     return new NextResponse(html, {
       status: 200,

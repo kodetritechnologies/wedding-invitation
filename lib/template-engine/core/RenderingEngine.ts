@@ -31,9 +31,9 @@ export function rewriteAssetUrls(html: string, assetPrefix: string): string {
     }
   );
 
-  // 2. Handle url('...') in inline styles
+  // 2. Handle url('...') in inline styles (avoid matching JS identifiers like fooUrl(url))
   return rewritten.replace(
-    /url\(\s*(["']?)(?!https?:\/\/|\/\/|\/|#|data:)(.*?)\1\s*\)/gi,
+    /(?<![a-zA-Z0-9_-])url\(\s*(["']?)(?!https?:\/\/|\/\/|\/|#|data:)(.*?)\1\s*\)/gi,
     (_match, quote, relPath) => {
       const cleanRel = relPath.startsWith("./") ? relPath.substring(2) : relPath;
       return `url(${quote}${cleanPrefix}/${cleanRel}${quote})`;
@@ -154,14 +154,31 @@ export async function renderTemplateHtml(options: RenderTemplateOptions): Promis
       : "";
 
   const safeCustomerJson = JSON.stringify({
+    isPersonalized: Boolean(customerData.isPersonalized || customerData.slug),
     slug: customerData.slug || "",
     guest: customerData.guest || null,
     rsvpEnabled: customerData.rsvp?.enabled !== false,
+    rsvpMessage:
+      (customerData.rsvp && typeof customerData.rsvp.message === "string"
+        ? customerData.rsvp.message
+        : "") ||
+      customerData.familyMessage ||
+      "",
+    shagun: customerData.shagun || { enabled: false, qrUrl: "", upiId: "", label: "Shagun & Blessings" },
     events: Array.isArray(customerData.events) ? customerData.events : [],
     couplePhotos: customerData.couplePhotos || { groomPhoto: "", bridePhoto: "" },
     galleryPhotos: Array.isArray(customerData.galleryPhotos) ? customerData.galleryPhotos : [],
     groomName: customerData.groomName || "",
     brideName: customerData.brideName || "",
+    groomParents: customerData.groomParents || customerData.groomParentsName || "",
+    groomParentsPrefix: customerData.groomParentsPrefix || "",
+    groomGrandparentsPrefix: customerData.groomGrandparentsPrefix || "",
+    groomGrandparentsName: customerData.groomGrandparentsName || "",
+    brideParents: customerData.brideParents || customerData.brideParentsName || "",
+    brideParentsPrefix: customerData.brideParentsPrefix || "",
+    brideGrandparentsPrefix: customerData.brideGrandparentsPrefix || "",
+    brideGrandparentsName: customerData.brideGrandparentsName || "",
+    weddingHashtag: customerData.weddingHashtag || customerData.hashtag || "",
     weddingDate: customerData.weddingDate || "",
     venue: customerData.venue || "",
     city: customerData.city || "",
@@ -193,7 +210,13 @@ export async function renderTemplateHtml(options: RenderTemplateOptions): Promis
   if (hasBuiltInAudio) {
     if (musicMode === "none") {
       processedHtml = processedHtml.replace(/(<audio\b[^>]*?)\s+src\s*=\s*(["']).*?\2/gi, "$1");
-    } else if (musicMode === "custom" && backgroundMusicUrl) {
+      if (processedHtml.includes("</head>")) {
+        processedHtml = processedHtml.replace(
+          "</head>",
+          "<style>.im-music-toggle{display:none!important;}</style>\n</head>"
+        );
+      }
+    } else if (backgroundMusicUrl) {
       const safeMusicUrl = backgroundMusicUrl.replace(/"/g, "&quot;");
       processedHtml = processedHtml.replace(
         /(<audio\b[^>]*?\s+src\s*=\s*)(["']).*?\2/gi,
@@ -319,6 +342,60 @@ export async function renderTemplateHtml(options: RenderTemplateOptions): Promis
       processedHtml = processedHtml.replace("</body>", `${musicPlayerSnippet}\n</body>`);
     } else {
       processedHtml += musicPlayerSnippet;
+    }
+  }
+
+  // 7. Inject Shagun & Blessings QR section at the end of the template when enabled in Admin
+  const shagun = customerData.shagun as
+    | { enabled?: boolean; qrUrl?: string; upiId?: string; label?: string }
+    | undefined;
+  if (shagun?.enabled && (shagun.qrUrl || shagun.upiId)) {
+    const safeLabel = (shagun.label || "Shagun & Blessings")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+    const coupleNames = [customerData.groomName, customerData.brideName]
+      .filter(Boolean)
+      .join(" & ") || "Wedding Celebration";
+    const upiUri = shagun.upiId
+      ? `upi://pay?pa=${encodeURIComponent(shagun.upiId)}&pn=${encodeURIComponent(coupleNames)}&cu=INR`
+      : "";
+    const resolvedQrSrc =
+      shagun.qrUrl?.trim() ||
+      (upiUri
+        ? `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiUri)}`
+        : "");
+    const safeQrSrc = resolvedQrSrc.replace(/"/g, "&quot;");
+    const safeUpiId = (shagun.upiId || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+    const shagunHtml = `
+<section id="mangal-shagun-section" style="padding:56px 20px;background:linear-gradient(180deg,#fffaf3 0%,#fbeee4 100%);text-align:center;font-family:'Jost',sans-serif;border-top:1px solid rgba(184,134,47,0.28);">
+  <div style="max-width:440px;margin:0 auto;background:#fffdf9;border:1.5px solid #e7c9a9;border-radius:28px;padding:32px 24px;box-shadow:0 20px 48px -24px rgba(114,16,34,0.28);">
+    <p style="font-family:'Great Vibes',cursive;font-size:24px;color:#b8860b;margin:0 0 6px;">With Love &amp; Gratitude</p>
+    <h2 style="font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:600;color:#8b3a4b;margin:0 0 10px;line-height:1.15;">${safeLabel}</h2>
+    <p style="font-size:14px;color:#6c5249;margin:0 0 22px;line-height:1.5;">Your presence and blessings are the greatest gift. If you wish to send your shagun digitally, scan the QR code below.</p>
+    ${
+      safeQrSrc
+        ? `<div style="display:inline-block;padding:12px;background:#ffffff;border:1px solid #e7c9a9;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,0.06);margin-bottom:16px;">
+      <img src="${safeQrSrc}" alt="Shagun QR Code" style="width:210px;height:210px;object-fit:contain;display:block;border-radius:8px;" />
+    </div>`
+        : ""
+    }
+    ${
+      safeUpiId
+        ? `<p style="font-size:13px;color:#3a2a26;font-weight:600;margin:0 0 14px;">UPI ID: <span style="color:#8b3a4b;">${safeUpiId}</span></p>
+    <a href="${upiUri.replace(/"/g, "&quot;")}" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 22px;border-radius:9999px;background:#721022;color:#ffffff;font-size:13px;font-weight:600;text-decoration:none;">Send Shagun via UPI App</a>`
+        : ""
+    }
+  </div>
+</section>`;
+
+    if (processedHtml.includes("</body>")) {
+      processedHtml = processedHtml.replace("</body>", `${shagunHtml}\n</body>`);
+    } else {
+      processedHtml += shagunHtml;
     }
   }
 

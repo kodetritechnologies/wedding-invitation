@@ -126,6 +126,14 @@ export async function POST(req: NextRequest) {
       if (customerData?.rsvp?.message) {
         wedding.familyMessage = String(customerData.rsvp.message);
       }
+      if (customerData?.rsvp && typeof customerData.rsvp.enabled === "boolean") {
+        wedding.settings = {
+          ...(wedding.settings || {}),
+          allowPublicRsvp: customerData.rsvp.enabled,
+          showHeadcount: wedding.settings?.showHeadcount ?? true,
+          notifyOnRsvp: wedding.settings?.notifyOnRsvp ?? true,
+        };
+      }
       await wedding.save();
     } else {
       const side = String(customerData?.side || "groom").toLowerCase().trim();

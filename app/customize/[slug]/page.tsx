@@ -26,6 +26,11 @@ import {
   Download,
 } from "lucide-react";
 import { downloadWeddingCardPdf, shareWeddingCardPdf } from "@/lib/downloadWeddingPdf";
+import {
+  compressImageToDataUrl,
+  loadDraftFromStorage,
+  saveDraftToStorage,
+} from "@/lib/draftStorage";
 import PublicHeader from "@/components/public/Header";
 import PublicFooter from "@/components/public/Footer";
 import RazorpayCheckoutModal from "@/components/payment/RazorpayCheckoutModal";
@@ -57,6 +62,7 @@ interface EventItem {
   time: string;
   venue: string;
   mapLink: string;
+  isSaveTheDate?: boolean;
 }
 
 interface ManifestField {
@@ -151,7 +157,17 @@ function CustomizeContent({ slug }: { slug: string }) {
   const [galleryPhotos, setGalleryPhotos] = useState<string[]>([]);
   const MAX_GALLERY_PHOTOS = 15;
 
-  const [eventsList, setEventsList] = useState<EventItem[]>([]);
+  const [eventsList, setEventsList] = useState<EventItem[]>([
+    {
+      id: "evt-default-reception",
+      name: "Reception",
+      date: "",
+      time: "",
+      venue: "",
+      mapLink: "",
+      isSaveTheDate: true,
+    },
+  ]);
 
   const [backgroundMusic, setBackgroundMusic] = useState<{
     mode: "default" | "custom" | "none";
@@ -199,32 +215,39 @@ function CustomizeContent({ slug }: { slug: string }) {
       });
   }, []);
 
-  // Restore saved draft from localStorage on mount (prevents data loss without login)
+  // Restore saved draft from IndexedDB / localStorage on mount (prevents data loss without login)
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(`mangal_draft_${slug}`);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed.basicInfo) setBasicInfo((prev) => ({ ...prev, ...parsed.basicInfo }));
-        if (parsed.parentsInfo) setParentsInfo((prev) => ({ ...prev, ...parsed.parentsInfo }));
-        if (parsed.couplePhotos) setCouplePhotos((prev) => ({ ...prev, ...parsed.couplePhotos }));
-        if (Array.isArray(parsed.galleryPhotos)) setGalleryPhotos(parsed.galleryPhotos);
-        if (Array.isArray(parsed.eventsList)) setEventsList(parsed.eventsList);
-        if (parsed.backgroundMusic) setBackgroundMusic((prev) => ({ ...prev, ...parsed.backgroundMusic }));
-        if (parsed.rsvpInfo) setRsvpInfo((prev) => ({ ...prev, ...parsed.rsvpInfo }));
-        if (parsed.dynamicFieldsData && typeof parsed.dynamicFieldsData === "object") {
-          setDynamicFieldsData((prev) => ({ ...prev, ...parsed.dynamicFieldsData }));
+    let cancelled = false;
+    (async () => {
+      try {
+        const parsed = await loadDraftFromStorage(slug);
+        if (parsed && !cancelled) {
+          if (parsed.basicInfo) setBasicInfo((prev) => ({ ...prev, ...parsed.basicInfo }));
+          if (parsed.parentsInfo) setParentsInfo((prev) => ({ ...prev, ...parsed.parentsInfo }));
+          if (parsed.couplePhotos) setCouplePhotos((prev) => ({ ...prev, ...parsed.couplePhotos }));
+          if (Array.isArray(parsed.galleryPhotos)) setGalleryPhotos(parsed.galleryPhotos);
+          if (Array.isArray(parsed.eventsList) && parsed.eventsList.length > 0) {
+            setEventsList(parsed.eventsList);
+          }
+          if (parsed.backgroundMusic) setBackgroundMusic((prev) => ({ ...prev, ...parsed.backgroundMusic }));
+          if (parsed.rsvpInfo) setRsvpInfo((prev) => ({ ...prev, ...parsed.rsvpInfo }));
+          if (parsed.dynamicFieldsData && typeof parsed.dynamicFieldsData === "object") {
+            setDynamicFieldsData((prev) => ({ ...prev, ...parsed.dynamicFieldsData }));
+          }
         }
+        const savedStep = localStorage.getItem(`mangal_step_${slug}`);
+        if (!cancelled && savedStep && ACCORDION_ITEMS.some((item) => item.id === savedStep)) {
+          setOpenSection(savedStep as AccordionId);
+        }
+      } catch {
+        // ignore corrupt draft
+      } finally {
+        if (!cancelled) setDraftRestored(true);
       }
-      const savedStep = localStorage.getItem(`mangal_step_${slug}`);
-      if (savedStep && ACCORDION_ITEMS.some((item) => item.id === savedStep)) {
-        setOpenSection(savedStep as AccordionId);
-      }
-    } catch {
-      // ignore corrupt draft
-    } finally {
-      setDraftRestored(true);
-    }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [slug]);
 
   // Persist active step immediately on step change
@@ -237,28 +260,21 @@ function CustomizeContent({ slug }: { slug: string }) {
     }
   }, [draftRestored, slug, openSection]);
 
-  // Auto-save draft to localStorage on any change
+  // Auto-save draft to IndexedDB (+ lightweight localStorage mirror) on any change
   useEffect(() => {
     if (!draftRestored) return;
     const timer = setTimeout(() => {
-      try {
-        localStorage.setItem(
-          `mangal_draft_${slug}`,
-          JSON.stringify({
-            basicInfo,
-            parentsInfo,
-            couplePhotos,
-            galleryPhotos,
-            eventsList,
-            backgroundMusic,
-            rsvpInfo,
-            dynamicFieldsData,
-          })
-        );
-      } catch {
-        // ignore storage quota errors
-      }
-    }, 400);
+      void saveDraftToStorage(slug, {
+        basicInfo,
+        parentsInfo,
+        couplePhotos,
+        galleryPhotos,
+        eventsList,
+        backgroundMusic,
+        rsvpInfo,
+        dynamicFieldsData,
+      });
+    }, 150);
     return () => clearTimeout(timer);
   }, [draftRestored, slug, basicInfo, parentsInfo, couplePhotos, galleryPhotos, eventsList, backgroundMusic, rsvpInfo, dynamicFieldsData]);
 
@@ -320,39 +336,6 @@ function CustomizeContent({ slug }: { slug: string }) {
         }
       })
       .catch(() => {});
-
-    try {
-      const raw = localStorage.getItem(`shaadi_draft_${slug}`);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed.basicInfo) {
-          setBasicInfo((prev) => ({ ...prev, ...parsed.basicInfo }));
-        }
-        if (parsed.parentsInfo) {
-          setParentsInfo((prev) => ({ ...prev, ...parsed.parentsInfo }));
-        }
-        if (parsed.couplePhotos) {
-          setCouplePhotos((prev) => ({ ...prev, ...parsed.couplePhotos }));
-        }
-        if (Array.isArray(parsed.galleryPhotos)) {
-          setGalleryPhotos(parsed.galleryPhotos);
-        }
-        if (Array.isArray(parsed.eventsList)) {
-          setEventsList(parsed.eventsList);
-        }
-        if (parsed.backgroundMusic) {
-          setBackgroundMusic((prev) => ({ ...prev, ...parsed.backgroundMusic }));
-        }
-        if (parsed.rsvpInfo) {
-          setRsvpInfo((prev) => ({ ...prev, ...parsed.rsvpInfo }));
-        }
-        if (parsed.dynamicFieldsData && typeof parsed.dynamicFieldsData === "object") {
-          setDynamicFieldsData((prev) => ({ ...prev, ...parsed.dynamicFieldsData }));
-        }
-      }
-    } catch {
-      // ignore
-    }
   }, [slug]);
 
   const isMusicField = (field: ManifestField) =>
@@ -383,191 +366,80 @@ function CustomizeContent({ slug }: { slug: string }) {
   const updateDynamicField = (key: string, value: unknown) => {
     clearError(key);
     setSavedStatus("saving");
-    setDynamicFieldsData((prev) => {
-      const next = { ...prev, [key]: value };
-      try {
-        const existing = JSON.parse(localStorage.getItem(`shaadi_draft_${slug}`) || "{}");
-        localStorage.setItem(
-          `shaadi_draft_${slug}`,
-          JSON.stringify({ ...existing, dynamicFieldsData: next })
-        );
-      } catch {
-        // ignore
-      }
-      return next;
-    });
+    setDynamicFieldsData((prev) => ({ ...prev, [key]: value }));
     setTimeout(() => setSavedStatus("saved"), 300);
   };
 
-  const handleDynamicImageUpload = (key: string, file: File | undefined) => {
+  const handleDynamicImageUpload = async (key: string, file: File | undefined) => {
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = typeof reader.result === "string" ? reader.result : "";
-      if (dataUrl) updateDynamicField(key, dataUrl);
-    };
-    reader.readAsDataURL(file);
+    const dataUrl = await compressImageToDataUrl(file);
+    if (dataUrl) updateDynamicField(key, dataUrl);
   };
 
-  // Auto-save draft to localStorage
+  // Auto-save draft via IndexedDB effect
   const updateBasicInfo = (patch: Partial<BasicInfoData>) => {
     Object.keys(patch).forEach((field) => clearError(field));
     setSavedStatus("saving");
-    setBasicInfo((prev) => {
-      const next = { ...prev, ...patch };
-      try {
-        const existing = JSON.parse(localStorage.getItem(`shaadi_draft_${slug}`) || "{}");
-        localStorage.setItem(
-          `shaadi_draft_${slug}`,
-          JSON.stringify({ ...existing, basicInfo: next })
-        );
-      } catch {
-        // ignore
-      }
-      return next;
-    });
+    setBasicInfo((prev) => ({ ...prev, ...patch }));
     setTimeout(() => setSavedStatus("saved"), 300);
   };
 
   const updateParentsInfo = (patch: Partial<ParentsInfoData>) => {
     Object.keys(patch).forEach((field) => clearError(field));
     setSavedStatus("saving");
-    setParentsInfo((prev) => {
-      const next = { ...prev, ...patch };
-      try {
-        const existing = JSON.parse(localStorage.getItem(`shaadi_draft_${slug}`) || "{}");
-        localStorage.setItem(
-          `shaadi_draft_${slug}`,
-          JSON.stringify({ ...existing, parentsInfo: next })
-        );
-      } catch {
-        // ignore
-      }
-      return next;
-    });
+    setParentsInfo((prev) => ({ ...prev, ...patch }));
     setTimeout(() => setSavedStatus("saved"), 300);
   };
 
-  const handleCouplePhotoUpload = (
+  const handleCouplePhotoUpload = async (
     role: "groomPhoto" | "bridePhoto",
     file: File | undefined
   ) => {
     if (!file) return;
     clearError(role);
     setSavedStatus("saving");
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = typeof reader.result === "string" ? reader.result : "";
-      setCouplePhotos((prev) => {
-        const next = { ...prev, [role]: dataUrl };
-        try {
-          const existing = JSON.parse(localStorage.getItem(`shaadi_draft_${slug}`) || "{}");
-          localStorage.setItem(
-            `shaadi_draft_${slug}`,
-            JSON.stringify({ ...existing, couplePhotos: next })
-          );
-        } catch {
-          // ignore
-        }
-        return next;
-      });
-      setTimeout(() => setSavedStatus("saved"), 300);
-    };
-    reader.readAsDataURL(file);
+    const dataUrl = await compressImageToDataUrl(file);
+    if (dataUrl) {
+      setCouplePhotos((prev) => ({ ...prev, [role]: dataUrl }));
+    }
+    setTimeout(() => setSavedStatus("saved"), 300);
   };
 
   const removeCouplePhoto = (role: "groomPhoto" | "bridePhoto") => {
     setSavedStatus("saving");
-    setCouplePhotos((prev) => {
-      const next = { ...prev, [role]: "" };
-      try {
-        const existing = JSON.parse(localStorage.getItem(`shaadi_draft_${slug}`) || "{}");
-        localStorage.setItem(
-          `shaadi_draft_${slug}`,
-          JSON.stringify({ ...existing, couplePhotos: next })
-        );
-      } catch {
-        // ignore
-      }
-      return next;
-    });
+    setCouplePhotos((prev) => ({ ...prev, [role]: "" }));
     setTimeout(() => setSavedStatus("saved"), 300);
   };
 
-  const handleGalleryUpload = (files: FileList | null) => {
+  const handleGalleryUpload = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     const remaining = MAX_GALLERY_PHOTOS - galleryPhotos.length;
     if (remaining <= 0) return;
     const selected = Array.from(files).slice(0, remaining);
     setSavedStatus("saving");
-    Promise.all(
-      selected.map(
-        (file) =>
-          new Promise<string>((resolve) => {
-            const reader = new FileReader();
-            reader.onload = () =>
-              resolve(typeof reader.result === "string" ? reader.result : "");
-            reader.readAsDataURL(file);
-          })
-      )
-    ).then((urls) => {
-      const valid = urls.filter(Boolean);
-      setGalleryPhotos((prev) => {
-        const next = [...prev, ...valid].slice(0, MAX_GALLERY_PHOTOS);
-        try {
-          const existing = JSON.parse(
-            localStorage.getItem(`shaadi_draft_${slug}`) || "{}"
-          );
-          localStorage.setItem(
-            `shaadi_draft_${slug}`,
-            JSON.stringify({ ...existing, galleryPhotos: next })
-          );
-        } catch {
-          // ignore
-        }
-        return next;
-      });
-      setTimeout(() => setSavedStatus("saved"), 300);
-    });
+    const urls = await Promise.all(selected.map((file) => compressImageToDataUrl(file)));
+    const valid = urls.filter(Boolean);
+    if (valid.length > 0) {
+      setGalleryPhotos((prev) => [...prev, ...valid].slice(0, MAX_GALLERY_PHOTOS));
+    }
+    setTimeout(() => setSavedStatus("saved"), 300);
   };
 
   const removeGalleryPhoto = (index: number) => {
     setSavedStatus("saving");
-    setGalleryPhotos((prev) => {
-      const next = prev.filter((_, i) => i !== index);
-      try {
-        const existing = JSON.parse(
-          localStorage.getItem(`shaadi_draft_${slug}`) || "{}"
-        );
-        localStorage.setItem(
-          `shaadi_draft_${slug}`,
-          JSON.stringify({ ...existing, galleryPhotos: next })
-        );
-      } catch {
-        // ignore
-      }
-      return next;
-    });
+    setGalleryPhotos((prev) => prev.filter((_, i) => i !== index));
     setTimeout(() => setSavedStatus("saved"), 300);
   };
 
   const saveEvents = (next: EventItem[]) => {
     setSavedStatus("saving");
     setEventsList(next);
-    try {
-      const existing = JSON.parse(localStorage.getItem(`shaadi_draft_${slug}`) || "{}");
-      localStorage.setItem(
-        `shaadi_draft_${slug}`,
-        JSON.stringify({ ...existing, eventsList: next })
-      );
-    } catch {
-      // ignore
-    }
     setTimeout(() => setSavedStatus("saved"), 300);
   };
 
   const addEvent = () => {
     clearError("events");
+    const hasSaveTheDate = eventsList.some((e) => Boolean(e.isSaveTheDate));
     saveEvents([
       ...eventsList,
       {
@@ -577,8 +449,18 @@ function CustomizeContent({ slug }: { slug: string }) {
         time: "",
         venue: "",
         mapLink: "",
+        isSaveTheDate: !hasSaveTheDate,
       },
     ]);
+  };
+
+  const toggleSaveTheDate = (id: string) => {
+    saveEvents(
+      eventsList.map((e) => ({
+        ...e,
+        isSaveTheDate: e.id === id ? !e.isSaveTheDate : false,
+      }))
+    );
   };
 
   const updateEvent = (id: string, patch: Partial<EventItem>) => {
@@ -596,7 +478,11 @@ function CustomizeContent({ slug }: { slug: string }) {
       delete next[`event_${id}_mapLink`];
       return next;
     });
-    saveEvents(eventsList.filter((e) => e.id !== id));
+    const remaining = eventsList.filter((e) => e.id !== id);
+    if (remaining.length > 0 && !remaining.some((e) => e.isSaveTheDate)) {
+      remaining[0] = { ...remaining[0], isSaveTheDate: true };
+    }
+    saveEvents(remaining);
   };
 
   const updateBackgroundMusic = (
@@ -606,19 +492,7 @@ function CustomizeContent({ slug }: { slug: string }) {
       clearError("customMusic");
     }
     setSavedStatus("saving");
-    setBackgroundMusic((prev) => {
-      const next = { ...prev, ...patch };
-      try {
-        const existing = JSON.parse(localStorage.getItem(`mangal_draft_${slug}`) || "{}");
-        localStorage.setItem(
-          `mangal_draft_${slug}`,
-          JSON.stringify({ ...existing, backgroundMusic: next })
-        );
-      } catch {
-        // ignore
-      }
-      return next;
-    });
+    setBackgroundMusic((prev) => ({ ...prev, ...patch }));
     setTimeout(() => setSavedStatus("saved"), 300);
   };
 
@@ -652,40 +526,21 @@ function CustomizeContent({ slug }: { slug: string }) {
 
   const updateRsvpInfo = (patch: Partial<{ enabled: boolean; message: string }>) => {
     setSavedStatus("saving");
-    setRsvpInfo((prev) => {
-      const next = { ...prev, ...patch };
-      try {
-        const existing = JSON.parse(localStorage.getItem(`shaadi_draft_${slug}`) || "{}");
-        localStorage.setItem(
-          `shaadi_draft_${slug}`,
-          JSON.stringify({ ...existing, rsvpInfo: next })
-        );
-      } catch {
-        // ignore
-      }
-      return next;
-    });
+    setRsvpInfo((prev) => ({ ...prev, ...patch }));
     setTimeout(() => setSavedStatus("saved"), 300);
   };
 
   const handleOpenPreview = () => {
-    try {
-      localStorage.setItem(
-        `mangal_draft_${slug}`,
-        JSON.stringify({
-          basicInfo,
-          parentsInfo,
-          couplePhotos,
-          galleryPhotos,
-          eventsList,
-          backgroundMusic,
-          rsvpInfo,
-          dynamicFieldsData,
-        })
-      );
-    } catch {
-      // ignore storage quota errors
-    }
+    void saveDraftToStorage(slug, {
+      basicInfo,
+      parentsInfo,
+      couplePhotos,
+      galleryPhotos,
+      eventsList,
+      backgroundMusic,
+      rsvpInfo,
+      dynamicFieldsData,
+    });
     window.open(`/preview/${encodeURIComponent(slug)}?draft=1`, "_blank", "noopener,noreferrer");
   };
 
@@ -922,6 +777,10 @@ function CustomizeContent({ slug }: { slug: string }) {
       };
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
+      const saveTheDateEvent =
+        eventsList.find((e) => e.isSaveTheDate && e.date) ||
+        eventsList.find((e) => e.date);
+
       const customerDataPayload = isPdfTheme
         ? {
             ...dynamicFieldsData,
@@ -945,6 +804,10 @@ function CustomizeContent({ slug }: { slug: string }) {
             couplePhotos,
             galleryPhotos,
             events: eventsList,
+            ...(saveTheDateEvent?.date ? { weddingDate: saveTheDateEvent.date } : {}),
+            ...(saveTheDateEvent?.venue
+              ? { weddingVenue: saveTheDateEvent.venue, venue: saveTheDateEvent.venue }
+              : {}),
             backgroundMusic:
               template?.format === "pdf"
                 ? { mode: "none", fileName: "", fileUrl: "" }
@@ -2128,18 +1991,44 @@ function CustomizeContent({ slug }: { slug: string }) {
                                 key={evt.id}
                                 className="p-4 rounded-2xl border border-[#EADBCE] bg-[#FAF4EB]/30 space-y-3"
                               >
-                                <div className="flex items-center justify-between">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
                                   <span className="text-xs font-bold uppercase tracking-wider text-[#720E16]">
                                     Event {idx + 1}
                                   </span>
-                                  <button
-                                    type="button"
-                                    onClick={() => removeEvent(evt.id)}
-                                    className="text-xs text-stone-400 hover:text-[#720E16] flex items-center gap-1 cursor-pointer"
-                                  >
-                                    <X className="w-3.5 h-3.5" />
-                                    Remove
-                                  </button>
+                                  <div className="flex items-center gap-3">
+                                    <button
+                                      type="button"
+                                      role="switch"
+                                      aria-checked={Boolean(evt.isSaveTheDate)}
+                                      onClick={() => toggleSaveTheDate(evt.id)}
+                                      className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-full border text-[11px] font-semibold transition-colors cursor-pointer ${
+                                        evt.isSaveTheDate
+                                          ? "border-[#720E16] bg-[#720E16]/10 text-[#720E16]"
+                                          : "border-stone-200 bg-white text-stone-500 hover:border-stone-300"
+                                      }`}
+                                    >
+                                      <span>Save the Date</span>
+                                      <span
+                                        className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors ${
+                                          evt.isSaveTheDate ? "bg-[#720E16]" : "bg-stone-300"
+                                        }`}
+                                      >
+                                        <span
+                                          className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
+                                            evt.isSaveTheDate ? "translate-x-3.5" : "translate-x-0.5"
+                                          }`}
+                                        />
+                                      </span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => removeEvent(evt.id)}
+                                      className="text-xs text-stone-400 hover:text-[#720E16] flex items-center gap-1 cursor-pointer"
+                                    >
+                                      <X className="w-3.5 h-3.5" />
+                                      Remove
+                                    </button>
+                                  </div>
                                 </div>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

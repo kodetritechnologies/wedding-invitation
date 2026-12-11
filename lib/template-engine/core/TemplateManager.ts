@@ -186,24 +186,42 @@ export class TemplateManager {
       : path.join(PUBLIC_TEMPLATES_DIR, template.slug);
 
     // Build sample dummy data matching manifest customerFields
-    const sampleData: Record<string, any> = {
-      groomName: "Rahul Sharma",
-      brideName: "Priya Verma",
-      weddingDate: "2027-02-14",
-      venue: "Grand Heritage Palace",
-      city: "Indore",
-      story: "Two hearts united in friendship, blessed by families and destiny.",
-      familyMessage: "With heartfelt joy, we invite you and your family to celebrate our special day with us.",
-      ...sampleOverrides,
-      ...(sampleOverrides.groomParentsName && !sampleOverrides.groomParents
-        ? { groomParents: sampleOverrides.groomParentsName }
-        : {}),
-      ...(sampleOverrides.brideParentsName && !sampleOverrides.brideParents
-        ? { brideParents: sampleOverrides.brideParentsName }
-        : {}),
-    };
+    const isPersonalized = Boolean(sampleOverrides.isPersonalized);
+    const sampleData: Record<string, any> = isPersonalized
+      ? {
+          groomName: "",
+          brideName: "",
+          weddingDate: "",
+          venue: "",
+          city: "",
+          story: "",
+          familyMessage: "",
+          ...sampleOverrides,
+          ...(sampleOverrides.groomParentsName && !sampleOverrides.groomParents
+            ? { groomParents: sampleOverrides.groomParentsName }
+            : {}),
+          ...(sampleOverrides.brideParentsName && !sampleOverrides.brideParents
+            ? { brideParents: sampleOverrides.brideParentsName }
+            : {}),
+        }
+      : {
+          groomName: "Rahul Sharma",
+          brideName: "Priya Verma",
+          weddingDate: "2027-02-14",
+          venue: "Grand Heritage Palace",
+          city: "Indore",
+          story: "Two hearts united in friendship, blessed by families and destiny.",
+          familyMessage: "With heartfelt joy, we invite you and your family to celebrate our special day with us.",
+          ...sampleOverrides,
+          ...(sampleOverrides.groomParentsName && !sampleOverrides.groomParents
+            ? { groomParents: sampleOverrides.groomParentsName }
+            : {}),
+          ...(sampleOverrides.brideParentsName && !sampleOverrides.brideParents
+            ? { brideParents: sampleOverrides.brideParentsName }
+            : {}),
+        };
 
-    if (template.manifest.customerFields) {
+    if (!isPersonalized && template.manifest.customerFields) {
       for (const field of template.manifest.customerFields) {
         if (sampleData[field.key] === undefined || sampleData[field.key] === "") {
           const fallbackVal = field.defaultValue || field.placeholder || `[${field.label}]`;
@@ -273,6 +291,12 @@ export class TemplateManager {
       slug: wedding.slug,
       guest: guestInfo,
       ...tc,
+      shagun: {
+        enabled: Boolean(wedding.settings?.shagunEnabled),
+        qrUrl: wedding.settings?.shagunQrUrl || "",
+        upiId: wedding.settings?.shagunUpiId || "",
+        label: wedding.settings?.shagunLabel || "Shagun & Blessings",
+      },
       backgroundMusicUrl,
       groomParents: tc.groomParents || tc.groomParentsName || "",
       brideParents: tc.brideParents || tc.brideParentsName || "",

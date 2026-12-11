@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { loadDraftFromStorage } from "@/lib/draftStorage";
 
 interface TemplatePreviewShellProps {
   slug: string;
@@ -11,20 +12,29 @@ export default function TemplatePreviewShell({ slug, title }: TemplatePreviewShe
   const encodedSlug = encodeURIComponent(slug);
   const [draftHtml, setDraftHtml] = useState<string | null>(null);
   const [loadingDraft, setLoadingDraft] = useState(false);
+  const draftCustomerDataRef = useRef<Record<string, unknown> | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("draft") !== "1") return;
-
-    const raw = localStorage.getItem(`mangal_draft_${slug}`);
-    if (!raw) return;
 
     let cancelled = false;
     setLoadingDraft(true);
 
     (async () => {
       try {
-        const parsed = JSON.parse(raw);
+        const parsed = await loadDraftFromStorage(slug);
+        console.info("[MangalPreview] loaded draft:", {
+          slug,
+          found: Boolean(parsed),
+          groomName: parsed?.basicInfo?.groomName || "",
+          hasGroomPhoto: Boolean(parsed?.couplePhotos?.groomPhoto),
+          hasBridePhoto: Boolean(parsed?.couplePhotos?.bridePhoto),
+          galleryCount: Array.isArray(parsed?.galleryPhotos) ? parsed.galleryPhotos.length : 0,
+          rsvpMessage: parsed?.rsvpInfo?.message || "",
+        });
+        if (!parsed || cancelled) return;
+
         const dynamicData =
           parsed.dynamicFieldsData && typeof parsed.dynamicFieldsData === "object"
             ? parsed.dynamicFieldsData
@@ -35,28 +45,121 @@ export default function TemplatePreviewShell({ slug, title }: TemplatePreviewShe
             nonEmptyDynamic[k] = v;
           }
         }
-        const payload = {
-          customerData: {
-            ...(parsed.basicInfo || {}),
-            ...(parsed.parentsInfo || {}),
-            couplePhotos: parsed.couplePhotos || {},
-            galleryPhotos: parsed.galleryPhotos || [],
-            events: parsed.eventsList || [],
-            backgroundMusic: parsed.backgroundMusic || {},
-            rsvp: parsed.rsvpInfo || {},
-            groom_name: parsed.basicInfo?.groomName || "",
-            bride_name: parsed.basicInfo?.brideName || "",
-            groomParents: parsed.parentsInfo?.groomParentsName || "",
-            brideParents: parsed.parentsInfo?.brideParentsName || "",
-            hashtag: parsed.basicInfo?.weddingHashtag || "",
-            ...nonEmptyDynamic,
-          },
+        const rawEvents = Array.isArray(parsed.eventsList) ? parsed.eventsList : [];
+        const events = await Promise.all(
+          rawEvents.map(async (ev: Record<string, any>) => {
+            if (!ev || typeof ev !== "object") return ev;
+            if (typeof ev.lat === "number" && typeof ev.lng === "number") return ev;
+            const link = typeof ev.mapLink === "string" ? ev.mapLink.trim() : "";
+            const venue = typeof ev.venue === "string" ? ev.venue.trim() : "";
+
+            // Try extracting coords directly from URL first
+            if (link) {
+              const decodedLink = link.replace(/%2C/gi, ",");
+              const directMatch =
+                decodedLink.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) ||
+                decodedLink.match(/[?&](?:q|ll|center)=(-?\d+\.\d+),(-?\d+\.\d+)/) ||
+                decodedLink.match(/\/maps\/(?:search|place)\/(-?\d+\.\d+),(-?\d+\.\d+)/) ||
+                decodedLink.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+              if (directMatch) {
+                return {
+                  ...ev,
+                  lat: Number.parseFloat(directMatch[1]),
+                  lng: Number.parseFloat(directMatch[2]),
+                };
+              }
+              try {
+                const r = await fetch(`/api/public/resolve-map?url=${encodeURIComponent(link)}`);
+                if (r.ok) {
+                  const data = await r.json();
+                  if (data?.success && typeof data.lat === "number" && typeof data.lng === "number") {
+                    return { ...ev, lat: data.lat, lng: data.lng, mapLink: data.resolvedUrl || link };
+                  }
+                }
+              } catch {
+                // fallback to venue geocode
+              }
+            }
+
+            if (venue) {
+              try {
+                const r = await fetch(
+                  `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(venue)}`
+                );
+                if (r.ok) {
+                  const results = await r.json();
+                  if (Array.isArray(results) && results[0]?.lat && results[0]?.lon) {
+                    return {
+                      ...ev,
+                      lat: Number.parseFloat(results[0].lat),
+                      lng: Number.parseFloat(results[0].lon),
+                    };
+                  }
+                }
+              } catch {
+                // ignore geocode failure
+              }
+            }
+            return ev;
+          })
+        );
+        console.info(
+          "[MangalPreview] resolved events:",
+          events.map((e: Record<string, any>) => ({
+            name: e?.name,
+            venue: e?.venue,
+            lat: e?.lat,
+            lng: e?.lng,
+          }))
+        );
+        const saveTheDateEvent =
+          events.find((e: { isSaveTheDate?: boolean; date?: string }) => e?.isSaveTheDate && e?.date) ||
+          events.find((e: { date?: string }) => e?.date);
+
+        const customerDataPayload: Record<string, unknown> = {
+          isPersonalized: true,
+          ...(parsed.basicInfo || {}),
+          ...(parsed.parentsInfo || {}),
+          couplePhotos: parsed.couplePhotos || {},
+          galleryPhotos: parsed.galleryPhotos || [],
+          events,
+          ...(saveTheDateEvent?.date ? { weddingDate: saveTheDateEvent.date } : {}),
+          ...(saveTheDateEvent?.venue
+            ? { weddingVenue: saveTheDateEvent.venue, venue: saveTheDateEvent.venue }
+            : {}),
+          backgroundMusic: parsed.backgroundMusic || {},
+          rsvp: parsed.rsvpInfo || {},
+          groom_name: parsed.basicInfo?.groomName || "",
+          bride_name: parsed.basicInfo?.brideName || "",
+          groomParents: parsed.parentsInfo?.groomParentsName || "",
+          brideParents: parsed.parentsInfo?.brideParentsName || "",
+          hashtag: parsed.basicInfo?.weddingHashtag || "",
+          ...nonEmptyDynamic,
         };
-        const res = await fetch(`/api/public/templates/${encodedSlug}/preview`, {
+        draftCustomerDataRef.current = customerDataPayload;
+
+        let res = await fetch(`/api/public/templates/${encodedSlug}/preview`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({ customerData: customerDataPayload }),
         });
+
+        // If large base64 images caused the POST to fail, retry without image strings
+        // and let handleIframeLoad inject the full images directly into the iframe DOM.
+        if (!res.ok) {
+          console.warn("Draft preview POST failed with status:", res.status, "— retrying without large images");
+          const lightPayload = {
+            ...customerDataPayload,
+            couplePhotos: { groomPhoto: "", bridePhoto: "" },
+            galleryPhotos: [],
+          };
+          res = await fetch(`/api/public/templates/${encodedSlug}/preview`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ customerData: lightPayload }),
+          });
+        }
+
         if (res.ok && !cancelled) {
           const html = await res.text();
           setDraftHtml(html);
@@ -85,6 +188,41 @@ export default function TemplatePreviewShell({ slug, title }: TemplatePreviewShe
 
   const handleIframeLoad = (e: React.SyntheticEvent<HTMLIFrameElement>) => {
     try {
+      const win = e.currentTarget.contentWindow as
+        | (Window & {
+            __MANGAL_CUSTOMER_DATA__?: Record<string, unknown>;
+            __MANGAL_INIT_ENHANCEMENTS__?: () => void;
+          })
+        | null;
+      if (win && draftCustomerDataRef.current) {
+        const d = draftCustomerDataRef.current as Record<string, any>;
+        win.__MANGAL_CUSTOMER_DATA__ = {
+          ...(win.__MANGAL_CUSTOMER_DATA__ || {}),
+          isPersonalized: true,
+          couplePhotos: d.couplePhotos || { groomPhoto: "", bridePhoto: "" },
+          galleryPhotos: Array.isArray(d.galleryPhotos) ? d.galleryPhotos : [],
+          events: Array.isArray(d.events) ? d.events : [],
+          groomName: d.groomName || "",
+          brideName: d.brideName || "",
+          groomParents: d.groomParents || "",
+          groomParentsPrefix: d.groomParentsPrefix || "",
+          groomGrandparentsPrefix: d.groomGrandparentsPrefix || "",
+          groomGrandparentsName: d.groomGrandparentsName || "",
+          brideParents: d.brideParents || "",
+          brideParentsPrefix: d.brideParentsPrefix || "",
+          brideGrandparentsPrefix: d.brideGrandparentsPrefix || "",
+          brideGrandparentsName: d.brideGrandparentsName || "",
+          weddingHashtag: d.weddingHashtag || d.hashtag || "",
+          weddingDate: d.weddingDate || "",
+          venue: d.venue || "",
+          rsvpEnabled: d.rsvp?.enabled !== false,
+          rsvpMessage: d.rsvp?.message || "",
+        };
+        if (typeof win.__MANGAL_INIT_ENHANCEMENTS__ === "function") {
+          win.__MANGAL_INIT_ENHANCEMENTS__();
+        }
+      }
+
       const doc = e.currentTarget.contentDocument;
       if (!doc || doc.getElementById("preview-scrollbar-style")) return;
       const style = doc.createElement("style");

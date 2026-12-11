@@ -163,6 +163,13 @@ export async function PUT(req: NextRequest, context: RouteContext) {
 
     await wedding.save();
 
+    if (body.settings && typeof body.settings === "object") {
+      await Wedding.collection.updateOne(
+        { _id: wedding._id },
+        { $set: { settings: body.settings } }
+      );
+    }
+
     return NextResponse.json({
       success: true,
       message: "Wedding updated successfully",

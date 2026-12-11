@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
+import mongoose from "mongoose";
 import { dbConnect } from "@/lib/dbConnect";
 import Wedding from "@/models/Wedding";
+import WeddingEvent from "@/models/WeddingEvent";
 import Guest from "@/models/Guest";
 
 type RouteContext = {
@@ -10,6 +12,44 @@ type RouteContext = {
 
 function generateInviteCode(): string {
   return crypto.randomBytes(4).toString("hex").toUpperCase();
+}
+
+async function resolveAttendingEventIds(
+  weddingId: mongoose.Types.ObjectId,
+  rawEvents: unknown
+): Promise<mongoose.Types.ObjectId[]> {
+  if (!Array.isArray(rawEvents) || rawEvents.length === 0) return [];
+
+  const ids: mongoose.Types.ObjectId[] = [];
+  const namesToLookup: string[] = [];
+
+  for (const item of rawEvents) {
+    const val = String(item || "").trim();
+    if (!val) continue;
+    if (mongoose.Types.ObjectId.isValid(val)) {
+      ids.push(new mongoose.Types.ObjectId(val));
+    } else {
+      namesToLookup.push(val.toLowerCase());
+    }
+  }
+
+  if (namesToLookup.length > 0) {
+    const eventDocs = await WeddingEvent.find({ weddingId })
+      .select("_id title eventType")
+      .lean<Array<{ _id: mongoose.Types.ObjectId; title?: string; eventType?: string }>>();
+
+    for (const ev of eventDocs) {
+      const titleLower = (ev.title || "").trim().toLowerCase();
+      const typeLower = (ev.eventType || "").trim().toLowerCase();
+      if (namesToLookup.includes(titleLower) || namesToLookup.includes(typeLower)) {
+        if (!ids.some((id) => id.equals(ev._id))) {
+          ids.push(ev._id);
+        }
+      }
+    }
+  }
+
+  return ids;
 }
 
 // POST /api/public/wedding/[slug]/rsvp - Accountless RSVP submission
@@ -70,7 +110,9 @@ export async function POST(req: NextRequest, context: RouteContext) {
             ? attendeeCount
             : 1
           : 0;
-      if (Array.isArray(attendingEvents)) guest.attendingEvents = attendingEvents;
+      if (Array.isArray(attendingEvents)) {
+        guest.attendingEvents = await resolveAttendingEventIds(wedding._id, attendingEvents);
+      }
       if (guestMessage !== undefined) guest.guestMessage = guestMessage.trim();
       if (dietaryPreference !== undefined) guest.dietaryPreference = dietaryPreference.trim();
       guest.submittedAt = new Date();
@@ -88,8 +130,11 @@ export async function POST(req: NextRequest, context: RouteContext) {
       });
     }
 
-    // 2. Open public RSVP flow (if allowed in wedding settings)
-    if (!wedding.settings.allowPublicRsvp) {
+    // 2. Open public RSVP flow (if allowed in wedding settings or templateContent.rsvp.enabled)
+    const isPublicRsvpAllowed =
+      Boolean(wedding.settings?.allowPublicRsvp) ||
+      wedding.templateContent?.rsvp?.enabled === true;
+    if (!isPublicRsvpAllowed) {
       return NextResponse.json(
         {
           success: false,
@@ -112,6 +157,11 @@ export async function POST(req: NextRequest, context: RouteContext) {
       code = generateInviteCode();
     }
 
+    const resolvedAttendingEvents = await resolveAttendingEventIds(
+      wedding._id,
+      attendingEvents
+    );
+
     const newGuestRsvp = await Guest.create({
       weddingId: wedding._id,
       customerId: wedding.customerId,
@@ -125,7 +175,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
             ? attendeeCount
             : 1
           : 0,
-      attendingEvents: Array.isArray(attendingEvents) ? attendingEvents : [],
+      attendingEvents: resolvedAttendingEvents,
       guestMessage: guestMessage?.trim() || undefined,
       dietaryPreference: dietaryPreference?.trim() || undefined,
       submittedAt: new Date(),
