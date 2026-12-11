@@ -134,7 +134,7 @@ export default function TemplateCard({
 
         <Link
           href={editHref}
-          className={`w-full py-2 sm:py-2.5 rounded-full font-bold text-xs sm:text-sm shadow-sm hover:shadow-md transition cursor-pointer flex items-center justify-center gap-1.5 ${
+          className={`w-full px-2 sm:px-4 py-2 sm:py-2.5 rounded-full font-bold text-[10px] sm:text-sm whitespace-nowrap shadow-sm hover:shadow-md transition cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 ${
             isPurchased
               ? "bg-emerald-700 hover:bg-emerald-800 text-white"
               : "bg-gradient-to-r from-[#720E16] to-[#5A0910] hover:from-[#5A0910] hover:to-[#42060B] text-white"
@@ -142,7 +142,7 @@ export default function TemplateCard({
         >
           {isPurchased ? (
             <>
-              <Check className="w-3.5 h-3.5" />
+              <Check className="hidden sm:inline-block w-3.5 h-3.5 shrink-0" />
               <span>Customize &amp; Publish</span>
             </>
           ) : (
