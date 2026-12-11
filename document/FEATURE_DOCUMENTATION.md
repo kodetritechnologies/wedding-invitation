@@ -567,3 +567,14 @@
   - `PUT /api/super-admin/testimonials/[id]`
   - `DELETE /api/super-admin/testimonials/[id]`
 - **Functional Status:** **Fully Functional**.
+
+
+---
+
+## Newly Added Features (Synced with Current Codebase)
+- **PDF Live Preview Modal (`PdfPreviewModal.tsx`):** 3-screen desktop showcase & horizontally scrollable mobile carousel with Share & Edit CTAs.
+- **Card Distribution Register (`/dashboard/guests`):** Guest CRUD, Bulk Add, CSV Import/Export, Side/Category/Status filters, `lib/messageTemplates.ts`, and Bulk WhatsApp `wa.me` queue.
+- **Live `Viewed` Tracking:** `/w/[slug]?guest=<code>` automatically records `viewCount`, `viewedAt`, and `distributionStatus: "viewed"`.
+- **Wedding Gallery (`/dashboard/gallery`):** Category-wise photo management with `showOnInvite` toggle.
+- **Important Contacts (`/dashboard/contacts`):** Vendor & family contact directory with 1-click Call (`tel:`) and WhatsApp (`wa.me`).
+- **Printable Payment Receipt (`/dashboard/orders`):** Official order summary modal with Print / Save PDF.

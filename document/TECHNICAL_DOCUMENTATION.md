@@ -606,3 +606,18 @@ npm run dev
 # Client Workspace Login: http://localhost:3000/login
 # Super Admin Portal: http://localhost:3000/admin
 ```
+
+
+---
+
+## Recent Technical Updates (Synced with Current Codebase)
+- **New API Routes:**
+  - `GET /api/customer/overview` — 8 tracking stats, recent activity feed, pending reminders.
+  - `GET/POST/PATCH/DELETE /api/customer/weddings/[id]/gallery` — Wedding gallery CRUD.
+  - `GET/POST/DELETE /api/customer/weddings/[id]/contacts` — Vendor/family contacts CRUD.
+  - `POST /api/public/wedding/[slug]/view` — Public guest view tracking.
+- **Schema Extensions:**
+  - `models/Guest.ts`: `side`, `category`, `familyGroup`, `expectedMembers`, `address`, `notes`, `distributionStatus`, `channel`, `viewedAt`, `viewCount`.
+  - `models/Wedding.ts`: `gallery[]` and `vendorContacts[]`.
+  - `models/InvitationTemplate.ts`: `screens[]`.
+- **Performance (`next.config.ts`):** Enabled `compress: true`, `AVIF`/`WebP` image formats, `optimizePackageImports`, static asset `Cache-Control` headers, and `next/dynamic` lazy loading for heavy libraries.
