@@ -186,8 +186,21 @@ export async function renderTemplateHtml(options: RenderTemplateOptions): Promis
     processedHtml = processedHtml.replace("<body", `${sleekScrollbarCss}\n<body`);
   }
 
-  // 6. Inject universal background music player if a music URL is resolved
-  if (backgroundMusicUrl) {
+  // 6. Inject universal background music player only if the template doesn't already have its own <audio>
+  const hasBuiltInAudio = /<audio\b/i.test(processedHtml);
+  const musicMode = customerData.backgroundMusic?.mode;
+
+  if (hasBuiltInAudio) {
+    if (musicMode === "none") {
+      processedHtml = processedHtml.replace(/(<audio\b[^>]*?)\s+src\s*=\s*(["']).*?\2/gi, "$1");
+    } else if (musicMode === "custom" && backgroundMusicUrl) {
+      const safeMusicUrl = backgroundMusicUrl.replace(/"/g, "&quot;");
+      processedHtml = processedHtml.replace(
+        /(<audio\b[^>]*?\s+src\s*=\s*)(["']).*?\2/gi,
+        `$1"${safeMusicUrl}"`
+      );
+    }
+  } else if (backgroundMusicUrl) {
     const musicPlayerSnippet = `
 <style>
   #mangal-music-toggle {

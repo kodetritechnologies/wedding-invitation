@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { Search, Loader2, Trash2 } from "lucide-react";
+import { notify } from "@/lib/toast";
 
 interface AdminRecord {
   _id: string;
@@ -79,14 +80,15 @@ export default function ClientsPage() {
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        alert(data.error || "Failed to delete client");
+        notify.error(data.error || "Failed to delete client");
         return;
       }
 
       setAdmins((prev) => prev.filter((item) => item._id !== id));
+      notify.success("Client deleted successfully");
     } catch (err) {
       console.error("Failed to delete client", err);
-      alert("Failed to delete client");
+      notify.error("Failed to delete client");
     } finally {
       setDeletingId(null);
     }

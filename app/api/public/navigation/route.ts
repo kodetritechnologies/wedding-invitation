@@ -26,10 +26,17 @@ export async function GET() {
         };
       });
 
-    return NextResponse.json({
-      success: true,
-      navItems,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        navItems,
+      },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+        },
+      }
+    );
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Failed to load navigation items";
     return NextResponse.json({ success: false, error: message }, { status: 500 });

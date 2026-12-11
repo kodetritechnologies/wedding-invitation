@@ -3,6 +3,9 @@ import { Poppins } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import FloatingWhatsApp from "@/components/public/FloatingWhatsApp";
+import FontAwesomeLoader from "@/components/public/FontAwesomeLoader";
+import { AppToaster } from "@/lib/toast";
+import { AuthProvider } from "@/components/auth/AuthContext";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -49,18 +52,16 @@ export default function RootLayout({
           href="https://cdnjs.cloudflare.com"
           crossOrigin="anonymous"
         />
-        <link
-          rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
-          crossOrigin="anonymous"
-          referrerPolicy="no-referrer"
-        />
       </head>
       <body className="min-h-full flex flex-col font-sans antialiased text-stone-700 bg-white selection:bg-[#720E16] selection:text-white">
-        {children}
-        <Suspense fallback={null}>
-          <FloatingWhatsApp />
-        </Suspense>
+        <AuthProvider>
+          {children}
+          <AppToaster />
+          <FontAwesomeLoader />
+          <Suspense fallback={null}>
+            <FloatingWhatsApp />
+          </Suspense>
+        </AuthProvider>
       </body>
     </html>
   );

@@ -12,23 +12,28 @@ export async function POST(req: NextRequest) {
 
     if (!rawIdentifier) {
       return NextResponse.json(
-        { success: false, error: "Email ya mobile number enter karein." },
+        { success: false, error: "Please enter your email address." },
         { status: 400 }
       );
     }
 
     if (!otp) {
       return NextResponse.json(
-        { success: false, error: "OTP enter karein." },
+        { success: false, error: "Please enter the OTP." },
+        { status: 400 }
+      );
+    }
+
+    const normalized = rawIdentifier.toLowerCase();
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized);
+    if (!isEmail) {
+      return NextResponse.json(
+        { success: false, error: "Please enter a valid email address." },
         { status: 400 }
       );
     }
 
     await dbConnect();
-
-    const normalized = rawIdentifier.toLowerCase();
-    const isEmail = normalized.includes("@");
-    const digits = rawIdentifier.replace(/[^0-9]/g, "");
 
     const otpCheck = await verifyLoginOtp(rawIdentifier, "client", otp);
     if (!otpCheck.valid) {
@@ -38,35 +43,24 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const accountEmail = isEmail
-      ? normalized
-      : `guest_${digits || Date.now()}@guest.Mangal Patrika.in`;
-
+    const accountEmail = normalized;
     let admin = await Customer.findOne({ email: accountEmail });
 
     if (!admin) {
       // Auto-create client account on first OTP login
       admin = await Customer.create({
-        name: isEmail ? normalized.split("@")[0] : `Guest ${digits.slice(-4)}`,
+        name: normalized.split("@")[0],
         email: accountEmail,
       });
     }
 
-    // Link any unlinked paid orders matching email or phone
-    const orderMatch: Record<string, unknown>[] = [];
-    if (admin.email && !admin.email.endsWith("@guest.Mangal Patrika.in")) {
-      orderMatch.push({ "customer.email": admin.email });
-    }
-    if (!isEmail && digits) {
-      orderMatch.push({ "customer.phone": digits });
-    }
-
-    if (orderMatch.length > 0) {
+    // Link any unlinked paid orders matching email
+    if (admin.email) {
       await Order.updateMany(
         {
           status: "paid",
           $or: [{ customerId: { $exists: false } }, { customerId: null }],
-          $and: [{ $or: orderMatch }],
+          "customer.email": admin.email,
         },
         { $set: { customerId: admin._id } }
       );

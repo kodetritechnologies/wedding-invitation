@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
 
     if (
       account?.email &&
-      !account.email.endsWith("@guest.vivahvaani.in") &&
+      !account.email.endsWith("@guest.mangalpatrika.in") &&
       !account.email.endsWith("@guest.Mangal Patrika.in")
     ) {
       matchConditions.push({ "customer.email": account.email.toLowerCase().trim() });

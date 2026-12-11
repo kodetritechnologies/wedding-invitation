@@ -1,4 +1,4 @@
-# VivahVaani — Technical Documentation & System Architecture
+# Mangal Patrika — Technical Documentation & System Architecture
 
 > **Document Type:** Deep Technical Architecture, Database Schemas, API Reference & Developer Guide  
 > **Target Audience:** Senior Architects, Full-Stack Engineers, DevOps & Security Reviewers  
@@ -8,7 +8,7 @@
 
 ## 1. System Architecture Overview
 
-VivahVaani is architected as a modern **Next.js 16 App Router** full-stack serverless web application. It uses a decoupled layered design separating Presentation, API Route Handlers, Business Guards, and Data Models.
+Mangal Patrika is architected as a modern **Next.js 16 App Router** full-stack serverless web application. It uses a decoupled layered design separating Presentation, API Route Handlers, Business Guards, and Data Models.
 
 ```
        +--------------------------------------------------------+
@@ -440,7 +440,7 @@ erDiagram
 ## 4. Authentication, Security & Tenant Isolation
 
 ### Dual-Token Architecture
-VivahVaani maintains a strict partition between two types of authenticated users:
+Mangal Patrika maintains a strict partition between two types of authenticated users:
 
 ```
                [Incoming Request to Route Handler]
@@ -571,7 +571,7 @@ The application requires the following environment variables (configured via `.e
 | `DB_USERNAME` | Alternative | `""` | Database username when constructing Atlas replica URI |
 | `DB_PASS` | Alternative | `""` | Database password when constructing Atlas replica URI |
 | `DB_NAME` | Alternative | `"weddinginvitation"` | Target database name in MongoDB |
-| `JWT_SECRET` | Critical | `"vivahvaani_jwt_secret_dev_key"` | Secret key used to sign and verify JWT authentication tokens |
+| `JWT_SECRET` | Critical | `"mangalpatrika_jwt_secret_dev_key"` | Secret key used to sign and verify JWT authentication tokens |
 | `NODE_ENV` | Optional | `"development"` | Node environment (`development` / `production`) |
 
 ---

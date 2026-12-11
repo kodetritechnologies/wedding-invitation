@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { fetchPublicSettings } from "@/lib/publicDataCache";
 
 export default function FloatingWhatsApp() {
   const pathname = usePathname();
@@ -11,12 +12,9 @@ export default function FloatingWhatsApp() {
   useEffect(() => {
     async function fetchSettings() {
       try {
-        const res = await fetch("/api/public/settings");
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success && data.settings?.contact?.whatsapp) {
-            setWhatsappNumber(data.settings.contact.whatsapp);
-          }
+        const data = await fetchPublicSettings();
+        if (data?.success && data.settings?.contact?.whatsapp) {
+          setWhatsappNumber(data.settings.contact.whatsapp);
         }
       } catch {
         // Fallback to BRAND.whatsapp
@@ -108,7 +106,7 @@ export default function FloatingWhatsApp() {
         {/* WhatsApp Icon */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/whatsapp.png"
+          src="/whatsapp.webp"
           alt="WhatsApp"
           className="w-7 h-7 object-contain drop-shadow-sm pointer-events-none"
         />

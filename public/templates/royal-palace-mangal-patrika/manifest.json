@@ -1,0 +1,87 @@
+{
+  "name": "Royal Palace - Mangal Patrika",
+  "description": "A stunning, royal Indian wedding invitation template featuring immersive palace arches, golden details, countdown timers, photo galleries, and guest RSVP functionality.",
+  "category": "wedding",
+  "entry": "index.html",
+  "version": "1.0.0",
+  "customerFields": [
+    {
+      "key": "groomName",
+      "label": "Groom's Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "e.g. Kapil Sharma",
+      "defaultValue": "Kapil Sharma"
+    },
+    {
+      "key": "brideName",
+      "label": "Bride's Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "e.g. Sapna Sharma",
+      "defaultValue": "Sapna Sharma"
+    },
+    {
+      "key": "weddingDate",
+      "label": "Wedding Date",
+      "type": "date",
+      "required": true,
+      "defaultValue": "2027-02-21"
+    },
+    {
+      "key": "weddingVenue",
+      "label": "Wedding Venue",
+      "type": "text",
+      "required": true,
+      "placeholder": "e.g. Suryagarh Palace, Jaisalmer",
+      "defaultValue": "Suryagarh Palace, Jaisalmer"
+    },
+    {
+      "key": "groomParents",
+      "label": "Groom's Parents",
+      "type": "text",
+      "required": false,
+      "defaultValue": "Mr. Deepak Sharma & Mrs. Poonam Sharma"
+    },
+    {
+      "key": "brideParents",
+      "label": "Bride's Parents",
+      "type": "text",
+      "required": false,
+      "defaultValue": "Mr. Pankaj Sharma & Mrs. Divya Sharma"
+    },
+    {
+      "key": "quoteText",
+      "label": "Invitation Quote",
+      "type": "textarea",
+      "required": false,
+      "defaultValue": "With immense joy, we invite you to celebrate this special occasion with us. Your presence, love, and blessings will make this celebration truly memorable. ❤"
+    }
+  ],
+  "designSettings": [
+    {
+      "key": "primaryColor",
+      "label": "Primary Theme Color",
+      "type": "color",
+      "default": "#ff7396"
+    },
+    {
+      "key": "accentColor",
+      "label": "Accent Gold Color",
+      "type": "color",
+      "default": "#c9a55d"
+    },
+    {
+      "key": "backgroundColor",
+      "label": "Background Color",
+      "type": "color",
+      "default": "#f6e3e6"
+    },
+    {
+      "key": "textColor",
+      "label": "Text Color",
+      "type": "color",
+      "default": "#2b1f1d"
+    }
+  ]
+}

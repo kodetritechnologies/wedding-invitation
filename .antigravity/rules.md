@@ -1,4 +1,4 @@
-# VivahVaani Project Rules & Architecture Reference
+# Mangal Patrika Project Rules & Architecture Reference
 
 ## 1. Tech Stack & Directory Structure
 - **Framework**: Next.js 16.4.6 (Turbopack, App Router, React 19.3.0)

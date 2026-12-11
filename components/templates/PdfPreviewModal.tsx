@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { X, Share2, CheckCircle2, Check } from "lucide-react";
+import WishlistButton from "./WishlistButton";
 
 export interface PdfPreviewModalProps {
   open: boolean;
@@ -14,6 +16,7 @@ export interface PdfPreviewModalProps {
   screens?: string[];
   editHref: string;
   isPurchased?: boolean;
+  likesCount?: number;
 }
 
 export default function PdfPreviewModal({
@@ -26,6 +29,7 @@ export default function PdfPreviewModal({
   screens,
   editHref,
   isPurchased = false,
+  likesCount = 0,
 }: PdfPreviewModalProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeSlide, setActiveSlide] = useState(0);
@@ -44,18 +48,17 @@ export default function PdfPreviewModal({
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
-  const fallbackImg = thumbnail || "/images/ganesh-cover.jpg";
-  const displayScreens =
-    screens && screens.length > 0
-      ? screens
-      : [fallbackImg, fallbackImg, fallbackImg];
+  const validScreens = (screens || []).filter(Boolean);
+  const hasCustomScreens = validScreens.length > 0;
+  const pageCount = hasCustomScreens ? validScreens.length : 3;
+  const basePreviewUrl = `/api/public/templates/${encodeURIComponent(slug)}/preview`;
 
   const handleScroll = () => {
     const el = scrollRef.current;
-    if (!el) return;
-    const itemWidth = el.scrollWidth / displayScreens.length;
+    if (!el || pageCount === 0) return;
+    const itemWidth = el.scrollWidth / pageCount;
     if (itemWidth > 0) {
       setActiveSlide(Math.round(el.scrollLeft / itemWidth));
     }
@@ -63,34 +66,66 @@ export default function PdfPreviewModal({
 
   const scrollToSlide = (idx: number) => {
     const el = scrollRef.current;
-    if (!el) return;
-    const itemWidth = el.scrollWidth / displayScreens.length;
+    if (!el || pageCount === 0) return;
+    const itemWidth = el.scrollWidth / pageCount;
     el.scrollTo({ left: idx * itemWidth, behavior: "smooth" });
     setActiveSlide(idx);
   };
 
   const handleShare = async () => {
-    const url = `${window.location.origin}/templates/${slug}`;
-    if (navigator.share) {
+    const url = `${window.location.origin}${editHref}`;
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
-        await navigator.share({ title, url });
+        await navigator.share({
+          title,
+          text: `Check out ${title} wedding invitation`,
+          url,
+        });
         return;
-      } catch {
-        // fallback to clipboard
+      } catch (err: unknown) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return;
+        }
+        // Fallback to clipboard copy below
       }
     }
+
+    let didCopy = false;
     try {
-      await navigator.clipboard.writeText(url);
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(url);
+        didCopy = true;
+      }
+    } catch {
+      didCopy = false;
+    }
+
+    if (!didCopy) {
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = url;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        didCopy = document.execCommand("copy");
+        document.body.removeChild(textarea);
+      } catch {
+        didCopy = false;
+      }
+    }
+
+    if (didCopy) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // ignore
     }
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-6"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-6"
+      style={{ zIndex: 99999 }}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -100,17 +135,32 @@ export default function PdfPreviewModal({
         className="relative w-full max-w-[1120px] bg-white rounded-xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] md:min-h-[600px] flex flex-col md:flex-row"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top-right action bar: Share, Close */}
-        <div className="absolute top-4 right-4 z-20 flex items-center gap-2.5">
+        {/* Top-right action bar: Wishlist, Share, Close */}
+        <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
+          <WishlistButton
+            slug={slug}
+            initialCount={likesCount}
+            size="sm"
+            showCount={true}
+            className="h-9 px-3 bg-white border border-stone-200 hover:bg-rose-50/70 shadow-2xs"
+          />
 
           <button
             type="button"
             onClick={handleShare}
             aria-label="Share this product"
-            className="relative w-9 h-9 rounded-full bg-white border border-stone-200 text-stone-600 hover:bg-stone-50 flex items-center justify-center transition cursor-pointer"
+            title={copied ? "Link copied!" : "Share template link"}
+            className={`relative h-9 rounded-full bg-white border flex items-center justify-center gap-1.5 transition cursor-pointer ${
+              copied
+                ? "px-3 border-emerald-300 text-emerald-700 bg-emerald-50"
+                : "w-9 border-stone-200 text-stone-600 hover:bg-stone-50"
+            }`}
           >
             {copied ? (
-              <Check className="w-4 h-4 text-emerald-600" />
+              <>
+                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span className="text-xs font-semibold">Copied!</span>
+              </>
             ) : (
               <Share2 className="w-4 h-4" />
             )}
@@ -131,29 +181,49 @@ export default function PdfPreviewModal({
           <div
             ref={scrollRef}
             onScroll={handleScroll}
-            className="w-full flex gap-3 sm:gap-4 overflow-x-auto snap-x snap-mandatory pb-2 md:pb-0 scrollbar-none"
+            className={`w-full flex gap-3 sm:gap-4 overflow-x-auto snap-x snap-mandatory pb-2 md:pb-0 scrollbar-none ${
+              pageCount === 1 ? "justify-center" : ""
+            }`}
           >
-            {displayScreens.map((src, idx) => (
-              <div
-                key={idx}
-                className="shrink-0 w-[72%] sm:w-[46%] md:w-[calc((100%-2rem)/3)] snap-center rounded-lg overflow-hidden shadow-sm border border-stone-200/70 bg-stone-50"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={src}
-                  alt={`${title} – Page ${idx + 1}`}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full aspect-[9/16] object-cover"
-                />
-              </div>
-            ))}
+            {hasCustomScreens
+              ? validScreens.map((src, idx) => (
+                  <div
+                    key={idx}
+                    className={`shrink-0 snap-center rounded-lg overflow-hidden shadow-sm border border-stone-200/70 bg-stone-50 ${
+                      pageCount === 1
+                        ? "w-[72%] sm:w-[48%] md:w-[52%]"
+                        : "w-[72%] sm:w-[46%] md:w-[calc((100%-2rem)/3)]"
+                    }`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={src}
+                      alt={`${title} – Page ${idx + 1}`}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full aspect-[9/16] object-cover"
+                    />
+                  </div>
+                ))
+              : [1, 2, 3].map((pageNum) => (
+                  <div
+                    key={pageNum}
+                    className="shrink-0 w-[72%] sm:w-[46%] md:w-[calc((100%-2rem)/3)] snap-center rounded-lg overflow-hidden shadow-sm border border-stone-200/70 bg-stone-950"
+                  >
+                    <iframe
+                      src={`${basePreviewUrl}?page=${pageNum}`}
+                      title={`${title} – Page ${pageNum}`}
+                      scrolling="no"
+                      className="w-full aspect-[9/16] border-0 pointer-events-none block"
+                    />
+                  </div>
+                ))}
           </div>
 
           {/* Mobile scroll dots */}
-          {displayScreens.length > 1 && (
+          {pageCount > 1 && (
             <div className="flex md:hidden items-center justify-center gap-1.5 mt-3">
-              {displayScreens.map((_, idx) => (
+              {Array.from({ length: pageCount }).map((_, idx) => (
                 <button
                   key={idx}
                   type="button"
@@ -203,16 +273,10 @@ export default function PdfPreviewModal({
             >
               {isPurchased ? "Customize & Publish" : "Edit This Template"}
             </Link>
-            <Link
-              href={`/templates/${slug}`}
-              onClick={onClose}
-              className="flex-1 py-2.5 px-5 rounded-full border border-[#720E16]/35 text-[#720E16] hover:bg-[#720E16]/5 font-bold text-sm text-center transition whitespace-nowrap"
-            >
-              View More Details
-            </Link>
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

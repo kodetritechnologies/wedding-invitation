@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Payment from "@/models/Payment";
 import { requireAdmin } from "@/lib/api-guard";
+import { isProductionEnvironment, resolvePaymentMode } from "@/lib/payment-mode";
 
 // GET Super Admin Payment Gateway Settings
 export async function GET(req: NextRequest) {
@@ -13,7 +14,7 @@ export async function GET(req: NextRequest) {
       if (!settings) {
         settings = await Payment.create({
           isActive: true,
-          mode: "test",
+          mode: isProductionEnvironment() ? "live" : "test",
           testKeyId: "",
           testKeySecret: "",
           liveKeyId: "",
@@ -24,6 +25,8 @@ export async function GET(req: NextRequest) {
 
       return NextResponse.json({
         success: true,
+        isProduction: isProductionEnvironment(),
+        effectiveMode: resolvePaymentMode(settings.mode),
         settings,
       });
     } catch (error: unknown) {
@@ -51,12 +54,18 @@ export async function PUT(req: NextRequest) {
         currency,
       } = body;
 
+      const effectiveMode = isProductionEnvironment()
+        ? "live"
+        : mode === "live"
+          ? "live"
+          : "test";
+
       const updated = await Payment.findOneAndUpdate(
         {},
         {
           $set: {
             isActive: typeof isActive === "boolean" ? isActive : true,
-            mode: mode === "live" ? "live" : "test",
+            mode: effectiveMode,
             testKeyId: (testKeyId || "").trim(),
             testKeySecret: (testKeySecret || "").trim(),
             liveKeyId: (liveKeyId || "").trim(),
@@ -70,6 +79,8 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({
         success: true,
         message: "Razorpay payment settings updated successfully",
+        isProduction: isProductionEnvironment(),
+        effectiveMode,
         settings: updated,
       });
     } catch (error: unknown) {

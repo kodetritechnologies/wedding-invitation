@@ -5,14 +5,12 @@ import Link from "next/link";
 import PublicHeader from "@/components/public/Header";
 import PublicFooter from "@/components/public/Footer";
 import WishlistButton from "@/components/templates/WishlistButton";
+import TemplateCard, { fetchPurchasedTemplateSlugs } from "@/components/templates/TemplateCard";
 import RazorpayCheckoutModal from "@/components/payment/RazorpayCheckoutModal";
 import {
   Sparkles,
   ArrowLeft,
   ExternalLink,
-  Smartphone,
-  Tablet,
-  Monitor,
   CheckCircle2,
   MapPin,
   Users,
@@ -36,6 +34,7 @@ interface TemplateDetailData {
   slug: string;
   description?: string;
   thumbnail?: string;
+  screens?: string[];
   category: string;
   format?: string;
   price?: number;
@@ -55,6 +54,7 @@ function TemplateDetailContent({
 
   const [template, setTemplate] = useState<TemplateDetailData | null>(null);
   const [similarTemplates, setSimilarTemplates] = useState<TemplateDetailData[]>([]);
+  const [purchasedSlugs, setPurchasedSlugs] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [deviceView, setDeviceView] = useState<"mobile" | "tablet" | "desktop">("mobile");
   const [activeTab, setActiveTab] = useState<"features" | "specs" | "faq">("features");
@@ -63,6 +63,7 @@ function TemplateDetailContent({
   const [buyModalOpen, setBuyModalOpen] = useState(false);
 
   useEffect(() => {
+    fetchPurchasedTemplateSlugs().then(setPurchasedSlugs);
     async function loadData() {
       try {
         setLoading(true);
@@ -73,18 +74,21 @@ function TemplateDetailContent({
           if (data.success && data.template) {
             setTemplate(data.template);
 
-            // Fetch other templates for "Similar Templates"
+            // Fetch other templates for "Similar Templates" matching category & format
             try {
-              const allRes = await fetch(
-                `/api/templates?category=${encodeURIComponent(data.template.category || "wedding")}`
-              );
+              const simParams = new URLSearchParams();
+              simParams.set("category", data.template.category || "wedding");
+              if (data.template.format) {
+                simParams.set("format", String(data.template.format).toLowerCase());
+              }
+              const allRes = await fetch(`/api/templates?${simParams.toString()}`);
               if (allRes.ok) {
                 const allData = await allRes.json();
                 if (allData.success && Array.isArray(allData.templates)) {
                   setSimilarTemplates(
                     allData.templates
                       .filter((t: any) => t.slug !== slug)
-                      .slice(0, 3)
+                      .slice(0, 4)
                   );
                 }
               }
@@ -242,68 +246,6 @@ function TemplateDetailContent({
                 </div>
               </div>
             </div>
-
-            {/* Viewport Controls Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-[#FFFDF9] p-2.5 rounded-2xl border border-[#D6A64B]/30 shadow-xs">
-              {/* Device Selector */}
-              <div className="flex items-center gap-1 bg-[#FAF4EB] p-1 rounded-xl border border-[#D6A64B]/20">
-                <button
-                  type="button"
-                  onClick={() => setDeviceView("mobile")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                    deviceView === "mobile"
-                      ? "bg-[#720E16] text-[#FFF3DA] shadow-xs"
-                      : "text-stone-600 hover:text-[#720E16]"
-                  }`}
-                  title="Mobile View (375px)"
-                >
-                  <Smartphone className="w-3.5 h-3.5" />
-                  <span>Mobile</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeviceView("tablet")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                    deviceView === "tablet"
-                      ? "bg-[#720E16] text-[#FFF3DA] shadow-xs"
-                      : "text-stone-600 hover:text-[#720E16]"
-                  }`}
-                  title="Tablet View (620px)"
-                >
-                  <Tablet className="w-3.5 h-3.5" />
-                  <span>Tablet</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeviceView("desktop")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                    deviceView === "desktop"
-                      ? "bg-[#720E16] text-[#FFF3DA] shadow-xs"
-                      : "text-stone-600 hover:text-[#720E16]"
-                  }`}
-                  title="Desktop View (Full)"
-                >
-                  <Monitor className="w-3.5 h-3.5" />
-                  <span>Full</span>
-                </button>
-              </div>
-
-              {/* Open in New Tab Button */}
-              <Link
-                href={previewUrl}
-                target="_blank"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-[#720E16] hover:bg-[#FAF4EB] border border-[#D6A64B]/35 transition cursor-pointer"
-              >
-                <span>Live Fullscreen</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-
-            <p className="text-xs text-stone-600 text-center flex items-center justify-center gap-2 font-medium">
-              <span className="text-[#D6A64B]">✦</span>
-              <span>Interactive preview — scroll inside to test RSVP, Music &amp; Maps</span>
-              <span className="text-[#D6A64B]">✦</span>
-            </p>
           </div>
 
           {/* RIGHT COLUMN: DETAILS, PRICING & BUY ACTIONS (6 cols) */}
@@ -581,7 +523,17 @@ function TemplateDetailContent({
               </div>
 
               <Link
-                href="/templates"
+                href={(() => {
+                  const params = new URLSearchParams();
+                  if (template.format) {
+                    params.set("format", template.format.toLowerCase());
+                  }
+                  if (template.category) {
+                    params.set("category", template.category.toLowerCase());
+                  }
+                  const qs = params.toString();
+                  return qs ? `/templates?${qs}` : "/templates";
+                })()}
                 className="text-xs font-bold text-[#720E16] hover:underline inline-flex items-center gap-1"
               >
                 <span>View All Collection</span>
@@ -589,79 +541,28 @@ function TemplateDetailContent({
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {similarTemplates.map((sim) => (
-                <div
-                  key={sim.slug}
-                  className="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-2xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
-                >
-                  {/* Visual card */}
-                  <div className="relative h-56 bg-gradient-to-br from-[#4a080e] via-[#6e131b] to-[#300509] overflow-hidden select-none">
-                    {sim.thumbnail ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={sim.thumbnail}
-                        alt={sim.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    ) : (
-                      <div className="h-full flex flex-col items-center justify-center text-center p-4 text-[#FFF3DA]">
-                        <span className="text-xs  font-bold tracking-widest text-amber-300">
-                          || श्री गणेशाय नमः ||
-                        </span>
-                        <h4 className=" text-xl font-bold mt-2">
-                          {sim.name}
-                        </h4>
-                      </div>
-                    )}
-
-                    {/* Wishlist Button on Similar Card */}
-                    <div className="absolute top-3 right-3 z-20">
-                      <WishlistButton
-                        slug={sim.slug}
-                        initialCount={sim.likesCount || 0}
-                        className="bg-black/50 hover:bg-black/70 text-white backdrop-blur-md px-2.5 py-1 border border-white/20"
-                        size="sm"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Meta */}
-                  <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
-                    <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <Link
-                          href={`/templates/${encodeURIComponent(sim.slug)}`}
-                          className=" font-bold text-base text-stone-900 hover:text-[#720E16] transition line-clamp-1"
-                        >
-                          {sim.name}
-                        </Link>
-                        <span className=" font-bold text-base text-[#720E16] shrink-0">
-                          ₹{sim.price || 499}
-                        </span>
-                      </div>
-                      <p className="text-xs text-stone-600 line-clamp-2 mt-1">
-                        {sim.description || "Interactive wedding invitation website with RSVP and maps."}
-                      </p>
-                    </div>
-
-                    <div className="pt-2 border-t border-stone-100 flex items-center gap-2">
-                      <Link
-                        href={`/templates/${encodeURIComponent(sim.slug)}`}
-                        className="flex-1 py-2 px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold text-center transition"
-                      >
-                        View Details
-                      </Link>
-                      <Link
-                        href={`/customize/${encodeURIComponent(sim.slug)}`}
-                        className="flex-1 py-2 px-3 rounded-xl bg-[#720E16] hover:bg-[#5A0910] text-[#FFF3DA] text-xs font-bold text-center transition shadow-xs"
-                      >
-                        Customize
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              ))}
+            <div
+              className="flex overflow-x-auto overflow-y-hidden snap-x snap-mandatory gap-3.5 pb-2 px-1 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 pt-2 [&>*]:shrink-0 [&>*]:w-[220px] [&>*]:snap-start sm:[&>*]:w-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+              style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+            >
+              {similarTemplates.map((sim) => {
+                const format = (sim.format || "website").toLowerCase();
+                const simPrice = sim.price || (format === "website" ? 999 : 449);
+                return (
+                  <TemplateCard
+                    key={sim._id || sim.slug}
+                    slug={sim.slug}
+                    title={sim.name}
+                    thumbnail={sim.thumbnail}
+                    screens={sim.screens}
+                    format={format}
+                    category={sim.category || "wedding"}
+                    price={simPrice}
+                    previewUrl={`/preview/${encodeURIComponent(sim.slug)}`}
+                    isPurchased={purchasedSlugs.has(sim.slug)}
+                  />
+                );
+              })}
             </div>
           </section>
         )}

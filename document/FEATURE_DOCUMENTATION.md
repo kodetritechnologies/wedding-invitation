@@ -1,4 +1,4 @@
-# VivahVaani — Complete Feature Documentation & Page-by-Page Inventory
+# Mangal Patrika — Complete Feature Documentation & Page-by-Page Inventory
 
 > **Document Type:** Comprehensive Feature Specification & Route-Level Functional Audit  
 > **Platform Version:** 0.1.0 | **Author:** Senior Architect, Product Manager & UI/UX Analyst  
@@ -120,7 +120,7 @@
      - Food Plate Cost Slider (₹500 to ₹4,000 per plate).
      - Calculated Potential Rupee Savings display (calculated based on an average 22% unconfirmed guest no-show rate).
   3. Head-to-Head Comparison Table:
-     - Comparing **Printed Physical Cards** vs. **WhatsApp PDFs** vs. **VivahVaani Smart Patrika** across 7 dimensions (Total Cost, Catering Tracking, Google Maps, Multi-Day Timings, Last-Minute Updates, Personalization, App Requirement).
+     - Comparing **Printed Physical Cards** vs. **WhatsApp PDFs** vs. **Mangal Patrika Smart Patrika** across 7 dimensions (Total Cost, Catering Tracking, Google Maps, Multi-Day Timings, Last-Minute Updates, Personalization, App Requirement).
   4. Core Feature Detail Cards with icons (Instant Maps, Live RSVP, Multi-Ceremony Itinerary, Personal Guest Link).
 - **Available Actions & Buttons:**
   - Guest count range slider (`50` to `2000`).
@@ -242,7 +242,7 @@
   - Navigation links to register and super admin.
 - **Forms & Inputs:** Email input, password input.
 - **API Integrations:** `POST /api/auth/login`.
-- **Functional Status:** **Fully Functional**. Sets HTTP-only cookies and redirects to `/dashboard`. Note: Branding string says "VivahVaani".
+- **Functional Status:** **Fully Functional**. Sets HTTP-only cookies and redirects to `/dashboard`. Note: Branding string says "Mangal Patrika".
 
 ---
 
@@ -265,7 +265,7 @@
   - Navigation link to login.
 - **Forms & Inputs:** Name, phone, email, password.
 - **API Integrations:** `POST /api/auth/register`.
-- **Functional Status:** **Fully Functional**. Creates new `Admin` record and redirects to `/dashboard`. Note: Branding string says "VivahVaani".
+- **Functional Status:** **Fully Functional**. Creates new `Admin` record and redirects to `/dashboard`. Note: Branding string says "Mangal Patrika".
 
 ---
 
@@ -296,7 +296,7 @@
      - `Submit My RSVP` button with loading state.
      - Confirmation state with option to change/update response.
   5. Emergency Venue & Travel Assistance contact cards with direct `tel:` dialing buttons.
-  6. Footer (*Created with VivahVaani • Powered by Kodetri Technologies*).
+  6. Footer (*Created with Mangal Patrika • Powered by Kodetri Technologies*).
 - **Available Actions & Buttons:**
   - Google Maps external navigation button on each ceremony.
   - RSVP Joyfully Accept / Regretfully Decline selection.

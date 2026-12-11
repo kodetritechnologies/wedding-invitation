@@ -34,6 +34,7 @@ export default function PaymentSettingsPage() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [isProduction, setIsProduction] = useState(false);
   const [showSecret, setShowSecret] = useState(false);
   const [message, setMessage] = useState<{
     type: "success" | "error";
@@ -63,9 +64,11 @@ export default function PaymentSettingsPage() {
         });
         const data = await res.json();
         if (data.success && data.settings) {
+          const prodEnv = Boolean(data.isProduction);
+          setIsProduction(prodEnv);
           setSettings({
             isActive: data.settings.isActive ?? true,
-            mode: data.settings.mode || "test",
+            mode: prodEnv ? "live" : data.settings.mode || "test",
             testKeyId: data.settings.testKeyId || "",
             testKeySecret: data.settings.testKeySecret || "",
             liveKeyId: data.settings.liveKeyId || "",
@@ -173,17 +176,31 @@ export default function PaymentSettingsPage() {
         <form onSubmit={handleSave} className="space-y-5">
           {/* 1. Mode Selection (Test vs Live) */}
           <div>
-            <label className="text-xs font-semibold text-zinc-300 block mb-2">
-              Payment Mode
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <label className="text-xs font-semibold text-zinc-300">
+                Payment Mode
+              </label>
+              {isProduction ? (
+                <span className="text-[11px] font-semibold text-emerald-400">
+                  Production: Live Mode Locked
+                </span>
+              ) : (
+                <span className="text-[11px] font-medium text-zinc-400">
+                  Development: Test &amp; Live both enabled
+                </span>
+              )}
+            </div>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
+                disabled={isProduction}
                 onClick={() => setSettings((prev) => ({ ...prev, mode: "test" }))}
-                className={`py-2.5 px-4 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-2 ${
-                  !isLive
-                    ? "bg-amber-500/15 border-amber-500 text-amber-300 ring-1 ring-amber-500/30"
-                    : "bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200"
+                className={`py-2.5 px-4 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-2 ${
+                  isProduction
+                    ? "bg-zinc-950/60 border-zinc-800/70 text-zinc-600 cursor-not-allowed opacity-50"
+                    : !isLive
+                    ? "bg-amber-500/15 border-amber-500 text-amber-300 ring-1 ring-amber-500/30 cursor-pointer"
+                    : "bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200 cursor-pointer"
                 }`}
               >
                 <span>🧪 Test Mode</span>

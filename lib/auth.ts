@@ -42,7 +42,7 @@ export async function verifyLoginOtp(
   return { valid: true };
 }
 
-const JWT_SECRET = process.env.JWT_SECRET || "vivahvaani_jwt_secret_dev_key";
+const JWT_SECRET = process.env.JWT_SECRET || "mangalpatrika_jwt_secret_dev_key";
 
 export interface AuthTokenPayload {
   userId: string;

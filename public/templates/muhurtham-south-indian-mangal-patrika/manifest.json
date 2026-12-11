@@ -1,0 +1,91 @@
+{
+  "name": "Swayamvar Indian Wedding Invitation",
+  "description": "A luxurious Indian wedding invitation template featuring a video cover, personalized couple profiles, gold scratch card date reveal, and immersive event itinerary with RSVP.",
+  "category": "wedding",
+  "entry": "index.html",
+  "version": "1.0.0",
+  "customerFields": [
+    {
+      "key": "groom_name",
+      "label": "Groom's Full Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Enter groom's name",
+      "defaultValue": "Kapil Sharma"
+    },
+    {
+      "key": "bride_name",
+      "label": "Bride's Full Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Enter bride's name",
+      "defaultValue": "Sapna Sharma"
+    },
+    {
+      "key": "groom_parents",
+      "label": "Groom's Parents",
+      "type": "text",
+      "required": true,
+      "placeholder": "e.g. Mr. Deepak Sharma & Mrs. Poonam Sharma",
+      "defaultValue": "Mr. Deepak Sharma & Mrs. Poonam Sharma"
+    },
+    {
+      "key": "bride_parents",
+      "label": "Bride's Parents",
+      "type": "text",
+      "required": true,
+      "placeholder": "e.g. Mr. Pankaj Sharma & Mrs. Divya Sharma",
+      "defaultValue": "Mr. Pankaj Sharma & Mrs. Divya Sharma"
+    },
+    {
+      "key": "wedding_date",
+      "label": "Main Wedding Date",
+      "type": "text",
+      "required": true,
+      "placeholder": "e.g. 25th December 2026",
+      "defaultValue": "25th December 2026"
+    },
+    {
+      "key": "wedding_venue",
+      "label": "Venue Name & Location",
+      "type": "text",
+      "required": true,
+      "placeholder": "e.g. Suryagarh Palace, Jaisalmer",
+      "defaultValue": "Suryagarh Palace, Jaisalmer"
+    },
+    {
+      "key": "hashtag",
+      "label": "Wedding Hashtag",
+      "type": "text",
+      "required": false,
+      "placeholder": "e.g. #ForeverTogether",
+      "defaultValue": "#ForeverTogether"
+    }
+  ],
+  "designSettings": [
+    {
+      "key": "primaryColor",
+      "label": "Primary Accent Color",
+      "type": "color",
+      "default": "#8b3a4b"
+    },
+    {
+      "key": "accentColor",
+      "label": "Gold Accent Color",
+      "type": "color",
+      "default": "#b8860b"
+    },
+    {
+      "key": "backgroundColor",
+      "label": "Background Color",
+      "type": "color",
+      "default": "#fbe9e0"
+    },
+    {
+      "key": "textColor",
+      "label": "Text Color",
+      "type": "color",
+      "default": "#1a2552"
+    }
+  ]
+}

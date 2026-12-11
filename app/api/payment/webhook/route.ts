@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { dbConnect } from "@/lib/dbConnect";
 import Payment from "@/models/Payment";
+import { resolvePaymentMode } from "@/lib/payment-mode";
 import Order from "@/models/Order";
 import { linkOrCreateCustomerAccount } from "@/lib/order-account";
 
@@ -20,9 +21,10 @@ export async function POST(req: NextRequest) {
 
     await dbConnect();
     const settings = await Payment.findOne().lean();
+    const isLive = resolvePaymentMode(settings?.mode) === "live";
     const webhookSecret =
       process.env.RAZORPAY_WEBHOOK_SECRET ||
-      (settings?.mode === "live" ? settings?.liveKeySecret : settings?.testKeySecret);
+      (isLive ? settings?.liveKeySecret : settings?.testKeySecret);
 
     if (!webhookSecret) {
       return NextResponse.json(

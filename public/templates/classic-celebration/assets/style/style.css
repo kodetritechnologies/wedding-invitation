@@ -38,15 +38,15 @@ body {
 }
 
 .card.c1 {
-  background: url('../images/embedded-1.jpg') center/100% 100% no-repeat;
+  background: url('../images/embedded-1.webp') center/100% 100% no-repeat;
 }
 
 .card.c2 {
-  background: url('../images/embedded-2.jpg') center/100% 100% no-repeat;
+  background: url('../images/embedded-2.webp') center/100% 100% no-repeat;
 }
 
 .card.c3 {
-  background: url('../images/embedded-3.jpg') center/100% 100% no-repeat;
+  background: url('../images/embedded-3.webp') center/100% 100% no-repeat;
 }
 
 .c3 .c1 {

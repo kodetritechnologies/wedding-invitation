@@ -28,8 +28,8 @@ const ALLOWED_EXTENSIONS = new Set([
   ".webm",
 ]);
 
-const MAX_TOTAL_SIZE = 50 * 1024 * 1024; // 50MB
-const MAX_SINGLE_FILE_SIZE = 15 * 1024 * 1024; // 15MB
+const MAX_TOTAL_SIZE = 100 * 1024 * 1024; // 100MB
+const MAX_SINGLE_FILE_SIZE = 50 * 1024 * 1024; // 50MB
 const MAX_FILE_COUNT = 200;
 const MAX_DIRECTORY_DEPTH = 5;
 
@@ -104,7 +104,7 @@ export function validateTemplateZip(buffer: Buffer): ZipValidationOutput {
     const size = entry.header.size;
     totalSize += size;
     if (size > MAX_SINGLE_FILE_SIZE) {
-      errors.push(`File '${rawName}' exceeds maximum allowed single file size (15MB).`);
+      errors.push(`File '${rawName}' exceeds maximum allowed single file size (50MB).`);
     }
 
     // 4. File extension allowlist check
@@ -128,7 +128,7 @@ export function validateTemplateZip(buffer: Buffer): ZipValidationOutput {
   }
 
   if (totalSize > MAX_TOTAL_SIZE) {
-    errors.push(`Total uncompressed ZIP size (${(totalSize / 1024 / 1024).toFixed(1)}MB) exceeds limit of 50MB.`);
+    errors.push(`Total uncompressed ZIP size (${(totalSize / 1024 / 1024).toFixed(1)}MB) exceeds limit of 100MB.`);
   }
 
   // 5. Verify presence of manifest.json

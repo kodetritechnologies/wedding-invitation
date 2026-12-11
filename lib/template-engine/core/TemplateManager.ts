@@ -7,6 +7,7 @@ import { TemplateManifest, CompatibilityCheckResult } from "../types";
 import { checkManifestCompatibility } from "../validators/ManifestValidator";
 import Wedding from "@/models/Wedding";
 import SiteSettings from "@/models/SiteSettings";
+import { convertTemplateAssetsToWebp } from "@/lib/imageUpload";
 
 const PUBLIC_TEMPLATES_DIR = path.join(process.cwd(), "public", "templates");
 const BACKUP_STORAGE_DIR = path.join(process.cwd(), "storage", "template-backups");
@@ -131,6 +132,9 @@ export class TemplateManager {
       await fs.mkdir(path.dirname(fullDestPath), { recursive: true });
       await fs.writeFile(fullDestPath, entry.getData());
     }
+
+    // Automatically convert extracted raster images to WebP and update HTML/CSS refs
+    await convertTemplateAssetsToWebp(targetDir);
 
     return {
       success: true,

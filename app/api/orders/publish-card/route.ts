@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
     const matchConditions: Record<string, unknown>[] = [{ customerId: auth.userId }];
     if (
       account?.email &&
-      !account.email.endsWith("@guest.vivahvaani.in") &&
+      !account.email.endsWith("@guest.mangalpatrika.in") &&
       !account.email.endsWith("@guest.Mangal Patrika.in")
     ) {
       matchConditions.push({ "customer.email": account.email.toLowerCase().trim() });
@@ -128,7 +128,11 @@ export async function POST(req: NextRequest) {
       }
       await wedding.save();
     } else {
-      let baseSlug = generateSlug(`${groomName}-${brideName}`);
+      const side = String(customerData?.side || "groom").toLowerCase().trim();
+      let baseSlug =
+        side === "bride"
+          ? generateSlug(`${brideName}-weds-${groomName}`)
+          : generateSlug(`${groomName}-weds-${brideName}`);
       if (!baseSlug) baseSlug = `wedding-${Date.now()}`;
 
       let uniqueSlug = baseSlug;

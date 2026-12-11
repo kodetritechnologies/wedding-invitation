@@ -36,6 +36,7 @@ const RazorpayCheckoutModal = dynamic(
   { ssr: false }
 );
 import { FEATURES } from "@/lib/features";
+import { fetchPublicTemplates, fetchPublicCategories } from "@/lib/publicDataCache";
 
 interface TestimonialItem {
   _id: string;
@@ -53,6 +54,7 @@ interface DynamicTemplateItem {
   slug: string;
   description?: string;
   thumbnail?: string;
+  screens?: string[];
   category?: string;
   format?: "website" | "video" | "pdf";
   price?: number;
@@ -421,23 +423,17 @@ export default function HomePage() {
     async function loadTemplates() {
       try {
         setTemplatesLoading(true);
-        const res = await fetch("/api/templates");
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success && Array.isArray(data.templates)) {
-            setDynamicTemplates(data.templates);
-            if (data.defaultTemplate) {
-              setDefaultTemplate(data.defaultTemplate);
-            } else {
-              const def =
-                data.templates.find((t: DynamicTemplateItem) => t.isDefault) ||
-                data.templates[0] ||
-                null;
-              setDefaultTemplate(def);
-            }
+        const data = await fetchPublicTemplates<DynamicTemplateItem>();
+        if (data?.success && Array.isArray(data.templates)) {
+          setDynamicTemplates(data.templates);
+          if (data.defaultTemplate) {
+            setDefaultTemplate(data.defaultTemplate);
           } else {
-            setDynamicTemplates([]);
-            setDefaultTemplate(null);
+            const def =
+              data.templates.find((t: DynamicTemplateItem) => t.isDefault) ||
+              data.templates[0] ||
+              null;
+            setDefaultTemplate(def);
           }
         } else {
           setDynamicTemplates([]);
@@ -465,14 +461,11 @@ export default function HomePage() {
   useEffect(() => {
     async function loadCategories() {
       try {
-        const res = await fetch("/api/public/categories");
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success && Array.isArray(data.categories)) {
-            setCategories(data.categories);
-          } else {
-            setCategories([]);
-          }
+        const data = await fetchPublicCategories<CategoryItem>();
+        if (data?.success && Array.isArray(data.categories)) {
+          setCategories(data.categories);
+        } else {
+          setCategories([]);
         }
       } catch {
         setCategories([]);
@@ -602,7 +595,7 @@ export default function HomePage() {
         <section
           className="relative min-h-screen flex items-center overflow-hidden py-16 sm:py-20 px-4 sm:px-8 border-b border-amber-900/20 text-white"
           style={{
-            backgroundImage: "url('/assets/bg/royal-maroon-bg.png')",
+            backgroundImage: "url('/assets/bg/royal-maroon-bg.webp')",
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
@@ -817,9 +810,11 @@ export default function HomePage() {
                           {/* Background Arch Image provided by user - Clean without box shadows */}
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src="/assets/bg/category bg.png"
+                            src="/assets/bg/category bg.webp"
                             alt={`${cat.name} Card Background`}
                             draggable={false}
+                            loading="lazy"
+                            decoding="async"
                             className="absolute inset-0 w-full h-full object-contain pointer-events-none"
                           />
 
@@ -908,7 +903,7 @@ export default function HomePage() {
        <section
           className="relative overflow-hidden pt-6 pb-0 px-0 bg-[#5A0A10] text-[#FFF3DA] font-sans"
           style={{
-            backgroundImage: "url('/assets/steps/bg-textured.png')",
+            backgroundImage: "url('/assets/steps/bg-textured.webp')",
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
@@ -958,8 +953,10 @@ export default function HomePage() {
                 <span className="w-1.5 h-1.5 rotate-45 bg-[#EBB95E] shrink-0" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/assets/steps/lotus-divider.png"
+                  src="/assets/steps/lotus-divider.webp"
                   alt=""
+                  loading="lazy"
+                  decoding="async"
                   className="h-12 w-[84px] object-cover object-center shrink-0 drop-shadow-md"
                 />
                 <span className="w-1.5 h-1.5 rotate-45 bg-[#EBB95E] shrink-0" />
@@ -991,8 +988,10 @@ export default function HomePage() {
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[46%] w-[420px] h-[420px] sm:w-[520px] sm:h-[520px] lg:w-[620px] lg:h-[620px] pointer-events-none opacity-30 select-none flex items-center justify-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/assets/steps/center-mandala.png"
+                  src="/assets/steps/center-mandala.webp"
                   alt=""
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-contain"
                 />
               </div>
@@ -1124,8 +1123,10 @@ export default function HomePage() {
               <span className="w-1.5 h-1.5 rotate-45 bg-[#EBB95E] shrink-0" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/steps/lotus-divider.png"
+                src="/assets/steps/lotus-divider.webp"
                 alt=""
+                loading="lazy"
+                decoding="async"
                 className="h-8 sm:h-10 w-[56px] sm:w-[72px] object-cover object-center shrink-0 drop-shadow-md"
               />
               <span className="w-1.5 h-1.5 rotate-45 bg-[#EBB95E] shrink-0" />
@@ -1141,37 +1142,45 @@ export default function HomePage() {
           <div className="absolute top-0 left-0 w-44 sm:w-56 lg:w-72 h-auto pointer-events-none opacity-85 select-none hidden sm:block rotate-180">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/corner-mandal.png"
+              src="/corner-mandal.webp"
               alt=""
+              loading="lazy"
+              decoding="async"
               className="w-full h-auto object-contain"
             />
           </div>
           <div className="absolute top-0 right-0 w-44 sm:w-56 lg:w-72 h-auto pointer-events-none opacity-85 select-none hidden sm:block rotate-180 -scale-x-100">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/corner-mandal.png"
+              src="/corner-mandal.webp"
               alt=""
+              loading="lazy"
+              decoding="async"
               className="w-full h-auto object-contain"
             />
           </div>
           <div className="absolute bottom-0 left-0 w-44 sm:w-56 lg:w-72 h-auto pointer-events-none opacity-85 select-none hidden sm:block -scale-x-100">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/corner-mandal.png"
+              src="/corner-mandal.webp"
               alt=""
+              loading="lazy"
+              decoding="async"
               className="w-full h-auto object-contain"
             />
           </div>
           <div className="absolute bottom-0 right-0 w-44 sm:w-56 lg:w-72 h-auto pointer-events-none opacity-85 select-none hidden sm:block">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/corner-mandal.png"
+              src="/corner-mandal.webp"
               alt=""
+              loading="lazy"
+              decoding="async"
               className="w-full h-auto object-contain"
             />
           </div>
 
-          <div className="max-w-7xl mx-auto space-y-10 relative z-10">
+          <div className="max-w-7xl mx-auto space-y-10 relative">
             {/* Header with Traditional Lotus divider */}
             <div className="text-center max-w-3xl mx-auto space-y-3">
               {/* Top Ornamental Lotus Motif */}
@@ -1275,11 +1284,13 @@ export default function HomePage() {
                       slug={template.slug}
                       title={template.name}
                       thumbnail={template.thumbnail}
+                      screens={template.screens}
                       format={format}
                       category={template.category || "wedding"}
                       price={price}
                       previewUrl={`/preview/${encodeURIComponent(template.slug)}`}
                       isPurchased={purchasedSlugs.has(template.slug)}
+                      likesCount={template.likesCount || 0}
                     />
                   );
                 })
@@ -1307,7 +1318,7 @@ export default function HomePage() {
         <section
           className="relative overflow-hidden py-10 sm:py-20 px-4 sm:px-8 bg-[#5A0A10] text-[#FFF3DA]"
           style={{
-            backgroundImage: "url('/assets/steps/bg-textured.png')",
+            backgroundImage: "url('/assets/steps/bg-textured.webp')",
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
@@ -1316,7 +1327,7 @@ export default function HomePage() {
           {/* Overlay */}
           <div className="absolute inset-0 pointer-events-none opacity-50 bg-gradient-to-b from-[#5F0A11]/70 via-[#590910]/40 to-[#5A0A10]/80" />
 
-          <div className="max-w-6xl mx-auto relative z-10 space-y-12">
+          <div className="max-w-6xl mx-auto relative space-y-12">
 
             {/* ── Header ── */}
             <div className="text-center max-w-3xl mx-auto space-y-4">
@@ -1454,14 +1465,14 @@ export default function HomePage() {
         <section
           className="relative py-24 px-4 sm:px-8 overflow-hidden bg-[#FAF6EE] text-[#4A0007]"
           style={{
-            backgroundImage: "url('/assets/bg/testionial-bg.png')",
+            backgroundImage: "url('/assets/bg/testionial-bg.webp')",
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
           }}
         >
           {/* Subtle Ambient Overlay if needed */}
-          <div className="max-w-6xl mx-auto space-y-12 relative z-10">
+          <div className="max-w-6xl mx-auto space-y-12 relative">
             {/* Header: Lotus motif, subtitle, headline & description */}
             <div className="text-center max-w-2xl mx-auto space-y-3">
               {/* Top Golden Lotus Motif with Thin Flanking Rules */}
@@ -1520,7 +1531,7 @@ export default function HomePage() {
                   {
                     name: "Riya & Aman",
                     city: "Indore, MP",
-                    avatar: "/assets/testimonials/avatar1.png",
+                    avatar: "/assets/testimonials/avatar1.webp",
                     rating: 5,
                     content:
                       "The invitation design was absolutely stunning! It perfectly captured the tradition and elegance we wanted.",
@@ -1528,7 +1539,7 @@ export default function HomePage() {
                   {
                     name: "Neha & Kunal",
                     city: "Bhopal, MP",
-                    avatar: "/assets/testimonials/avatar2.png",
+                    avatar: "/assets/testimonials/avatar2.webp",
                     rating: 5,
                     content:
                       "Amazing designs and very professional service. Our guests loved the invitation and we received so many compliments!",
@@ -1536,7 +1547,7 @@ export default function HomePage() {
                   {
                     name: "Pooja & Rahul",
                     city: "Ujjain, MP",
-                    avatar: "/assets/testimonials/avatar3.png",
+                    avatar: "/assets/testimonials/avatar3.webp",
                     rating: 5,
                     content:
                       "The entire experience was smooth and the designs are simply beautiful. Highly recommended!",
@@ -1544,7 +1555,7 @@ export default function HomePage() {
                   {
                     name: "Sneha & Varun",
                     city: "Gwalior, MP",
-                    avatar: "/assets/testimonials/avatar1.png",
+                    avatar: "/assets/testimonials/avatar1.webp",
                     rating: 5,
                     content:
                       "Exceptional service! The digital wedding card made it so easy for all our guests to find the venue and RSVP instantly.",
@@ -1552,7 +1563,7 @@ export default function HomePage() {
                   {
                     name: "Ananya & Rohit",
                     city: "Jabalpur, MP",
-                    avatar: "/assets/testimonials/avatar2.png",
+                    avatar: "/assets/testimonials/avatar2.webp",
                     rating: 5,
                     content:
                       "Super elegant and royal look! Everyone in our family was impressed with the traditional design and music integration.",
@@ -1560,7 +1571,7 @@ export default function HomePage() {
                   {
                     name: "Kavita & Aditya",
                     city: "Ratlam, MP",
-                    avatar: "/assets/testimonials/avatar3.png",
+                    avatar: "/assets/testimonials/avatar3.webp",
                     rating: 5,
                     content:
                       "Best decision for our wedding invites. Seamless WhatsApp sharing and stunning graphics. 10/10 recommended!",
@@ -1642,6 +1653,8 @@ export default function HomePage() {
                                   <img
                                     src={card.avatar}
                                     alt={card.name}
+                                    loading="lazy"
+                                    decoding="async"
                                     className="w-full h-full object-cover object-center rounded-full"
                                   />
                                 </div>
@@ -1707,16 +1720,20 @@ export default function HomePage() {
           {/* Corner Mandala Ornaments */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/mandal-removebg-preview.png"
+            src="/images/mandal-removebg-preview.webp"
             alt=""
             aria-hidden="true"
+            loading="lazy"
+            decoding="async"
             className="pointer-events-none select-none absolute -top-[130px] -left-16 w-64 sm:w-80 lg:w-96 opacity-65"
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/mandal-removebg-preview.png"
+            src="/images/mandal-removebg-preview.webp"
             alt=""
             aria-hidden="true"
+            loading="lazy"
+            decoding="async"
             className="pointer-events-none select-none absolute -top-[130px] -right-16 w-64 sm:w-80 lg:w-96 opacity-65 scale-x-[-1]"
           />
 

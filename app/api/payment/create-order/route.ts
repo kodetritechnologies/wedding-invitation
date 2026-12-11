@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import Razorpay from "razorpay";
 import { dbConnect } from "@/lib/dbConnect";
 import Payment from "@/models/Payment";
+import { resolvePaymentMode } from "@/lib/payment-mode";
 import Order from "@/models/Order";
 import InvitationTemplate from "@/models/InvitationTemplate";
 import { getAuthAdmin } from "@/lib/auth";
@@ -51,7 +52,7 @@ export async function POST(req: NextRequest) {
     const resolvedTitle = templateDoc?.name || templateTitle || templateSlug;
     const settings = await Payment.findOne().lean();
 
-    const isLive = settings?.mode === "live";
+    const isLive = resolvePaymentMode(settings?.mode) === "live";
     const keyId = isLive ? settings?.liveKeyId : settings?.testKeyId;
     const keySecret = isLive ? settings?.liveKeySecret : settings?.testKeySecret;
     const currency = settings?.currency || "INR";

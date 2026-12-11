@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { dbConnect } from "@/lib/dbConnect";
 import InvitationTemplate from "@/models/InvitationTemplate";
@@ -9,6 +10,7 @@ interface PreviewPageProps {
 }
 
 async function PreviewContent({ params }: PreviewPageProps) {
+  await connection();
   await dbConnect();
   const { slug } = await params;
 

@@ -44,12 +44,12 @@ interface GuestItem {
   expectedMembers?: number;
   notes?: string;
   distributionStatus?:
-    | "not_sent"
-    | "shared"
-    | "sms_sent"
-    | "delivered"
-    | "viewed"
-    | "rsvp_received";
+  | "not_sent"
+  | "shared"
+  | "sms_sent"
+  | "delivered"
+  | "viewed"
+  | "rsvp_received";
   rsvpStatus?: "pending" | "attending" | "declined";
   attendeeCount?: number;
   invitationSent?: boolean;
@@ -390,14 +390,14 @@ export default function CardDistributionPage() {
       prev.map((g) =>
         g._id === guestId
           ? {
-              ...g,
-              invitationSent: true,
-              distributionStatus:
-                g.distributionStatus === "viewed" ||
+            ...g,
+            invitationSent: true,
+            distributionStatus:
+              g.distributionStatus === "viewed" ||
                 g.distributionStatus === "rsvp_received"
-                  ? g.distributionStatus
-                  : "shared",
-            }
+                ? g.distributionStatus
+                : "shared",
+          }
           : g
       )
     );
@@ -930,10 +930,10 @@ export default function CardDistributionPage() {
                   onChange={(e) =>
                     setBulkTarget(
                       e.target.value as
-                        | "selected"
-                        | "all"
-                        | "not_sent"
-                        | "not_viewed"
+                      | "selected"
+                      | "all"
+                      | "not_sent"
+                      | "not_viewed"
                     )
                   }
                   className="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white"

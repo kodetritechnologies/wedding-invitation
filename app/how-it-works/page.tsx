@@ -98,7 +98,7 @@ export default function HowItWorksPage() {
         <section
           className="relative overflow-hidden py-16 sm:py-20 px-4 sm:px-8 bg-[#5A0A10] text-[#FFF8EA]"
           style={{
-            backgroundImage: "url('/assets/steps/bg-textured.png')",
+            backgroundImage: "url('/assets/steps/bg-textured.webp')",
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}

@@ -1,14 +1,14 @@
-# VivahVaani — UI/UX Design System Audit & Usability Review
+# Mangal Patrika — UI/UX Design System Audit & Usability Review
 
 > **Document Type:** UI/UX Design System Audit, Usability Analysis & Design Heuristics Review  
 > **Platform Version:** 0.1.0 | **Author:** Senior UI/UX Analyst & Frontend Architect  
-> **Target App:** VivahVaani (`wedding-invitation`) | **Workspace Root:** `e:\Amantran`  
+> **Target App:** Mangal Patrika (`wedding-invitation`) | **Workspace Root:** `e:\Amantran`  
 
 ---
 
 ## 1. Executive Summary & Design System Identity
 
-**VivahVaani** adopts a distinct visual identity combining **Regal Indian Cultural Heritage** with **Contemporary Modern SaaS Usability**. Unlike generic Western event websites, VivahVaani’s design language is tuned for Indian sensibilities:
+**Mangal Patrika** adopts a distinct visual identity combining **Regal Indian Cultural Heritage** with **Contemporary Modern SaaS Usability**. Unlike generic Western event websites, Mangal Patrika’s design language is tuned for Indian sensibilities:
 - Spiritual auspiciousness (*Shubh Vivah*, *Ganesha Vandana*, *Devanagari Sanskrit scripts*).
 - Rich regional color psychology (Crimson Silk Red, Royal Gold, Auspicious Haldi Yellow, Pearl White).
 - Mobile-first consumption (optimized for 95%+ of wedding guests who open invitations on smartphones via WhatsApp).
@@ -123,13 +123,13 @@ The application leverages five distinct font families declared via `next/font/go
 
 ## 5. UI/UX Issues & Usability Deficiencies Discovered
 
-### Issue 1: Inconsistent Brand Name Strings ("VivahVaani" vs "VivahVaani")
-- **Finding:** The platform was originally conceived as `VivahVaani` and rebranded to `VivahVaani`. While the public pages and super admin use *VivahVaani*, several authenticated pages still display the legacy *VivahVaani* name:
+### Issue 1: Inconsistent Brand Name Strings ("Mangal Patrika" vs "Mangal Patrika")
+- **Finding:** The platform was originally conceived as `Mangal Patrika` and rebranded to `Mangal Patrika`. While the public pages and super admin use *Mangal Patrika*, several authenticated pages still display the legacy *Mangal Patrika* name:
   - `app/login/page.tsx` (Line 58: `Shaadi<span className="text-rose-700">Connect</span>`)
   - `app/register/page.tsx` (Line 64: `Shaadi<span className="text-rose-700">Connect</span>`)
   - `app/dashboard/layout.tsx` (Line 158: `Shaadi<span className="text-rose-600">Connect</span>`)
-  - `models/SiteSettings.ts` (Default fallback: `VivahVaani`)
-- **UX Impact:** Confuses users who see *VivahVaani* on the landing page, click "Login", and see *VivahVaani* on the auth and dashboard screen.
+  - `models/SiteSettings.ts` (Default fallback: `Mangal Patrika`)
+- **UX Impact:** Confuses users who see *Mangal Patrika* on the landing page, click "Login", and see *Mangal Patrika* on the auth and dashboard screen.
 
 ### Issue 2: Client Management Page Missing from Client Sidebar Navigation
 - **Finding:** A fully implemented, feature-rich Client Management page exists at `app/dashboard/clients/page.tsx` (enabling wedding planners to manage multiple customer families). However, in `app/dashboard/layout.tsx` (Lines 27–30):
@@ -170,7 +170,7 @@ The application leverages five distinct font families declared via `next/font/go
 
 ## 6. Recommendations for UI/UX Enhancement (Design Suggestions Only)
 
-1. **Unify Brand Identity:** Standardize all header, login, dashboard, and schema references strictly to **VivahVaani** (विवाहवाणी).
+1. **Unify Brand Identity:** Standardize all header, login, dashboard, and schema references strictly to **Mangal Patrika** (विवाहवाणी).
 2. **Restore Client Directory to Sidebar:** Add `{ href: "/dashboard/clients", label: "Clients & Families", icon: Users }` to `app/dashboard/layout.tsx`.
 3. **Add Privacy Policy & Terms Pages:** Create clean legal informational pages at `/privacy` and `/terms` addressing wedding guest data protection and zero-spam guarantees.
 4. **Implement Dynamic Template Themes on `/w/[slug]`:** Allow weddings to store a `templateTheme` attribute (e.g. `royal_crimson`, `pastel_blush`, `vedic_gold`, `emerald_sangeet`) that swaps Tailwind CSS variables on the digital patrika.

@@ -34,8 +34,8 @@ body{
   border-radius:6px;
   box-shadow:0 6px 24px rgba(0,0,0,.18);
 }
-.b1{background-image:url('../images/embedded-1.jpg')}
-.b2{background-image:url('../images/embedded-2.jpg')}
+.b1{background-image:url('../images/embedded-1.webp')}
+.b2{background-image:url('../images/embedded-2.webp')}
 .t{
   position:absolute;
   left:0;

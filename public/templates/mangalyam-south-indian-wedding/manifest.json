@@ -1,0 +1,91 @@
+{
+  "name": "Mangalyam South Indian Wedding",
+  "description": "A luxurious South Indian wedding invitation featuring traditional motifs, golden accents, custom countdown door, and photo gallery.",
+  "category": "wedding",
+  "entry": "index.html",
+  "version": "1.0.0",
+  "customerFields": [
+    {
+      "key": "groomName",
+      "label": "Groom's Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Enter groom's name",
+      "defaultValue": "Arjun Krishnan"
+    },
+    {
+      "key": "brideName",
+      "label": "Bride's Name",
+      "type": "text",
+      "required": true,
+      "placeholder": "Enter bride's name",
+      "defaultValue": "Ananya Iyer"
+    },
+    {
+      "key": "weddingDate",
+      "label": "Wedding Date",
+      "type": "date",
+      "required": true,
+      "placeholder": "Select wedding date",
+      "defaultValue": "2027-02-16"
+    },
+    {
+      "key": "weddingTime",
+      "label": "Wedding Time",
+      "type": "time",
+      "required": true,
+      "placeholder": "Select wedding time",
+      "defaultValue": "19:00"
+    },
+    {
+      "key": "groomParents",
+      "label": "Groom's Parents",
+      "type": "text",
+      "required": true,
+      "placeholder": "Mr. & Mrs. Krishnan",
+      "defaultValue": "Mr. Suresh Krishnan & Mrs. Lakshmi Krishnan"
+    },
+    {
+      "key": "brideParents",
+      "label": "Bride's Parents",
+      "type": "text",
+      "required": true,
+      "placeholder": "Mr. & Mrs. Iyer",
+      "defaultValue": "Mr. Ramesh Iyer & Mrs. Meena Iyer"
+    },
+    {
+      "key": "hashtag",
+      "label": "Wedding Hashtag",
+      "type": "text",
+      "required": false,
+      "placeholder": "#ForeverTogether",
+      "defaultValue": "#ForeverTogether"
+    }
+  ],
+  "designSettings": [
+    {
+      "key": "primaryColor",
+      "label": "Primary Color",
+      "type": "color",
+      "default": "#5a0b18"
+    },
+    {
+      "key": "goldColor",
+      "label": "Gold Accent Color",
+      "type": "color",
+      "default": "#b8860b"
+    },
+    {
+      "key": "backgroundColor",
+      "label": "Background Color",
+      "type": "color",
+      "default": "#fbe9e0"
+    },
+    {
+      "key": "textColor",
+      "label": "Text Color",
+      "type": "color",
+      "default": "#581b1f"
+    }
+  ]
+}

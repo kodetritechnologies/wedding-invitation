@@ -2,6 +2,7 @@ import path from "path";
 import AdmZip from "adm-zip";
 import { TemplateManifest, ValidationResult } from "../types";
 import { validateTemplateZip } from "../validators/ZipValidator";
+import { convertImageBufferToWebp } from "@/lib/imageUpload";
 
 const IMAGE_EXTS = new Set([".png", ".jpg", ".jpeg", ".webp", ".svg", ".gif", ".ico"]);
 const FONT_EXTS = new Set([".woff", ".woff2", ".ttf", ".otf", ".eot"]);
@@ -101,6 +102,8 @@ function extractSourceFiles(zipBuffer: Buffer): ExtractedSource {
       let targetPath = rel;
       if (ext === ".html" || ext === ".htm") {
         targetPath = uniqueTarget(baseName);
+      } else if (rel.includes("/")) {
+        targetPath = uniqueTarget(rel);
       } else if (ext === ".css") {
         targetPath = uniqueTarget(`assets/style/${baseName}`);
       } else if (ext === ".js") {
@@ -112,21 +115,30 @@ function extractSourceFiles(zipBuffer: Buffer): ExtractedSource {
         content: entry.getData().toString("utf-8"),
       });
     } else if (IMAGE_EXTS.has(ext)) {
+      const targetPath = rel.includes("/")
+        ? uniqueTarget(rel)
+        : uniqueTarget(`assets/images/${baseName}`);
       binaryAssets.push({
         originalPath: rel,
-        targetPath: uniqueTarget(`assets/images/${baseName}`),
+        targetPath,
         buffer: entry.getData(),
       });
     } else if (FONT_EXTS.has(ext)) {
+      const targetPath = rel.includes("/")
+        ? uniqueTarget(rel)
+        : uniqueTarget(`assets/fonts/${baseName}`);
       binaryAssets.push({
         originalPath: rel,
-        targetPath: uniqueTarget(`assets/fonts/${baseName}`),
+        targetPath,
         buffer: entry.getData(),
       });
     } else if (MEDIA_EXTS.has(ext)) {
+      const targetPath = rel.includes("/")
+        ? uniqueTarget(rel)
+        : uniqueTarget(`assets/media/${baseName}`);
       binaryAssets.push({
         originalPath: rel,
-        targetPath: uniqueTarget(`assets/media/${baseName}`),
+        targetPath,
         buffer: entry.getData(),
       });
     }
@@ -196,10 +208,11 @@ async function fetchWithRetry(
         return res;
       }
       lastRes = res;
-    } catch (err) {
+    } catch (err: any) {
       clearTimeout(timer);
       lastErr = err;
-      if (attempt === maxRetries) {
+      // Don't retry an aborted/timed-out request on the same model; fall back immediately.
+      if (err?.name === "AbortError" || attempt === maxRetries) {
         throw err;
       }
     }
@@ -210,9 +223,12 @@ async function fetchWithRetry(
 }
 
 async function discoverAvailableModels(apiKey: string): Promise<string[]> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
   try {
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
+      { signal: controller.signal }
     );
     if (!res.ok) return [];
     const data = await res.json();
@@ -231,6 +247,8 @@ async function discoverAvailableModels(apiKey: string): Promise<string[]> {
       .map((m) => m.name.replace(/^models\//, ""));
   } catch {
     return [];
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -244,48 +262,65 @@ async function callGeminiConversion(
   description: string;
   thumbnailPrompt: string;
   manifest: TemplateManifest;
-  files: { path: string; content: string }[];
+  replacements?: { find: string; replace: string }[];
+  files?: { path: string; content: string }[];
 }> {
-  const discovered = await discoverAvailableModels(apiKey);
-  const preferred = [
-    process.env.GEMINI_TEXT_MODEL,
-    "gemini-3.8-flash",
+  const envModel = process.env.GEMINI_TEXT_MODEL?.trim();
+  const preferredDefaults = [
     "gemini-2.5-flash",
     "gemini-2.5-flash-lite",
-    ...discovered.filter((m) => m.includes("flash")),
-    ...discovered,
+    "gemini-2.0-flash",
+    "gemini-3.5-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.7-flash",
+    "gemini-3.8-flash",
   ];
+
+  const discovered = await discoverAvailableModels(apiKey);
+  const discoveredSet = new Set(discovered);
+
+  // Filter default fallbacks to models actually available to this API key (if discovery succeeded),
+  // and append any other discovered flash/pro models as additional fallbacks.
+  const validDefaults =
+    discoveredSet.size > 0
+      ? preferredDefaults.filter((m) => discoveredSet.has(m))
+      : preferredDefaults;
+  const extraDiscovered = discovered.filter(
+    (m) =>
+      !validDefaults.includes(m) &&
+      (m.includes("flash") || m.includes("pro")) &&
+      !m.includes("thinking") &&
+      !m.includes("live")
+  );
+
   const candidateModels = Array.from(
-    new Set(preferred.filter((m): m is string => Boolean(m && m.trim())))
-  ).slice(0, 6);
+    new Set(
+      [envModel, ...validDefaults, ...extraDiscovered].filter(
+        (m): m is string => Boolean(m && m.trim())
+      )
+    )
+  ).slice(0, 8);
 
   const assetMap = [
     ...source.codeFiles.map((f) => `${f.originalPath} -> ${f.targetPath}`),
     ...source.binaryAssets.map((a) => `${a.originalPath} -> ${a.targetPath}`),
   ].join("\n");
 
-  const codeBundle = source.codeFiles
+  const htmlFiles = source.codeFiles.filter(
+    (f) => f.targetPath.endsWith(".html") || f.targetPath.endsWith(".htm")
+  );
+  const codeBundle = htmlFiles
     .map(
       (f) =>
-        `--- FILE: ${f.originalPath} (TARGET: ${f.targetPath}) ---\n${f.content.slice(0, 60000)}`
+        `--- FILE: ${f.originalPath} (TARGET: ${f.targetPath}) ---\n${f.content.slice(0, 120000)}`
     )
     .join("\n\n");
 
-  const systemInstruction = `You are an expert template converter for a Next.js Wedding & Event Invitation platform.
-Convert the provided raw HTML/CSS/JS template into a ready-to-upload template package following these STRICT rules:
+  const systemInstruction = `You are an expert template analyzer for a Next.js Wedding & Event Invitation platform.
+Analyze the provided HTML template and return manifest metadata plus exact text replacements so we can inject {{placeholder}} tokens into the original HTML WITHOUT losing any markup, styles, or scripts.
 
-1. FOLDER & ASSET PATHS:
-   - HTML files live at root (e.g. "index.html").
-   - CSS files live in "assets/style/<name>.css" and are linked in HTML as href="assets/style/<name>.css".
-   - JS files live in "assets/script/<name>.js" and are linked in HTML as src="assets/script/<name>.js".
-   - Images live in "assets/images/<name>" (in HTML use src="assets/images/<name>"; in CSS inside assets/style/ use url('../images/<name>') ).
-   - IMPORTANT: Because the platform's RenderingEngine only rewrites relative URLs in HTML (not inside .js files), if JS dynamically builds image paths, compute the image base using:
-     const scriptSrc = document.currentScript && document.currentScript.src;
-     const imageBase = scriptSrc ? new URL('../images/', scriptSrc).href : 'assets/images/';
-   - For empty links use href="#" (never javascript:void(0)).
-
-2. MANIFEST.JSON FORMAT:
-   - name: Luxury, memorable template title (e.g. "Ivory Botanical – Floral Wedding Scroll")
+1. MANIFEST.JSON FORMAT:
+   - name: Luxury, memorable template title (e.g. "Royal Palace – Mangal Patrika")
    - description: Concise 1-2 sentence marketing description.
    - category: "${category}"
    - entry: "index.html"
@@ -293,18 +328,17 @@ Convert the provided raw HTML/CSS/JS template into a ready-to-upload template pa
    - customerFields: Array of { key, label, type, required, placeholder, defaultValue }.
      - key MUST match /^[a-zA-Z0-9_-]+$/
      - Allowed types: text, textarea, date, time, number, email, phone, url, image, gallery, audio, boolean, select, multi-select, repeater.
-     - Always preserve the original template's sample values as defaultValue!
+     - Always preserve the original template's exact sample values as defaultValue!
    - designSettings: Array of { key, label, type, default }.
      - Allowed types: color, font, text, image, select, number.
-     - Include primaryColor, goldColor (or accentColor), backgroundColor, textColor matching the template's actual color palette.
+     - Include primaryColor, accentColor, backgroundColor, textColor matching the template's actual color palette.
 
-3. DYNAMIC PLACEHOLDERS:
-   - Replace hardcoded couple names, dates, venues, quotes, event timings, map URLs in HTML with {{key}} matching customerFields keys.
-   - Because placeholders are ONLY resolved in HTML (not in external .js files), pass any JS-needed dynamic values (like countdown weddingDate, event dates/times/venues, couple names) via data-* attributes on a hidden <div id="inviteConfig" hidden data-...="{{key}}"> in index.html, and read them in script.js!
-   - In CSS :root, map designSettings camelCase keys to kebab-case CSS custom properties with fallbacks (e.g. var(--primary-color, #...)).
-   - BACKGROUND MUSIC: Do NOT hardcode <audio> tags or custom background music players in index.html/script.js — the platform's RenderingEngine automatically injects the Super Admin default music or customer-uploaded custom music player into every theme.
+2. EXACT PLACEHOLDER REPLACEMENTS ("replacements"):
+   - Return an array of { "find": "exact substring from HTML", "replace": "{{key}}" } for couple names, parent names, wedding venue, quote text, etc.
+   - Each "find" MUST be an exact, unambiguous text string present in the HTML (do NOT include HTML tags unless needed for uniqueness; do NOT replace CSS classes, URLs, or JS identifiers).
+   - Do NOT return the full HTML in "files" — we will apply "replacements" directly to the original HTML so 100% of the design and scripts are preserved intact.
 
-4. THUMBNAIL PROMPT:
+3. THUMBNAIL PROMPT:
    - Write a rich 16:9 luxury editorial product photography prompt for generating a showcase thumbnail showing a smartphone & matching printed invitation card reflecting this exact template's colors, florals, and aesthetic (no watermarks, no prices).
 
 Return ONLY valid JSON matching:
@@ -314,7 +348,7 @@ Return ONLY valid JSON matching:
   "description": "string",
   "thumbnailPrompt": "string",
   "manifest": { "name": "string", "description": "string", "category": "string", "entry": "index.html", "version": "1.0.0", "customerFields": [], "designSettings": [] },
-  "files": [ { "path": "index.html", "content": "..." }, ... ]
+  "replacements": [ { "find": "exact sample text", "replace": "{{key}}" } ]
 }`;
 
   const baseRequest = {
@@ -324,7 +358,7 @@ Return ONLY valid JSON matching:
         role: "user",
         parts: [
           {
-            text: `Asset Path Mapping:\n${assetMap}\n\nSource Code Files:\n${codeBundle}`,
+            text: `Asset Path Mapping:\n${assetMap}\n\nHTML Files:\n${codeBundle}`,
           },
         ],
       },
@@ -333,17 +367,26 @@ Return ONLY valid JSON matching:
 
   let data: any = null;
   let lastError = "";
+  const modelErrors: string[] = [];
   let fatalAuthError: Error | null = null;
+  const deadlineMs = Date.now() + 240_000;
 
   for (const model of candidateModels) {
+    const remainingMs = deadlineMs - Date.now();
+    if (remainingMs < 15_000) {
+      modelErrors.push(`(${model}): Skipped due to overall conversion time budget`);
+      break;
+    }
+    const perModelTimeoutMs = Math.min(75_000, remainingMs);
+
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const supportsThinkingBudget = model.includes("2.5") || model.includes("3.");
+    const supportsZeroThinking = model.includes("2.5-flash");
     const payload = JSON.stringify({
       ...baseRequest,
       generationConfig: {
         temperature: 0.2,
         responseMimeType: "application/json",
-        ...(supportsThinkingBudget ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+        ...(supportsZeroThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
       },
     });
 
@@ -356,7 +399,7 @@ Return ONLY valid JSON matching:
           body: payload,
         },
         1,
-        90000
+        perModelTimeoutMs
       );
 
       if (res.ok) {
@@ -366,6 +409,7 @@ Return ONLY valid JSON matching:
 
       const errText = await res.text();
       lastError = `(${model} - ${res.status}): ${errText.slice(0, 220)}`;
+      modelErrors.push(lastError);
       if (res.status === 401 || res.status === 403) {
         fatalAuthError = new Error(
           `Invalid or unauthorized GEMINI_API_KEY in .env (${res.status}). Please update GEMINI_API_KEY with a valid Google AI Studio key and restart the server.`
@@ -377,7 +421,8 @@ Return ONLY valid JSON matching:
         break;
       }
     } catch (err: any) {
-      lastError = `(${model}): ${err?.name === "AbortError" ? "Request timed out after 90s" : err?.message || "Network error"}`;
+      lastError = `(${model}): ${err?.name === "AbortError" ? `Request timed out after ${Math.round(perModelTimeoutMs / 1000)}s` : err?.message || "Network error"}`;
+      modelErrors.push(lastError);
     }
   }
 
@@ -387,7 +432,7 @@ Return ONLY valid JSON matching:
 
   if (!data) {
     throw new Error(
-      `Gemini API is temporarily busy across fallback models. Please try again in a few seconds. Last error ${lastError}`
+      `Gemini API is temporarily busy across fallback models. Please try again in a few seconds. Errors: ${modelErrors.join(" | ")}`
     );
   }
 
@@ -397,8 +442,8 @@ Return ONLY valid JSON matching:
   }
 
   const parsed = JSON.parse(rawText);
-  if (!parsed.manifest || !Array.isArray(parsed.files)) {
-    throw new Error("Gemini response did not include valid manifest and files.");
+  if (!parsed.manifest) {
+    throw new Error("Gemini response did not include a valid manifest.");
   }
 
   return parsed;
@@ -408,7 +453,38 @@ async function generateThumbnailWithGemini(
   apiKey: string,
   prompt: string
 ): Promise<{ base64: string; mimeType: string } | { warning: string }> {
-  // 1. Try Imagen 3 endpoint
+  // 1. Try gemini-2.5-flash-image first (fast, widely available)
+  try {
+    const res = await fetchWithRetry(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseModalities: ["IMAGE"] },
+        }),
+      },
+      0,
+      25000
+    );
+
+    if (res.ok) {
+      const data = await res.json();
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const imgPart = parts.find((p: any) => p.inlineData?.data);
+      if (imgPart) {
+        return {
+          base64: imgPart.inlineData.data,
+          mimeType: imgPart.inlineData.mimeType || "image/png",
+        };
+      }
+    }
+  } catch {
+    // Fall through to Imagen fallback
+  }
+
+  // 2. Fallback to Imagen if configured
   const imagenModel = process.env.GEMINI_IMAGE_MODEL || "imagen-3.0-generate-002";
   try {
     const res = await fetchWithRetry(
@@ -421,7 +497,8 @@ async function generateThumbnailWithGemini(
           parameters: { sampleCount: 1, aspectRatio: "16:9" },
         }),
       },
-      1
+      0,
+      20000
     );
 
     if (res.ok) {
@@ -431,36 +508,6 @@ async function generateThumbnailWithGemini(
         return {
           base64: pred.bytesBase64Encoded,
           mimeType: pred.mimeType || "image/jpeg",
-        };
-      }
-    }
-  } catch {
-    // Fall through to Gemini native image generation
-  }
-
-  // 2. Fallback to gemini-2.5-flash-image
-  try {
-    const res = await fetchWithRetry(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseModalities: ["IMAGE"] },
-        }),
-      },
-      1
-    );
-
-    if (res.ok) {
-      const data = await res.json();
-      const parts = data?.candidates?.[0]?.content?.parts || [];
-      const imgPart = parts.find((p: any) => p.inlineData?.data);
-      if (imgPart) {
-        return {
-          base64: imgPart.inlineData.data,
-          mimeType: imgPart.inlineData.mimeType || "image/png",
         };
       }
     }
@@ -501,19 +548,89 @@ export async function convertTemplateZipWithGemini(
     designSettings: aiResult.manifest.designSettings || [],
   };
 
-  // Assemble converted ZIP
+  // Convert raster images in binaryAssets to WebP and track renamed paths
+  const imageExtRe = /\.(png|jpe?g)$/i;
+  const webpRenameMap = new Map<string, string>();
+  const finalAssets: { originalPath: string; targetPath: string; buffer: Buffer }[] = [];
+
+  for (const asset of source.binaryAssets) {
+    const ext = path.posix.extname(asset.targetPath).toLowerCase();
+    const baseName = path.posix.basename(asset.targetPath).toLowerCase();
+    const isIcon =
+      baseName.startsWith("favicon") ||
+      baseName.startsWith("apple-touch-icon") ||
+      baseName.startsWith("icon-");
+
+    if (imageExtRe.test(ext) && !isIcon) {
+      const { buffer: webpBuf, ext: finalExt } = await convertImageBufferToWebp(asset.buffer, ext);
+      if (finalExt === ".webp") {
+        const newTarget = asset.targetPath.replace(/\.(png|jpe?g)$/i, ".webp");
+        webpRenameMap.set(asset.targetPath, newTarget);
+        webpRenameMap.set(asset.originalPath, newTarget);
+        finalAssets.push({ ...asset, targetPath: newTarget, buffer: webpBuf });
+        continue;
+      }
+    }
+    finalAssets.push(asset);
+  }
+
+  // Build path rewrite map for moved code files & converted images
+  const replacements = Array.isArray(aiResult.replacements) ? aiResult.replacements : [];
+
+  // Assemble converted ZIP preserving 100% of original HTML, CSS, and JS
   const outZip = new AdmZip();
   outZip.addFile("manifest.json", Buffer.from(JSON.stringify(manifest, null, 2), "utf-8"));
 
   const fileList: string[] = ["manifest.json"];
-  for (const f of aiResult.files) {
-    const cleanPath = f.path.replace(/^\/+/, "").replace(/\\/g, "/");
-    if (!cleanPath || cleanPath.includes("..") || cleanPath === "manifest.json") continue;
-    outZip.addFile(cleanPath, Buffer.from(f.content, "utf-8"));
-    fileList.push(cleanPath);
+
+  for (const srcFile of source.codeFiles) {
+    let content = srcFile.content;
+    const isHtml = srcFile.targetPath.endsWith(".html") || srcFile.targetPath.endsWith(".htm");
+    const isCss = srcFile.targetPath.endsWith(".css");
+
+    if (isHtml) {
+      // Fix broken ../images/ in inline HTML styles
+      content = content.replace(/\.\.\/images\//g, "assets/images/");
+
+      // Rewrite any moved code file paths (e.g. root style.css -> assets/style/style.css)
+      for (const cf of source.codeFiles) {
+        if (cf.originalPath !== cf.targetPath) {
+          content = content.split(cf.originalPath).join(cf.targetPath);
+        }
+      }
+
+      // Rewrite converted image paths to .webp
+      for (const [oldPath, newPath] of webpRenameMap.entries()) {
+        content = content.split(oldPath).join(newPath);
+        const oldBase = path.posix.basename(oldPath);
+        const newBase = path.posix.basename(newPath);
+        if (oldBase !== newBase) {
+          content = content.split(oldBase).join(newBase);
+        }
+      }
+
+      // Apply Gemini placeholder replacements safely
+      for (const rep of replacements) {
+        if (rep?.find && rep?.replace && rep.find.length >= 2) {
+          content = content.split(rep.find).join(rep.replace);
+        }
+      }
+    } else if (isCss) {
+      // Rewrite converted image paths in CSS to .webp
+      for (const [oldPath, newPath] of webpRenameMap.entries()) {
+        const oldBase = path.posix.basename(oldPath);
+        const newBase = path.posix.basename(newPath);
+        if (oldBase !== newBase) {
+          content = content.split(oldBase).join(newBase);
+        }
+      }
+    }
+
+    outZip.addFile(srcFile.targetPath, Buffer.from(content, "utf-8"));
+    fileList.push(srcFile.targetPath);
   }
 
-  for (const asset of source.binaryAssets) {
+  for (const asset of finalAssets) {
     outZip.addFile(asset.targetPath, asset.buffer);
     fileList.push(asset.targetPath);
   }
