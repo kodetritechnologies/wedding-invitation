@@ -29,26 +29,28 @@ export default function TemplatePreviewShell({ slug, title }: TemplatePreviewShe
           parsed.dynamicFieldsData && typeof parsed.dynamicFieldsData === "object"
             ? parsed.dynamicFieldsData
             : {};
-        const hasDynamicData = Object.keys(dynamicData).length > 0;
+        const nonEmptyDynamic: Record<string, unknown> = {};
+        for (const [k, v] of Object.entries(dynamicData)) {
+          if (v !== "" && v !== null && v !== undefined) {
+            nonEmptyDynamic[k] = v;
+          }
+        }
         const payload = {
-          customerData: hasDynamicData
-            ? {
-                ...dynamicData,
-              }
-            : {
-                ...(parsed.basicInfo || {}),
-                ...(parsed.parentsInfo || {}),
-                couplePhotos: parsed.couplePhotos || {},
-                galleryPhotos: parsed.galleryPhotos || [],
-                events: parsed.eventsList || [],
-                backgroundMusic: parsed.backgroundMusic || {},
-                rsvp: parsed.rsvpInfo || {},
-                groom_name: parsed.basicInfo?.groomName || "",
-                bride_name: parsed.basicInfo?.brideName || "",
-                groomParents: parsed.parentsInfo?.groomParentsName || "",
-                brideParents: parsed.parentsInfo?.brideParentsName || "",
-                hashtag: parsed.basicInfo?.weddingHashtag || "",
-              },
+          customerData: {
+            ...(parsed.basicInfo || {}),
+            ...(parsed.parentsInfo || {}),
+            couplePhotos: parsed.couplePhotos || {},
+            galleryPhotos: parsed.galleryPhotos || [],
+            events: parsed.eventsList || [],
+            backgroundMusic: parsed.backgroundMusic || {},
+            rsvp: parsed.rsvpInfo || {},
+            groom_name: parsed.basicInfo?.groomName || "",
+            bride_name: parsed.basicInfo?.brideName || "",
+            groomParents: parsed.parentsInfo?.groomParentsName || "",
+            brideParents: parsed.parentsInfo?.brideParentsName || "",
+            hashtag: parsed.basicInfo?.weddingHashtag || "",
+            ...nonEmptyDynamic,
+          },
         };
         const res = await fetch(`/api/public/templates/${encodedSlug}/preview`, {
           method: "POST",

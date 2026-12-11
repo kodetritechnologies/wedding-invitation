@@ -27,7 +27,15 @@
       "type": "date",
       "required": true,
       "placeholder": "Select wedding date",
-      "defaultValue": "2026-12-25"
+      "defaultValue": "2027-02-16"
+    },
+    {
+      "key": "weddingVenue",
+      "label": "Wedding Venue",
+      "type": "text",
+      "required": true,
+      "placeholder": "e.g. Suryagarh Palace, Jaisalmer",
+      "defaultValue": "Suryagarh Palace, Jaisalmer"
     },
     {
       "key": "groomParents",
@@ -44,6 +52,30 @@
       "required": false,
       "placeholder": "e.g. Mr. Pankaj Sharma & Mrs. Divya Sharma",
       "defaultValue": "Mr. Pankaj Sharma & Mrs. Divya Sharma"
+    },
+    {
+      "key": "hashtag",
+      "label": "Wedding Hashtag",
+      "type": "text",
+      "required": false,
+      "placeholder": "e.g. #KapilWedsSapna",
+      "defaultValue": "#KapilWedsSapna"
+    },
+    {
+      "key": "invitationMessage",
+      "label": "Invitation Message",
+      "type": "textarea",
+      "required": false,
+      "placeholder": "Invitation wording...",
+      "defaultValue": "Cordially request the honor of your presence at the wedding celebration of our beloved son"
+    },
+    {
+      "key": "thankYouMessage",
+      "label": "Footer Thank You Message",
+      "type": "text",
+      "required": false,
+      "placeholder": "Thank You for Being Part of Our Celebration",
+      "defaultValue": "Thank You for Being Part of Our Celebration"
     }
   ],
   "designSettings": [

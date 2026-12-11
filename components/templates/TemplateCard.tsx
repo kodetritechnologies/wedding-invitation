@@ -60,6 +60,7 @@ export default function TemplateCard({
 }: TemplateCardProps) {
   const [pdfModalOpen, setPdfModalOpen] = useState(false);
   const editHref = customizeUrl || `/customize/${encodeURIComponent(slug)}`;
+  const previewHref = previewUrl || `/preview/${encodeURIComponent(slug)}`;
   const normalizedFormat = format.toLowerCase();
   const formatSubtitle =
     normalizedFormat === "website"
@@ -68,86 +69,60 @@ export default function TemplateCard({
         ? "Video"
         : "PDF";
 
+  const thumbnailImage = (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={thumbnail || "/images/ganesh-cover.webp"}
+        alt={title}
+        loading="lazy"
+        decoding="async"
+        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-transparent pointer-events-none" />
+    </>
+  );
+
   return (
     <div className="bg-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col group relative border border-stone-100">
       {/* ── CARD THUMBNAIL ── */}
       <div className="relative overflow-hidden bg-[#FAF6EE] aspect-[9/16] md:aspect-auto md:h-[430px]">
-        <Link href={editHref} className="block w-full h-full">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={thumbnail || "/images/ganesh-cover.webp"}
-            alt={title}
-            loading="lazy"
-            decoding="async"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-transparent pointer-events-none" />
-        </Link>
+        {normalizedFormat === "pdf" ? (
+          <button
+            type="button"
+            onClick={() => setPdfModalOpen(true)}
+            className="block w-full h-full cursor-pointer text-left"
+          >
+            {thumbnailImage}
+          </button>
+        ) : (
+          <Link href={previewHref} target="_blank" className="block w-full h-full">
+            {thumbnailImage}
+          </Link>
+        )}
 
         {/* Top-right: Format badge */}
-        <div className="absolute top-2.5 right-2.5 z-10">
+        <div className="absolute top-2.5 right-2.5 z-10 pointer-events-none">
           <span className="px-2.5 py-1 rounded-full bg-white text-[10px] font-black text-stone-800 shadow-sm tracking-wide uppercase">
             {format}
           </span>
         </div>
 
-        {/* Mobile: always-visible compact Live Preview pill */}
-        {normalizedFormat === "pdf" ? (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setPdfModalOpen(true);
-            }}
-            className="sm:hidden absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-xs text-[#EDD08D] text-[10px] font-bold shadow-md border border-amber-200/40 whitespace-nowrap cursor-pointer"
-          >
-            <Eye className="w-3 h-3" />
+        {/* Mobile: centered Live Preview pill */}
+        <div className="sm:hidden absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/70 backdrop-blur-xs text-[#EDD08D] text-[11px] font-bold shadow-md border border-amber-200/40 whitespace-nowrap">
+            <Eye className="w-3.5 h-3.5" />
             <span>Live Preview</span>
-          </button>
-        ) : (
-          previewUrl && (
-            <Link
-              href={previewUrl}
-              target="_blank"
-              onClick={(e) => e.stopPropagation()}
-              className="sm:hidden absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-xs text-[#EDD08D] text-[10px] font-bold shadow-md border border-amber-200/40 whitespace-nowrap"
-            >
-              <Eye className="w-3 h-3" />
-              <span>Live Preview</span>
-            </Link>
-          )
-        )}
+          </span>
+        </div>
 
         {/* Desktop hover overlay: View Preview CTA */}
-        {normalizedFormat === "pdf" ? (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setPdfModalOpen(true);
-            }}
-            className="hidden sm:flex absolute inset-0 z-10 items-center justify-center bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300 cursor-pointer"
-          >
-            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#DFB76C] via-[#EDD08D] to-[#D5A958] text-[#42050D] text-xs font-bold tracking-wide shadow-[0_6px_20px_rgba(0,0,0,0.35)] border border-amber-200/90 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
-              <Eye className="w-3.5 h-3.5 text-[#42050D]" />
-              Live Preview
-            </span>
-          </button>
-        ) : (
-          previewUrl && (
-            <Link
-              href={previewUrl}
-              target="_blank"
-              onClick={(e) => e.stopPropagation()}
-              className="hidden sm:flex absolute inset-0 z-10 items-center justify-center bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-            >
-              <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#DFB76C] via-[#EDD08D] to-[#D5A958] text-[#42050D] text-xs font-bold tracking-wide shadow-[0_6px_20px_rgba(0,0,0,0.35)] border border-amber-200/90 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
-                <Eye className="w-3.5 h-3.5 text-[#42050D]" />
-                Live Preview
-              </span>
-            </Link>
-          )
-        )}
+        <div className="hidden sm:flex absolute inset-0 z-10 items-center justify-center bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+          <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#DFB76C] via-[#EDD08D] to-[#D5A958] text-[#42050D] text-xs font-bold tracking-wide shadow-[0_6px_20px_rgba(0,0,0,0.35)] border border-amber-200/90 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+            <Eye className="w-3.5 h-3.5 text-[#42050D]" />
+            Live Preview
+          </span>
+        </div>
       </div>
 
       {/* ── CARD BODY ── */}
