@@ -4,7 +4,7 @@
 <head>
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<title>Swayamvar — Wedding Invitation</title>
+	<title>{{groom_name}} &amp; {{bride_name}} - Swayamvar</title>
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 	<link rel="stylesheet"
@@ -336,6 +336,7 @@
 							style="font-family:&#039;Cormorant Garamond&#039;, serif;font-weight:500;--im-hashtag-size:20px;color:#c27d58;">
 							{{hashtag}}</p>
 					</div>
+					<div class="im-cal-actions" data-save-date-cal style="margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;"></div>
 				</div>
 			</section>
 
@@ -731,6 +732,7 @@
 							</div>
 						</div>
 					</div>
+					<div class="im-cal-actions" data-save-date-cal style="margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;"></div>
 				</div>
 			</section>
 
@@ -1424,6 +1426,7 @@
 							<span class="im-route__side-weekday">Tuesday</span>
 						</div>
 					</div>
+					<div class="im-cal-actions" data-save-date-cal style="margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;"></div>
 				</div>
 			</section>
 
@@ -1678,6 +1681,7 @@
 
 						</div>
 					</div>
+					<div class="im-cal-actions" data-save-date-cal style="margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;"></div>
 				</div>
 			</section>
 
@@ -1841,31 +1845,770 @@
 
 
 			
-			<a href="#" class="back-template">
-				<svg width="12px" height="12px" viewBox="0 -6.5 36 36" version="1.1">
-					<g id="icons" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
-						<g id="ui-gambling-website-lined-icnos-casinoshunter"
-							transform="translate(-342.000000, -159.000000)" fill="#721022" fill-rule="nonzero">
-							<g id="square-filled" transform="translate(50.000000, 120.000000)">
-								<path
-									d="M317.108012,39.2902857 L327.649804,49.7417043 L327.708994,49.7959169 C327.889141,49.9745543 327.986143,50.2044182 328,50.4382227 L328,50.5617773 C327.986143,50.7955818 327.889141,51.0254457 327.708994,51.2040831 L327.6571,51.2479803 L317.108012,61.7097143 C316.717694,62.0967619 316.084865,62.0967619 315.694547,61.7097143 C315.30423,61.3226668 315.30423,60.6951387 315.694547,60.3080911 L324.702666,51.3738496 L292.99947,51.3746291 C292.447478,51.3746291 292,50.9308997 292,50.3835318 C292,49.8361639 292.447478,49.3924345 292.99947,49.3924345 L324.46779,49.3916551 L315.694547,40.6919089 C315.30423,40.3048613 315.30423,39.6773332 315.694547,39.2902857 C316.084865,38.9032381 316.717694,38.9032381 317.108012,39.2902857 Z M327.115357,50.382693 L316.401279,61.0089027 L327.002151,50.5002046 L327.002252,50.4963719 L326.943142,50.442585 L326.882737,50.382693 L327.115357,50.382693 Z"
-									id="left-arrow"
-									transform="translate(310.000000, 50.500000) scale(-1, 1) translate(-310.000000, -50.500000) ">
-
-								</path>
-							</g>
-						</g>
-					</g>
-				</svg>
-				<span>Back</span>
-			</a>
-			<a href="#"
-				class="edit-template">
-				<span>Use this Template</span>
-			</a>
 		</main>
 
-		
+		<script>
+(function() {
+  function escHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatRouteDate(dateStr) {
+    if (!dateStr) return { full: 'Date to be announced', day: '', monthYear: '', weekday: '' };
+    var isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr).trim());
+    var d = isoMatch ? new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3])) : new Date(Date.parse(dateStr));
+    if (!isNaN(d.getTime())) {
+      var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      var weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      return {
+        full: d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear(),
+        day: String(d.getDate()),
+        monthYear: months[d.getMonth()] + ' ' + d.getFullYear(),
+        weekday: weekdays[d.getDay()]
+      };
+    }
+    return { full: String(dateStr), day: '', monthYear: '', weekday: '' };
+  }
+
+  function parseCalDate(dateStr, timeStr) {
+    var d = null;
+    var isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || '').trim());
+    if (isoMatch) {
+      d = new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]), 19, 0, 0);
+    } else if (dateStr) {
+      var parsed = Date.parse(dateStr);
+      if (!isNaN(parsed)) d = new Date(parsed);
+    }
+    if (!d || isNaN(d.getTime())) return null;
+
+    if (timeStr) {
+      var t = String(timeStr).trim();
+      var m24 = /^(\d{1,2}):(\d{2})$/.exec(t);
+      var m12 = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(t);
+      if (m12) {
+        var h = parseInt(m12[1], 10);
+        var min = parseInt(m12[2], 10);
+        var ap = m12[3].toUpperCase();
+        if (ap === 'PM' && h < 12) h += 12;
+        if (ap === 'AM' && h === 12) h = 0;
+        d.setHours(h, min, 0, 0);
+      } else if (m24) {
+        d.setHours(parseInt(m24[1], 10), parseInt(m24[2], 10), 0, 0);
+      }
+    }
+    return d;
+  }
+
+  function formatCalStamp(d) {
+    var pad = function(n) { return n < 10 ? '0' + n : String(n); };
+    return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + pad(d.getHours()) + pad(d.getMinutes()) + '00';
+  }
+
+  function renderCalButtonHtml(title, dateStr, timeStr, location, description, compact) {
+    var start = parseCalDate(dateStr, timeStr);
+    if (!start) return '';
+    var end = new Date(start.getTime() + 3 * 60 * 60 * 1000);
+    var datesParam = formatCalStamp(start) + '/' + formatCalStamp(end);
+    var padStyle = compact ? 'padding:6px 14px;font-size:11px;' : 'padding:9px 18px;font-size:12px;';
+    var btnStyle = 'display:inline-flex;align-items:center;gap:6px;' + padStyle + 'border-radius:9999px;border:1px solid #b8862f;background:#fffdf8;color:#8b3a4b;font-family:Jost,sans-serif;font-weight:600;text-decoration:none;cursor:pointer;line-height:1.2;';
+    var calIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+    return '<button type="button" data-cal-gcal data-cal-title="' + escHtml(title) + '" data-cal-dates="' + escHtml(datesParam) + '" data-cal-loc="' + escHtml(location || '') + '" data-cal-desc="' + escHtml(description || '') + '" style="' + btnStyle + '">' + calIcon + '<span>Add to Calendar</span></button>';
+  }
+
+  if (!window.__MANGAL_CAL_BOUND__) {
+    window.__MANGAL_CAL_BOUND__ = true;
+    document.addEventListener('click', function(ev) {
+      var gBtn = ev.target && ev.target.closest ? ev.target.closest('[data-cal-gcal]') : null;
+      if (gBtn) {
+        ev.preventDefault();
+        var gUrl = 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+          '&text=' + encodeURIComponent(gBtn.getAttribute('data-cal-title') || 'Wedding Celebration') +
+          '&dates=' + encodeURIComponent(gBtn.getAttribute('data-cal-dates') || '') +
+          '&location=' + encodeURIComponent(gBtn.getAttribute('data-cal-loc') || '') +
+          '&details=' + encodeURIComponent(gBtn.getAttribute('data-cal-desc') || '');
+        window.open(gUrl, '_blank', 'noopener,noreferrer');
+      }
+    });
+  }
+
+  function initSwayamvarEnhancements() {
+    var data = window.__MANGAL_CUSTOMER_DATA__ || {};
+    var isPersonalized = Boolean(data.isPersonalized || data.slug);
+    var isBrideSide = data.side === 'bride';
+    var groomFull = data.groomName || '';
+    var brideFull = data.brideName || '';
+    var groomHero = data.groomShortName || groomFull;
+    var brideHero = data.brideShortName || brideFull;
+
+    // 1. Hero Names, Wording Names, Couple Cards, Footer, Initials, Hashtag
+    var heroNames = document.querySelectorAll('.im-hero-video-nc__name');
+    var heroAmp = document.querySelector('.im-hero-video-nc__ampersand');
+    var firstHero = isBrideSide ? (brideHero || groomHero) : (groomHero || brideHero);
+    var secondHero = (groomHero && brideHero) ? (isBrideSide ? groomHero : brideHero) : '';
+    if (heroNames[0]) {
+      heroNames[0].textContent = firstHero || (isPersonalized ? '' : heroNames[0].textContent);
+      heroNames[0].style.display = (isPersonalized && !firstHero) ? 'none' : '';
+    }
+    if (heroNames[1]) {
+      heroNames[1].textContent = secondHero || (isPersonalized ? '' : heroNames[1].textContent);
+      heroNames[1].style.display = (isPersonalized && !secondHero) ? 'none' : '';
+    }
+    if (heroAmp) {
+      heroAmp.style.display = (isPersonalized && !(groomHero && brideHero)) ? 'none' : '';
+    }
+
+    var wordingNames = document.querySelectorAll('.im-wording__name');
+    var firstWording = isBrideSide ? (brideFull || groomFull) : (groomFull || brideFull);
+    var secondWording = (groomFull && brideFull) ? (isBrideSide ? groomFull : brideFull) : '';
+    if (wordingNames[0]) {
+      wordingNames[0].textContent = firstWording || (isPersonalized ? '' : wordingNames[0].textContent);
+      wordingNames[0].style.display = (isPersonalized && !firstWording) ? 'none' : '';
+    }
+    if (wordingNames[1]) {
+      wordingNames[1].textContent = secondWording || (isPersonalized ? '' : wordingNames[1].textContent);
+      wordingNames[1].style.display = (isPersonalized && !secondWording) ? 'none' : '';
+    }
+
+    var coupleCardNames = document.querySelectorAll('.im-couple-profile__name');
+    if (coupleCardNames[0]) {
+      coupleCardNames[0].textContent = groomFull || (isPersonalized ? '' : coupleCardNames[0].textContent);
+      coupleCardNames[0].style.display = (isPersonalized && !groomFull) ? 'none' : '';
+    }
+    if (coupleCardNames[1]) {
+      coupleCardNames[1].textContent = brideFull || (isPersonalized ? '' : coupleCardNames[1].textContent);
+      coupleCardNames[1].style.display = (isPersonalized && !brideFull) ? 'none' : '';
+    }
+
+    var footerNames = document.querySelector('.im-love-footer__names');
+    var initialsCircle = document.querySelector('.im-love-footer__initials-circle');
+    var initialsEl = document.querySelector('.im-love-footer__initials-text');
+    if ((groomHero || groomFull) || (brideHero || brideFull)) {
+      var firstFooter = isBrideSide ? (brideHero || brideFull) : (groomHero || groomFull);
+      var secondFooter = isBrideSide ? (groomHero || groomFull) : (brideHero || brideFull);
+      var combinedFooter = [firstFooter, secondFooter].filter(Boolean).join(' & ');
+      if (footerNames) {
+        footerNames.textContent = combinedFooter;
+        footerNames.style.display = '';
+      }
+      if (initialsEl) {
+        var gInit = String(groomHero || groomFull).trim().charAt(0).toUpperCase();
+        var bInit = String(brideHero || brideFull).trim().charAt(0).toUpperCase();
+        var initText = isBrideSide ? [bInit, gInit].filter(Boolean).join(' & ') : [gInit, bInit].filter(Boolean).join(' & ');
+        if (initText) {
+          initialsEl.textContent = initText;
+          if (initialsCircle) initialsCircle.style.display = '';
+        } else if (isPersonalized && initialsCircle) {
+          initialsCircle.style.display = 'none';
+        }
+      }
+    } else if (isPersonalized) {
+      if (footerNames) footerNames.style.display = 'none';
+      if (initialsCircle) initialsCircle.style.display = 'none';
+    }
+
+    var reqEl = document.querySelector('.im-wording__request');
+    if (reqEl) {
+      if (data.invitationMessage && String(data.invitationMessage).trim()) {
+        reqEl.textContent = String(data.invitationMessage).trim();
+      } else if (isBrideSide) {
+        reqEl.textContent = 'Cordially request the honor of your presence at the wedding celebration of our beloved daughter';
+      }
+    }
+
+    var thankYouEl = document.querySelector('.im-love-footer__thank-you');
+    if (thankYouEl && data.thankYouMessage && String(data.thankYouMessage).trim()) {
+      thankYouEl.textContent = '"' + String(data.thankYouMessage).trim().replace(/^"|"$/g, '') + '"';
+    }
+
+    var hashtagVal = data.weddingHashtag || data.hashtag;
+    if (hashtagVal) {
+      document.querySelectorAll('.im-hashtag').forEach(function(el) { el.style.display = ''; });
+      document.querySelectorAll('.im-hashtag__tag').forEach(function(el) { el.textContent = hashtagVal; });
+    } else if (isPersonalized) {
+      document.querySelectorAll('.im-hashtag').forEach(function(el) { el.style.display = 'none'; });
+    }
+
+    // 2. Parents & Grandparents (Wording + Couple Cards)
+    var gpWording = document.querySelector('.im-wording__parents--first');
+    var bpWording = document.querySelector('.im-wording__parents--second');
+    var bpPrefix = document.querySelector('.im-wording__prefix');
+    var parentBoxes = document.querySelectorAll('.im-couple-profile__parent-info-box');
+
+    if (parentBoxes[0]) {
+      var gLines = [];
+      if (data.groomParents) {
+        gLines.push('<p class="im-couple-profile__parent-info" style="font-size:14px;font-family:inherit;font-weight:400;color:#785c52">' + escHtml((data.groomParentsPrefix || 'Son of') + ' ' + data.groomParents) + '</p>');
+      }
+      if (data.groomGrandparentsName) {
+        gLines.push('<p class="im-couple-profile__parent-info" style="font-size:13px;font-family:inherit;font-weight:400;color:#8c6e63;margin-top:4px;">' + escHtml((data.groomGrandparentsPrefix || 'Grand Son of') + ' ' + data.groomGrandparentsName) + '</p>');
+      }
+      if (gLines.length > 0) {
+        parentBoxes[0].innerHTML = gLines.join('');
+        parentBoxes[0].style.display = '';
+      } else if (isPersonalized) {
+        parentBoxes[0].style.display = 'none';
+      }
+    }
+
+    if (parentBoxes[1]) {
+      var bLines = [];
+      if (data.brideParents) {
+        bLines.push('<p class="im-couple-profile__parent-info" style="font-size:14px;font-family:inherit;font-weight:400;color:#785c52">' + escHtml((data.brideParentsPrefix || 'Daughter of') + ' ' + data.brideParents) + '</p>');
+      }
+      if (data.brideGrandparentsName) {
+        bLines.push('<p class="im-couple-profile__parent-info" style="font-size:13px;font-family:inherit;font-weight:400;color:#8c6e63;margin-top:4px;">' + escHtml((data.brideGrandparentsPrefix || 'Grand Daughter of') + ' ' + data.brideGrandparentsName) + '</p>');
+      }
+      if (bLines.length > 0) {
+        parentBoxes[1].innerHTML = bLines.join('');
+        parentBoxes[1].style.display = '';
+      } else if (isPersonalized) {
+        parentBoxes[1].style.display = 'none';
+      }
+    }
+
+    function buildWordingParentsHtml(parentsName, grandparentsName, grandparentsPrefix) {
+      var html = parentsName ? escHtml(parentsName) : '';
+      if (grandparentsName) {
+        var grandText = grandparentsPrefix + ' ' + grandparentsName;
+        html += (html ? '<br><span style="font-size:13px;font-weight:500;opacity:0.88;">' : '') + escHtml(grandText) + (html ? '</span>' : '');
+      }
+      return html;
+    }
+
+    var firstParentsHtml = isBrideSide
+      ? buildWordingParentsHtml(data.brideParents, data.brideGrandparentsName, data.brideGrandparentsPrefix || 'Grand Daughter of')
+      : buildWordingParentsHtml(data.groomParents, data.groomGrandparentsName, data.groomGrandparentsPrefix || 'Grand Son of');
+    var secondParentsHtml = isBrideSide
+      ? buildWordingParentsHtml(data.groomParents, data.groomGrandparentsName, data.groomGrandparentsPrefix || 'Grand Son of')
+      : buildWordingParentsHtml(data.brideParents, data.brideGrandparentsName, data.brideGrandparentsPrefix || 'Grand Daughter of');
+    var secondHasParents = isBrideSide ? Boolean(data.groomParents) : Boolean(data.brideParents);
+    var secondPrefixText = isBrideSide ? (data.groomParentsPrefix || 'Son of') : (data.brideParentsPrefix || 'Daughter of');
+
+    if (bpPrefix && secondHasParents) {
+      bpPrefix.textContent = secondPrefixText;
+    }
+
+    if (gpWording) {
+      if (firstParentsHtml) {
+        gpWording.innerHTML = firstParentsHtml;
+        gpWording.style.display = '';
+      } else if (isPersonalized) {
+        gpWording.style.display = 'none';
+      }
+    }
+    if (bpWording) {
+      if (secondParentsHtml) {
+        bpWording.innerHTML = secondParentsHtml;
+        bpWording.style.display = '';
+        if (bpPrefix) bpPrefix.style.display = secondHasParents ? '' : 'none';
+      } else if (isPersonalized) {
+        bpWording.style.display = 'none';
+        if (bpPrefix) bpPrefix.style.display = 'none';
+      }
+    }
+
+    // 3. Couple Photos
+    var groomImg = (data.couplePhotos && data.couplePhotos.groomPhoto) || data.groomPhoto;
+    var brideImg = (data.couplePhotos && data.couplePhotos.bridePhoto) || data.bridePhoto;
+    var coupleImgs = document.querySelectorAll('.im-couple-profile__photo');
+    var photoWraps = document.querySelectorAll('.im-couple-profile__photo-wrap');
+    if (coupleImgs[0] && groomImg) {
+      coupleImgs[0].removeAttribute('loading');
+      coupleImgs[0].setAttribute('src', groomImg);
+      coupleImgs[0].src = groomImg;
+      if (photoWraps[0]) {
+        photoWraps[0].style.display = '';
+        var gFrame = photoWraps[0].querySelector('.im-couple-profile__photo-frame');
+        if (gFrame) { gFrame.style.opacity = '1'; gFrame.style.clipPath = 'none'; }
+      }
+    } else if (isPersonalized && photoWraps[0]) {
+      photoWraps[0].style.display = 'none';
+    }
+    if (coupleImgs[1] && brideImg) {
+      coupleImgs[1].removeAttribute('loading');
+      coupleImgs[1].setAttribute('src', brideImg);
+      coupleImgs[1].src = brideImg;
+      if (photoWraps[1]) {
+        photoWraps[1].style.display = '';
+        var bFrame = photoWraps[1].querySelector('.im-couple-profile__photo-frame');
+        if (bFrame) { bFrame.style.opacity = '1'; bFrame.style.clipPath = 'none'; }
+      }
+    } else if (isPersonalized && photoWraps[1]) {
+      photoWraps[1].style.display = 'none';
+    }
+
+    // 4. Wedding Date, Venue -> Hero, Scratch Card, Countdown, Footer, Calendar
+    var saveDateEvt = Array.isArray(data.events)
+      ? (data.events.find(function(e) { return e && e.isSaveTheDate && e.date; }) ||
+         data.events.find(function(e) { return e && e.date; }))
+      : null;
+    var rawDate = (saveDateEvt && saveDateEvt.date) || data.weddingDate || '';
+    var venueVal = (saveDateEvt && saveDateEvt.venue) || data.venue || data.weddingVenue || data.wedding_venue || '';
+
+    var scratchSection = document.querySelector('.im-gold-scratch');
+    var heroDateEl = document.querySelector('.im-hero-video-nc__date');
+    var footerDateEl = document.querySelector('.im-love-footer__event-date');
+    var footerVenueEl = document.querySelector('.im-love-footer__event-venue');
+    if (footerVenueEl) {
+      if (venueVal) {
+        footerVenueEl.textContent = venueVal;
+        footerVenueEl.style.display = '';
+      } else if (isPersonalized) {
+        footerVenueEl.style.display = 'none';
+      }
+    }
+
+    if (isPersonalized && !rawDate) {
+      if (scratchSection) scratchSection.style.display = 'none';
+      if (heroDateEl) heroDateEl.style.display = 'none';
+      if (footerDateEl) footerDateEl.style.display = 'none';
+    } else if (rawDate) {
+      if (scratchSection) scratchSection.style.display = '';
+      if (heroDateEl) heroDateEl.style.display = '';
+      if (footerDateEl) footerDateEl.style.display = '';
+      var isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(rawDate).trim());
+      var d = isoMatch ? new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3])) : new Date(Date.parse(rawDate));
+      if (!isNaN(d.getTime())) {
+        var pad2 = function(n) { return n < 10 ? '0' + n : String(n); };
+        var cdDate = parseCalDate(rawDate, saveDateEvt && saveDateEvt.time) || new Date(d.getFullYear(), d.getMonth(), d.getDate(), 19, 0, 0);
+        var iso = cdDate.getFullYear() + '-' + pad2(cdDate.getMonth() + 1) + '-' + pad2(cdDate.getDate()) + 'T' + pad2(cdDate.getHours()) + ':' + pad2(cdDate.getMinutes()) + ':00';
+        var cd = document.querySelector('[data-countdown-target]');
+        if (cd) cd.setAttribute('data-countdown-target', iso);
+
+        var weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        var shortWeekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        var shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+        var wdEl = document.querySelector('.im-gold-scratch__weekday');
+        var dayEl = document.querySelector('.im-gold-scratch__day');
+        var monEl = document.querySelector('.im-gold-scratch__month');
+        if (wdEl) wdEl.textContent = weekdays[d.getDay()];
+        if (dayEl) dayEl.textContent = String(d.getDate());
+        if (monEl) monEl.textContent = months[d.getMonth()] + ' ' + d.getFullYear();
+
+        var formattedShort = shortWeekdays[d.getDay()] + ', ' + d.getDate() + ' ' + shortMonths[d.getMonth()] + ' ' + d.getFullYear();
+        if (heroDateEl) heroDateEl.textContent = formattedShort;
+        if (footerDateEl) footerDateEl.textContent = formattedShort;
+      }
+    }
+
+    var saveDateCalEl = document.querySelector('[data-save-date-cal]');
+    if (saveDateCalEl) {
+      var coupleLabel = (groomFull && brideFull) ? (isBrideSide ? (brideFull + ' & ' + groomFull) : (groomFull + ' & ' + brideFull)) : 'Wedding Celebration';
+      var saveEvtTitle = (saveDateEvt && saveDateEvt.name) ? (coupleLabel + ' - ' + saveDateEvt.name) : coupleLabel;
+      var calHtml = rawDate ? renderCalButtonHtml(saveEvtTitle, rawDate, saveDateEvt && saveDateEvt.time, venueVal, 'You are cordially invited to celebrate with us!', false) : '';
+      saveDateCalEl.innerHTML = calHtml;
+      saveDateCalEl.style.display = calHtml ? 'flex' : 'none';
+    }
+
+    // 5. Polaroid Gallery & Lightbox (1 to 15+ photos)
+    var gList = Array.isArray(data.galleryPhotos) ? data.galleryPhotos : (Array.isArray(data.gallery) ? data.gallery : []);
+    var gUrls = gList.map(function(g) { return typeof g === 'string' ? g : (g && g.url ? g.url : ''); }).filter(Boolean);
+    var gallerySection = document.querySelector('.im-gallery-polaroid');
+    if (gUrls.length > 0) {
+      if (gallerySection) gallerySection.style.display = '';
+      var polaroidTrack = document.querySelector('[data-polaroid-track]');
+      var templateSlot = polaroidTrack ? polaroidTrack.querySelector('.im-gallery-polaroid__slot') : null;
+      if (polaroidTrack && templateSlot) {
+        var tilts = ['-3deg', '2.4deg', '-1.6deg', '3.2deg', '-2.4deg', '1.4deg'];
+        while (polaroidTrack.querySelectorAll('.im-gallery-polaroid__slot').length < gUrls.length) {
+          var newSlot = templateSlot.cloneNode(true);
+          var newIdx = polaroidTrack.querySelectorAll('.im-gallery-polaroid__slot').length;
+          var newCard = newSlot.querySelector('[data-polaroid-card]');
+          if (newCard) {
+            newCard.setAttribute('data-photo-index', String(newIdx));
+            newCard.setAttribute('aria-label', 'Open photo ' + (newIdx + 1));
+            newCard.style.setProperty('--im-polaroid-tilt', tilts[newIdx % tilts.length]);
+            newCard.style.setProperty('--im-polaroid-delay', '-' + (newIdx % 4) + 's');
+          }
+          polaroidTrack.appendChild(newSlot);
+        }
+      }
+      document.querySelectorAll('.im-gallery-polaroid__slot').forEach(function(slot, idx) {
+        var img = slot.querySelector('.im-gallery-polaroid__photo');
+        if (idx < gUrls.length) {
+          if (img) {
+            img.removeAttribute('loading');
+            img.setAttribute('src', gUrls[idx]);
+            img.src = gUrls[idx];
+          }
+          slot.style.display = '';
+        } else {
+          slot.remove();
+        }
+      });
+
+      var lightboxTrack = document.querySelector('[data-lightbox-track]');
+      var templateSlide = lightboxTrack ? lightboxTrack.querySelector('.im-gallery-coverflow__lightbox-slide') : null;
+      if (lightboxTrack && templateSlide) {
+        while (lightboxTrack.querySelectorAll('.im-gallery-coverflow__lightbox-slide').length < gUrls.length) {
+          lightboxTrack.appendChild(templateSlide.cloneNode(true));
+        }
+      }
+      document.querySelectorAll('.im-gallery-coverflow__lightbox-slide').forEach(function(slide, idx) {
+        var img = slide.querySelector('.im-gallery-coverflow__lightbox-img');
+        if (idx < gUrls.length) {
+          if (img) {
+            img.setAttribute('data-src', gUrls[idx]);
+            if (img.src) img.src = gUrls[idx];
+          }
+          slide.style.display = '';
+        } else {
+          slide.remove();
+        }
+      });
+    } else if (isPersonalized && gallerySection) {
+      gallerySection.style.display = 'none';
+    }
+
+    // 6. Dynamic Car Route Events (im-route)
+    var routeSection = document.querySelector('.im-route');
+    var roadEl = document.querySelector('[data-route-road]');
+    if (Array.isArray(data.events) && data.events.length > 0 && roadEl) {
+      if (routeSection) routeSection.style.display = '';
+      var eventsSig = JSON.stringify(data.events);
+      if (roadEl.dataset.eventsSig !== eventsSig) {
+        roadEl.dataset.eventsSig = eventsSig;
+        var lineEl = roadEl.querySelector('.im-route__line');
+        var laneEl = roadEl.querySelector('.im-route__lane');
+        var prefixHtml = (lineEl ? lineEl.outerHTML : '') + (laneEl ? laneEl.outerHTML : '');
+
+        var stopsHtml = data.events.map(function(ev, idx) {
+          var evName = ev.name || ev.title || ('Event ' + (idx + 1));
+          var sideCls = idx % 2 === 0 ? 'im-route__stop--left' : 'im-route__stop--right';
+          var dInfo = formatRouteDate(ev.date);
+          var evTime = ev.time || '';
+          var evVenue = ev.venue || venueVal || 'Venue to be announced';
+          var dirUrl = (ev.mapLink && String(ev.mapLink).trim()) || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(evVenue));
+          var calStart = parseCalDate(ev.date, ev.time);
+          var calLinkHtml = '';
+          if (calStart) {
+            var calEnd = new Date(calStart.getTime() + 3 * 60 * 60 * 1000);
+            var gCalHref = 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+              '&text=' + encodeURIComponent(((groomFull && brideFull) ? (groomFull + ' & ' + brideFull + ' - ') : '') + evName) +
+              '&location=' + encodeURIComponent(evVenue) +
+              '&dates=' + encodeURIComponent(formatCalStamp(calStart) + '/' + formatCalStamp(calEnd));
+            calLinkHtml = '<a class="im-route__btn im-route__btn--calendar" href="' + escHtml(gCalHref) + '" target="_blank" rel="noopener noreferrer">' +
+              '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M19 16v6"/><path d="M16 19h6"/></svg>Add to Calendar</a>';
+          }
+
+          return '<div class="im-route__stop ' + sideCls + '" data-route-stop>' +
+            '<span class="im-route__node" data-route-node aria-hidden="true"></span>' +
+            '<article class="im-route__card">' +
+              '<div class="im-route__opening" data-route-opening>' +
+                '<div class="im-route__content" data-route-content>' +
+                  '<p class="im-route__card-eyebrow" style="font-size:14px;font-family:\'Cinzel\', serif;font-weight:500;color:#8b3a4b">Event ' + (idx + 1) + '</p>' +
+                  '<h3 class="im-route__name" style="font-size:30px;font-family:\'Cinzel\', serif;font-weight:600;color:#8b3a4b">' + escHtml(evName) + '</h3>' +
+                  '<span class="im-route__divider" aria-hidden="true"><span>&#10070;</span></span>' +
+                  '<ul class="im-route__meta" style="font-size:14px;font-family:\'Cinzel\', serif;font-weight:600;color:#5f2e1d">' +
+                    '<li class="im-route__meta-row"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b5893f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg><span>' + escHtml(dInfo.full) + '</span></li>' +
+                    (evTime ? '<li class="im-route__meta-row"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b5893f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>' + escHtml(evTime) + '</span></li>' : '') +
+                    '<li class="im-route__meta-row im-route__meta-row--venue"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b5893f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>' + escHtml(evVenue) + '</span></li>' +
+                  '</ul>' +
+                  '<div class="im-route__actions">' +
+                    '<a class="im-route__btn im-route__btn--directions" href="' + escHtml(dirUrl) + '" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>Get Directions</a>' +
+                    calLinkHtml +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+            '</article>' +
+            (dInfo.day ? '<div class="im-route__side" aria-hidden="true"><span class="im-route__side-day">' + escHtml(dInfo.day) + '</span><span class="im-route__side-month">' + escHtml(dInfo.monthYear) + '</span><span class="im-route__side-weekday">' + escHtml(dInfo.weekday) + '</span></div>' : '') +
+          '</div>';
+        }).join('');
+
+        roadEl.innerHTML = prefixHtml + stopsHtml;
+      }
+    } else if (isPersonalized && routeSection) {
+      routeSection.style.display = 'none';
+    }
+
+    // 7. Dynamic RSVP
+    var rsvpSubtitle = document.querySelector('.im-guest-rsvp__subtitle');
+    if (rsvpSubtitle && data.rsvpMessage && String(data.rsvpMessage).trim()) {
+      rsvpSubtitle.textContent = String(data.rsvpMessage).trim();
+    }
+    var rsvpCard = document.querySelector('.im-guest-rsvp__card');
+    var rsvpForm = document.querySelector('.im-guest-rsvp__form');
+    if (rsvpCard && data.rsvpEnabled === false) {
+      rsvpCard.style.display = 'none';
+      var rsvpGrid = document.querySelector('.im-guest-rsvp__grid');
+      if (rsvpGrid) rsvpGrid.style.gridTemplateColumns = '1fr';
+    } else if (rsvpForm) {
+      var rsvpEventsWrap = rsvpForm.querySelector('.im-guest-rsvp__events');
+      if (Array.isArray(data.events) && data.events.length > 0) {
+        if (rsvpEventsWrap) rsvpEventsWrap.style.display = '';
+        var rsvpEventsList = rsvpForm.querySelector('.im-guest-rsvp__events-list');
+        if (rsvpEventsList) {
+          var checkSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+          var allOpt = '<label class="im-guest-rsvp__event-option im-guest-rsvp__event-option--all">' +
+            '<input type="checkbox" data-rsvp-all-events>' +
+            '<span class="im-guest-rsvp__event-box" aria-hidden="true">' + checkSvg + '</span>' +
+            '<span class="im-guest-rsvp__event-name">All Events</span>' +
+          '</label>';
+          var evtOpts = data.events.map(function(ev, idx) {
+            var evName = ev.name || ev.title || ('Event ' + (idx + 1));
+            return '<label class="im-guest-rsvp__event-option">' +
+              '<input type="checkbox" name="selected_events[]" value="' + escHtml(evName) + '">' +
+              '<span class="im-guest-rsvp__event-box" aria-hidden="true">' + checkSvg + '</span>' +
+              '<span class="im-guest-rsvp__event-name">' + escHtml(evName) + '</span>' +
+            '</label>';
+          }).join('');
+          rsvpEventsList.innerHTML = allOpt + evtOpts;
+        }
+      } else if (isPersonalized && rsvpEventsWrap) {
+        rsvpEventsWrap.style.display = 'none';
+      }
+
+      if (data.slug && !rsvpForm.dataset.liveBound) {
+        rsvpForm.dataset.liveBound = '1';
+        rsvpForm.setAttribute('data-is-preview', '0');
+        rsvpForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+
+          var nameInput = rsvpForm.querySelector('[name="guest_name"]');
+          var guestName = nameInput ? nameInput.value.trim() : '';
+          var errorEl = rsvpForm.querySelector('.im-guest-rsvp__error');
+          if (!guestName) {
+            if (errorEl) {
+              errorEl.textContent = 'Please enter your name.';
+              errorEl.hidden = false;
+            }
+            return;
+          }
+          if (errorEl) {
+            errorEl.textContent = '';
+            errorEl.hidden = true;
+          }
+
+          var attending = (rsvpForm.dataset.attending || 'coming') === 'not_coming' ? 'declined' : 'attending';
+          var countInput = rsvpForm.querySelector('[name="guest_count"]');
+          var attendeeCount = countInput ? Math.max(1, parseInt(countInput.value, 10) || 1) : 1;
+          var codeEl = rsvpForm.querySelector('[name="guest_mobile_code"]');
+          var mobileEl = rsvpForm.querySelector('[name="guest_mobile"]');
+          var mobileRaw = mobileEl ? mobileEl.value.trim() : '';
+          var phone = mobileRaw ? ((codeEl ? codeEl.value : '') + ' ' + mobileRaw).trim() : '';
+          var selectedEvents = Array.prototype.slice
+            .call(rsvpForm.querySelectorAll('input[name="selected_events[]"]:checked'))
+            .map(function(cb) { return cb.value; });
+
+          var submitBtn = rsvpForm.querySelector('.im-guest-rsvp__submit');
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = submitBtn.dataset.sendingText || 'Sending…';
+          }
+
+          fetch('/api/public/wedding/' + encodeURIComponent(data.slug) + '/rsvp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              guestCode: (data.guest && data.guest.inviteCode) || undefined,
+              name: guestName,
+              phone: phone,
+              rsvpStatus: attending,
+              attendeeCount: attendeeCount,
+              attendingEvents: selectedEvents
+            })
+          })
+          .then(function(res) { return res.json().then(function(d) { return { ok: res.ok, data: d }; }); })
+          .then(function(result) {
+            if (!result.ok || !result.data || !result.data.success) {
+              throw new Error((result.data && result.data.error) || 'Could not submit RSVP.');
+            }
+            var doneEl = rsvpCard ? rsvpCard.querySelector('.im-guest-rsvp__done') : null;
+            if (doneEl) {
+              var doneText = doneEl.querySelector('.im-guest-rsvp__done-text');
+              if (doneText) doneText.textContent = result.data.message || rsvpForm.dataset.successMessage || 'Your RSVP has been received.';
+              var doneNote = doneEl.querySelector('.im-guest-rsvp__done-note');
+              if (doneNote) {
+                doneNote.textContent = attending === 'declined' ? (rsvpForm.dataset.declinedNote || '') : (rsvpForm.dataset.successNote || '');
+                doneNote.hidden = !doneNote.textContent;
+              }
+              rsvpForm.hidden = true;
+              doneEl.hidden = false;
+            }
+          })
+          .catch(function(err) {
+            if (errorEl) {
+              errorEl.textContent = (err && err.message) || 'Failed to submit RSVP.';
+              errorEl.hidden = false;
+            }
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'Send RSVP';
+            }
+          });
+        }, true);
+      }
+    }
+
+    // 8. Dynamic Map Markers / Venue Map
+    var mapEl = document.querySelector('[data-im-guest-rsvp-map]');
+    if (mapEl && Array.isArray(data.events) && data.events.length > 0) {
+      function extractCoordsFromLink(link) {
+        if (!link) return null;
+        var s = String(link);
+        var m = s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) ||
+                s.match(/[?&](?:q|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/) ||
+                s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+        if (m) {
+          var lat = parseFloat(m[1]);
+          var lng = parseFloat(m[2]);
+          if (!isNaN(lat) && !isNaN(lng)) return { lat: lat, lng: lng };
+        }
+        return null;
+      }
+
+      var markerMap = {};
+      var markerList = [];
+      var fallbackVenue = '';
+      var fallbackMapUrl = '';
+
+      data.events.forEach(function(ev, idx) {
+        var evName = ev.name || ev.title || ('Event ' + (idx + 1));
+        var evVenue = (ev.venue || venueVal || '').trim();
+        var evMapUrl = (ev.mapLink || '').trim();
+        if (!fallbackVenue && evVenue) fallbackVenue = evVenue;
+        if (!fallbackMapUrl && evMapUrl) fallbackMapUrl = evMapUrl;
+
+        var coords = (typeof ev.lat === 'number' && typeof ev.lng === 'number')
+          ? { lat: ev.lat, lng: ev.lng }
+          : extractCoordsFromLink(evMapUrl);
+        if (coords) {
+          var key = coords.lat.toFixed(5) + ',' + coords.lng.toFixed(5);
+          if (!markerMap[key]) {
+            markerMap[key] = { lat: coords.lat, lng: coords.lng, venue: evVenue, mapUrl: evMapUrl, address: evVenue, events: [] };
+            markerList.push(markerMap[key]);
+          }
+          markerMap[key].events.push({ title: evName, date: ev.date || '', time: ev.time || '' });
+        }
+      });
+
+      var mapCardEl = mapEl.closest('.im-guest-rsvp__map-card');
+      var rsvpGridMapEl = document.querySelector('.im-guest-rsvp__grid');
+      if (markerList.length > 0) {
+        if (mapCardEl) mapCardEl.style.display = '';
+        if (rsvpGridMapEl && data.rsvpEnabled !== false) rsvpGridMapEl.style.gridTemplateColumns = '';
+        mapEl.setAttribute('data-markers', JSON.stringify(markerList));
+      } else if (fallbackVenue || fallbackMapUrl) {
+        if (mapCardEl) mapCardEl.style.display = '';
+        if (rsvpGridMapEl && data.rsvpEnabled !== false) rsvpGridMapEl.style.gridTemplateColumns = '';
+        mapEl.setAttribute('data-markers', '[]');
+        var dirHref = fallbackMapUrl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(fallbackVenue));
+        mapEl.innerHTML =
+          '<div style="display:flex;flex-direction:column;height:100%;min-height:300px;border-radius:14px;overflow:hidden;">' +
+            '<div data-osm-map-wrap style="width:100%;flex:1;min-height:240px;background:#f8efe6;display:flex;align-items:center;justify-content:center;color:#785c52;font-size:13px;padding:16px;text-align:center;">Loading venue map…</div>' +
+            '<div style="padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fffdf8;border-top:1px solid #e7c9a9;">' +
+              '<span style="font-size:13px;color:#3a2a26;font-weight:500;">' + escHtml(fallbackVenue || 'Event Venue') + '</span>' +
+              '<a data-directions-link href="#" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:9999px;background:#721022;color:#ffffff;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;">Get Directions</a>' +
+            '</div>' +
+          '</div>';
+        var dirLinkEl = mapEl.querySelector('[data-directions-link]');
+        if (dirLinkEl) dirLinkEl.href = dirHref;
+        var osmWrap = mapEl.querySelector('[data-osm-map-wrap]');
+        function renderOsmCoords(lat, lon) {
+          if (!osmWrap) return;
+          var d = 0.015;
+          var bbox = (lon - d) + ',' + (lat - d) + ',' + (lon + d) + ',' + (lat + d);
+          var osmSrc = 'https://www.openstreetmap.org/export/embed.html?bbox=' + encodeURIComponent(bbox) + '&layer=mapnik&marker=' + lat + ',' + lon;
+          var mapIframe = document.createElement('iframe');
+          mapIframe.title = 'Event Venue Map';
+          mapIframe.src = osmSrc;
+          mapIframe.loading = 'lazy';
+          mapIframe.style.cssText = 'width:100%;height:290px;border:0;border-radius:12px 12px 0 0;display:block;';
+          osmWrap.innerHTML = '';
+          osmWrap.style.padding = '0';
+          osmWrap.appendChild(mapIframe);
+        }
+        function geocodeVenueFallback() {
+          if (!osmWrap) return;
+          if (!fallbackVenue) {
+            osmWrap.textContent = 'Click "Get Directions" to view location on Google Maps.';
+            return;
+          }
+          fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(fallbackVenue))
+            .then(function(r) { return r.ok ? r.json() : []; })
+            .then(function(results) {
+              if (Array.isArray(results) && results[0] && results[0].lat && results[0].lon) {
+                renderOsmCoords(parseFloat(results[0].lat), parseFloat(results[0].lon));
+              } else {
+                osmWrap.textContent = fallbackVenue;
+              }
+            })
+            .catch(function() { osmWrap.textContent = fallbackVenue; });
+        }
+        if (osmWrap && fallbackMapUrl) {
+          var apiOrigin = '';
+          try {
+            if (window.parent && window.parent !== window && window.parent.location && window.parent.location.origin) {
+              apiOrigin = window.parent.location.origin;
+            } else if (window.location && window.location.origin && window.location.origin !== 'null') {
+              apiOrigin = window.location.origin;
+            }
+          } catch (e) {}
+          fetch(apiOrigin + '/api/public/resolve-map?url=' + encodeURIComponent(fallbackMapUrl))
+            .then(function(r) { return r.ok ? r.json() : null; })
+            .then(function(res) {
+              if (res && res.success && typeof res.lat === 'number' && typeof res.lng === 'number') {
+                renderOsmCoords(res.lat, res.lng);
+              } else {
+                geocodeVenueFallback();
+              }
+            })
+            .catch(function() { geocodeVenueFallback(); });
+        } else {
+          geocodeVenueFallback();
+        }
+      } else if (isPersonalized) {
+        mapEl.setAttribute('data-markers', '[]');
+        var mapCard = mapEl.closest('.im-guest-rsvp__map-card');
+        if (mapCard) mapCard.style.display = 'none';
+        var rsvpGridEl = document.querySelector('.im-guest-rsvp__grid');
+        if (rsvpGridEl) rsvpGridEl.style.gridTemplateColumns = '1fr';
+      }
+    } else if (mapEl && isPersonalized) {
+      mapEl.setAttribute('data-markers', '[]');
+      var emptyMapCard = mapEl.closest('.im-guest-rsvp__map-card');
+      if (emptyMapCard) emptyMapCard.style.display = 'none';
+      var rsvpGridEmpty = document.querySelector('.im-guest-rsvp__grid');
+      if (rsvpGridEmpty) rsvpGridEmpty.style.gridTemplateColumns = '1fr';
+    }
+
+    if (isPersonalized && data.rsvpEnabled === false) {
+      var visibleMapCard = document.querySelector('.im-guest-rsvp__map-card');
+      if (!visibleMapCard || visibleMapCard.style.display === 'none') {
+        var rsvpWholeSection = document.querySelector('.im-guest-rsvp');
+        if (rsvpWholeSection) rsvpWholeSection.style.display = 'none';
+      }
+    }
+
+    // 9. Background Music
+    var musicWrap = document.querySelector('.im-music-toggle');
+    var musicAudio = document.querySelector('.im-music-toggle__audio');
+    if (musicWrap && musicAudio) {
+      if (data.backgroundMusicUrl) {
+        musicWrap.style.display = '';
+        if (musicAudio.getAttribute('src') !== data.backgroundMusicUrl) {
+          musicAudio.src = data.backgroundMusicUrl;
+          try { musicAudio.load(); } catch (e) {}
+        }
+      } else if (isPersonalized) {
+        musicWrap.style.display = 'none';
+        musicAudio.removeAttribute('src');
+        try { musicAudio.pause(); } catch (e) {}
+      }
+    }
+  }
+
+  window.__MANGAL_INIT_ENHANCEMENTS__ = initSwayamvarEnhancements;
+  initSwayamvarEnhancements();
+})();
+</script>
 		<script src="assets/js/main.js"></script>
 	</body>
 

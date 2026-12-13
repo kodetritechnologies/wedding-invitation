@@ -31,11 +31,13 @@ export function rewriteAssetUrls(html: string, assetPrefix: string): string {
     }
   );
 
-  // 2. Handle url('...') in inline styles (avoid matching JS identifiers like fooUrl(url))
+  // 2. Handle url('...') in inline styles (avoid matching JS identifiers like fooUrl(url) or JS string concatenation)
   return rewritten.replace(
-    /(?<![a-zA-Z0-9_-])url\(\s*(["']?)(?!https?:\/\/|\/\/|\/|#|data:)(.*?)\1\s*\)/gi,
+    /(?<![a-zA-Z0-9_-])url\(\s*(["']?)(?!https?:\/\/|\/\/|\/|#|data:)([^)"'+]+)\1\s*\)/gi,
     (_match, quote, relPath) => {
-      const cleanRel = relPath.startsWith("./") ? relPath.substring(2) : relPath;
+      const trimmed = relPath.trim();
+      if (!trimmed || /[()]/.test(trimmed)) return _match;
+      const cleanRel = trimmed.startsWith("./") ? trimmed.substring(2) : trimmed;
       return `url(${quote}${cleanPrefix}/${cleanRel}${quote})`;
     }
   );
@@ -137,8 +139,27 @@ export async function renderTemplateHtml(options: RenderTemplateOptions): Promis
     designSettingsOverrides
   );
 
-  // 3. Resolve dynamic placeholders with customer-specific data
-  processedHtml = resolvePlaceholders(processedHtml, customerData);
+  // 3. Resolve dynamic placeholders with customer-specific data.
+  // In non-personalized demo mode, fall back to manifest defaults so the preview looks complete.
+  // In personalized mode (customize / live), only fall back generic copy fields not in the form.
+  const isPersonalizedRender = Boolean(customerData.isPersonalized || customerData.slug);
+  const personalizedSafeFallbacks = new Set(["invitationMessage", "thankYouMessage"]);
+  const placeholderFallbacks: Record<string, string> = {};
+  if (Array.isArray(manifest.customerFields)) {
+    for (const field of manifest.customerFields) {
+      if (
+        field?.key &&
+        typeof field.defaultValue === "string" &&
+        field.defaultValue.trim() &&
+        (!isPersonalizedRender || personalizedSafeFallbacks.has(field.key))
+      ) {
+        placeholderFallbacks[field.key] = field.defaultValue;
+      }
+    }
+  }
+  processedHtml = resolvePlaceholders(processedHtml, customerData, {
+    fallbacks: placeholderFallbacks,
+  });
 
   // 4. Ensure viewport meta is present for perfect mobile responsiveness
   if (!processedHtml.includes("<meta name=\"viewport\"") && !processedHtml.includes("<meta name='viewport'")) {
@@ -168,8 +189,13 @@ export async function renderTemplateHtml(options: RenderTemplateOptions): Promis
     events: Array.isArray(customerData.events) ? customerData.events : [],
     couplePhotos: customerData.couplePhotos || { groomPhoto: "", bridePhoto: "" },
     galleryPhotos: Array.isArray(customerData.galleryPhotos) ? customerData.galleryPhotos : [],
+    side: customerData.side === "bride" ? "bride" : "groom",
     groomName: customerData.groomName || "",
+    groomShortName: customerData.groomShortName || "",
     brideName: customerData.brideName || "",
+    brideShortName: customerData.brideShortName || "",
+    invitationMessage: customerData.invitationMessage || "",
+    thankYouMessage: customerData.thankYouMessage || "",
     groomParents: customerData.groomParents || customerData.groomParentsName || "",
     groomParentsPrefix: customerData.groomParentsPrefix || "",
     groomGrandparentsPrefix: customerData.groomGrandparentsPrefix || "",

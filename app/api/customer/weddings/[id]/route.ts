@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Wedding from "@/models/Wedding";
@@ -12,7 +13,35 @@ type RouteContext = {
   params: Promise<{ id: string }>;
 };
 
-// GET /api/admin/weddings/[id] - Get single wedding with analytics/RSVP breakdown
+function computeRsvpStats(
+  guests: Array<{ rsvpStatus?: string; attendeeCount?: number }>
+) {
+  let attending = 0;
+  let declined = 0;
+  let pending = 0;
+  let totalExpectedAttendees = 0;
+
+  for (const g of guests) {
+    if (g.rsvpStatus === "attending") {
+      attending++;
+      totalExpectedAttendees += g.attendeeCount || 1;
+    } else if (g.rsvpStatus === "declined") {
+      declined++;
+    } else {
+      pending++;
+    }
+  }
+
+  return {
+    totalGuests: guests.length,
+    attending,
+    declined,
+    pending,
+    totalExpectedAttendees,
+  };
+}
+
+// GET /api/customer/weddings/[id] - Get single wedding with analytics/RSVP breakdown
 export async function GET(req: NextRequest, context: RouteContext) {
   try {
     const auth = getAuthUser(req);
@@ -21,11 +50,49 @@ export async function GET(req: NextRequest, context: RouteContext) {
     }
 
     const { id } = await context.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return NextResponse.json(
+        { success: false, error: "Invalid wedding ID" },
+        { status: 400 }
+      );
+    }
+
+    const includeGuests = new URL(req.url).searchParams.get("includeGuests") === "1";
+
     await dbConnect();
 
+    if (includeGuests) {
+      // Single-roundtrip fast path for /dashboard/weddings/[id]
+      const [wedding, guests] = await Promise.all([
+        Wedding.findOne({ _id: id, customerId: auth.userId })
+          .select("title brideName groomName weddingDate venue city slug status templateId")
+          .populate("templateId", "name slug format")
+          .lean(),
+        Guest.find({ weddingId: id, customerId: auth.userId })
+          .select("name phone email inviteCode rsvpStatus attendeeCount guestMessage createdAt")
+          .sort({ createdAt: -1 })
+          .lean(),
+      ]);
+
+      if (!wedding) {
+        return NextResponse.json(
+          { success: false, error: "Wedding not found or unauthorized" },
+          { status: 404 }
+        );
+      }
+
+      return NextResponse.json({
+        success: true,
+        wedding,
+        guests,
+        rsvpStats: computeRsvpStats(guests),
+      });
+    }
+
     const wedding = await Wedding.findOne({ _id: id, customerId: auth.userId })
-      .populate("clientId", "name phone email")
-      .populate("templateId", "name slug format");
+      .select("-templateContent -gallery -vendorContacts")
+      .populate("templateId", "name slug format")
+      .lean();
 
     if (!wedding) {
       return NextResponse.json(
@@ -34,23 +101,45 @@ export async function GET(req: NextRequest, context: RouteContext) {
       );
     }
 
-    // Fetch related events
-    const events = await WeddingEvent.find({ weddingId: id, customerId: auth.userId }).sort({
-      order: 1,
-      date: 1,
-    });
+    const [events, statsAgg] = await Promise.all([
+      WeddingEvent.find({ weddingId: id, customerId: auth.userId })
+        .sort({ order: 1, date: 1 })
+        .lean(),
+      Guest.aggregate([
+        {
+          $match: {
+            weddingId: new mongoose.Types.ObjectId(id),
+            customerId: new mongoose.Types.ObjectId(auth.userId),
+          },
+        },
+        {
+          $group: {
+            _id: "$rsvpStatus",
+            count: { $sum: 1 },
+            attendees: { $sum: { $ifNull: ["$attendeeCount", 1] } },
+          },
+        },
+      ]),
+    ]);
 
-    // Aggregate RSVP statistics
-    const guests = await Guest.find({ weddingId: id, customerId: auth.userId });
     const rsvpStats = {
-      totalGuests: guests.length,
-      attending: guests.filter((g) => g.rsvpStatus === "attending").length,
-      declined: guests.filter((g) => g.rsvpStatus === "declined").length,
-      pending: guests.filter((g) => g.rsvpStatus === "pending").length,
-      totalExpectedAttendees: guests
-        .filter((g) => g.rsvpStatus === "attending")
-        .reduce((sum, g) => sum + (g.attendeeCount || 1), 0),
+      totalGuests: 0,
+      attending: 0,
+      declined: 0,
+      pending: 0,
+      totalExpectedAttendees: 0,
     };
+    for (const row of statsAgg) {
+      rsvpStats.totalGuests += row.count;
+      if (row._id === "attending") {
+        rsvpStats.attending = row.count;
+        rsvpStats.totalExpectedAttendees = row.attendees;
+      } else if (row._id === "declined") {
+        rsvpStats.declined = row.count;
+      } else if (row._id === "pending") {
+        rsvpStats.pending = row.count;
+      }
+    }
 
     return NextResponse.json({
       success: true,

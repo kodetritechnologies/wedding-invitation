@@ -61,6 +61,7 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
   const [guests, setGuests] = useState<GuestItem[]>([]);
   const [rsvpStats, setRsvpStats] = useState<RsvpStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [copiedLink, setCopiedLink] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [sharingPdf, setSharingPdf] = useState(false);
@@ -76,29 +77,25 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
   const [guestEmail, setGuestEmail] = useState("");
   const [guestHeadcount, setGuestHeadcount] = useState(1);
 
-  const loadWeddingData = async () => {
+  const loadWeddingData = async (showLoader = true) => {
     try {
-      setLoading(true);
-      const [resW, resG] = await Promise.all([
-        fetch(`/api/customer/weddings/${weddingId}`),
-        fetch(`/api/customer/weddings/${weddingId}/guests`),
-      ]);
-
+      if (showLoader) setLoading(true);
+      setLoadError("");
+      const resW = await fetch(`/api/customer/weddings/${weddingId}?includeGuests=1`);
       const dataW = await resW.json();
-      const dataG = await resG.json();
 
-      if (dataW.success) {
+      if (resW.ok && dataW.success) {
         setWedding(dataW.wedding);
         setRsvpStats(dataW.rsvpStats || null);
-      }
-
-      if (dataG.success) {
-        setGuests(dataG.guests || []);
+        setGuests(dataW.guests || []);
+      } else {
+        setLoadError(dataW.error || "Wedding not found or unable to load.");
       }
     } catch (err) {
       console.error("Failed to load wedding details", err);
+      setLoadError("Failed to load wedding details. Please try again.");
     } finally {
-      setLoading(false);
+      if (showLoader) setLoading(false);
     }
   };
 
@@ -159,7 +156,7 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
       setGuestEmail("");
       setGuestHeadcount(1);
       setShowAddGuestModal(false);
-      loadWeddingData();
+      loadWeddingData(false);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Error adding guest";
       setActionError(msg);
@@ -176,18 +173,34 @@ function WeddingDetailContent({ weddingId }: { weddingId: string }) {
         method: "DELETE",
       });
       if (res.ok) {
-        loadWeddingData();
+        loadWeddingData(false);
       }
     } catch (err) {
       console.error("Delete guest error", err);
     }
   };
 
-  if (loading || !wedding) {
+  if (loading) {
     return (
       <div className="p-12 text-center text-sm text-gray-500">
         <Loader2 className="w-8 h-8 animate-spin mx-auto text-rose-600 mb-2" />
         Loading wedding workspace...
+      </div>
+    );
+  }
+
+  if (loadError || !wedding) {
+    return (
+      <div className="bg-white rounded-2xl border border-[#EADBCE] p-8 text-center space-y-3 shadow-xs">
+        <p className="text-sm font-semibold text-[#6B0D14]">
+          {loadError || "Wedding not found"}
+        </p>
+        <Link
+          href="/dashboard/weddings"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#6B0D14] text-[#FFF3DA] text-xs font-semibold hover:bg-[#5A0A10] transition"
+        >
+          Back to My Weddings
+        </Link>
       </div>
     );
   }

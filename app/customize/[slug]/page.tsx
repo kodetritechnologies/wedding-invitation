@@ -530,8 +530,9 @@ function CustomizeContent({ slug }: { slug: string }) {
     setTimeout(() => setSavedStatus("saved"), 300);
   };
 
-  const handleOpenPreview = () => {
-    void saveDraftToStorage(slug, {
+  const handleOpenPreview = async () => {
+    const previewWin = window.open("", "_blank");
+    await saveDraftToStorage(slug, {
       basicInfo,
       parentsInfo,
       couplePhotos,
@@ -541,7 +542,13 @@ function CustomizeContent({ slug }: { slug: string }) {
       rsvpInfo,
       dynamicFieldsData,
     });
-    window.open(`/preview/${encodeURIComponent(slug)}?draft=1`, "_blank", "noopener,noreferrer");
+    const url = `/preview/${encodeURIComponent(slug)}?draft=1`;
+    if (previewWin) {
+      previewWin.opener = null;
+      previewWin.location.href = url;
+    } else {
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
   };
 
   const validateMinLength = (value: string, label: string, min = 3): string | null => {

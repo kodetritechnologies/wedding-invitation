@@ -37,6 +37,11 @@ export interface ISiteSettings extends Document {
     fileName?: string;
     fileUrl?: string;
   };
+  defaultShagun?: {
+    qrUrl?: string;
+    upiId?: string;
+    label?: string;
+  };
   smtp?: {
     host?: string;
     port?: number;
@@ -155,6 +160,11 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
       fileName: { type: String, default: "", trim: true },
       fileUrl: { type: String, default: "", trim: true },
     },
+    defaultShagun: {
+      qrUrl: { type: String, default: "", trim: true },
+      upiId: { type: String, default: "", trim: true },
+      label: { type: String, default: "Shagun & Blessings", trim: true },
+    },
     smtp: {
       host: { type: String, default: "", trim: true },
       port: { type: Number, default: 587 },
@@ -170,7 +180,11 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
   }
 );
 
-if (mongoose.models.SiteSettings && !mongoose.models.SiteSettings.schema.path("smtp.pass")) {
+if (
+  mongoose.models.SiteSettings &&
+  (!mongoose.models.SiteSettings.schema.path("smtp.pass") ||
+    !mongoose.models.SiteSettings.schema.path("defaultShagun.upiId"))
+) {
   delete mongoose.models.SiteSettings;
 }
 

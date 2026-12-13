@@ -14,7 +14,9 @@ import {
   Music,
   Upload,
   X,
+  QrCode,
 } from "lucide-react";
+import { compressImageToDataUrl } from "@/lib/draftStorage";
 
 interface SiteSettingsState {
   siteName: string;
@@ -52,6 +54,11 @@ interface SiteSettingsState {
   defaultMusic: {
     fileName: string;
     fileUrl: string;
+  };
+  defaultShagun: {
+    qrUrl: string;
+    upiId: string;
+    label: string;
   };
 }
 
@@ -92,6 +99,11 @@ export default function WebsiteSettingsPage() {
     defaultMusic: {
       fileName: "",
       fileUrl: "",
+    },
+    defaultShagun: {
+      qrUrl: "",
+      upiId: "",
+      label: "Shagun & Blessings",
     },
   });
 
@@ -147,6 +159,10 @@ export default function WebsiteSettingsPage() {
                 ...prev.defaultMusic,
                 ...(data.settings.defaultMusic || {}),
               },
+              defaultShagun: {
+                ...prev.defaultShagun,
+                ...(data.settings.defaultShagun || {}),
+              },
             }));
           }
         }
@@ -198,6 +214,20 @@ export default function WebsiteSettingsPage() {
       setSettingsError(msg);
     } finally {
       setUploadingMusic(false);
+    }
+  };
+
+  const handleDefaultShagunQrUpload = async (file: File | undefined) => {
+    if (!file) return;
+    const dataUrl = await compressImageToDataUrl(file, 600, 0.85);
+    if (dataUrl) {
+      setSiteSettings((prev) => ({
+        ...prev,
+        defaultShagun: {
+          ...prev.defaultShagun,
+          qrUrl: dataUrl,
+        },
+      }));
     }
   };
 
@@ -710,6 +740,132 @@ export default function WebsiteSettingsPage() {
                   src={siteSettings.defaultMusic.fileUrl}
                   className="w-full h-9"
                 />
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Default Shagun QR & UPI Card */}
+        <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl p-5 space-y-4">
+          <div className="flex items-center gap-2 border-b border-zinc-800 pb-3">
+            <QrCode className="w-4 h-4 text-amber-400" />
+            <div>
+              <h2 className="text-sm font-semibold text-white">Default Shagun QR &amp; UPI</h2>
+              <p className="text-[11px] text-zinc-400">
+                Used automatically on invitations when Shagun is enabled and no wedding or customer-level QR/UPI is set.
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-medium text-zinc-300 mb-1">
+                  Default Section Heading
+                </label>
+                <input
+                  type="text"
+                  value={siteSettings.defaultShagun.label}
+                  onChange={(e) =>
+                    setSiteSettings({
+                      ...siteSettings,
+                      defaultShagun: {
+                        ...siteSettings.defaultShagun,
+                        label: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="Shagun & Blessings"
+                  className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-xs focus:outline-none focus:border-amber-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-medium text-zinc-300 mb-1">
+                  Default UPI ID <span className="text-zinc-500">(auto-QR if no image)</span>
+                </label>
+                <input
+                  type="text"
+                  value={siteSettings.defaultShagun.upiId}
+                  onChange={(e) =>
+                    setSiteSettings({
+                      ...siteSettings,
+                      defaultShagun: {
+                        ...siteSettings.defaultShagun,
+                        upiId: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="e.g. mangalpatrika@okaxis"
+                  className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-xs focus:outline-none focus:border-amber-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-medium text-zinc-300 mb-1">
+                Default QR Code Image
+              </label>
+              <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+                <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium cursor-pointer transition border border-zinc-700 shrink-0">
+                  <Upload className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Upload QR Image</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      void handleDefaultShagunQrUpload(e.target.files?.[0]);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+
+                <input
+                  type="text"
+                  value={siteSettings.defaultShagun.qrUrl}
+                  onChange={(e) =>
+                    setSiteSettings({
+                      ...siteSettings,
+                      defaultShagun: {
+                        ...siteSettings.defaultShagun,
+                        qrUrl: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="Or paste QR image URL (https://...)"
+                  className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-xs focus:outline-none focus:border-amber-500"
+                />
+              </div>
+            </div>
+
+            {siteSettings.defaultShagun.qrUrl && (
+              <div className="p-3 rounded-lg bg-zinc-950 border border-zinc-800 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={siteSettings.defaultShagun.qrUrl}
+                    alt="Default Shagun QR Preview"
+                    className="w-14 h-14 object-contain rounded bg-white p-1"
+                  />
+                  <span className="text-[11px] text-zinc-400">Default QR active</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSiteSettings({
+                      ...siteSettings,
+                      defaultShagun: {
+                        ...siteSettings.defaultShagun,
+                        qrUrl: "",
+                      },
+                    })
+                  }
+                  className="text-zinc-400 hover:text-red-400 flex items-center gap-1 text-[11px] cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>Remove</span>
+                </button>
               </div>
             )}
           </div>

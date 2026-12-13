@@ -84,6 +84,13 @@ export async function PUT(req: NextRequest) {
           fileUrl: body.defaultMusic?.fileUrl ?? "",
         };
       }
+      if (body.defaultShagun !== undefined) {
+        setPayload.defaultShagun = {
+          qrUrl: String(body.defaultShagun?.qrUrl ?? "").trim(),
+          upiId: String(body.defaultShagun?.upiId ?? "").trim(),
+          label: String(body.defaultShagun?.label ?? "").trim() || "Shagun & Blessings",
+        };
+      }
       if (body.smtp !== undefined) {
         const existing = await SiteSettings.findOne().select("smtp").lean();
         const incomingPass =

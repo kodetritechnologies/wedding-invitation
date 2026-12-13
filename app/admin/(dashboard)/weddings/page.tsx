@@ -43,6 +43,36 @@ export default function WeddingsPage() {
     shagunLabel: "Shagun & Blessings",
   });
   const [savingShagun, setSavingShagun] = useState(false);
+  const [siteDefaultShagun, setSiteDefaultShagun] = useState({
+    qrUrl: "",
+    upiId: "",
+    label: "Shagun & Blessings",
+  });
+
+  useEffect(() => {
+    const loadDefaultShagun = async () => {
+      try {
+        const token =
+          typeof window !== "undefined"
+            ? localStorage.getItem("shaadi_super_admin_token")
+            : null;
+        const headers: Record<string, string> = {};
+        if (token) headers["Authorization"] = `Bearer ${token}`;
+        const res = await fetch("/api/admin/settings", { headers, credentials: "include" });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success && data.settings?.defaultShagun) {
+          setSiteDefaultShagun({
+            qrUrl: data.settings.defaultShagun.qrUrl || "",
+            upiId: data.settings.defaultShagun.upiId || "",
+            label: data.settings.defaultShagun.label || "Shagun & Blessings",
+          });
+        }
+      } catch {
+        // ignore
+      }
+    };
+    void loadDefaultShagun();
+  }, []);
 
   const fetchWeddings = useCallback(async (targetPage = page) => {
     try {
@@ -145,7 +175,12 @@ export default function WeddingsPage() {
 
   const handleToggleShagun = async (w: WeddingRecord) => {
     const nextEnabled = !w.settings?.shagunEnabled;
-    const hasPaymentInfo = Boolean(w.settings?.shagunQrUrl || w.settings?.shagunUpiId);
+    const hasPaymentInfo = Boolean(
+      w.settings?.shagunQrUrl ||
+        w.settings?.shagunUpiId ||
+        siteDefaultShagun.qrUrl ||
+        siteDefaultShagun.upiId
+    );
     if (nextEnabled && !hasPaymentInfo) {
       openShagunModal(w, true);
       return;
@@ -553,6 +588,48 @@ export default function WeddingsPage() {
                 </div>
               )}
             </div>
+
+            {!shagunForm.shagunQrUrl &&
+              !shagunForm.shagunUpiId &&
+              (siteDefaultShagun.qrUrl || siteDefaultShagun.upiId) && (
+                <div className="p-3 rounded-lg bg-emerald-950/40 border border-emerald-800/60 flex items-center gap-3">
+                  {siteDefaultShagun.qrUrl && (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={siteDefaultShagun.qrUrl}
+                      alt="Default QR"
+                      className="w-11 h-11 object-contain rounded bg-white p-1 shrink-0"
+                    />
+                  )}
+                  <div className="text-[11px] text-emerald-200 min-w-0">
+                    <p className="font-semibold">Global Default Shagun Active</p>
+                    <p className="text-emerald-300/80 truncate">
+                      {siteDefaultShagun.upiId
+                        ? `UPI: ${siteDefaultShagun.upiId}`
+                        : "Default QR image will be used"}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+            {(shagunForm.shagunQrUrl || shagunForm.shagunUpiId) &&
+              (siteDefaultShagun.qrUrl || siteDefaultShagun.upiId) && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setShagunForm((prev) => ({
+                        ...prev,
+                        shagunQrUrl: "",
+                        shagunUpiId: "",
+                      }))
+                    }
+                    className="text-[11px] font-medium text-amber-400 hover:text-amber-300 cursor-pointer"
+                  >
+                    Reset to Global Default
+                  </button>
+                </div>
+              )}
 
             <div className="flex items-center justify-end gap-2 pt-2">
               <button

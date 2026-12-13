@@ -1312,25 +1312,64 @@
     var data = window.__MANGAL_CUSTOMER_DATA__ || {};
     var isPersonalized = Boolean(data.isPersonalized || data.slug);
 
-    // 1. Names, Parents & Hashtag
-    if (data.groomName) {
-      document.querySelectorAll('.im-hero-video-nc__name, .im-wording__name').forEach(function(el, i) {
-        if (i === 0) el.textContent = data.groomName;
-      });
-      var groomCardName = document.querySelectorAll('.im-couple-profile__name')[0];
-      if (groomCardName) groomCardName.textContent = data.groomName;
+    // 1. Names, Side, Initials, Parents & Hashtag
+    var isBrideSide = data.side === 'bride';
+    var groomFull = data.groomName || '';
+    var brideFull = data.brideName || '';
+    var groomHero = data.groomShortName || groomFull;
+    var brideHero = data.brideShortName || brideFull;
+
+    var heroNames = document.querySelectorAll('.im-hero-video-nc__name');
+    if (heroNames[0] && (groomHero || brideHero)) {
+      heroNames[0].textContent = isBrideSide ? (brideHero || groomHero) : (groomHero || brideHero);
     }
-    if (data.brideName) {
-      document.querySelectorAll('.im-hero-video-nc__name, .im-wording__name').forEach(function(el, i) {
-        if (i === 1) el.textContent = data.brideName;
-      });
-      var brideCardName = document.querySelectorAll('.im-couple-profile__name')[1];
-      if (brideCardName) brideCardName.textContent = data.brideName;
+    if (heroNames[1] && groomHero && brideHero) {
+      heroNames[1].textContent = isBrideSide ? groomHero : brideHero;
     }
-    if (data.groomName && data.brideName) {
+
+    var wordingNames = document.querySelectorAll('.im-wording__name');
+    if (wordingNames[0] && (groomFull || brideFull)) {
+      wordingNames[0].textContent = isBrideSide ? (brideFull || groomFull) : (groomFull || brideFull);
+    }
+    if (wordingNames[1] && groomFull && brideFull) {
+      wordingNames[1].textContent = isBrideSide ? groomFull : brideFull;
+    }
+
+    var coupleCardNames = document.querySelectorAll('.im-couple-profile__name');
+    if (groomFull && coupleCardNames[0]) coupleCardNames[0].textContent = groomFull;
+    if (brideFull && coupleCardNames[1]) coupleCardNames[1].textContent = brideFull;
+
+    if ((groomHero || groomFull) && (brideHero || brideFull)) {
       var footerNames = document.querySelector('.im-love-footer__names');
-      if (footerNames) footerNames.textContent = data.groomName + ' & ' + data.brideName;
+      if (footerNames) {
+        var firstFooter = isBrideSide ? (brideHero || brideFull) : (groomHero || groomFull);
+        var secondFooter = isBrideSide ? (groomHero || groomFull) : (brideHero || brideFull);
+        footerNames.textContent = firstFooter + ' & ' + secondFooter;
+      }
+      var initialsEl = document.querySelector('.im-love-footer__initials-text');
+      if (initialsEl) {
+        var gInit = String(groomHero || groomFull).trim().charAt(0).toUpperCase();
+        var bInit = String(brideHero || brideFull).trim().charAt(0).toUpperCase();
+        if (gInit && bInit) {
+          initialsEl.textContent = isBrideSide ? (bInit + ' & ' + gInit) : (gInit + ' & ' + bInit);
+        }
+      }
     }
+
+    var reqEl = document.querySelector('.im-wording__request');
+    if (reqEl) {
+      if (data.invitationMessage && String(data.invitationMessage).trim()) {
+        reqEl.textContent = String(data.invitationMessage).trim();
+      } else if (isBrideSide) {
+        reqEl.textContent = 'Cordially request the honor of your presence at the wedding celebration of our beloved daughter';
+      }
+    }
+
+    var thankYouEl = document.querySelector('.im-love-footer__thank-you');
+    if (thankYouEl && data.thankYouMessage && String(data.thankYouMessage).trim()) {
+      thankYouEl.textContent = String(data.thankYouMessage).trim();
+    }
+
     var hashtagVal = data.weddingHashtag || data.hashtag;
     if (hashtagVal) {
       document.querySelectorAll('.im-hashtag__tag').forEach(function(el) {
@@ -1346,10 +1385,6 @@
     var bpWording = document.querySelector('.im-wording__parents--second');
     var bpPrefix = document.querySelector('.im-wording__prefix');
     var parentBoxes = document.querySelectorAll('.im-couple-profile__parent-info-box');
-
-    if (bpPrefix && data.brideParentsPrefix) {
-      bpPrefix.textContent = data.brideParentsPrefix;
-    }
 
     if (parentBoxes[0]) {
       var gLines = [];
@@ -1383,14 +1418,31 @@
       }
     }
 
+    function buildWordingParentsHtml(parentsName, grandparentsName, grandparentsPrefix) {
+      var html = parentsName ? escHtml(parentsName) : '';
+      if (grandparentsName) {
+        var grandText = grandparentsPrefix + ' ' + grandparentsName;
+        html += (html ? '<br><span style="font-size:13px;font-weight:500;opacity:0.88;">' : '') + escHtml(grandText) + (html ? '</span>' : '');
+      }
+      return html;
+    }
+
+    var firstParentsHtml = isBrideSide
+      ? buildWordingParentsHtml(data.brideParents, data.brideGrandparentsName, data.brideGrandparentsPrefix || 'Grand Daughter of')
+      : buildWordingParentsHtml(data.groomParents, data.groomGrandparentsName, data.groomGrandparentsPrefix || 'Grand Son of');
+    var secondParentsHtml = isBrideSide
+      ? buildWordingParentsHtml(data.groomParents, data.groomGrandparentsName, data.groomGrandparentsPrefix || 'Grand Son of')
+      : buildWordingParentsHtml(data.brideParents, data.brideGrandparentsName, data.brideGrandparentsPrefix || 'Grand Daughter of');
+    var secondHasParents = isBrideSide ? Boolean(data.groomParents) : Boolean(data.brideParents);
+    var secondPrefixText = isBrideSide ? (data.groomParentsPrefix || 'Son of') : (data.brideParentsPrefix || 'Daughter of');
+
+    if (bpPrefix && secondHasParents) {
+      bpPrefix.textContent = secondPrefixText;
+    }
+
     if (gpWording) {
-      if (data.groomParents || data.groomGrandparentsName) {
-        var gpHtml = data.groomParents ? escHtml(data.groomParents) : '';
-        if (data.groomGrandparentsName) {
-          var gGrandText = (data.groomGrandparentsPrefix || 'Grand Son of') + ' ' + data.groomGrandparentsName;
-          gpHtml += (gpHtml ? '<br><span style="font-size:13px;font-weight:500;opacity:0.88;">' : '') + escHtml(gGrandText) + (gpHtml ? '</span>' : '');
-        }
-        gpWording.innerHTML = gpHtml;
+      if (firstParentsHtml) {
+        gpWording.innerHTML = firstParentsHtml;
         gpWording.style.display = '';
       } else if (isPersonalized) {
         gpWording.style.display = 'none';
@@ -1398,15 +1450,10 @@
     }
 
     if (bpWording) {
-      if (data.brideParents || data.brideGrandparentsName) {
-        var bpHtml = data.brideParents ? escHtml(data.brideParents) : '';
-        if (data.brideGrandparentsName) {
-          var bGrandText = (data.brideGrandparentsPrefix || 'Grand Daughter of') + ' ' + data.brideGrandparentsName;
-          bpHtml += (bpHtml ? '<br><span style="font-size:13px;font-weight:500;opacity:0.88;">' : '') + escHtml(bGrandText) + (bpHtml ? '</span>' : '');
-        }
-        bpWording.innerHTML = bpHtml;
+      if (secondParentsHtml) {
+        bpWording.innerHTML = secondParentsHtml;
         bpWording.style.display = '';
-        if (bpPrefix) bpPrefix.style.display = data.brideParents ? '' : 'none';
+        if (bpPrefix) bpPrefix.style.display = secondHasParents ? '' : 'none';
       } else if (isPersonalized) {
         bpWording.style.display = 'none';
         if (bpPrefix) bpPrefix.style.display = 'none';
@@ -1500,13 +1547,31 @@
       photoWraps[1].style.display = 'none';
     }
 
-    // 5. Polaroid Gallery & Lightbox (galleryPhotos)
+    // 5. Polaroid Gallery & Lightbox (galleryPhotos, supports up to 15+ photos)
     var gList = Array.isArray(data.galleryPhotos) ? data.galleryPhotos : (Array.isArray(data.gallery) ? data.gallery : []);
     var gUrls = gList.map(function(g) { return typeof g === 'string' ? g : (g && g.url ? g.url : ''); }).filter(Boolean);
     var galleryInnerEl = document.querySelector('.im-gallery-polaroid__inner');
     var gallerySectionEl = galleryInnerEl ? galleryInnerEl.closest('section') : null;
     if (gUrls.length > 0) {
       if (gallerySectionEl) gallerySectionEl.style.display = '';
+      var polaroidTrack = document.querySelector('[data-polaroid-track]');
+      var existingSlots = document.querySelectorAll('.im-gallery-polaroid__slot');
+      var templateSlot = existingSlots[0];
+      if (polaroidTrack && templateSlot) {
+        var tilts = ['-3deg', '2.4deg', '-1.6deg', '3.2deg', '-2.4deg', '1.4deg'];
+        while (polaroidTrack.querySelectorAll('.im-gallery-polaroid__slot').length < gUrls.length) {
+          var newSlot = templateSlot.cloneNode(true);
+          var newIdx = polaroidTrack.querySelectorAll('.im-gallery-polaroid__slot').length;
+          var newCard = newSlot.querySelector('[data-polaroid-card]');
+          if (newCard) {
+            newCard.setAttribute('data-photo-index', String(newIdx));
+            newCard.setAttribute('aria-label', 'Open photo ' + (newIdx + 1));
+            newCard.style.setProperty('--im-polaroid-tilt', tilts[newIdx % tilts.length]);
+            newCard.style.setProperty('--im-polaroid-delay', '-' + (newIdx % 4) + 's');
+          }
+          polaroidTrack.appendChild(newSlot);
+        }
+      }
       var slots = document.querySelectorAll('.im-gallery-polaroid__slot');
       slots.forEach(function(slot, idx) {
         var img = slot.querySelector('.im-gallery-polaroid__photo');
@@ -1514,19 +1579,33 @@
           if (img) img.src = gUrls[idx];
           slot.style.display = '';
         } else {
-          slot.style.display = 'none';
+          slot.remove();
         }
       });
-      var lightboxImgs = document.querySelectorAll('.im-gallery-coverflow__lightbox-img');
-      lightboxImgs.forEach(function(img, idx) {
-        var url = gUrls[idx % gUrls.length];
-        img.setAttribute('data-src', url);
-        if (img.src) img.src = url;
+
+      var lightboxTrack = document.querySelector('[data-lightbox-track]');
+      var existingSlides = document.querySelectorAll('.im-gallery-coverflow__lightbox-slide');
+      var templateSlide = existingSlides[0];
+      if (lightboxTrack && templateSlide) {
+        while (lightboxTrack.querySelectorAll('.im-gallery-coverflow__lightbox-slide').length < gUrls.length) {
+          lightboxTrack.appendChild(templateSlide.cloneNode(true));
+        }
+      }
+      var lightboxSlides = document.querySelectorAll('.im-gallery-coverflow__lightbox-slide');
+      lightboxSlides.forEach(function(slide, idx) {
+        var img = slide.querySelector('.im-gallery-coverflow__lightbox-img');
+        if (idx < gUrls.length) {
+          if (img) {
+            img.setAttribute('data-src', gUrls[idx]);
+            if (img.src) img.src = gUrls[idx];
+          }
+          slide.style.display = '';
+        } else {
+          slide.remove();
+        }
       });
     } else if (isPersonalized) {
-      var galleryInner = document.querySelector('.im-gallery-polaroid__inner');
-      var gallerySection = galleryInner ? galleryInner.closest('section') : null;
-      if (gallerySection) gallerySection.style.display = 'none';
+      if (gallerySectionEl) gallerySectionEl.style.display = 'none';
     }
 
     // 6. Dynamic Events List (data.events)
@@ -1591,7 +1670,9 @@
       var rsvpGrid = document.querySelector('.im-guest-rsvp__grid');
       if (rsvpGrid) rsvpGrid.style.gridTemplateColumns = '1fr';
     } else if (rsvpForm) {
+      var rsvpEventsWrap = rsvpForm.querySelector('.im-guest-rsvp__events');
       if (Array.isArray(data.events) && data.events.length > 0) {
+        if (rsvpEventsWrap) rsvpEventsWrap.style.display = '';
         var rsvpEventsList = rsvpForm.querySelector('.im-guest-rsvp__events-list');
         if (rsvpEventsList) {
           var checkSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
@@ -1610,6 +1691,8 @@
           }).join('');
           rsvpEventsList.innerHTML = allOpt + evtOpts;
         }
+      } else if (isPersonalized && rsvpEventsWrap) {
+        rsvpEventsWrap.style.display = 'none';
       }
 
       if (data.slug) {

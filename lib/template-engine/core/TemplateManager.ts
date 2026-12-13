@@ -7,6 +7,7 @@ import { TemplateManifest, CompatibilityCheckResult } from "../types";
 import { checkManifestCompatibility } from "../validators/ManifestValidator";
 import Wedding from "@/models/Wedding";
 import SiteSettings from "@/models/SiteSettings";
+import Customer from "@/models/Customer";
 import { convertTemplateAssetsToWebp } from "@/lib/imageUpload";
 
 const PUBLIC_TEMPLATES_DIR = path.join(process.cwd(), "public", "templates");
@@ -167,6 +168,76 @@ export class TemplateManager {
     return defaultMusicUrl;
   }
 
+  private static async resolveShagunSettings(wedding: any): Promise<{
+    enabled: boolean;
+    qrUrl: string;
+    upiId: string;
+    label: string;
+  }> {
+    const enabled = Boolean(wedding?.settings?.shagunEnabled);
+    const weddingQr = wedding?.settings?.shagunQrUrl?.trim() || "";
+    const weddingUpi = wedding?.settings?.shagunUpiId?.trim() || "";
+    const weddingLabel = wedding?.settings?.shagunLabel?.trim() || "";
+
+    if (!enabled) {
+      return {
+        enabled: false,
+        qrUrl: weddingQr,
+        upiId: weddingUpi,
+        label: weddingLabel || "Shagun & Blessings",
+      };
+    }
+
+    if (weddingQr || weddingUpi) {
+      return {
+        enabled: true,
+        qrUrl: weddingQr,
+        upiId: weddingUpi,
+        label: weddingLabel || "Shagun & Blessings",
+      };
+    }
+
+    try {
+      const [customerDoc, siteDoc] = await Promise.all([
+        wedding?.customerId
+          ? Customer.findById(wedding.customerId).select("defaultShagun").lean()
+          : Promise.resolve(null),
+        SiteSettings.findOne().select("defaultShagun").lean(),
+      ]);
+
+      const custQr = customerDoc?.defaultShagun?.qrUrl?.trim() || "";
+      const custUpi = customerDoc?.defaultShagun?.upiId?.trim() || "";
+      const custLabel = customerDoc?.defaultShagun?.label?.trim() || "";
+
+      if (custQr || custUpi) {
+        return {
+          enabled: true,
+          qrUrl: custQr,
+          upiId: custUpi,
+          label: weddingLabel || custLabel || "Shagun & Blessings",
+        };
+      }
+
+      const siteQr = siteDoc?.defaultShagun?.qrUrl?.trim() || "";
+      const siteUpi = siteDoc?.defaultShagun?.upiId?.trim() || "";
+      const siteLabel = siteDoc?.defaultShagun?.label?.trim() || "";
+
+      return {
+        enabled: true,
+        qrUrl: siteQr,
+        upiId: siteUpi,
+        label: weddingLabel || siteLabel || "Shagun & Blessings",
+      };
+    } catch {
+      return {
+        enabled: true,
+        qrUrl: "",
+        upiId: "",
+        label: weddingLabel || "Shagun & Blessings",
+      };
+    }
+  }
+
   /**
    * Generates a preview HTML string with sample/dummy data.
    */
@@ -274,7 +345,10 @@ export class TemplateManager {
     // Merge wedding core fields with custom templateContent
     const tc = wedding.templateContent || {};
     const isPdfFormat = template.format === "pdf";
-    const defaultMusicUrl = isPdfFormat ? "" : await this.getDefaultMusicUrl();
+    const [defaultMusicUrl, resolvedShagun] = await Promise.all([
+      isPdfFormat ? Promise.resolve("") : this.getDefaultMusicUrl(),
+      this.resolveShagunSettings(wedding),
+    ]);
     const backgroundMusicUrl = isPdfFormat
       ? ""
       : this.resolveMusicUrl(tc.backgroundMusic, defaultMusicUrl);
@@ -291,12 +365,7 @@ export class TemplateManager {
       slug: wedding.slug,
       guest: guestInfo,
       ...tc,
-      shagun: {
-        enabled: Boolean(wedding.settings?.shagunEnabled),
-        qrUrl: wedding.settings?.shagunQrUrl || "",
-        upiId: wedding.settings?.shagunUpiId || "",
-        label: wedding.settings?.shagunLabel || "Shagun & Blessings",
-      },
+      shagun: resolvedShagun,
       backgroundMusicUrl,
       groomParents: tc.groomParents || tc.groomParentsName || "",
       brideParents: tc.brideParents || tc.brideParentsName || "",
