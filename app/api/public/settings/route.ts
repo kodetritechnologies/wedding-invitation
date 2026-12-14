@@ -49,6 +49,11 @@ export async function GET() {
           fileName: "",
           fileUrl: "",
         },
+        defaultShagun: {
+          qrUrl: "",
+          upiId: "",
+          label: "Shagun & Blessings",
+        },
       });
     }
 

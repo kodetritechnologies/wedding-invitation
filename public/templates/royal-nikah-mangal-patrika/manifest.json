@@ -1,6 +1,6 @@
 {
-  "name": "Royal Nikah – Mangal Patrika",
-  "description": "An opulent, traditional Muslim wedding and Nikah invitation template featuring arch-framed imagery, gold scratch reveal date card, polaroid gallery, and event route timeline.",
+  "name": "Royal Vivah – Mangal Patrika",
+  "description": "An opulent, traditional Indian wedding invitation template featuring arch-framed imagery, gold scratch reveal date card, polaroid gallery, and event route timeline.",
   "category": "wedding",
   "entry": "index.html",
   "version": "1.0.0",
@@ -10,36 +10,36 @@
       "label": "Groom's Full Name",
       "type": "text",
       "required": true,
-      "placeholder": "Mohammed Zaid",
-      "defaultValue": "Mohammed Zaid"
+      "placeholder": "Aarav Sharma",
+      "defaultValue": "Aarav Sharma"
     },
     {
       "key": "brideName",
       "label": "Bride's Full Name",
       "type": "text",
       "required": true,
-      "placeholder": "Ayesha Fatima",
-      "defaultValue": "Ayesha Fatima"
+      "placeholder": "Ananya Verma",
+      "defaultValue": "Ananya Verma"
     },
     {
       "key": "groomParents",
       "label": "Groom's Parents",
       "type": "text",
       "required": true,
-      "placeholder": "Mr. Farhan Khan & Mrs. Nida Farhan",
-      "defaultValue": "Mr. Farhan Khan & Mrs. Nida Farhan"
+      "placeholder": "Mr. Rajesh Sharma & Mrs. Sunita Sharma",
+      "defaultValue": "Mr. Rajesh Sharma & Mrs. Sunita Sharma"
     },
     {
       "key": "brideParents",
       "label": "Bride's Parents",
       "type": "text",
       "required": true,
-      "placeholder": "Mr. Imran Ahmed & Mrs. Sana Imran",
-      "defaultValue": "Mr. Imran Ahmed & Mrs. Sana Imran"
+      "placeholder": "Mr. Vikram Verma & Mrs. Meera Verma",
+      "defaultValue": "Mr. Vikram Verma & Mrs. Meera Verma"
     },
     {
       "key": "weddingDate",
-      "label": "Nikah Date",
+      "label": "Wedding Date",
       "type": "text",
       "required": true,
       "placeholder": "16 February 2027",
@@ -47,7 +47,7 @@
     },
     {
       "key": "weddingTime",
-      "label": "Nikah Time",
+      "label": "Wedding Time",
       "type": "text",
       "required": true,
       "placeholder": "7:00 PM",
@@ -58,16 +58,16 @@
       "label": "Main Venue Name",
       "type": "text",
       "required": true,
-      "placeholder": "Al-Noor Banquet Hall",
-      "defaultValue": "Al-Noor Banquet Hall"
+      "placeholder": "Suryagarh Palace",
+      "defaultValue": "Suryagarh Palace"
     },
     {
       "key": "venueAddress",
       "label": "Venue Address",
       "type": "textarea",
       "required": true,
-      "placeholder": "11, Habibullah Estate Rd, Hazratganj, Lucknow",
-      "defaultValue": "12 Garden Road, Hazratganj, Lucknow, Uttar Pradesh"
+      "placeholder": "12 Palace Road, Jaipur, Rajasthan",
+      "defaultValue": "12 Palace Road, Jaipur, Rajasthan"
     }
   ],
   "designSettings": [

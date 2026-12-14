@@ -66,7 +66,7 @@ body.page-checkout{overflow-x:hidden}#mivb-ep-overlay{position:fixed;inset:0;bac
 		}
 		.im-preview-loader__ring-progress {
 			fill: none;
-			stroke: url( index.html );
+			stroke: url(#im-preview-loader-gradient);
 			stroke-width: 3;
 			stroke-linecap: round;
 			stroke-dasharray: 339.292;

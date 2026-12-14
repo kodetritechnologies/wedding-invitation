@@ -24,9 +24,9 @@ export async function GET(req: NextRequest, context: RouteContext) {
     const { id } = await context.params;
     await dbConnect();
 
-    // Verify wedding ownership
-    const wedding = await Wedding.findOne({ _id: id, customerId: auth.userId });
-    if (!wedding) {
+    // Verify wedding ownership without loading the full Wedding document
+    const weddingExists = await Wedding.exists({ _id: id, customerId: auth.userId });
+    if (!weddingExists) {
       return NextResponse.json(
         { success: false, error: "Wedding not found or unauthorized" },
         { status: 404 }
@@ -36,6 +36,7 @@ export async function GET(req: NextRequest, context: RouteContext) {
     const { searchParams } = new URL(req.url);
     const search = searchParams.get("search");
     const rsvpStatus = searchParams.get("rsvpStatus");
+    const includeEvents = searchParams.get("includeEvents") === "1";
 
     const query: Record<string, unknown> = {
       weddingId: id,
@@ -54,10 +55,13 @@ export async function GET(req: NextRequest, context: RouteContext) {
       ];
     }
 
-    const guests = await Guest.find(query)
-      .populate("invitedEvents", "title eventType date")
-      .populate("attendingEvents", "title eventType date")
-      .sort({ createdAt: -1 });
+    let guestQuery = Guest.find(query).sort({ createdAt: -1 });
+    if (includeEvents) {
+      guestQuery = guestQuery
+        .populate("invitedEvents", "title eventType date")
+        .populate("attendingEvents", "title eventType date");
+    }
+    const guests = await guestQuery.lean();
 
     return NextResponse.json({
       success: true,

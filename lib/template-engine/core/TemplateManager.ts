@@ -7,6 +7,7 @@ import { TemplateManifest, CompatibilityCheckResult } from "../types";
 import { checkManifestCompatibility } from "../validators/ManifestValidator";
 import Wedding from "@/models/Wedding";
 import SiteSettings from "@/models/SiteSettings";
+import Customer from "@/models/Customer";
 import { convertTemplateAssetsToWebp } from "@/lib/imageUpload";
 
 const PUBLIC_TEMPLATES_DIR = path.join(process.cwd(), "public", "templates");
@@ -167,6 +168,76 @@ export class TemplateManager {
     return defaultMusicUrl;
   }
 
+  private static async resolveShagunSettings(wedding: any): Promise<{
+    enabled: boolean;
+    qrUrl: string;
+    upiId: string;
+    label: string;
+  }> {
+    const enabled = Boolean(wedding?.settings?.shagunEnabled);
+    const weddingQr = wedding?.settings?.shagunQrUrl?.trim() || "";
+    const weddingUpi = wedding?.settings?.shagunUpiId?.trim() || "";
+    const weddingLabel = wedding?.settings?.shagunLabel?.trim() || "";
+
+    if (!enabled) {
+      return {
+        enabled: false,
+        qrUrl: weddingQr,
+        upiId: weddingUpi,
+        label: weddingLabel || "Shagun & Blessings",
+      };
+    }
+
+    if (weddingQr || weddingUpi) {
+      return {
+        enabled: true,
+        qrUrl: weddingQr,
+        upiId: weddingUpi,
+        label: weddingLabel || "Shagun & Blessings",
+      };
+    }
+
+    try {
+      const [customerDoc, siteDoc] = await Promise.all([
+        wedding?.customerId
+          ? Customer.findById(wedding.customerId).select("defaultShagun").lean()
+          : Promise.resolve(null),
+        SiteSettings.findOne().select("defaultShagun").lean(),
+      ]);
+
+      const custQr = customerDoc?.defaultShagun?.qrUrl?.trim() || "";
+      const custUpi = customerDoc?.defaultShagun?.upiId?.trim() || "";
+      const custLabel = customerDoc?.defaultShagun?.label?.trim() || "";
+
+      if (custQr || custUpi) {
+        return {
+          enabled: true,
+          qrUrl: custQr,
+          upiId: custUpi,
+          label: weddingLabel || custLabel || "Shagun & Blessings",
+        };
+      }
+
+      const siteQr = siteDoc?.defaultShagun?.qrUrl?.trim() || "";
+      const siteUpi = siteDoc?.defaultShagun?.upiId?.trim() || "";
+      const siteLabel = siteDoc?.defaultShagun?.label?.trim() || "";
+
+      return {
+        enabled: true,
+        qrUrl: siteQr,
+        upiId: siteUpi,
+        label: weddingLabel || siteLabel || "Shagun & Blessings",
+      };
+    } catch {
+      return {
+        enabled: true,
+        qrUrl: "",
+        upiId: "",
+        label: weddingLabel || "Shagun & Blessings",
+      };
+    }
+  }
+
   /**
    * Generates a preview HTML string with sample/dummy data.
    */
@@ -186,24 +257,42 @@ export class TemplateManager {
       : path.join(PUBLIC_TEMPLATES_DIR, template.slug);
 
     // Build sample dummy data matching manifest customerFields
-    const sampleData: Record<string, any> = {
-      groomName: "Rahul Sharma",
-      brideName: "Priya Verma",
-      weddingDate: "2027-02-14",
-      venue: "Grand Heritage Palace",
-      city: "Indore",
-      story: "Two hearts united in friendship, blessed by families and destiny.",
-      familyMessage: "With heartfelt joy, we invite you and your family to celebrate our special day with us.",
-      ...sampleOverrides,
-      ...(sampleOverrides.groomParentsName && !sampleOverrides.groomParents
-        ? { groomParents: sampleOverrides.groomParentsName }
-        : {}),
-      ...(sampleOverrides.brideParentsName && !sampleOverrides.brideParents
-        ? { brideParents: sampleOverrides.brideParentsName }
-        : {}),
-    };
+    const isPersonalized = Boolean(sampleOverrides.isPersonalized);
+    const sampleData: Record<string, any> = isPersonalized
+      ? {
+          groomName: "",
+          brideName: "",
+          weddingDate: "",
+          venue: "",
+          city: "",
+          story: "",
+          familyMessage: "",
+          ...sampleOverrides,
+          ...(sampleOverrides.groomParentsName && !sampleOverrides.groomParents
+            ? { groomParents: sampleOverrides.groomParentsName }
+            : {}),
+          ...(sampleOverrides.brideParentsName && !sampleOverrides.brideParents
+            ? { brideParents: sampleOverrides.brideParentsName }
+            : {}),
+        }
+      : {
+          groomName: "Rahul Sharma",
+          brideName: "Priya Verma",
+          weddingDate: "2027-02-14",
+          venue: "Grand Heritage Palace",
+          city: "Indore",
+          story: "Two hearts united in friendship, blessed by families and destiny.",
+          familyMessage: "With heartfelt joy, we invite you and your family to celebrate our special day with us.",
+          ...sampleOverrides,
+          ...(sampleOverrides.groomParentsName && !sampleOverrides.groomParents
+            ? { groomParents: sampleOverrides.groomParentsName }
+            : {}),
+          ...(sampleOverrides.brideParentsName && !sampleOverrides.brideParents
+            ? { brideParents: sampleOverrides.brideParentsName }
+            : {}),
+        };
 
-    if (template.manifest.customerFields) {
+    if (!isPersonalized && template.manifest.customerFields) {
       for (const field of template.manifest.customerFields) {
         if (sampleData[field.key] === undefined || sampleData[field.key] === "") {
           const fallbackVal = field.defaultValue || field.placeholder || `[${field.label}]`;
@@ -256,7 +345,10 @@ export class TemplateManager {
     // Merge wedding core fields with custom templateContent
     const tc = wedding.templateContent || {};
     const isPdfFormat = template.format === "pdf";
-    const defaultMusicUrl = isPdfFormat ? "" : await this.getDefaultMusicUrl();
+    const [defaultMusicUrl, resolvedShagun] = await Promise.all([
+      isPdfFormat ? Promise.resolve("") : this.getDefaultMusicUrl(),
+      this.resolveShagunSettings(wedding),
+    ]);
     const backgroundMusicUrl = isPdfFormat
       ? ""
       : this.resolveMusicUrl(tc.backgroundMusic, defaultMusicUrl);
@@ -273,6 +365,7 @@ export class TemplateManager {
       slug: wedding.slug,
       guest: guestInfo,
       ...tc,
+      shagun: resolvedShagun,
       backgroundMusicUrl,
       groomParents: tc.groomParents || tc.groomParentsName || "",
       brideParents: tc.brideParents || tc.brideParentsName || "",

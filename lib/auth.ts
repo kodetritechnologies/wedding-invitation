@@ -5,7 +5,7 @@ import Otp from "@/models/Otp";
 
 export type UserRole = "super_admin" | "admin";
 
-export const ALLOWED_ADMIN_EMAIL = "againnn94@gmail.com";
+export const ALLOWED_ADMIN_EMAIL = "mangalpatrikaa@gmail.com";
 export const TEST_OTP = "1234";
 
 export function isOtpTestMode(): boolean {

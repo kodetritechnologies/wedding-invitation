@@ -5,6 +5,11 @@ export interface ICustomer extends Document {
   email: string;
   otp?: string;
   avatar?: string;
+  defaultShagun?: {
+    qrUrl?: string;
+    upiId?: string;
+    label?: string;
+  };
   createdAt: Date;
   updatedAt: Date;
 }
@@ -32,12 +37,24 @@ const CustomerSchema = new Schema<ICustomer>(
       type: String,
       trim: true,
     },
+    defaultShagun: {
+      qrUrl: { type: String, default: "", trim: true },
+      upiId: { type: String, default: "", trim: true },
+      label: { type: String, default: "Shagun & Blessings", trim: true },
+    },
   },
   {
     timestamps: true,
     collection: "customers",
   }
 );
+
+if (
+  mongoose.models.Customer &&
+  !mongoose.models.Customer.schema.path("defaultShagun.upiId")
+) {
+  delete mongoose.models.Customer;
+}
 
 const Customer: Model<ICustomer> =
   mongoose.models.Customer || mongoose.model<ICustomer>("Customer", CustomerSchema);

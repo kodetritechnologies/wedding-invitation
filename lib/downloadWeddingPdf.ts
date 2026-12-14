@@ -43,6 +43,36 @@ async function buildWeddingCardPdf(
     if (doc.fonts?.ready) {
       await doc.fonts.ready.catch(() => {});
     }
+
+    // Remove or inline cross-origin stylesheets (e.g. Google Fonts) so html-to-image
+    // does not throw SecurityError / DOMException when reading sheet.cssRules.
+    const extLinks = Array.from(
+      doc.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"][href^="http"]')
+    );
+    await Promise.all(
+      extLinks.map(async (link) => {
+        try {
+          const url = new URL(link.href, window.location.href);
+          if (url.origin !== window.location.origin) {
+            try {
+              const cssRes = await fetch(link.href);
+              if (cssRes.ok) {
+                const cssText = await cssRes.text();
+                const styleEl = doc.createElement("style");
+                styleEl.textContent = cssText;
+                link.parentNode?.insertBefore(styleEl, link);
+              }
+            } catch {
+              // Ignore fetch failure; fonts are already loaded in doc.fonts
+            }
+            link.remove();
+          }
+        } catch {
+          link.remove();
+        }
+      })
+    );
+
     const imgs = Array.from(doc.querySelectorAll("img"));
     await Promise.all(
       imgs.map(
@@ -56,7 +86,9 @@ async function buildWeddingCardPdf(
     );
     await new Promise((r) => setTimeout(r, 450));
 
-    const cardNodes = Array.from(doc.querySelectorAll<HTMLElement>(".card"));
+    const cardNodes = Array.from(
+      doc.querySelectorAll<HTMLElement>(".card, section.s, #mangal-shagun-section")
+    );
     const targets = cardNodes.length > 0 ? cardNodes : [doc.body];
 
     const CARD_W = 941;
@@ -68,8 +100,54 @@ async function buildWeddingCardPdf(
       hotfixes: ["px_scaling"],
     });
 
+    const templateCards = targets.filter((t) => t.id !== "mangal-shagun-section");
+    const refCard = templateCards.length > 0 ? templateCards[templateCards.length - 1] : null;
+    const refStyle = refCard ? iframe.contentWindow?.getComputedStyle(refCard) : null;
+
     for (let i = 0; i < targets.length; i++) {
       const el = targets[i];
+      if (el.id === "mangal-shagun-section") {
+        el.style.margin = "0";
+        el.style.padding = "72px 64px";
+        el.style.boxSizing = "border-box";
+        el.style.display = "flex";
+        el.style.flexDirection = "column";
+        el.style.justifyContent = "center";
+        el.style.alignItems = "center";
+        el.style.backgroundColor =
+          refStyle?.backgroundColor && refStyle.backgroundColor !== "rgba(0, 0, 0, 0)"
+            ? refStyle.backgroundColor
+            : "#fdfaf4";
+        if (refStyle?.backgroundImage && refStyle.backgroundImage !== "none") {
+          el.style.backgroundImage = refStyle.backgroundImage;
+          el.style.backgroundSize = refStyle.backgroundSize || "100% 100%";
+          el.style.backgroundPosition = refStyle.backgroundPosition || "center";
+          el.style.backgroundRepeat = refStyle.backgroundRepeat || "no-repeat";
+        }
+        if (refStyle?.fontFamily) {
+          el.style.fontFamily = refStyle.fontFamily;
+        }
+        if (refStyle?.color) {
+          el.style.color = refStyle.color;
+        }
+        const innerCard = el.firstElementChild as HTMLElement | null;
+        if (innerCard) {
+          innerCard.style.background = "rgba(255, 252, 246, 0.9)";
+          innerCard.style.border = "1.5px solid rgba(184, 146, 58, 0.55)";
+          innerCard.style.borderRadius = "22px";
+          innerCard.style.padding = "48px 40px";
+          innerCard.style.maxWidth = "680px";
+          innerCard.style.width = "100%";
+          innerCard.style.boxShadow = "0 14px 36px rgba(0, 0, 0, 0.08)";
+          innerCard.style.textAlign = "center";
+          const qrImg = innerCard.querySelector("img") as HTMLImageElement | null;
+          if (qrImg) {
+            qrImg.style.width = "260px";
+            qrImg.style.height = "260px";
+            qrImg.style.margin = "18px auto";
+          }
+        }
+      }
       el.style.width = `${CARD_W}px`;
       el.style.height = `${CARD_H}px`;
       el.style.maxWidth = "none";
@@ -82,6 +160,7 @@ async function buildWeddingCardPdf(
         width: CARD_W,
         height: CARD_H,
         cacheBust: true,
+        skipFonts: true,
       });
 
       if (i > 0) {

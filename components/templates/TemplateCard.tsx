@@ -108,14 +108,6 @@ export default function TemplateCard({
           </span>
         </div>
 
-        {/* Mobile: centered Live Preview pill */}
-        <div className="sm:hidden absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/70 backdrop-blur-xs text-[#EDD08D] text-[11px] font-bold shadow-md border border-amber-200/40 whitespace-nowrap">
-            <Eye className="w-3.5 h-3.5" />
-            <span>Live Preview</span>
-          </span>
-        </div>
-
         {/* Desktop hover overlay: View Preview CTA */}
         <div className="hidden sm:flex absolute inset-0 z-10 items-center justify-center bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
           <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#DFB76C] via-[#EDD08D] to-[#D5A958] text-[#42050D] text-xs font-bold tracking-wide shadow-[0_6px_20px_rgba(0,0,0,0.35)] border border-amber-200/90 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
@@ -142,7 +134,7 @@ export default function TemplateCard({
 
         <Link
           href={editHref}
-          className={`w-full py-2 sm:py-2.5 rounded-full font-bold text-xs sm:text-sm shadow-sm hover:shadow-md transition cursor-pointer flex items-center justify-center gap-1.5 ${
+          className={`w-full px-2 sm:px-4 py-2 sm:py-2.5 rounded-full font-bold text-[10px] sm:text-sm whitespace-nowrap shadow-sm hover:shadow-md transition cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 ${
             isPurchased
               ? "bg-emerald-700 hover:bg-emerald-800 text-white"
               : "bg-gradient-to-r from-[#720E16] to-[#5A0910] hover:from-[#5A0910] hover:to-[#42060B] text-white"
@@ -150,7 +142,7 @@ export default function TemplateCard({
         >
           {isPurchased ? (
             <>
-              <Check className="w-3.5 h-3.5" />
+              <Check className="hidden sm:inline-block w-3.5 h-3.5 shrink-0" />
               <span>Customize &amp; Publish</span>
             </>
           ) : (

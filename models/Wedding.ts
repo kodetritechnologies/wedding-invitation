@@ -40,6 +40,10 @@ export interface IWedding extends Document {
     allowPublicRsvp: boolean;
     showHeadcount: boolean;
     notifyOnRsvp: boolean;
+    shagunEnabled?: boolean;
+    shagunQrUrl?: string;
+    shagunUpiId?: string;
+    shagunLabel?: string;
   };
   createdAt: Date;
   updatedAt: Date;
@@ -168,6 +172,25 @@ const WeddingSchema = new Schema<IWedding>(
       notifyOnRsvp: {
         type: Boolean,
         default: true,
+      },
+      shagunEnabled: {
+        type: Boolean,
+        default: false,
+      },
+      shagunQrUrl: {
+        type: String,
+        trim: true,
+        default: "",
+      },
+      shagunUpiId: {
+        type: String,
+        trim: true,
+        default: "",
+      },
+      shagunLabel: {
+        type: String,
+        trim: true,
+        default: "Shagun & Blessings",
       },
     },
   },

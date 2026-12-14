@@ -15,7 +15,7 @@ import OtpInputBoxes from "@/components/auth/OtpInputBoxes";
 
 export default function SuperAdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("againnn94@gmail.com");
+  const [email, setEmail] = useState("mangalpatrikaa@gmail.com");
   const [otp, setOtp] = useState("");
   const [step, setStep] = useState<"email" | "otp">("email");
   const [testModeHint, setTestModeHint] = useState("");
@@ -65,7 +65,7 @@ export default function SuperAdminLoginPage() {
   }, []);
 
   const handleQuickFill = () => {
-    setEmail("againnn94@gmail.com");
+    setEmail("mangalpatrikaa@gmail.com");
     if (step === "otp") {
       setOtp("1234");
     }
@@ -230,7 +230,7 @@ export default function SuperAdminLoginPage() {
                       setFieldErrors((prev) => ({ ...prev, email: undefined }));
                     }
                   }}
-                  placeholder="againnn94@gmail.com"
+                  placeholder="mangalpatrikaa@gmail.com"
                   className={`w-full pl-9 pr-4 py-2.5 bg-zinc-950 rounded-xl border text-white placeholder-zinc-500 text-sm focus:outline-none transition ${
                     fieldErrors.email
                       ? "border-red-500 focus:border-red-400"
