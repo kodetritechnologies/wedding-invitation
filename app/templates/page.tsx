@@ -169,6 +169,8 @@ function TemplatesContent() {
   );
   const [sortBy, setSortBy] = useState<"featured" | "newest" | "priceAsc" | "priceDesc">("featured");
   const [sortOpen, setSortOpen] = useState(false);
+  const [openTradition, setOpenTradition] = useState(true);
+  const [openFormat, setOpenFormat] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryTabs, setCategoryTabs] = useState<CategoryTab[]>(DEFAULT_CATEGORIES);
   const [dbTemplates, setDbTemplates] = useState<TemplateCardItem[]>([]);
@@ -418,11 +420,23 @@ function TemplatesContent() {
 
       {/* ── Occasion / Category ── */}
       <div className="px-5 py-4 border-b border-stone-100">
-        <div className="flex items-center justify-between mb-3">
+        <button
+          type="button"
+          onClick={() => setOpenTradition((v) => !v)}
+          aria-expanded={openTradition}
+          className="w-full flex items-center justify-between cursor-pointer group"
+        >
           <span className="font-bold text-base text-stone-900">Tradition &amp; Culture</span>
-          <span className="w-6 h-6 rounded-full bg-[#FCECEE] text-[#720E16] flex items-center justify-center text-sm font-bold leading-none select-none">−</span>
-        </div>
-        <div className="space-y-1">
+          <span className="w-6 h-6 rounded-full bg-[#FCECEE] text-[#720E16] flex items-center justify-center text-sm font-bold leading-none select-none transition-transform duration-200 group-hover:scale-105">
+            {openTradition ? "−" : "+"}
+          </span>
+        </button>
+        <div
+          className={`overflow-hidden transition-[max-height,opacity,margin] duration-300 ease-in-out ${
+            openTradition ? "max-h-[500px] opacity-100 mt-3" : "max-h-0 opacity-0 mt-0"
+          }`}
+        >
+          <div className="space-y-1">
           {categoryTabs.map((cat) => {
             const catId = cat.id.toLowerCase();
             const isSelected =
@@ -456,16 +470,29 @@ function TemplatesContent() {
               </button>
             );
           })}
+          </div>
         </div>
       </div>
 
       {/* ── Format ── */}
       <div className="px-5 py-4 border-b border-stone-100">
-        <div className="flex items-center justify-between mb-3">
+        <button
+          type="button"
+          onClick={() => setOpenFormat((v) => !v)}
+          aria-expanded={openFormat}
+          className="w-full flex items-center justify-between cursor-pointer group"
+        >
           <span className="font-bold text-base text-stone-900">Format</span>
-          <span className="w-6 h-6 rounded-full bg-[#FCECEE] text-[#720E16] flex items-center justify-center text-sm font-bold leading-none select-none">−</span>
-        </div>
-        <div className="space-y-1">
+          <span className="w-6 h-6 rounded-full bg-[#FCECEE] text-[#720E16] flex items-center justify-center text-sm font-bold leading-none select-none transition-transform duration-200 group-hover:scale-105">
+            {openFormat ? "−" : "+"}
+          </span>
+        </button>
+        <div
+          className={`overflow-hidden transition-[max-height,opacity,margin] duration-300 ease-in-out ${
+            openFormat ? "max-h-[400px] opacity-100 mt-3" : "max-h-0 opacity-0 mt-0"
+          }`}
+        >
+          <div className="space-y-1">
           {[
             { id: "all", label: "All Formats", count: formatCounts.all },
             { id: "website", label: "Website", count: formatCounts.website },
@@ -501,6 +528,7 @@ function TemplatesContent() {
               </button>
             );
           })}
+          </div>
         </div>
       </div>
 
