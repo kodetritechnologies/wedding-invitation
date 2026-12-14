@@ -10,6 +10,7 @@ import {
   Heart,
   Loader2,
   Menu,
+  Home,
   X,
   UserCog,
   Receipt,
@@ -18,7 +19,6 @@ import {
   Gift,
   Image as ImageIcon,
   Phone,
-  Home,
   Sparkles,
   Bell,
   ChevronDown,
@@ -132,17 +132,17 @@ export default function DashboardLayout({
         });
 
         if (!res.ok) {
-          window.location.href = "/?login=true";
+          window.location.href = "/";
           return;
         }
         const data = await res.json();
         if (data.success && data.user) {
           setUser(data.user);
         } else {
-          window.location.href = "/?login=true";
+          window.location.href = "/";
         }
       } catch {
-        window.location.href = "/?login=true";
+        window.location.href = "/";
       } finally {
         setLoading(false);
       }
@@ -159,14 +159,14 @@ export default function DashboardLayout({
       await fetch("/api/auth/logout", { method: "POST" });
       localStorage.removeItem("shaadi_auth_token");
       localStorage.removeItem("token");
-      router.push("/?login=true");
+      router.push("/");
       router.refresh();
     } catch (err) {
       console.error("Logout error", err);
     }
   };
 
-  if (loading) {
+  if (loading || !user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="flex flex-col items-center gap-3">
@@ -274,6 +274,13 @@ export default function DashboardLayout({
               >
                 <Menu className="w-5 h-5" />
               </button>
+              <Link
+                href="/"
+                className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#D6A64B]/40 text-[#6B0D14] text-xs font-bold shadow-2xs hover:bg-[#F3E6D3] transition whitespace-nowrap"
+              >
+                <Home className="w-3.5 h-3.5" />
+                <span>Home</span>
+              </Link>
               <div className="hidden lg:block" />
             </div>
 
