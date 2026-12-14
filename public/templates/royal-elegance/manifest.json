@@ -66,19 +66,35 @@
     },
     {
       "key": "groomParents",
-      "label": "Groom's Parents & Grandparents Details",
-      "type": "textarea",
+      "label": "Groom's Parents",
+      "type": "text",
       "required": false,
-      "placeholder": "(S/o Smt. Nirali & Shri. Ramesh Rastogi) (Grand S/o Lt Smt. Kamla & Lt Shri. Kamlesh Rastogi)",
-      "defaultValue": "(S/o Smt. Nirali & Shri. Ramesh Rastogi) (Grand S/o Lt Smt. Kamla & Lt Shri. Kamlesh Rastogi)"
+      "placeholder": "Smt. Nirali & Shri. Ramesh Rastogi",
+      "defaultValue": "Smt. Nirali & Shri. Ramesh Rastogi"
+    },
+    {
+      "key": "groomGrandparents",
+      "label": "Groom's Grandparents",
+      "type": "text",
+      "required": false,
+      "placeholder": "Lt Smt. Kamla & Lt Shri. Kamlesh Rastogi",
+      "defaultValue": "Lt Smt. Kamla & Lt Shri. Kamlesh Rastogi"
     },
     {
       "key": "brideParents",
-      "label": "Bride's Parents & Grandparents Details",
-      "type": "textarea",
+      "label": "Bride's Parents",
+      "type": "text",
       "required": false,
-      "placeholder": "(D/o of Smt. Sushila & Gajendra Kr. Shandiliya) (Grand D/o Lt Smt. Rima & Lt Shri. Ram Lal Shandiliya)",
-      "defaultValue": "(D/o of Smt. Sushila & Gajendra Kr. Shandiliya) (Grand D/o Lt Smt. Rima & Lt Shri. Ram Lal Shandiliya)"
+      "placeholder": "Smt. Sushila & Gajendra Kr. Shandiliya",
+      "defaultValue": "Smt. Sushila & Gajendra Kr. Shandiliya"
+    },
+    {
+      "key": "brideGrandparents",
+      "label": "Bride's Grandparents",
+      "type": "text",
+      "required": false,
+      "placeholder": "Lt Smt. Rima & Lt Shri. Ram Lal Shandiliya",
+      "defaultValue": "Lt Smt. Rima & Lt Shri. Ram Lal Shandiliya"
     },
     {
       "key": "sangeetTime",

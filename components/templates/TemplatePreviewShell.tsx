@@ -212,11 +212,13 @@ export default function TemplatePreviewShell({ slug, title }: TemplatePreviewShe
           groomParents: d.groomParents || "",
           groomParentsPrefix: d.groomParentsPrefix || "",
           groomGrandparentsPrefix: d.groomGrandparentsPrefix || "",
-          groomGrandparentsName: d.groomGrandparentsName || "",
+          groomGrandparentsName:
+            d.groomGrandparentsName || d.groomGrandparents || d.groomGrandParents || "",
           brideParents: d.brideParents || "",
           brideParentsPrefix: d.brideParentsPrefix || "",
           brideGrandparentsPrefix: d.brideGrandparentsPrefix || "",
-          brideGrandparentsName: d.brideGrandparentsName || "",
+          brideGrandparentsName:
+            d.brideGrandparentsName || d.brideGrandparents || d.brideGrandParents || "",
           weddingHashtag: d.weddingHashtag || d.hashtag || "",
           weddingDate: d.weddingDate || "",
           venue: d.venue || "",

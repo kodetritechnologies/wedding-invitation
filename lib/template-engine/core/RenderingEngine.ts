@@ -26,7 +26,18 @@ export function rewriteAssetUrls(html: string, assetPrefix: string): string {
   const rewritten = html.replace(
     /\b(href|src|poster)\s*=\s*(["'])(?!https?:\/\/|\/\/|\/|#|data:|mailto:|tel:)(.*?)\2/gi,
     (_match, attr, quote, relPath) => {
-      const cleanRel = relPath.startsWith("./") ? relPath.substring(2) : relPath;
+      const trimmed = relPath.trim();
+      // Skip empty values, dynamic placeholders ({{...}} / ${...}), and JS string concatenations (' + ... / " + ...)
+      if (
+        !trimmed ||
+        trimmed.startsWith("{{") ||
+        trimmed.startsWith("${") ||
+        /^['"+]/.test(trimmed) ||
+        /['"]\s*\+|\+\s*['"]/.test(trimmed)
+      ) {
+        return _match;
+      }
+      const cleanRel = trimmed.startsWith("./") ? trimmed.substring(2) : trimmed;
       return `${attr}=${quote}${cleanPrefix}/${cleanRel}${quote}`;
     }
   );
@@ -199,11 +210,19 @@ export async function renderTemplateHtml(options: RenderTemplateOptions): Promis
     groomParents: customerData.groomParents || customerData.groomParentsName || "",
     groomParentsPrefix: customerData.groomParentsPrefix || "",
     groomGrandparentsPrefix: customerData.groomGrandparentsPrefix || "",
-    groomGrandparentsName: customerData.groomGrandparentsName || "",
+    groomGrandparentsName:
+      customerData.groomGrandparentsName ||
+      customerData.groomGrandparents ||
+      customerData.groomGrandParents ||
+      "",
     brideParents: customerData.brideParents || customerData.brideParentsName || "",
     brideParentsPrefix: customerData.brideParentsPrefix || "",
     brideGrandparentsPrefix: customerData.brideGrandparentsPrefix || "",
-    brideGrandparentsName: customerData.brideGrandparentsName || "",
+    brideGrandparentsName:
+      customerData.brideGrandparentsName ||
+      customerData.brideGrandparents ||
+      customerData.brideGrandParents ||
+      "",
     weddingHashtag: customerData.weddingHashtag || customerData.hashtag || "",
     weddingDate: customerData.weddingDate || "",
     venue: customerData.venue || "",

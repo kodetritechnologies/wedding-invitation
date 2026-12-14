@@ -68,5 +68,155 @@
       <p>{{event4Venue}}</p>
     </div>
   </div>
+  <script>
+(function() {
+  function escHtml(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function parseCalDate(dateStr, timeStr) {
+    var d = null;
+    var isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || '').trim());
+    if (isoMatch) d = new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]), 19, 0, 0);
+    else if (dateStr) { var p = Date.parse(dateStr); if (!isNaN(p)) d = new Date(p); }
+    if (!d || isNaN(d.getTime())) return null;
+    if (timeStr) {
+      var t = String(timeStr).trim();
+      var m12 = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(t);
+      var m24 = /^(\d{1,2}):(\d{2})$/.exec(t);
+      if (m12) {
+        var h = parseInt(m12[1], 10); var min = parseInt(m12[2], 10); var ap = m12[3].toUpperCase();
+        if (ap === 'PM' && h < 12) h += 12;
+        if (ap === 'AM' && h === 12) h = 0;
+        d.setHours(h, min, 0, 0);
+      } else if (m24) d.setHours(parseInt(m24[1], 10), parseInt(m24[2], 10), 0, 0);
+    }
+    return d;
+  }
+  function formatCalStamp(d) {
+    var pad = function(n) { return n < 10 ? '0' + n : String(n); };
+    return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + pad(d.getHours()) + pad(d.getMinutes()) + '00';
+  }
+  function formatShortDate(dateStr) {
+    if (!dateStr) return '';
+    var isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr).trim());
+    var d = isoMatch ? new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3])) : new Date(Date.parse(dateStr));
+    if (isNaN(d.getTime())) return String(dateStr);
+    var wk = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    var mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return wk[d.getDay()] + ', ' + d.getDate() + ' ' + mo[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  function gCalUrl(title, dateStr, timeStr, loc, desc) {
+    var s = parseCalDate(dateStr, timeStr);
+    if (!s) return '';
+    var e = new Date(s.getTime() + 3 * 60 * 60 * 1000);
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(title || 'Wedding') +
+      '&dates=' + encodeURIComponent(formatCalStamp(s) + '/' + formatCalStamp(e)) +
+      '&location=' + encodeURIComponent(loc || '') + '&details=' + encodeURIComponent(desc || '');
+  }
+
+  function initEternalVowsEnhancements() {
+    var data = window.__MANGAL_CUSTOMER_DATA__ || {};
+    var isPersonalized = Boolean(data.isPersonalized || data.slug);
+    var isBrideSide = data.side === 'bride';
+    var groomFull = data.groomName || '';
+    var brideFull = data.brideName || '';
+    var groomShort = data.groomShortName || groomFull;
+    var brideShort = data.brideShortName || brideFull;
+
+    var firstShort = isBrideSide ? (brideShort || groomShort) : (groomShort || brideShort);
+    var secondShort = (groomShort && brideShort) ? (isBrideSide ? groomShort : brideShort) : '';
+    var namesEl = document.querySelector('.card .names');
+    if (namesEl) {
+      var combined = [firstShort, secondShort].filter(Boolean).join(' & ');
+      if (combined) { namesEl.textContent = combined; namesEl.style.display = ''; }
+      else if (isPersonalized) namesEl.style.display = 'none';
+    }
+
+    var saveDateEvt = Array.isArray(data.events) ? (data.events.find(function(e) { return e && e.isSaveTheDate && e.date; }) || data.events.find(function(e) { return e && e.date; })) : null;
+    var rawDate = (saveDateEvt && saveDateEvt.date) || data.weddingDate || '';
+    var venueVal = (saveDateEvt && saveDateEvt.venue) || data.venueName || data.venue || '';
+    var dateBlock = document.querySelector('.card .date');
+    if (rawDate && dateBlock) {
+      var isoM = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(rawDate).trim());
+      var d = isoM ? new Date(Number(isoM[1]), Number(isoM[2]) - 1, Number(isoM[3])) : new Date(Date.parse(rawDate));
+      if (!isNaN(d.getTime())) {
+        var wk = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        var mo = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        var sides = dateBlock.querySelectorAll('.side');
+        var monEl = dateBlock.querySelector('.month');
+        var dayEl = dateBlock.querySelector('.day');
+        if (sides[0]) sides[0].textContent = wk[d.getDay()];
+        if (monEl) monEl.textContent = mo[d.getMonth()];
+        if (dayEl) dayEl.textContent = String(d.getDate());
+        if (sides[1]) sides[1].textContent = String(d.getFullYear());
+        dateBlock.style.display = '';
+      }
+    } else if (isPersonalized && dateBlock) {
+      dateBlock.style.display = 'none';
+    }
+
+    var inviteEl = document.querySelector('.page2 .invite');
+    if (inviteEl && data.invitationMessage) inviteEl.textContent = data.invitationMessage;
+
+    var groomBox = document.querySelector('.person.groom');
+    if (groomBox) {
+      var gh2 = groomBox.querySelector('h2');
+      var gps = groomBox.querySelectorAll('p');
+      var gPar = data.groomParents ? ((data.groomParentsPrefix || 'S/o') + ' ' + data.groomParents) : '';
+      var gGpar = data.groomGrandparentsName ? ((data.groomGrandparentsPrefix || 'Grand S/o') + ' ' + data.groomGrandparentsName) : (data.groomGrandparents || '');
+      if (gh2) { gh2.textContent = groomFull || (isPersonalized ? '' : gh2.textContent); gh2.style.display = (isPersonalized && !groomFull) ? 'none' : ''; }
+      if (gps[0]) { gps[0].textContent = gPar || (isPersonalized ? '' : gps[0].textContent); gps[0].style.display = (isPersonalized && !gPar) ? 'none' : ''; }
+      if (gps[1]) { gps[1].textContent = gGpar || (isPersonalized ? '' : gps[1].textContent); gps[1].style.display = (isPersonalized && !gGpar) ? 'none' : ''; }
+    }
+    var brideBox = document.querySelector('.person.bride');
+    if (brideBox) {
+      var bh2 = brideBox.querySelector('h2');
+      var bps = brideBox.querySelectorAll('p');
+      var bPar = data.brideParents ? ((data.brideParentsPrefix || 'D/o') + ' ' + data.brideParents) : '';
+      var bGpar = data.brideGrandparentsName ? ((data.brideGrandparentsPrefix || 'Grand D/o') + ' ' + data.brideGrandparentsName) : (data.brideGrandparents || '');
+      if (bh2) { bh2.textContent = brideFull || (isPersonalized ? '' : bh2.textContent); bh2.style.display = (isPersonalized && !brideFull) ? 'none' : ''; }
+      if (bps[0]) { bps[0].textContent = bPar || (isPersonalized ? '' : bps[0].textContent); bps[0].style.display = (isPersonalized && !bPar) ? 'none' : ''; }
+      if (bps[1]) { bps[1].textContent = bGpar || (isPersonalized ? '' : bps[1].textContent); bps[1].style.display = (isPersonalized && !bGpar) ? 'none' : ''; }
+    }
+
+    var cards = document.querySelectorAll('.card.page2');
+    var fnCard = cards[1];
+    if (fnCard) {
+      if (Array.isArray(data.events) && data.events.length > 0) {
+        fnCard.style.display = '';
+        var fnHtml = '<p class="fn-head">Wedding functions</p>' + data.events.map(function(ev, i) {
+          var t = ev.name || ev.title || ('Event ' + (i + 1));
+          var dt = [formatShortDate(ev.date), ev.time].filter(Boolean).join(' • ');
+          var vn = ev.venue || venueVal || '';
+          return '<div class="fn"><h3>' + escHtml(t) + '</h3>' + (dt ? '<p>' + escHtml(dt) + '</p>' : '') + (vn ? '<p>' + escHtml(vn) + '</p>' : '') + '</div>';
+        }).join('');
+        fnCard.innerHTML = fnHtml;
+      } else if (isPersonalized) {
+        fnCard.style.display = 'none';
+      }
+    }
+    var musicEl = document.getElementById('mangal-bg-music-wrap');
+    if (data.backgroundMusicUrl) {
+      if (!musicEl) {
+        musicEl = document.createElement('div');
+        musicEl.id = 'mangal-bg-music-wrap';
+        musicEl.style.cssText = 'position:fixed;bottom:18px;right:18px;z-index:9999;';
+        musicEl.innerHTML = '<audio id="mangal-bg-audio" loop></audio><button id="mangal-bg-btn" type="button" style="width:44px;height:44px;border-radius:50%;border:1px solid #c0426b;background:#fff9fb;color:#c0426b;font-size:18px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.18);">♫</button>';
+        document.body.appendChild(musicEl);
+        document.getElementById('mangal-bg-btn').addEventListener('click', function() {
+          var a = document.getElementById('mangal-bg-audio');
+          if (a.paused) a.play().catch(function(){}); else a.pause();
+        });
+      }
+      var audio = document.getElementById('mangal-bg-audio');
+      if (audio && audio.getAttribute('src') !== data.backgroundMusicUrl) audio.src = data.backgroundMusicUrl;
+      musicEl.style.display = '';
+    } else if (musicEl) musicEl.style.display = 'none';
+  }
+
+  window.__MANGAL_INIT_ENHANCEMENTS__ = initEternalVowsEnhancements;
+  initEternalVowsEnhancements();
+})();
+</script>
 </body>
 </html>
