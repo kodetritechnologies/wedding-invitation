@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Category from "@/models/Category";
+import { CACHE_KEYS, redisDel } from "@/lib/redis";
 import { requireAdmin } from "@/lib/api-guard";
 
 function generateSlug(text: string): string {
@@ -99,6 +100,8 @@ export async function POST(req: NextRequest) {
         imageUrl: imageUrl ? imageUrl.trim() : "",
         order: Number(order) || 0,
       });
+
+      await redisDel(CACHE_KEYS.publicCategories);
 
       return NextResponse.json({
         success: true,

@@ -31,9 +31,14 @@ import {
   loadDraftFromStorage,
   saveDraftToStorage,
 } from "@/lib/draftStorage";
+import dynamic from "next/dynamic";
 import PublicHeader from "@/components/public/Header";
 import PublicFooter from "@/components/public/Footer";
-import RazorpayCheckoutModal from "@/components/payment/RazorpayCheckoutModal";
+
+const RazorpayCheckoutModal = dynamic(
+  () => import("@/components/payment/RazorpayCheckoutModal"),
+  { ssr: false }
+);
 
 interface BasicInfoData {
   side: "groom" | "bride";

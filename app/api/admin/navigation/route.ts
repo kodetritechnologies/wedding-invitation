@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Navigation from "@/models/Navigation";
+import { CACHE_KEYS, redisDel } from "@/lib/redis";
 import { requireAdmin } from "@/lib/api-guard";
 
 function normalizeSlug(text: string): string {
@@ -93,6 +94,8 @@ export async function POST(req: NextRequest) {
         name: String(name).trim(),
         slug: finalSlug,
       });
+
+      await redisDel(CACHE_KEYS.publicNavigation);
 
       return NextResponse.json({
         success: true,

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Navigation from "@/models/Navigation";
+import { CACHE_KEYS, redisDel } from "@/lib/redis";
 import { requireAdmin } from "@/lib/api-guard";
 
 interface RouteParams {
@@ -94,6 +95,8 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
         );
       }
 
+      await redisDel(CACHE_KEYS.publicNavigation);
+
       return NextResponse.json({
         success: true,
         message: "Navigation item updated successfully",
@@ -121,6 +124,8 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
           { status: 404 }
         );
       }
+
+      await redisDel(CACHE_KEYS.publicNavigation);
 
       return NextResponse.json({
         success: true,

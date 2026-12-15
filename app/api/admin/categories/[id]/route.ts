@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Category from "@/models/Category";
+import { CACHE_KEYS, redisDel } from "@/lib/redis";
 import { requireAdmin } from "@/lib/api-guard";
 
 interface RouteParams {
@@ -101,6 +102,8 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
         );
       }
 
+      await redisDel(CACHE_KEYS.publicCategories);
+
       return NextResponse.json({
         success: true,
         message: "Category updated successfully",
@@ -128,6 +131,8 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
           { status: 404 }
         );
       }
+
+      await redisDel(CACHE_KEYS.publicCategories);
 
       return NextResponse.json({
         success: true,

@@ -1,14 +1,20 @@
 import { NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Testimonial from "@/models/Testimonial";
+import { CACHE_KEYS, getOrSetCache } from "@/lib/redis";
 
 export async function GET() {
   try {
-    await dbConnect();
-
-    const testimonials = await Testimonial.find({ status: "active" })
-      .sort({ createdAt: -1 })
-      .lean();
+    const testimonials = await getOrSetCache(
+      CACHE_KEYS.publicTestimonials,
+      300,
+      async () => {
+        await dbConnect();
+        return Testimonial.find({ status: "active" })
+          .sort({ createdAt: -1 })
+          .lean();
+      }
+    );
 
     return NextResponse.json(
       {
@@ -17,7 +23,7 @@ export async function GET() {
       },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+          "Cache-Control": "public, max-age=60, s-maxage=60, stale-while-revalidate=300",
         },
       }
     );

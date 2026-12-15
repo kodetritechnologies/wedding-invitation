@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/api-guard";
 import { dbConnect } from "@/lib/dbConnect";
 import InvitationTemplate from "@/models/InvitationTemplate";
 import Wedding from "@/models/Wedding";
+import { invalidateTemplateCaches } from "@/lib/redis";
 
 export async function POST(
   req: NextRequest,
@@ -28,6 +29,8 @@ export async function POST(
         templateId: template._id,
         status: { $ne: "archived" },
       });
+
+      await invalidateTemplateCaches(template.slug);
 
       return NextResponse.json({
         success: true,

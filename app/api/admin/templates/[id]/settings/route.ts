@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/api-guard";
 import { dbConnect } from "@/lib/dbConnect";
 import InvitationTemplate from "@/models/InvitationTemplate";
+import { invalidateTemplateCaches } from "@/lib/redis";
 
 export async function PATCH(
   req: NextRequest,
@@ -47,6 +48,8 @@ export async function PATCH(
 
       template.designSettings = sanitizedSettings;
       await template.save();
+
+      await invalidateTemplateCaches(template.slug);
 
       return NextResponse.json({
         success: true,

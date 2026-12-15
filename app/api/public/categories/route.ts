@@ -1,14 +1,18 @@
 import { NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Category from "@/models/Category";
+import { CACHE_KEYS, getOrSetCache } from "@/lib/redis";
 
 export async function GET() {
   try {
-    await dbConnect();
-
-    const categories = await Category.find()
-      .sort({ order: 1, createdAt: 1 })
-      .lean();
+    const categories = await getOrSetCache(
+      CACHE_KEYS.publicCategories,
+      300,
+      async () => {
+        await dbConnect();
+        return Category.find().sort({ order: 1, createdAt: 1 }).lean();
+      }
+    );
 
     return NextResponse.json(
       {
@@ -17,7 +21,7 @@ export async function GET() {
       },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+          "Cache-Control": "public, max-age=60, s-maxage=60, stale-while-revalidate=300",
         },
       }
     );

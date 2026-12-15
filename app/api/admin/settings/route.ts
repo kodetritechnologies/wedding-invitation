@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import SiteSettings from "@/models/SiteSettings";
+import { CACHE_KEYS, redisDel } from "@/lib/redis";
 import { requireAdmin } from "@/lib/api-guard";
 
 // GET Super Admin Site Settings
@@ -114,6 +115,8 @@ export async function PUT(req: NextRequest) {
         { $set: setPayload },
         { new: true, upsert: true, runValidators: true, strict: false }
       );
+
+      await redisDel(CACHE_KEYS.publicSettings);
 
       return NextResponse.json({
         success: true,

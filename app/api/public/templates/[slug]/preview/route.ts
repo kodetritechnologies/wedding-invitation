@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import InvitationTemplate from "@/models/InvitationTemplate";
 import { TemplateManager } from "@/lib/template-engine";
+import { CACHE_KEYS, getOrSetCache } from "@/lib/redis";
 
 function injectPreviewProtection(
   html: string,
@@ -119,26 +120,36 @@ export async function GET(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
-    await dbConnect();
     const { slug } = await params;
     const pageParam = req.nextUrl.searchParams.get("page");
     const parsedPage = pageParam ? Number.parseInt(pageParam, 10) : NaN;
     const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : null;
 
-    const template = await InvitationTemplate.findOne({ slug });
-    if (!template) {
+    const html = await getOrSetCache<string | null>(
+      CACHE_KEYS.templatePreview(slug, page),
+      300,
+      async () => {
+        await dbConnect();
+        const template = await InvitationTemplate.findOne({ slug })
+          .select("slug format packagePath manifest designSettings")
+          .lean<any>();
+        if (!template) return null;
+
+        const rawHtml = await TemplateManager.generatePreviewHtml(template);
+        const isPdf = String(template.format || "").toLowerCase() === "pdf";
+        return injectPreviewProtection(rawHtml, page, isPdf);
+      }
+    );
+
+    if (!html) {
       return new NextResponse("Template not found", { status: 404 });
     }
-
-    const rawHtml = await TemplateManager.generatePreviewHtml(template);
-    const isPdf = String(template.format || "").toLowerCase() === "pdf";
-    const html = injectPreviewProtection(rawHtml, page, isPdf);
 
     return new NextResponse(html, {
       status: 200,
       headers: {
         "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "no-store, no-cache, must-revalidate",
+        "Cache-Control": "public, max-age=60, s-maxage=60, stale-while-revalidate=300",
         "X-Content-Type-Options": "nosniff",
         "X-Frame-Options": "SAMEORIGIN",
       },
@@ -159,7 +170,9 @@ export async function POST(
     await dbConnect();
     const { slug } = await params;
 
-    const template = await InvitationTemplate.findOne({ slug });
+    const template = await InvitationTemplate.findOne({ slug })
+      .select("slug format packagePath manifest designSettings")
+      .lean<any>();
     if (!template) {
       return new NextResponse("Template not found", { status: 404 });
     }
@@ -186,7 +199,7 @@ export async function POST(
       status: 200,
       headers: {
         "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "no-store, no-cache, must-revalidate",
+        "Cache-Control": "public, max-age=60, s-maxage=60, stale-while-revalidate=300",
         "X-Content-Type-Options": "nosniff",
         "X-Frame-Options": "SAMEORIGIN",
       },

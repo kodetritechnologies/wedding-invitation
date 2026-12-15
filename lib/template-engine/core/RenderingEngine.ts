@@ -303,7 +303,7 @@ export async function renderTemplateHtml(options: RenderTemplateOptions): Promis
     50% { box-shadow: 0 0 0 10px rgba(212, 175, 55, 0), 0 8px 24px rgba(0, 0, 0, 0.35); }
   }
 </style>
-<audio id="mangal-bg-music" loop preload="auto"></audio>
+<audio id="mangal-bg-music" loop preload="none"></audio>
 <button id="mangal-music-toggle" type="button" aria-label="Toggle background music" title="Play / Pause Music">
   <svg id="mangal-music-icon-play" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M9 18V5l12-2v13"></path>
@@ -444,5 +444,45 @@ export async function renderTemplateHtml(options: RenderTemplateOptions): Promis
     }
   }
 
+  // 8. Optimize media loading so templates don't eagerly download multi-MB videos/audio/offscreen images
+  processedHtml = optimizeMediaLoading(processedHtml);
+
   return processedHtml;
+}
+
+/**
+ * Downgrades eager media preloading in template HTML:
+ * - <audio preload="auto"> -> preload="none" (scripts call .load()/.play() on user interaction)
+ * - <video preload="auto"> -> preload="metadata" (poster shows immediately without buffering 10MB+ upfront)
+ * - Below-the-fold <img> tags without loading= get loading="lazy" decoding="async"
+ */
+function optimizeMediaLoading(html: string): string {
+  // 1. Audio tags: preload="auto" -> preload="none"
+  let out = html.replace(
+    /<audio\b([^>]*?)\bpreload\s*=\s*(["'])auto\2([^>]*)>/gi,
+    "<audio$1preload=$2none$2$3>"
+  );
+
+  // 2. Video tags: preload="auto" -> preload="metadata"
+  out = out.replace(
+    /<video\b([^>]*?)\bpreload\s*=\s*(["'])auto\2([^>]*)>/gi,
+    "<video$1preload=$2metadata$2$3>"
+  );
+
+  // 3. Img tags: add loading="lazy" and decoding="async" if missing (skip cover/hero poster overlays)
+  out = out.replace(/<img\b([^>]*)>/gi, (match, attrs: string) => {
+    if (/\bloading\s*=|poster-overlay|preloader|cover-logo/i.test(attrs)) {
+      return match;
+    }
+    let nextAttrs = attrs;
+    if (!/\bdecoding\s*=/i.test(nextAttrs)) {
+      nextAttrs = ` decoding="async"${nextAttrs}`;
+    }
+    if (!/\bloading\s*=/i.test(nextAttrs)) {
+      nextAttrs = ` loading="lazy"${nextAttrs}`;
+    }
+    return `<img${nextAttrs}>`;
+  });
+
+  return out;
 }

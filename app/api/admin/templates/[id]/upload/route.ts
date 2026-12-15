@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/api-guard";
 import { dbConnect } from "@/lib/dbConnect";
 import InvitationTemplate from "@/models/InvitationTemplate";
 import { TemplateManager } from "@/lib/template-engine";
+import { invalidateTemplateCaches } from "@/lib/redis";
 
 export async function POST(
   req: NextRequest,
@@ -86,6 +87,8 @@ export async function POST(
       }
 
       await template.save();
+
+      await invalidateTemplateCaches(template.slug);
 
       return NextResponse.json({
         success: true,

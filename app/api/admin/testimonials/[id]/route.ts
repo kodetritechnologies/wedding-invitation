@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Testimonial from "@/models/Testimonial";
+import { CACHE_KEYS, redisDel } from "@/lib/redis";
 import { requireAdmin } from "@/lib/api-guard";
 
 interface RouteParams {
@@ -39,6 +40,8 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
         );
       }
 
+      await redisDel(CACHE_KEYS.publicTestimonials);
+
       return NextResponse.json({
         success: true,
         message: "Testimonial updated successfully",
@@ -67,6 +70,8 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
           { status: 404 }
         );
       }
+
+      await redisDel(CACHE_KEYS.publicTestimonials);
 
       return NextResponse.json({
         success: true,

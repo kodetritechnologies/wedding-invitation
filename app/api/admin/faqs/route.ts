@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Faq from "@/models/Faq";
+import { redisDelByPrefix } from "@/lib/redis";
 import { requireAdmin } from "@/lib/api-guard";
 
 function generateSlug(text: string): string {
@@ -114,6 +115,8 @@ export async function POST(req: NextRequest) {
         slug: finalSlug,
         items: cleanItems,
       });
+
+      await redisDelByPrefix("public:faqs:");
 
       return NextResponse.json({
         success: true,

@@ -145,10 +145,18 @@ export class TemplateManager {
     };
   }
 
+  private static defaultMusicCache: { url: string; expiresAt: number } | null = null;
+
   private static async getDefaultMusicUrl(): Promise<string> {
+    const now = Date.now();
+    if (this.defaultMusicCache && this.defaultMusicCache.expiresAt > now) {
+      return this.defaultMusicCache.url;
+    }
     try {
       const settings = await SiteSettings.findOne().select("defaultMusic").lean();
-      return settings?.defaultMusic?.fileUrl?.trim() || "";
+      const url = settings?.defaultMusic?.fileUrl?.trim() || "";
+      this.defaultMusicCache = { url, expiresAt: now + 60_000 };
+      return url;
     } catch {
       return "";
     }

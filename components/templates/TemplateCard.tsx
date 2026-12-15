@@ -5,30 +5,49 @@ import Link from "next/link";
 import { Eye, Check } from "lucide-react";
 import PdfPreviewModal from "./PdfPreviewModal";
 
-export async function fetchPurchasedTemplateSlugs(): Promise<Set<string>> {
-  try {
-    const token =
-      typeof window !== "undefined"
-        ? localStorage.getItem("shaadi_auth_token") || localStorage.getItem("token")
-        : null;
-    const headers: Record<string, string> = {};
-    if (token) headers["Authorization"] = `Bearer ${token}`;
+let purchasedCache: { slugs: Set<string>; expiresAt: number } | null = null;
+let purchasedInflight: Promise<Set<string>> | null = null;
 
-    const res = await fetch("/api/orders/my-orders", {
-      headers,
-      credentials: "include",
-    });
-    if (!res.ok) return new Set();
-    const data = await res.json();
-    if (!data.success || !Array.isArray(data.orders)) return new Set();
-    return new Set(
-      data.orders
-        .map((o: { templateSlug?: string }) => String(o.templateSlug || "").trim())
-        .filter(Boolean)
-    );
-  } catch {
-    return new Set();
+export async function fetchPurchasedTemplateSlugs(): Promise<Set<string>> {
+  const now = Date.now();
+  if (purchasedCache && purchasedCache.expiresAt > now) {
+    return purchasedCache.slugs;
   }
+  if (purchasedInflight) {
+    return purchasedInflight;
+  }
+
+  purchasedInflight = (async () => {
+    try {
+      const token =
+        typeof window !== "undefined"
+          ? localStorage.getItem("shaadi_auth_token") || localStorage.getItem("token")
+          : null;
+      const headers: Record<string, string> = {};
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      const res = await fetch("/api/orders/my-orders", {
+        headers,
+        credentials: "include",
+      });
+      if (!res.ok) return new Set<string>();
+      const data = await res.json();
+      if (!data.success || !Array.isArray(data.orders)) return new Set<string>();
+      const slugs = new Set<string>(
+        data.orders
+          .map((o: { templateSlug?: string }) => String(o.templateSlug || "").trim())
+          .filter(Boolean)
+      );
+      purchasedCache = { slugs, expiresAt: Date.now() + 30_000 };
+      return slugs;
+    } catch {
+      return new Set<string>();
+    } finally {
+      purchasedInflight = null;
+    }
+  })();
+
+  return purchasedInflight;
 }
 
 export interface TemplateCardProps {

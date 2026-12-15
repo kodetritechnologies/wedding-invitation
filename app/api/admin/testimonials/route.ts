@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Testimonial from "@/models/Testimonial";
+import { CACHE_KEYS, redisDel } from "@/lib/redis";
 import { requireAdmin } from "@/lib/api-guard";
 
 // GET all testimonials (both active and inactive) for Super Admin
@@ -48,6 +49,8 @@ export async function POST(req: NextRequest) {
         avatarUrl: avatarUrl || "",
         status: status || "active",
       });
+
+      await redisDel(CACHE_KEYS.publicTestimonials);
 
       return NextResponse.json({
         success: true,

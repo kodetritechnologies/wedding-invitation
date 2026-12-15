@@ -5,6 +5,7 @@ import InvitationTemplate from "@/models/InvitationTemplate";
 import Wedding from "@/models/Wedding";
 import fs from "fs/promises";
 import path from "path";
+import { invalidateTemplateCaches } from "@/lib/redis";
 
 // GET /api/admin/templates - List all master templates
 export async function GET(req: NextRequest) {
@@ -184,6 +185,8 @@ export async function POST(req: NextRequest) {
         status: "draft",
         createdBy: ctx.user.userId,
       });
+
+      await invalidateTemplateCaches(newTemplate.slug);
 
       return NextResponse.json({
         success: true,

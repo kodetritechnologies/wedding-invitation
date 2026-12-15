@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/api-guard";
 import { dbConnect } from "@/lib/dbConnect";
 import InvitationTemplate from "@/models/InvitationTemplate";
 import Wedding from "@/models/Wedding";
+import { invalidateTemplateCaches } from "@/lib/redis";
 
 // GET /api/admin/templates/[id]
 export async function GET(
@@ -83,6 +84,8 @@ export async function PATCH(
 
       await template.save();
 
+      await invalidateTemplateCaches(template.slug);
+
       return NextResponse.json({
         success: true,
         message: "Template details updated successfully.",
@@ -126,6 +129,7 @@ export async function DELETE(
         // Soft-archive if active weddings exist and force is not specified
         template.status = "archived";
         await template.save();
+        await invalidateTemplateCaches(template.slug);
         return NextResponse.json({
           success: true,
           action: "archived",
@@ -152,6 +156,8 @@ export async function DELETE(
       } catch (fileErr) {
         console.warn("Could not clean template files from disk:", fileErr);
       }
+
+      await invalidateTemplateCaches(template.slug);
 
       return NextResponse.json({
         success: true,

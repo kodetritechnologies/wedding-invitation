@@ -37,6 +37,7 @@ const RazorpayCheckoutModal = dynamic(
 );
 import { FEATURES } from "@/lib/features";
 import { fetchPublicTemplates, fetchPublicCategories } from "@/lib/publicDataCache";
+import { useAuth } from "@/components/auth/AuthContext";
 
 interface TestimonialItem {
   _id: string;
@@ -374,6 +375,7 @@ function ProblemCarousel({ cards }: { cards: ProblemCard[] }) {
 }
 
 export default function HomePage() {
+  const { user } = useAuth();
   const [themeFormat, setThemeFormat] = useState<"all" | "video" | "website" | "pdf">("all");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [categories, setCategories] = useState<CategoryItem[]>([]);
@@ -448,8 +450,15 @@ export default function HomePage() {
       }
     }
     loadTemplates();
-    fetchPurchasedTemplateSlugs().then(setPurchasedSlugs);
   }, []);
+
+  useEffect(() => {
+    if (user) {
+      fetchPurchasedTemplateSlugs().then(setPurchasedSlugs);
+    } else {
+      setPurchasedSlugs(new Set());
+    }
+  }, [user]);
 
   const filteredTemplates = dynamicTemplates.filter((t) => {
     if (themeFormat === "all") return true;

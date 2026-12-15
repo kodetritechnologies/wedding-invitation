@@ -2,11 +2,17 @@
 
 import React, { useState, useEffect, use } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import PublicHeader from "@/components/public/Header";
 import PublicFooter from "@/components/public/Footer";
 import WishlistButton from "@/components/templates/WishlistButton";
 import TemplateCard, { fetchPurchasedTemplateSlugs } from "@/components/templates/TemplateCard";
-import RazorpayCheckoutModal from "@/components/payment/RazorpayCheckoutModal";
+import { useAuth } from "@/components/auth/AuthContext";
+
+const RazorpayCheckoutModal = dynamic(
+  () => import("@/components/payment/RazorpayCheckoutModal"),
+  { ssr: false }
+);
 import {
   Sparkles,
   ArrowLeft,
@@ -54,6 +60,7 @@ function TemplateDetailContent({
 
   const [template, setTemplate] = useState<TemplateDetailData | null>(null);
   const [similarTemplates, setSimilarTemplates] = useState<TemplateDetailData[]>([]);
+  const { user } = useAuth();
   const [purchasedSlugs, setPurchasedSlugs] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [deviceView, setDeviceView] = useState<"mobile" | "tablet" | "desktop">("mobile");
@@ -63,7 +70,14 @@ function TemplateDetailContent({
   const [buyModalOpen, setBuyModalOpen] = useState(false);
 
   useEffect(() => {
-    fetchPurchasedTemplateSlugs().then(setPurchasedSlugs);
+    if (user) {
+      fetchPurchasedTemplateSlugs().then(setPurchasedSlugs);
+    } else {
+      setPurchasedSlugs(new Set());
+    }
+  }, [user]);
+
+  useEffect(() => {
     async function loadData() {
       try {
         setLoading(true);

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Faq from "@/models/Faq";
+import { redisDelByPrefix } from "@/lib/redis";
 import { requireAdmin } from "@/lib/api-guard";
 
 interface RouteParams {
@@ -115,6 +116,8 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
         );
       }
 
+      await redisDelByPrefix("public:faqs:");
+
       return NextResponse.json({
         success: true,
         message: "FAQ group updated successfully",
@@ -142,6 +145,8 @@ export async function DELETE(req: NextRequest, { params }: RouteParams) {
           { status: 404 }
         );
       }
+
+      await redisDelByPrefix("public:faqs:");
 
       return NextResponse.json({
         success: true,

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Navigation from "@/models/Navigation";
 import Category from "@/models/Category";
+import { CACHE_KEYS, redisDel } from "@/lib/redis";
 import { requireAdmin } from "@/lib/api-guard";
 
 export async function POST(req: NextRequest) {
@@ -36,6 +37,8 @@ export async function POST(req: NextRequest) {
       const allNavItems = await Navigation.find()
         .sort({ createdAt: -1 })
         .lean();
+
+      await redisDel(CACHE_KEYS.publicNavigation);
 
       return NextResponse.json({
         success: true,

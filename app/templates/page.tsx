@@ -27,9 +27,15 @@ import {
 import PublicHeader from "@/components/public/Header";
 import PublicFooter from "@/components/public/Footer";
 import WishlistButton from "@/components/templates/WishlistButton";
+import dynamic from "next/dynamic";
 import TemplateCard, { fetchPurchasedTemplateSlugs } from "@/components/templates/TemplateCard";
-import RazorpayCheckoutModal from "@/components/payment/RazorpayCheckoutModal";
+import { useAuth } from "@/components/auth/AuthContext";
 import { fetchPublicCategories, fetchPublicTemplates } from "@/lib/publicDataCache";
+
+const RazorpayCheckoutModal = dynamic(
+  () => import("@/components/payment/RazorpayCheckoutModal"),
+  { ssr: false }
+);
 
 interface CategoryTab {
   id: string;
@@ -173,6 +179,7 @@ function TemplatesContent() {
   const [categoryTabs, setCategoryTabs] = useState<CategoryTab[]>(DEFAULT_CATEGORIES);
   const [dbTemplates, setDbTemplates] = useState<TemplateCardItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
   const [purchasedSlugs, setPurchasedSlugs] = useState<Set<string>>(new Set());
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [buyModalTemplate, setBuyModalTemplate] = useState<TemplateCardItem | null>(null);
@@ -206,7 +213,14 @@ function TemplatesContent() {
   }, []);
 
   useEffect(() => {
-    fetchPurchasedTemplateSlugs().then(setPurchasedSlugs);
+    if (user) {
+      fetchPurchasedTemplateSlugs().then(setPurchasedSlugs);
+    } else {
+      setPurchasedSlugs(new Set());
+    }
+  }, [user]);
+
+  useEffect(() => {
     async function loadDb() {
       try {
         setLoading(true);
