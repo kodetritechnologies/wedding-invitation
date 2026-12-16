@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import { dbConnect } from "@/lib/dbConnect";
 import InvitationTemplate from "@/models/InvitationTemplate";
 import Category from "@/models/Category";
@@ -109,5 +111,43 @@ export async function getPublicCategoriesServer(): Promise<PublicCategoryDTO[]> 
     await dbConnect();
     const categories = await Category.find().sort({ order: 1, createdAt: 1 }).lean();
     return JSON.parse(JSON.stringify(categories));
+  });
+}
+
+export async function getTemplateDetailServer(
+  slug: string
+): Promise<Record<string, any> | null> {
+  return getOrSetCache(CACHE_KEYS.templateDetail(slug), 300, async () => {
+    await dbConnect();
+
+    const doc = await InvitationTemplate.findOne({
+      slug,
+      status: { $in: ["published", "unpublished"] },
+    })
+      .select(
+        "name slug description thumbnail manifest designSettings price format category likesCount isDefault packagePath"
+      )
+      .lean<Record<string, any> | null>();
+
+    if (!doc) return null;
+
+    const pkgPath = doc.packagePath
+      ? path.join(process.cwd(), "public", String(doc.packagePath), "manifest.json")
+      : path.join(process.cwd(), "public", "templates", slug, "manifest.json");
+    if (fs.existsSync(pkgPath)) {
+      try {
+        const diskManifest = JSON.parse(fs.readFileSync(pkgPath, "utf-8"));
+        if (diskManifest && typeof diskManifest === "object") {
+          doc.manifest = {
+            ...(doc.manifest || {}),
+            ...diskManifest,
+          };
+        }
+      } catch {
+        // ignore malformed disk manifest and keep DB manifest
+      }
+    }
+
+    return JSON.parse(JSON.stringify(doc));
   });
 }
