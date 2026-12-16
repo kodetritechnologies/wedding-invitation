@@ -279,6 +279,13 @@ export default function DashboardLayout({
 
             <div className="flex items-center gap-3 shrink-0">
               <Link
+                href="/"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#D6A64B]/50 bg-white/80 hover:bg-[#F3E6D3] text-[#6B0D14] text-xs font-bold transition shadow-2xs"
+              >
+                <Home className="w-3.5 h-3.5" />
+                <span>Go to Home</span>
+              </Link>
+              <Link
                 href="/dashboard/profile"
                 className="p-2 rounded-full text-[#6B0D14] hover:bg-[#F3E6D3] transition relative"
                 aria-label="Notifications & Profile"
