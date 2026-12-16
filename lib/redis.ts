@@ -33,7 +33,28 @@ export function isRedisEnabled(): boolean {
   return getRedisConfig() !== null;
 }
 
+/**
+ * Returns CDN/browser Cache-Control headers in production only.
+ * In development, returns no-store so edits and DB changes reflect immediately.
+ */
+export function getPublicCacheHeaders(
+  sMaxAge = 300,
+  staleWhileRevalidate = 3600,
+  browserMaxAge = 60
+): Record<string, string> {
+  if (process.env.NODE_ENV !== "production") {
+    return { "Cache-Control": "no-store, max-age=0" };
+  }
+  return {
+    "Cache-Control": `public, max-age=${browserMaxAge}, s-maxage=${sMaxAge}, stale-while-revalidate=${staleWhileRevalidate}`,
+  };
+}
+
+const REDIS_COOLDOWN_MS = 60_000;
+let redisCooldownUntil = 0;
+
 async function runRedisCommand<T = unknown>(command: unknown[]): Promise<T | null> {
+  if (Date.now() < redisCooldownUntil) return null;
   const cfg = getRedisConfig();
   if (!cfg) return null;
 
@@ -49,11 +70,15 @@ async function runRedisCommand<T = unknown>(command: unknown[]): Promise<T | nul
       signal: AbortSignal.timeout(REDIS_TIMEOUT_MS),
     });
 
-    if (!res.ok) return null;
+    if (!res.ok) {
+      redisCooldownUntil = Date.now() + REDIS_COOLDOWN_MS;
+      return null;
+    }
     const data = (await res.json()) as { result?: T; error?: string };
     if (data.error) return null;
     return data.result ?? null;
   } catch {
+    redisCooldownUntil = Date.now() + REDIS_COOLDOWN_MS;
     return null;
   }
 }

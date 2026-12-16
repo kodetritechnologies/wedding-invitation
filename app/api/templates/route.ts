@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import InvitationTemplate from "@/models/InvitationTemplate";
-import { CACHE_KEYS, getOrSetCache } from "@/lib/redis";
+import { CACHE_KEYS, getOrSetCache, getPublicCacheHeaders } from "@/lib/redis";
 
 // GET /api/templates - Get all published templates (optional ?category=wedding filter)
 export async function GET(req: NextRequest) {
@@ -73,9 +73,7 @@ export async function GET(req: NextRequest) {
     );
 
     return NextResponse.json(payload, {
-      headers: {
-        "Cache-Control": "public, max-age=60, s-maxage=60, stale-while-revalidate=300",
-      },
+      headers: getPublicCacheHeaders(300, 3600, 60),
     });
   } catch (err: any) {
     return NextResponse.json(

@@ -3,7 +3,7 @@ import fs from "fs";
 import path from "path";
 import { dbConnect } from "@/lib/dbConnect";
 import InvitationTemplate from "@/models/InvitationTemplate";
-import { CACHE_KEYS, getOrSetCache } from "@/lib/redis";
+import { CACHE_KEYS, getOrSetCache, getPublicCacheHeaders } from "@/lib/redis";
 
 // GET /api/templates/[slug]
 export async function GET(
@@ -63,9 +63,7 @@ export async function GET(
         template,
       },
       {
-        headers: {
-          "Cache-Control": "public, max-age=60, s-maxage=60, stale-while-revalidate=300",
-        },
+        headers: getPublicCacheHeaders(300, 3600, 60),
       }
     );
   } catch (err: any) {

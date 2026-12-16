@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import SiteSettings from "@/models/SiteSettings";
-import { CACHE_KEYS, getOrSetCache } from "@/lib/redis";
+import { CACHE_KEYS, getOrSetCache, getPublicCacheHeaders } from "@/lib/redis";
 
 export async function GET() {
   try {
@@ -79,9 +79,7 @@ export async function GET() {
         settings: safeSettings,
       },
       {
-        headers: {
-          "Cache-Control": "public, max-age=60, s-maxage=60, stale-while-revalidate=300",
-        },
+        headers: getPublicCacheHeaders(300, 3600, 60),
       }
     );
   } catch (error: unknown) {

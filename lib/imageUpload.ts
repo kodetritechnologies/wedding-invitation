@@ -13,7 +13,8 @@ const TEXT_EXTS = new Set([".html", ".htm", ".css"]);
 export async function convertImageBufferToWebp(
   buffer: Buffer,
   originalExt: string,
-  quality = 82
+  quality = 82,
+  maxWidth?: number
 ): Promise<{ buffer: Buffer; ext: string }> {
   const ext = originalExt.toLowerCase();
   if (ext === ".svg") {
@@ -25,7 +26,11 @@ export async function convertImageBufferToWebp(
   }
 
   try {
-    const webpBuffer = await sharp(buffer)
+    let pipeline = sharp(buffer);
+    if (maxWidth && maxWidth > 0) {
+      pipeline = pipeline.resize({ width: maxWidth, withoutEnlargement: true });
+    }
+    const webpBuffer = await pipeline
       .webp({ quality, effort: 4 })
       .toBuffer();
     return { buffer: webpBuffer, ext: ".webp" };

@@ -8,6 +8,7 @@ import PublicFooter from "@/components/public/Footer";
 import WishlistButton from "@/components/templates/WishlistButton";
 import TemplateCard, { fetchPurchasedTemplateSlugs } from "@/components/templates/TemplateCard";
 import { useAuth } from "@/components/auth/AuthContext";
+import { fetchPublicTemplates } from "@/lib/publicDataCache";
 
 const RazorpayCheckoutModal = dynamic(
   () => import("@/components/payment/RazorpayCheckoutModal"),
@@ -81,33 +82,31 @@ function TemplateDetailContent({
     async function loadData() {
       try {
         setLoading(true);
-        // Load single template
-        const res = await fetch(`/api/templates/${encodeURIComponent(slug)}`);
+        // Load single template and all cached templates in parallel to avoid waterfall
+        const [res, allData] = await Promise.all([
+          fetch(`/api/templates/${encodeURIComponent(slug)}`),
+          fetchPublicTemplates<TemplateDetailData>().catch(() => null),
+        ]);
         if (res.ok) {
           const data = await res.json();
           if (data.success && data.template) {
             setTemplate(data.template);
 
-            // Fetch other templates for "Similar Templates" matching category & format
-            try {
-              const simParams = new URLSearchParams();
-              simParams.set("category", data.template.category || "wedding");
-              if (data.template.format) {
-                simParams.set("format", String(data.template.format).toLowerCase());
-              }
-              const allRes = await fetch(`/api/templates?${simParams.toString()}`);
-              if (allRes.ok) {
-                const allData = await allRes.json();
-                if (allData.success && Array.isArray(allData.templates)) {
-                  setSimilarTemplates(
-                    allData.templates
-                      .filter((t: any) => t.slug !== slug)
-                      .slice(0, 4)
-                  );
-                }
-              }
-            } catch {
-              // ignore
+            if (allData?.success && Array.isArray(allData.templates)) {
+              const targetCategory = String(data.template.category || "wedding").toLowerCase();
+              const targetFormat = data.template.format
+                ? String(data.template.format).toLowerCase()
+                : null;
+              setSimilarTemplates(
+                allData.templates
+                  .filter((t) => {
+                    if (t.slug === slug) return false;
+                    const catMatch = String(t.category || "wedding").toLowerCase() === targetCategory;
+                    const fmtMatch = !targetFormat || String(t.format || "website").toLowerCase() === targetFormat;
+                    return catMatch && fmtMatch;
+                  })
+                  .slice(0, 4)
+              );
             }
           } else {
             setTemplate(null);

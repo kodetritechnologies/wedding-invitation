@@ -217,6 +217,8 @@ const InvitationTemplateSchema = new Schema<IInvitationTemplate>(
 );
 
 InvitationTemplateSchema.index({ slug: 1, status: 1 });
+InvitationTemplateSchema.index({ status: 1, createdAt: -1 });
+InvitationTemplateSchema.index({ status: 1, category: 1, format: 1, createdAt: -1 });
 
 const InvitationTemplate: Model<IInvitationTemplate> =
   mongoose.models.InvitationTemplate ||

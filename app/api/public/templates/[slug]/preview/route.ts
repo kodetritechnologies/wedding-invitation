@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import InvitationTemplate from "@/models/InvitationTemplate";
 import { TemplateManager } from "@/lib/template-engine";
-import { CACHE_KEYS, getOrSetCache } from "@/lib/redis";
+import { CACHE_KEYS, getOrSetCache, getPublicCacheHeaders } from "@/lib/redis";
 
 function injectPreviewProtection(
   html: string,
@@ -149,7 +149,7 @@ export async function GET(
       status: 200,
       headers: {
         "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "public, max-age=60, s-maxage=60, stale-while-revalidate=300",
+        ...getPublicCacheHeaders(300, 3600, 60),
         "X-Content-Type-Options": "nosniff",
         "X-Frame-Options": "SAMEORIGIN",
       },
@@ -199,7 +199,7 @@ export async function POST(
       status: 200,
       headers: {
         "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "public, max-age=60, s-maxage=60, stale-while-revalidate=300",
+        ...getPublicCacheHeaders(300, 3600, 60),
         "X-Content-Type-Options": "nosniff",
         "X-Frame-Options": "SAMEORIGIN",
       },

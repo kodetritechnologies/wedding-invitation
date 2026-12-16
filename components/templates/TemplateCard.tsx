@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Eye, Check } from "lucide-react";
 import PdfPreviewModal from "./PdfPreviewModal";
 
@@ -88,15 +89,19 @@ export default function TemplateCard({
         ? "Video"
         : "PDF";
 
+  const resolvedThumb = thumbnail || "/images/ganesh-cover.webp";
+  const isUnoptimizedThumb =
+    resolvedThumb.startsWith("data:") || /^https?:\/\//i.test(resolvedThumb);
+
   const thumbnailImage = (
     <>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={thumbnail || "/images/ganesh-cover.webp"}
+      <Image
+        src={resolvedThumb}
         alt={title}
-        loading="lazy"
-        decoding="async"
-        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+        fill
+        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+        unoptimized={isUnoptimizedThumb}
+        className="object-cover group-hover:scale-105 transition-transform duration-700"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-transparent pointer-events-none" />
     </>

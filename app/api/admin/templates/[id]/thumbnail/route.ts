@@ -59,7 +59,9 @@ export async function POST(
       const arrayBuffer = await file.arrayBuffer();
       const { buffer: finalBuffer, ext: finalExt } = await convertImageBufferToWebp(
         Buffer.from(arrayBuffer),
-        ext
+        ext,
+        80,
+        640
       );
 
       const safeSlug = template.slug.replace(/[^a-z0-9_-]/g, "-");
