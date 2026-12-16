@@ -15,6 +15,7 @@ import {
   Upload,
   X,
   QrCode,
+  Image as ImageIcon,
 } from "lucide-react";
 import { compressImageToDataUrl } from "@/lib/draftStorage";
 
@@ -50,6 +51,11 @@ interface SiteSettingsState {
   announcementBar: {
     enabled: boolean;
     text: string;
+  };
+  popupBanner: {
+    enabled: boolean;
+    imageUrl: string;
+    linkUrl: string;
   };
   defaultMusic: {
     fileName: string;
@@ -95,6 +101,11 @@ export default function WebsiteSettingsPage() {
     announcementBar: {
       enabled: true,
       text: "✦ विवाहवाणी • हर शादी की शुरुआत, एक खूबसूरत निमंत्रण ✦",
+    },
+    popupBanner: {
+      enabled: false,
+      imageUrl: "",
+      linkUrl: "",
     },
     defaultMusic: {
       fileName: "",
@@ -154,6 +165,10 @@ export default function WebsiteSettingsPage() {
               announcementBar: {
                 ...prev.announcementBar,
                 ...(data.settings.announcementBar || {}),
+              },
+              popupBanner: {
+                ...prev.popupBanner,
+                ...(data.settings.popupBanner || {}),
               },
               defaultMusic: {
                 ...prev.defaultMusic,
@@ -226,6 +241,20 @@ export default function WebsiteSettingsPage() {
         defaultShagun: {
           ...prev.defaultShagun,
           qrUrl: dataUrl,
+        },
+      }));
+    }
+  };
+
+  const handlePopupBannerUpload = async (file: File | undefined) => {
+    if (!file) return;
+    const dataUrl = await compressImageToDataUrl(file, 1400, 0.85);
+    if (dataUrl) {
+      setSiteSettings((prev) => ({
+        ...prev,
+        popupBanner: {
+          ...prev.popupBanner,
+          imageUrl: dataUrl,
         },
       }));
     }
@@ -866,6 +895,150 @@ export default function WebsiteSettingsPage() {
                   <X className="w-3.5 h-3.5" />
                   <span>Remove</span>
                 </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Website Popup Banner */}
+        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-800 pb-3">
+            <div className="flex items-center gap-2">
+              <ImageIcon className="w-4 h-4 text-amber-400 shrink-0" />
+              <div>
+                <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-300">
+                  Website Popup Banner
+                </h3>
+                <p className="text-[11px] text-zinc-400 mt-0.5">
+                  Shows as a popup when a visitor opens the website. Closing it hides it for the current browser session.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={siteSettings.popupBanner.enabled}
+              onClick={() =>
+                setSiteSettings({
+                  ...siteSettings,
+                  popupBanner: {
+                    ...siteSettings.popupBanner,
+                    enabled: !siteSettings.popupBanner.enabled,
+                  },
+                })
+              }
+              className="inline-flex items-center gap-2.5 cursor-pointer shrink-0 self-start sm:self-center"
+            >
+              <span
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                  siteSettings.popupBanner.enabled ? "bg-amber-500" : "bg-zinc-700"
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                    siteSettings.popupBanner.enabled ? "translate-x-6" : "translate-x-1"
+                  }`}
+                />
+              </span>
+              <span
+                className={`text-xs font-semibold ${
+                  siteSettings.popupBanner.enabled ? "text-amber-400" : "text-zinc-400"
+                }`}
+              >
+                {siteSettings.popupBanner.enabled ? "ON" : "OFF"}
+              </span>
+            </button>
+          </div>
+
+          <div className="space-y-3 text-xs">
+            <div>
+              <label className="block font-medium text-zinc-300 mb-1.5">
+                Banner Image
+              </label>
+              <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+                <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-medium cursor-pointer transition border border-zinc-700 shrink-0">
+                  <Upload className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Upload Banner</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      void handlePopupBannerUpload(e.target.files?.[0]);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+
+                <input
+                  type="text"
+                  value={siteSettings.popupBanner.imageUrl}
+                  onChange={(e) =>
+                    setSiteSettings({
+                      ...siteSettings,
+                      popupBanner: {
+                        ...siteSettings.popupBanner,
+                        imageUrl: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="Or paste banner image URL (https://...)"
+                  className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-xs focus:outline-none focus:border-amber-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block font-medium text-zinc-300 mb-1">
+                Optional Click Link URL
+              </label>
+              <input
+                type="text"
+                value={siteSettings.popupBanner.linkUrl}
+                onChange={(e) =>
+                  setSiteSettings({
+                    ...siteSettings,
+                    popupBanner: {
+                      ...siteSettings.popupBanner,
+                      linkUrl: e.target.value,
+                    },
+                  })
+                }
+                placeholder="Optional: /templates or https://..."
+                className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-white text-xs focus:outline-none focus:border-amber-500"
+              />
+            </div>
+
+            {siteSettings.popupBanner.imageUrl && (
+              <div className="p-3 rounded-lg bg-zinc-950 border border-zinc-800 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-medium text-zinc-400">
+                    Banner Preview ({siteSettings.popupBanner.enabled ? "Enabled" : "Disabled"})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSiteSettings({
+                        ...siteSettings,
+                        popupBanner: {
+                          ...siteSettings.popupBanner,
+                          imageUrl: "",
+                        },
+                      })
+                    }
+                    className="text-zinc-400 hover:text-red-400 flex items-center gap-1 text-[11px] cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                    <span>Remove</span>
+                  </button>
+                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={siteSettings.popupBanner.imageUrl}
+                  alt="Website Popup Banner Preview"
+                  className="max-h-52 w-auto rounded-lg border border-zinc-800 object-contain"
+                />
               </div>
             )}
           </div>

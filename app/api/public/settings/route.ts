@@ -50,6 +50,11 @@ export async function GET() {
               enabled: true,
               text: "✦ शुभ विवाह • Royal Digital Wedding Patrika & Guest Management ✦",
             },
+            popupBanner: {
+              enabled: false,
+              imageUrl: "",
+              linkUrl: "",
+            },
             defaultMusic: {
               fileName: "",
               fileUrl: "",

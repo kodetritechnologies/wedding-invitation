@@ -79,6 +79,13 @@ export async function PUT(req: NextRequest) {
           text: body.announcementBar?.text,
         };
       }
+      if (body.popupBanner !== undefined) {
+        setPayload.popupBanner = {
+          enabled: Boolean(body.popupBanner?.enabled),
+          imageUrl: String(body.popupBanner?.imageUrl ?? "").trim(),
+          linkUrl: String(body.popupBanner?.linkUrl ?? "").trim(),
+        };
+      }
       if (body.defaultMusic !== undefined) {
         setPayload.defaultMusic = {
           fileName: body.defaultMusic?.fileName ?? "",

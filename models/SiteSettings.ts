@@ -33,6 +33,11 @@ export interface ISiteSettings extends Document {
     enabled: boolean;
     text: string;
   };
+  popupBanner?: {
+    enabled: boolean;
+    imageUrl: string;
+    linkUrl?: string;
+  };
   defaultMusic?: {
     fileName?: string;
     fileUrl?: string;
@@ -156,6 +161,11 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
         trim: true,
       },
     },
+    popupBanner: {
+      enabled: { type: Boolean, default: false },
+      imageUrl: { type: String, default: "", trim: true },
+      linkUrl: { type: String, default: "", trim: true },
+    },
     defaultMusic: {
       fileName: { type: String, default: "", trim: true },
       fileUrl: { type: String, default: "", trim: true },
@@ -183,7 +193,8 @@ const SiteSettingsSchema = new Schema<ISiteSettings>(
 if (
   mongoose.models.SiteSettings &&
   (!mongoose.models.SiteSettings.schema.path("smtp.pass") ||
-    !mongoose.models.SiteSettings.schema.path("defaultShagun.upiId"))
+    !mongoose.models.SiteSettings.schema.path("defaultShagun.upiId") ||
+    !mongoose.models.SiteSettings.schema.path("popupBanner.imageUrl"))
 ) {
   delete mongoose.models.SiteSettings;
 }

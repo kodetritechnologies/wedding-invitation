@@ -3,6 +3,7 @@ import { Poppins } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import FloatingWhatsApp from "@/components/public/FloatingWhatsApp";
+import WebsiteBannerModal from "@/components/public/WebsiteBannerModal";
 import FontAwesomeLoader from "@/components/public/FontAwesomeLoader";
 import { AppToaster } from "@/lib/toast";
 import { AuthProvider } from "@/components/auth/AuthContext";
@@ -63,6 +64,9 @@ export default function RootLayout({
           <FontAwesomeLoader />
           <Suspense fallback={null}>
             <FloatingWhatsApp />
+          </Suspense>
+          <Suspense fallback={null}>
+            <WebsiteBannerModal />
           </Suspense>
         </AuthProvider>
       </body>
