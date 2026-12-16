@@ -122,8 +122,8 @@
     var isBrideSide = data.side === 'bride';
     var groomFull = data.groomName || '';
     var brideFull = data.brideName || '';
-    var groomShort = data.groomShortName || groomFull;
-    var brideShort = data.brideShortName || brideFull;
+    var groomShort = groomFull || data.groomShortName;
+    var brideShort = brideFull || data.brideShortName;
     var firstShort = isBrideSide ? (brideShort || groomShort) : (groomShort || brideShort);
     var secondShort = (groomShort && brideShort) ? (isBrideSide ? groomShort : brideShort) : '';
 

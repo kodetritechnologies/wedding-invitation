@@ -1939,8 +1939,8 @@
     var isBrideSide = data.side === 'bride';
     var groomFull = data.groomName || '';
     var brideFull = data.brideName || '';
-    var groomHero = data.groomShortName || groomFull;
-    var brideHero = data.brideShortName || brideFull;
+    var groomHero = groomFull || data.groomShortName;
+    var brideHero = brideFull || data.brideShortName;
 
     // 1. Hero Names, Wording Names, Couple Cards, Footer, Initials, Hashtag
     var heroNames = document.querySelectorAll('.im-hero-video-nc__name');
