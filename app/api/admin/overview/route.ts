@@ -11,14 +11,17 @@ export async function GET(req: NextRequest) {
     try {
       await dbConnect();
 
-      const [totalAdmins, totalWeddings, totalClients, totalGuests, recentAdmins, recentWeddings] =
+      const [totalAdmins, totalWeddings, totalClients, totalGuests, recentAdmins] =
         await Promise.all([
-          Customer.countDocuments(),
-          Wedding.countDocuments(),
-          Client.countDocuments(),
-          Guest.countDocuments(),
-          Customer.find().sort({ createdAt: -1 }).limit(50),
-          Wedding.find().sort({ createdAt: -1 }).limit(50).lean(),
+          Customer.estimatedDocumentCount(),
+          Wedding.estimatedDocumentCount(),
+          Client.estimatedDocumentCount(),
+          Guest.estimatedDocumentCount(),
+          Customer.find()
+            .select("name email createdAt")
+            .sort({ createdAt: -1 })
+            .limit(50)
+            .lean(),
         ]);
 
       return NextResponse.json({
@@ -30,7 +33,6 @@ export async function GET(req: NextRequest) {
           totalGuests,
         },
         recentAdmins,
-        recentWeddings,
       });
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "Failed to load overview";
