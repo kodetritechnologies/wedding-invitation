@@ -500,23 +500,23 @@ export default function CardDistributionPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-extrabold text-[#2A1715]">
-            Card Distribution &amp; Guest List
-          </h1>
-          <p className="text-sm text-stone-500 mt-0.5">
-            Manage your guest list, send bulk WhatsApp invitations, and track
-            live card views.
-          </p>
-        </div>
+      <div className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-extrabold text-[#2A1715]">
+              Card Distribution &amp; Guest List
+            </h1>
+            <p className="text-sm text-stone-500 mt-0.5">
+              Manage your guest list, send bulk WhatsApp invitations, and track
+              live card views.
+            </p>
+          </div>
 
-        <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 shrink-0">
           {weddings.length > 1 && (
             <select
               value={selectedWeddingId}
               onChange={(e) => setSelectedWeddingId(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm font-semibold text-stone-700"
+              className="w-full sm:w-auto max-w-xs truncate px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm font-semibold text-stone-700 shrink-0"
             >
               {weddings.map((w) => (
                 <option key={w._id} value={w._id}>
@@ -525,6 +525,9 @@ export default function CardDistributionPage() {
               ))}
             </select>
           )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
 
           <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-sm font-bold shadow-2xs transition cursor-pointer">
             <Upload className="w-4 h-4 text-[#720E16]" />
