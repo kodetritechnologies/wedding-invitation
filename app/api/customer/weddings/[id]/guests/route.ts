@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { dbConnect } from "@/lib/dbConnect";
 import Wedding from "@/models/Wedding";
-import Guest from "@/models/Guest";
+import Guest, { GuestCategory } from "@/models/Guest";
 import { getAuthUser } from "@/lib/auth";
 
 type RouteContext = {
@@ -84,7 +84,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
 
     const { id } = await context.params;
     const body = await req.json();
-    const { name, phone, email, invitedEvents, attendeeCount } = body;
+    const { name, phone, email, invitedEvents, attendeeCount, side, category, address, notes } = body;
 
     if (!name || typeof name !== "string" || !name.trim()) {
       return NextResponse.json(
@@ -110,12 +110,34 @@ export async function POST(req: NextRequest, context: RouteContext) {
       inviteCode = generateInviteCode();
     }
 
+    const validCategories = new Set<GuestCategory>([
+      "family",
+      "relative",
+      "friend",
+      "neighbour",
+      "office",
+      "business",
+      "society",
+      "other",
+    ]);
+    const rawCat =
+      typeof category === "string" ? category.trim().toLowerCase() : "";
+    const resolvedCategory: GuestCategory = validCategories.has(
+      rawCat as GuestCategory
+    )
+      ? (rawCat as GuestCategory)
+      : "relative";
+
     const newGuest = await Guest.create({
       weddingId: id,
       customerId: auth.userId,
       name: name.trim(),
       phone: phone?.trim() || undefined,
       email: email?.trim().toLowerCase() || undefined,
+      side: side === "groom" ? "groom" : "bride",
+      category: resolvedCategory,
+      address: typeof address === "string" && address.trim() ? address.trim() : undefined,
+      notes: typeof notes === "string" && notes.trim() ? notes.trim() : undefined,
       inviteCode,
       invitedEvents: Array.isArray(invitedEvents) ? invitedEvents : [],
       attendeeCount: typeof attendeeCount === "number" && attendeeCount > 0 ? attendeeCount : 1,

@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import toast from "react-hot-toast";
 import {
   Users,
   Send,
@@ -88,6 +90,17 @@ const STATUS_BADGE: Record<
   },
 };
 
+function getAuthHeaders(includeJson = false): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (includeJson) headers["Content-Type"] = "application/json";
+  if (typeof window !== "undefined") {
+    const token =
+      localStorage.getItem("shaadi_auth_token") || localStorage.getItem("token");
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+  }
+  return headers;
+}
+
 export default function CardDistributionPage() {
   const [weddings, setWeddings] = useState<WeddingItem[]>([]);
   const [selectedWeddingId, setSelectedWeddingId] = useState<string>("");
@@ -133,7 +146,10 @@ export default function CardDistributionPage() {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/api/customer/weddings", { credentials: "include" })
+    fetch("/api/customer/weddings", {
+      credentials: "include",
+      headers: getAuthHeaders(),
+    })
       .then((r) => r.json())
       .then((data) => {
         const list = Array.isArray(data?.weddings) ? data.weddings : [];
@@ -144,7 +160,10 @@ export default function CardDistributionPage() {
           setLoading(false);
         }
       })
-      .catch(() => setLoading(false));
+      .catch(() => {
+        toast.error("Failed to load wedding cards");
+        setLoading(false);
+      });
   }, []);
 
   useEffect(() => {
@@ -152,6 +171,7 @@ export default function CardDistributionPage() {
     setLoading(true);
     fetch(`/api/customer/weddings/${selectedWeddingId}/guests`, {
       credentials: "include",
+      headers: getAuthHeaders(),
     })
       .then((r) => r.json())
       .then((data) => {
@@ -209,13 +229,13 @@ export default function CardDistributionPage() {
         `/api/customer/weddings/${selectedWeddingId}/guests`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: getAuthHeaders(true),
           credentials: "include",
           body: JSON.stringify(newGuest),
         }
       );
       const data = await res.json();
-      if (data?.success && data.guest) {
+      if (res.ok && data?.success && data.guest) {
         setGuests((prev) => [data.guest, ...prev]);
         setAddOpen(false);
         setNewGuest({
@@ -226,7 +246,12 @@ export default function CardDistributionPage() {
           category: "relative",
           notes: "",
         });
+        toast.success("Guest added!");
+      } else {
+        toast.error(data?.error || "Failed to add guest");
       }
+    } catch {
+      toast.error("Failed to add guest");
     } finally {
       setSavingGuest(false);
     }
@@ -251,7 +276,7 @@ export default function CardDistributionPage() {
           `/api/customer/weddings/${selectedWeddingId}/guests`,
           {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: getAuthHeaders(true),
             credentials: "include",
             body: JSON.stringify({
               name,
@@ -267,9 +292,14 @@ export default function CardDistributionPage() {
       }
       if (added.length > 0) {
         setGuests((prev) => [...added, ...prev]);
+        toast.success(`${added.length} guest${added.length > 1 ? "s" : ""} added!`);
+        setBulkAddOpen(false);
+        setBulkAddText("");
+      } else {
+        toast.error("Could not add guests. Check format or login session.");
       }
-      setBulkAddOpen(false);
-      setBulkAddText("");
+    } catch {
+      toast.error("Failed to bulk add guests");
     } finally {
       setBulkAdding(false);
     }
@@ -317,7 +347,7 @@ export default function CardDistributionPage() {
           `/api/customer/weddings/${selectedWeddingId}/guests`,
           {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: getAuthHeaders(true),
             credentials: "include",
             body: JSON.stringify(payload),
           }
@@ -327,7 +357,12 @@ export default function CardDistributionPage() {
       }
       if (added.length > 0) {
         setGuests((prev) => [...added, ...prev]);
+        toast.success(`Imported ${added.length} guest${added.length > 1 ? "s" : ""}!`);
+      } else {
+        toast.error("No guests imported from CSV");
       }
+    } catch {
+      toast.error("CSV import failed");
     } finally {
       setImportingCsv(false);
       e.target.value = "";
@@ -360,12 +395,19 @@ export default function CardDistributionPage() {
 
   const handleDeleteGuest = async (guestId: string) => {
     if (!selectedWeddingId) return;
-    const res = await fetch(
-      `/api/customer/weddings/${selectedWeddingId}/guests/${guestId}`,
-      { method: "DELETE", credentials: "include" }
-    );
-    if (res.ok) {
-      setGuests((prev) => prev.filter((g) => g._id !== guestId));
+    try {
+      const res = await fetch(
+        `/api/customer/weddings/${selectedWeddingId}/guests/${guestId}`,
+        { method: "DELETE", credentials: "include", headers: getAuthHeaders() }
+      );
+      if (res.ok) {
+        setGuests((prev) => prev.filter((g) => g._id !== guestId));
+        toast.success("Guest removed");
+      } else {
+        toast.error("Failed to remove guest");
+      }
+    } catch {
+      toast.error("Failed to remove guest");
     }
   };
 
@@ -375,7 +417,7 @@ export default function CardDistributionPage() {
       `/api/customer/weddings/${selectedWeddingId}/guests/${guestId}`,
       {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: getAuthHeaders(true),
         credentials: "include",
         body: JSON.stringify({
           invitationSent: true,
@@ -537,6 +579,24 @@ export default function CardDistributionPage() {
           </button>
         </div>
       </div>
+
+      {/* No Wedding Card Banner */}
+      {!loading && weddings.length === 0 && (
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="text-sm text-amber-900">
+            <p className="font-bold">No Wedding Card Found</p>
+            <p className="text-xs text-amber-800 mt-0.5">
+              Guest list aur WhatsApp distribution enable karne ke liye pehle ek wedding card publish ya create karein.
+            </p>
+          </div>
+          <Link
+            href="/dashboard/weddings"
+            className="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#720E16] hover:bg-[#50080E] text-white text-xs font-bold shrink-0 transition"
+          >
+            Go to My Wedding Cards
+          </Link>
+        </div>
+      )}
 
       {/* 5 Tracking Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
@@ -711,12 +771,20 @@ export default function CardDistributionPage() {
                           </button>
                           <button
                             type="button"
-                            onClick={() => {
-                              navigator.clipboard.writeText(
-                                getInviteLink(g.inviteCode)
-                              );
-                              setCopiedCode(g._id);
-                              setTimeout(() => setCopiedCode(null), 1500);
+                            onClick={async () => {
+                              const link = getInviteLink(g.inviteCode);
+                              if (!link) {
+                                toast.error("Invite link unavailable");
+                                return;
+                              }
+                              try {
+                                await navigator.clipboard.writeText(link);
+                                setCopiedCode(g._id);
+                                toast.success("Invite link copied!");
+                                setTimeout(() => setCopiedCode(null), 1500);
+                              } catch {
+                                toast.error("Could not copy link");
+                              }
                             }}
                             title="Copy Invite Link"
                             className="p-1.5 rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 transition cursor-pointer"
