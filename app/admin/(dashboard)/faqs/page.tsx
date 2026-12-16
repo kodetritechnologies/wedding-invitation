@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, Suspense } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   HelpCircle,
   Plus,
@@ -29,16 +30,27 @@ interface FaqGroup {
   updatedAt: string;
 }
 
-export default function SuperAdminFaqsPage() {
+function parsePageParam(raw: string | null): number {
+  const n = raw ? Number.parseInt(raw, 10) : 1;
+  return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
+function FaqsContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialPage = parsePageParam(searchParams?.get("page") ?? null);
+  const initialSearch = searchParams?.get("search") ?? "";
+
   const [faqs, setFaqs] = useState<FaqGroup[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Search & Pagination
-  const [searchQuery, setSearchQuery] = useState("");
-  const [page, setPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const [page, setPage] = useState(initialPage);
   const [totalPages, setTotalPages] = useState(1);
   const [totalRecords, setTotalRecords] = useState(0);
   const limit = 10;
+  const didMountRef = useRef(false);
 
   const [successMsg, setSuccessMsg] = useState("");
 
@@ -81,6 +93,11 @@ export default function SuperAdminFaqsPage() {
   };
 
   useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      fetchFaqs(page, searchQuery);
+      return;
+    }
     const timer = setTimeout(() => {
       fetchFaqs(1, searchQuery);
       setPage(1);
@@ -88,6 +105,14 @@ export default function SuperAdminFaqsPage() {
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchQuery]);
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (page > 1) params.set("page", String(page));
+    if (searchQuery.trim()) params.set("search", searchQuery.trim());
+    const qs = params.toString();
+    router.replace(qs ? `/admin/faqs?${qs}` : "/admin/faqs", { scroll: false });
+  }, [page, searchQuery, router]);
 
   const handlePageChange = (newPage: number) => {
     if (newPage >= 1 && newPage <= totalPages && newPage !== page) {
@@ -297,5 +322,19 @@ export default function SuperAdminFaqsPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function SuperAdminFaqsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center py-20 text-zinc-400">
+          <Loader2 className="w-6 h-6 animate-spin text-amber-500" />
+        </div>
+      }
+    >
+      <FaqsContent />
+    </Suspense>
   );
 }

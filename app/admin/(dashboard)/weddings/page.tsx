@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef, Suspense } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Search, ExternalLink, Loader2, ChevronLeft, ChevronRight, Filter, Trash2, QrCode, X, Upload } from "lucide-react";
 import { notify } from "@/lib/toast";
 import { compressImageToDataUrl } from "@/lib/draftStorage";
@@ -25,14 +26,26 @@ interface WeddingRecord {
   createdAt: string;
 }
 
-export default function WeddingsPage() {
+function parsePageParam(raw: string | null): number {
+  const n = raw ? Number.parseInt(raw, 10) : 1;
+  return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
+function WeddingsContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialPage = parsePageParam(searchParams?.get("page") ?? null);
+  const initialSearch = searchParams?.get("search") ?? "";
+  const initialStatus = searchParams?.get("status") ?? "all";
+
   const [weddings, setWeddings] = useState<WeddingRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [page, setPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const [statusFilter, setStatusFilter] = useState(initialStatus);
+  const [page, setPage] = useState(initialPage);
   const [totalPages, setTotalPages] = useState(1);
   const [totalRecords, setTotalRecords] = useState(0);
+  const didMountFilterRef = useRef(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [togglingShagunId, setTogglingShagunId] = useState<string | null>(null);
   const [shagunModalWedding, setShagunModalWedding] = useState<WeddingRecord | null>(null);
@@ -113,8 +126,13 @@ export default function WeddingsPage() {
     }
   }, [page, searchQuery, statusFilter]);
 
-  // Debounced search / filter change
+  // Debounced search / filter change (skip resetting page on initial mount so ?page= persists on reload)
   useEffect(() => {
+    if (!didMountFilterRef.current) {
+      didMountFilterRef.current = true;
+      fetchWeddings(page);
+      return;
+    }
     const timer = setTimeout(() => {
       setPage(1);
       fetchWeddings(1);
@@ -122,6 +140,15 @@ export default function WeddingsPage() {
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchQuery, statusFilter]);
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (page > 1) params.set("page", String(page));
+    if (statusFilter && statusFilter !== "all") params.set("status", statusFilter);
+    if (searchQuery.trim()) params.set("search", searchQuery.trim());
+    const qs = params.toString();
+    router.replace(qs ? `/admin/weddings?${qs}` : "/admin/weddings", { scroll: false });
+  }, [page, statusFilter, searchQuery, router]);
 
   const handlePageChange = (newPage: number) => {
     if (newPage >= 1 && newPage <= totalPages && newPage !== page) {
@@ -653,5 +680,19 @@ export default function WeddingsPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function WeddingsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center py-20 text-zinc-400">
+          <Loader2 className="w-6 h-6 animate-spin text-amber-500" />
+        </div>
+      }
+    >
+      <WeddingsContent />
+    </Suspense>
   );
 }

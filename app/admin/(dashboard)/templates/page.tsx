@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, Suspense } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   LayoutTemplate,
   Upload,
@@ -64,16 +65,29 @@ interface TemplateItem {
   createdAt: string;
 }
 
-export default function AdminTemplatesPage() {
+function parsePageParam(raw: string | null): number {
+  const n = raw ? Number.parseInt(raw, 10) : 1;
+  return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
+function AdminTemplatesContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialPage = parsePageParam(searchParams?.get("page") ?? null);
+  const initialSearch = searchParams?.get("search") ?? "";
+  const initialStatus = searchParams?.get("status") ?? "all";
+  const initialCategory = searchParams?.get("category") ?? "all";
+
   const [templates, setTemplates] = useState<TemplateItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [categoryFilter, setCategoryFilter] = useState("all");
-  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState(initialSearch);
+  const [statusFilter, setStatusFilter] = useState(initialStatus);
+  const [categoryFilter, setCategoryFilter] = useState(initialCategory);
+  const [page, setPage] = useState(initialPage);
   const [totalPages, setTotalPages] = useState(1);
   const [totalRecords, setTotalRecords] = useState(0);
   const limit = 10;
+  const didMountRef = useRef(false);
   const [categoriesList, setCategoriesList] = useState<{ _id?: string; name: string; slug: string }[]>([
     { name: "Wedding", slug: "wedding" },
     { name: "Engagement", slug: "engagement" },
@@ -143,6 +157,11 @@ export default function AdminTemplatesPage() {
   }, []);
 
   useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      fetchTemplates(page);
+      return;
+    }
     const timer = setTimeout(() => {
       setPage(1);
       fetchTemplates(1);
@@ -150,6 +169,16 @@ export default function AdminTemplatesPage() {
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter, categoryFilter, search]);
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (page > 1) params.set("page", String(page));
+    if (statusFilter && statusFilter !== "all") params.set("status", statusFilter);
+    if (categoryFilter && categoryFilter !== "all") params.set("category", categoryFilter);
+    if (search.trim()) params.set("search", search.trim());
+    const qs = params.toString();
+    router.replace(qs ? `/admin/templates?${qs}` : "/admin/templates", { scroll: false });
+  }, [page, statusFilter, categoryFilter, search, router]);
 
   const showNotification = (text: string, type: "success" | "error" = "success") => {
     if (type === "error") notify.error(text);
@@ -1347,5 +1376,19 @@ export default function AdminTemplatesPage() {
 
 
     </div>
+  );
+}
+
+export default function AdminTemplatesPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center py-20 text-zinc-400">
+          <Loader2 className="w-6 h-6 animate-spin text-amber-500" />
+        </div>
+      }
+    >
+      <AdminTemplatesContent />
+    </Suspense>
   );
 }

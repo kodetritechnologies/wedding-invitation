@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
       const { searchParams } = new URL(req.url);
       const search = searchParams.get("search")?.trim() || "";
       const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
-      const limit = Math.max(1, Math.min(100, parseInt(searchParams.get("limit") || "10", 10)));
+      const limit = Math.max(1, Math.min(100, parseInt(searchParams.get("limit") || "20", 10)));
 
       const query: Record<string, any> = {};
 
@@ -26,6 +26,7 @@ export async function GET(req: NextRequest) {
       const skip = (page - 1) * limit;
 
       const clients = await Customer.find(query)
+        .select("name email createdAt")
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Navigation,
   Plus,
@@ -29,7 +30,17 @@ interface CategoryOption {
   slug: string;
 }
 
-export default function SuperAdminNavigationPage() {
+function parsePageParam(raw: string | null): number {
+  const n = raw ? Number.parseInt(raw, 10) : 1;
+  return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
+function NavigationContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialPage = parsePageParam(searchParams?.get("page") ?? null);
+  const initialSearch = searchParams?.get("search") ?? "";
+
   const [navItems, setNavItems] = useState<NavigationItem[]>([]);
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,11 +48,12 @@ export default function SuperAdminNavigationPage() {
   const [editingItem, setEditingItem] = useState<NavigationItem | null>(null);
 
   // Search & Pagination
-  const [searchQuery, setSearchQuery] = useState("");
-  const [page, setPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const [page, setPage] = useState(initialPage);
   const [totalPages, setTotalPages] = useState(1);
   const [totalRecords, setTotalRecords] = useState(0);
   const limit = 10;
+  const didMountRef = useRef(false);
 
   // Form State
   const [name, setName] = useState("");
@@ -113,6 +125,11 @@ export default function SuperAdminNavigationPage() {
   }, []);
 
   useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      fetchNavItems(page, searchQuery);
+      return;
+    }
     const timer = setTimeout(() => {
       fetchNavItems(1, searchQuery);
       setPage(1);
@@ -120,6 +137,14 @@ export default function SuperAdminNavigationPage() {
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchQuery]);
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (page > 1) params.set("page", String(page));
+    if (searchQuery.trim()) params.set("search", searchQuery.trim());
+    const qs = params.toString();
+    router.replace(qs ? `/admin/navigation?${qs}` : "/admin/navigation", { scroll: false });
+  }, [page, searchQuery, router]);
 
   const handlePageChange = (newPage: number) => {
     if (newPage >= 1 && newPage <= totalPages && newPage !== page) {
@@ -546,5 +571,19 @@ export default function SuperAdminNavigationPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function SuperAdminNavigationPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center py-20 text-zinc-400">
+          <Loader2 className="w-6 h-6 animate-spin text-amber-500" />
+        </div>
+      }
+    >
+      <NavigationContent />
+    </Suspense>
   );
 }

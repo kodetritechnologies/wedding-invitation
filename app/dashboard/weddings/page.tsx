@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   CalendarHeart,
   Plus,
@@ -64,11 +65,20 @@ interface PurchasedTemplateItem {
   createdAt?: string;
 }
 
-export default function WeddingsPage() {
+function parsePageParam(raw: string | null): number {
+  const n = raw ? Number.parseInt(raw, 10) : 1;
+  return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
+function DashboardWeddingsContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialPage = parsePageParam(searchParams?.get("page") ?? null);
+
   const [weddings, setWeddings] = useState<WeddingItem[]>([]);
   const [purchasedTemplates, setPurchasedTemplates] = useState<PurchasedTemplateItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialPage);
   const [totalPages, setTotalPages] = useState(1);
   const [totalRecords, setTotalRecords] = useState(0);
   const [downloadingPdfId, setDownloadingPdfId] = useState<string | null>(null);
@@ -404,8 +414,16 @@ export default function WeddingsPage() {
   };
 
   useEffect(() => {
-    loadData(1);
+    loadData(page);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (page > 1) params.set("page", String(page));
+    const qs = params.toString();
+    router.replace(qs ? `/dashboard/weddings?${qs}` : "/dashboard/weddings", { scroll: false });
+  }, [page, router]);
 
   const handlePageChange = (newPage: number) => {
     if (newPage >= 1 && newPage <= totalPages && newPage !== page) {
@@ -1110,5 +1128,19 @@ export default function WeddingsPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function WeddingsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center py-20 text-stone-400">
+          <Loader2 className="w-6 h-6 animate-spin text-[#720E16]" />
+        </div>
+      }
+    >
+      <DashboardWeddingsContent />
+    </Suspense>
   );
 }

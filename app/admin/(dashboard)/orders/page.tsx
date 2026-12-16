@@ -1,19 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { notify } from "@/lib/toast";
 import {
   ShoppingBag,
   Search,
   RefreshCw,
   Loader2,
-  Calendar,
   IndianRupee,
   CheckCircle2,
   Clock,
-  XCircle,
-  ExternalLink,
   Trash2,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
 interface OrderItem {
@@ -36,7 +36,20 @@ interface OrderItem {
   createdAt: string;
 }
 
-export default function AdminOrdersPage() {
+const ITEMS_PER_PAGE = 20;
+
+function parsePageParam(raw: string | null): number {
+  const n = raw ? Number.parseInt(raw, 10) : 1;
+  return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
+function AdminOrdersContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialPage = parsePageParam(searchParams?.get("page") ?? null);
+  const initialSearch = searchParams?.get("search") ?? "";
+  const initialStatus = searchParams?.get("status") ?? "all";
+
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [stats, setStats] = useState({
     totalRevenue: 0,
@@ -48,9 +61,13 @@ export default function AdminOrdersPage() {
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [search, setSearch] = useState(initialSearch);
+  const [statusFilter, setStatusFilter] = useState(initialStatus);
+  const [page, setPage] = useState(initialPage);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalRecords, setTotalRecords] = useState(0);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const didMountRef = useRef(false);
 
   const getAuthHeaders = () => {
     const token =
@@ -64,13 +81,16 @@ export default function AdminOrdersPage() {
     return headers;
   };
 
-  const loadOrders = async (isManualRefresh = false) => {
+  const loadOrders = async (targetPage = page, isManualRefresh = false) => {
     try {
       if (isManualRefresh) setRefreshing(true);
       else setLoading(true);
 
       const headers = getAuthHeaders();
-      const params = new URLSearchParams();
+      const params = new URLSearchParams({
+        page: String(targetPage),
+        limit: String(ITEMS_PER_PAGE),
+      });
       if (search.trim()) params.set("search", search.trim());
       if (statusFilter !== "all") params.set("status", statusFilter);
 
@@ -82,6 +102,10 @@ export default function AdminOrdersPage() {
       const data = await res.json();
       if (data.success) {
         setOrders(data.orders || []);
+        if (data.pagination) {
+          setTotalPages(data.pagination.totalPages || 1);
+          setTotalRecords(data.pagination.total || 0);
+        }
         if (data.stats) {
           setStats(data.stats);
         }
@@ -95,12 +119,35 @@ export default function AdminOrdersPage() {
   };
 
   useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      loadOrders(page);
+      return;
+    }
     const debounceTimer = setTimeout(() => {
-      loadOrders();
+      setPage(1);
+      loadOrders(1);
     }, 300);
 
     return () => clearTimeout(debounceTimer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, statusFilter]);
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (page > 1) params.set("page", String(page));
+    if (statusFilter && statusFilter !== "all") params.set("status", statusFilter);
+    if (search.trim()) params.set("search", search.trim());
+    const qs = params.toString();
+    router.replace(qs ? `/admin/orders?${qs}` : "/admin/orders", { scroll: false });
+  }, [page, statusFilter, search, router]);
+
+  const handlePageChange = (newPage: number) => {
+    if (newPage >= 1 && newPage <= totalPages && newPage !== page) {
+      setPage(newPage);
+      loadOrders(newPage);
+    }
+  };
 
   const handleDelete = async (id: string, orderId: string) => {
     if (!confirm(`Are you sure you want to delete order "${orderId}"?`)) {
@@ -121,7 +168,13 @@ export default function AdminOrdersPage() {
         return;
       }
 
-      await loadOrders(true);
+      if (orders.length === 1 && page > 1) {
+        const prevPage = page - 1;
+        setPage(prevPage);
+        await loadOrders(prevPage, true);
+      } else {
+        await loadOrders(page, true);
+      }
       notify.success("Order deleted successfully");
     } catch (err) {
       console.error("Failed to delete order", err);
@@ -151,7 +204,7 @@ export default function AdminOrdersPage() {
 
         <button
           type="button"
-          onClick={() => loadOrders(true)}
+          onClick={() => loadOrders(page, true)}
           disabled={refreshing}
           className="px-3.5 py-2 rounded-xl border border-zinc-700 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold flex items-center gap-2 transition cursor-pointer self-start sm:self-auto"
         >
@@ -274,50 +327,63 @@ export default function AdminOrdersPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-400 bg-zinc-900/90">
-                  <th className="py-3.5 px-4 font-semibold">Order ID</th>
-                  <th className="py-3.5 px-4 font-semibold">Customer</th>
-                  <th className="py-3.5 px-4 font-semibold">Template</th>
-                  <th className="py-3.5 px-4 font-semibold">Amount</th>
-                  <th className="py-3.5 px-4 font-semibold">Status</th>
-                  <th className="py-3.5 px-4 font-semibold">Razorpay Payment ID</th>
-                  <th className="py-3.5 px-4 text-right font-semibold">Date &amp; Time</th>
-                  <th className="py-3.5 px-4 text-right font-semibold">Action</th>
+                <tr className="border-b border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-400 bg-zinc-950/70">
+                  <th className="py-3.5 px-4 font-semibold whitespace-nowrap">Order ID</th>
+                  <th className="py-3.5 px-4 font-semibold whitespace-nowrap">Customer</th>
+                  <th className="py-3.5 px-4 font-semibold whitespace-nowrap">Template</th>
+                  <th className="py-3.5 px-4 font-semibold whitespace-nowrap">Amount</th>
+                  <th className="py-3.5 px-4 font-semibold whitespace-nowrap">Status</th>
+                  <th className="py-3.5 px-4 font-semibold whitespace-nowrap">Razorpay Payment ID</th>
+                  <th className="py-3.5 px-4 text-right font-semibold whitespace-nowrap">Date &amp; Time</th>
+                  <th className="py-3.5 px-4 text-right font-semibold whitespace-nowrap">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-800/60">
-                {orders.map((ord) => (
-                  <tr key={ord._id} className="hover:bg-zinc-800/30 transition">
+                {orders.map((ord) => {
+                  const d = new Date(ord.createdAt);
+                  const datePart = d.toLocaleDateString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  });
+                  const timePart = d.toLocaleTimeString("en-IN", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  });
+                  return (
+                  <tr key={ord._id} className="hover:bg-zinc-800/30 transition align-middle">
                     {/* Order ID */}
-                    <td className="py-3.5 px-4  font-semibold text-zinc-200">
+                    <td className="py-3.5 px-4 font-mono text-[11px] font-semibold text-zinc-200 whitespace-nowrap">
                       {ord.orderId}
                     </td>
 
                     {/* Customer */}
-                    <td className="py-3.5 px-4">
-                      <div className="font-semibold text-white">{ord.customer?.name}</div>
+                    <td className="py-3.5 px-4 min-w-[160px]">
+                      <div className="font-semibold text-white">
+                        {ord.customer?.name?.trim() || "Guest / Unknown"}
+                      </div>
                       {ord.customer?.phone && (
-                        <div className="text-[11px] text-zinc-400">{ord.customer.phone}</div>
+                        <div className="text-[11px] text-zinc-400 whitespace-nowrap">{ord.customer.phone}</div>
                       )}
                       {ord.customer?.email && (
-                        <div className="text-[10px] text-zinc-500 ">
+                        <div className="text-[10px] text-zinc-500 truncate max-w-[200px]">
                           {ord.customer.email}
                         </div>
                       )}
                     </td>
 
                     {/* Template */}
-                    <td className="py-3.5 px-4 text-zinc-300 font-medium">
-                      {ord.templateTitle}
+                    <td className="py-3.5 px-4 text-zinc-300 font-medium min-w-[180px] max-w-[240px]">
+                      <span className="line-clamp-2">{ord.templateTitle || ord.templateSlug || "—"}</span>
                     </td>
 
                     {/* Amount */}
-                    <td className="py-3.5 px-4  font-bold text-amber-400">
+                    <td className="py-3.5 px-4 font-bold text-amber-400 whitespace-nowrap">
                       ₹{ord.amount}
                     </td>
 
                     {/* Status */}
-                    <td className="py-3.5 px-4">
+                    <td className="py-3.5 px-4 whitespace-nowrap">
                       <span
                         className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
                           ord.status === "paid"
@@ -341,23 +407,18 @@ export default function AdminOrdersPage() {
                     </td>
 
                     {/* Razorpay Payment ID */}
-                    <td className="py-3.5 px-4  text-[11px] text-zinc-400">
+                    <td className="py-3.5 px-4 font-mono text-[11px] text-zinc-400 whitespace-nowrap">
                       {ord.payment?.razorpayPaymentId || "—"}
                     </td>
 
                     {/* Date */}
-                    <td className="py-3.5 px-4 text-right text-zinc-400 text-[11px]">
-                      {new Date(ord.createdAt).toLocaleDateString("en-IN", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                    <td className="py-3.5 px-4 text-right text-zinc-400 text-[11px] whitespace-nowrap">
+                      <div className="text-zinc-300">{datePart}</div>
+                      <div className="text-[10px] text-zinc-500">{timePart}</div>
                     </td>
 
                     {/* Action */}
-                    <td className="py-3.5 px-4 text-right">
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => handleDelete(ord._id, ord.orderId)}
@@ -374,12 +435,72 @@ export default function AdminOrdersPage() {
                       </button>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
         )}
       </div>
+
+      {/* Pagination Controls */}
+      {totalRecords > 0 && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-zinc-400">
+          <p>
+            Showing{" "}
+            <span className="font-semibold text-zinc-200">
+              {(page - 1) * ITEMS_PER_PAGE + 1}
+            </span>
+            –
+            <span className="font-semibold text-zinc-200">
+              {Math.min(page * ITEMS_PER_PAGE, totalRecords)}
+            </span>{" "}
+            of <span className="font-semibold text-zinc-200">{totalRecords}</span> orders
+          </p>
+
+          {totalPages > 1 && (
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => handlePageChange(page - 1)}
+                disabled={page === 1}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+                <span>Prev</span>
+              </button>
+
+              <span className="px-2.5 py-1.5 text-zinc-300 font-semibold">
+                Page {page} of {totalPages}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => handlePageChange(page + 1)}
+                disabled={page === totalPages}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
+              >
+                <span>Next</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </div>
+  );
+}
+
+export default function AdminOrdersPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="p-16 flex items-center justify-center">
+          <Loader2 className="w-7 h-7 animate-spin text-amber-500" />
+        </div>
+      }
+    >
+      <AdminOrdersContent />
+    </Suspense>
   );
 }

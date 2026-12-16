@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   FolderTree,
   Plus,
@@ -29,18 +30,29 @@ interface CategoryItem {
   createdAt: string;
 }
 
-export default function SuperAdminCategoriesPage() {
+function parsePageParam(raw: string | null): number {
+  const n = raw ? Number.parseInt(raw, 10) : 1;
+  return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
+function CategoriesContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialPage = parsePageParam(searchParams?.get("page") ?? null);
+  const initialSearch = searchParams?.get("search") ?? "";
+
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<CategoryItem | null>(null);
 
   // Search & Pagination
-  const [searchQuery, setSearchQuery] = useState("");
-  const [page, setPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const [page, setPage] = useState(initialPage);
   const [totalPages, setTotalPages] = useState(1);
   const [totalRecords, setTotalRecords] = useState(0);
   const limit = 10;
+  const didMountRef = useRef(false);
 
   // Form State
   const [name, setName] = useState("");
@@ -93,6 +105,11 @@ export default function SuperAdminCategoriesPage() {
   };
 
   useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      fetchCategories(page, searchQuery);
+      return;
+    }
     const timer = setTimeout(() => {
       fetchCategories(1, searchQuery);
       setPage(1);
@@ -100,6 +117,14 @@ export default function SuperAdminCategoriesPage() {
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchQuery]);
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (page > 1) params.set("page", String(page));
+    if (searchQuery.trim()) params.set("search", searchQuery.trim());
+    const qs = params.toString();
+    router.replace(qs ? `/admin/categories?${qs}` : "/admin/categories", { scroll: false });
+  }, [page, searchQuery, router]);
 
   const handlePageChange = (newPage: number) => {
     if (newPage >= 1 && newPage <= totalPages && newPage !== page) {
@@ -569,5 +594,19 @@ export default function SuperAdminCategoriesPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function SuperAdminCategoriesPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center py-20 text-zinc-400">
+          <Loader2 className="w-6 h-6 animate-spin text-amber-500" />
+        </div>
+      }
+    >
+      <CategoriesContent />
+    </Suspense>
   );
 }

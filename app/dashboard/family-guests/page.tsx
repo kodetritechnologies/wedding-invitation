@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Users,
   Plus,
@@ -59,7 +60,19 @@ const SHAGUN_TYPE_LABELS: Record<ShagunType, string> = {
   both: "Cash + Gift",
 };
 
-export default function ClientsPage() {
+function parsePageParam(raw: string | null): number {
+  const n = raw ? Number.parseInt(raw, 10) : 1;
+  return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
+function FamilyGuestsContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialPage = parsePageParam(searchParams?.get("page") ?? null);
+  const initialSearch = searchParams?.get("search") ?? "";
+  const initialShagun = (searchParams?.get("shagunFilter") as ShagunFilter) || "all";
+  const initialInvite = (searchParams?.get("inviteFilter") as InviteFilter) || "all";
+
   const [clients, setClients] = useState<ClientItem[]>([]);
   const [shagunSummary, setShagunSummary] = useState<ShagunSummary>({
     totalAmount: 0,
@@ -67,9 +80,9 @@ export default function ClientsPage() {
     contributorsCount: 0,
   });
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-  const [shagunFilter, setShagunFilter] = useState<ShagunFilter>("all");
-  const [inviteFilter, setInviteFilter] = useState<InviteFilter>("all");
+  const [search, setSearch] = useState(initialSearch);
+  const [shagunFilter, setShagunFilter] = useState<ShagunFilter>(initialShagun);
+  const [inviteFilter, setInviteFilter] = useState<InviteFilter>(initialInvite);
   const [primaryWeddingSlug, setPrimaryWeddingSlug] = useState<string | null>(null);
   const [togglingInviteId, setTogglingInviteId] = useState<string | null>(null);
   const [showImportModal, setShowImportModal] = useState(false);
@@ -83,9 +96,10 @@ export default function ClientsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialPage);
   const [totalPages, setTotalPages] = useState(1);
   const [totalRecords, setTotalRecords] = useState(0);
+  const didMountRef = useRef(false);
 
   // Family + Shagun Form State
   const [name, setName] = useState("");
@@ -142,6 +156,11 @@ export default function ClientsPage() {
   }, []);
 
   useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      loadClients(page, shagunFilter, inviteFilter);
+      return;
+    }
     const timer = setTimeout(() => {
       setPage(1);
       loadClients(1, shagunFilter, inviteFilter);
@@ -149,6 +168,16 @@ export default function ClientsPage() {
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, shagunFilter, inviteFilter]);
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (page > 1) params.set("page", String(page));
+    if (shagunFilter && shagunFilter !== "all") params.set("shagunFilter", shagunFilter);
+    if (inviteFilter && inviteFilter !== "all") params.set("inviteFilter", inviteFilter);
+    if (search.trim()) params.set("search", search.trim());
+    const qs = params.toString();
+    router.replace(qs ? `/dashboard/family-guests?${qs}` : "/dashboard/family-guests", { scroll: false });
+  }, [page, shagunFilter, inviteFilter, search, router]);
 
   const handlePageChange = (newPage: number) => {
     if (newPage >= 1 && newPage <= totalPages && newPage !== page) {
@@ -1357,5 +1386,19 @@ export default function ClientsPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function ClientsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center py-20 text-stone-400">
+          <Loader2 className="w-6 h-6 animate-spin text-[#720E16]" />
+        </div>
+      }
+    >
+      <FamilyGuestsContent />
+    </Suspense>
   );
 }

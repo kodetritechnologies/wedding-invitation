@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Mail,
   Trash2,
@@ -28,14 +29,25 @@ interface EnquiryItem {
   createdAt: string;
 }
 
-export default function SuperAdminEnquiriesPage() {
+function parsePageParam(raw: string | null): number {
+  const n = raw ? Number.parseInt(raw, 10) : 1;
+  return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
+function EnquiriesContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialPage = parsePageParam(searchParams?.get("page") ?? null);
+  const initialSearch = searchParams?.get("search") ?? "";
+
   const [enquiries, setEnquiries] = useState<EnquiryItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [successMsg, setSuccessMsg] = useState("");
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialPage);
   const [totalPages, setTotalPages] = useState(1);
   const [totalRecords, setTotalRecords] = useState(0);
+  const didMountRef = useRef(false);
 
   const fetchEnquiries = useCallback(async (targetPage = page) => {
     try {
@@ -77,6 +89,11 @@ export default function SuperAdminEnquiriesPage() {
 
   // Debounced search
   useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      fetchEnquiries(page);
+      return;
+    }
     const timer = setTimeout(() => {
       setPage(1);
       fetchEnquiries(1);
@@ -84,6 +101,14 @@ export default function SuperAdminEnquiriesPage() {
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchQuery]);
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (page > 1) params.set("page", String(page));
+    if (searchQuery.trim()) params.set("search", searchQuery.trim());
+    const qs = params.toString();
+    router.replace(qs ? `/admin/enquiries?${qs}` : "/admin/enquiries", { scroll: false });
+  }, [page, searchQuery, router]);
 
   const handleDelete = async (id: string, name: string) => {
     if (!confirm(`Are you sure you want to delete enquiry from "${name}"?`)) {
@@ -363,5 +388,19 @@ export default function SuperAdminEnquiriesPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function SuperAdminEnquiriesPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center py-20 text-zinc-400">
+          <Loader2 className="w-6 h-6 animate-spin text-amber-500" />
+        </div>
+      }
+    >
+      <EnquiriesContent />
+    </Suspense>
   );
 }
